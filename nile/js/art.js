@@ -55,6 +55,7 @@
     if (pose === 'hurt') name = 'hero_hurt';
     if (pose === 'dash') name = 'hero_dash';
     if (pose === 'swim') { name = 'hero_dash'; rot = 0.32; y += Math.sin(t * 6) * 3; }
+    if (pose === 'wall') { name = 'hero_fall'; sx *= 0.96; }
     if (pose === 'tread') { name = 'hero_fall'; y += Math.sin(t * 3) * 4; }
     if (pose === 'cheer') { name = 'hero_cheer'; y -= Math.abs(Math.sin(t * 7)) * 8; }
     const f = p.form || {};
@@ -782,7 +783,21 @@
   function drawPower(c, x, y, t, kind, noGlow) {
     const b = Math.sin(t * 3) * 4;
     c.save(); c.translate(x, y + b);
-    if (!noGlow) glowDisc(c, 0, 0, 34, kind === 'vest' ? 'rgba(255,214,90,' : kind === 'rhythm' ? 'rgba(255,150,220,' : kind === 'compass' || kind === 'mask' ? 'rgba(150,220,255,' : 'rgba(255,240,170,');
+    if (!noGlow) glowDisc(c, 0, 0, 34, kind === 'vest' ? 'rgba(255,214,90,' : kind === 'rhythm' ? 'rgba(255,150,220,' : kind === 'compass' || kind === 'mask' ? 'rgba(150,220,255,' : kind === 'gloves' ? 'rgba(190,255,170,' : 'rgba(255,240,170,');
+    if (kind === 'gloves') {
+      // a pair of leather climbing gloves with a gold cuff and a small green leaf charm
+      for (const s of [-1, 1]) {
+        c.save(); c.translate(s * 10, 2); c.rotate(s * 0.22); c.scale(s, 1);
+        c.beginPath(); c.moveTo(-9, 16); c.lineTo(-10, -2);
+        for (let k = 0; k < 4; k++) { const fx = -9 + k * 5.2; c.lineTo(fx, -14 - (k === 1 || k === 2 ? 4 : 0)); c.quadraticCurveTo(fx + 2.6, -19 - (k === 1 || k === 2 ? 4 : 0), fx + 5, -14 - (k === 1 || k === 2 ? 4 : 0)); }
+        c.lineTo(11, -2); c.quadraticCurveTo(17, -8, 16, -1); c.lineTo(10, 8); c.lineTo(9, 16); c.closePath();
+        fs(c, '#A8723E', 2.4);
+        rr(c, -11, 10, 22, 8, 3); fs(c, '#E2B33C', 2);
+        c.strokeStyle = 'rgba(43,26,18,.45)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(-4, -8); c.lineTo(-4, 4); c.moveTo(2, -10); c.lineTo(2, 4); c.stroke();
+        c.restore();
+      }
+      c.fillStyle = '#4C9A2F'; ell(c, 0, 20, 4, 7, 0.6); c.fill(); c.strokeStyle = INK; c.lineWidth = 1.6; c.stroke();
+    }
     if (kind === 'mask') {
       // diving mask with a coral-pink frame and a snorkel
       c.strokeStyle = INK; c.lineWidth = 2.4;
@@ -844,6 +859,7 @@
   function drawToken(c, x, y, t, kind, alpha) {
     c.save(); c.globalAlpha *= alpha == null ? 1 : alpha;
     if (kind === 'drum' && IMG.sym_1) { const b = Math.sin(t * 3) * 4; glow(c, x, y + b, 30, 'rgba(255,220,150,'); spr(c, 'sym_1', x, y + b + 24, 1); }
+    else if (kind === 'taka' && IMG.sym_3) { const b = Math.sin(t * 3) * 4; glow(c, x, y + b, 30, 'rgba(190,255,210,'); spr(c, 'sym_3', x, y + b + 24, 1); }
     else if (kind === 'shell' && IMG.sym_2) { const b = Math.sin(t * 3) * 4; glow(c, x, y + b, 30, 'rgba(255,200,190,'); spr(c, 'sym_2', x, y + b + 24, 1); }
     else drawDrop(c, x, y, t);
     c.restore();
@@ -1038,6 +1054,78 @@
     }
   }
 
-  window.ART = { drawBeacon, drawBubble, drawVent, drawJelly, drawUrchin, drawSpout, drawCrab, drawSea, drawSeaGrass, setCity, drawPower, powerIcon, drawToken, drawFabric, drawDrum, drawDrummer, drawNote, IMG, loadSprites, spr, drawBuddy, T, INK, C, rr, circ, ell, fs, drawHero, drawMist, drawBug, drawGuardian, drawBead, drawDrop, drawWaterStar, drawShard, drawHeart,
+  /* --------------------------------------------------------------- Kassala */
+  // stone creature: a walking granite boulder; hp 1 = cracked
+  function drawRock(c, x, y, t, dir, hp, sq, flash) {
+    c.save(); c.translate(x, y);
+    if (flash) c.filter = 'brightness(1.8)';
+    const step = Math.sin(t * 9);
+    c.fillStyle = INK; for (const s of [-1, 1]) { rr(c, s * 10 - 6 + step * s * 2, -8, 12, 9, 3); c.fill(); }
+    c.scale(1 + sq * 0.3, 1 - sq * 0.5);
+    c.beginPath(); c.moveTo(-20, -6); c.lineTo(-22, -20); c.lineTo(-14, -32); c.lineTo(-2, -36); c.lineTo(12, -33); c.lineTo(21, -22); c.lineTo(20, -7); c.quadraticCurveTo(0, -1, -20, -6); c.closePath();
+    const g = c.createLinearGradient(0, -36, 0, -2); g.addColorStop(0, '#A3968C'); g.addColorStop(1, '#6E6158'); c.fillStyle = g; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.6; c.stroke();
+    c.fillStyle = '#5FAE3A'; ell(c, -4, -34, 9, 3.5); c.fill(); // a tuft of moss
+    c.fillStyle = '#FFFFFF'; circ(c, dir * 5 - 5, -21, 4.5); c.fill(); circ(c, dir * 5 + 6, -21, 4.5); c.fill();
+    c.fillStyle = INK; circ(c, dir * 6 - 5, -20, 2.2); c.fill(); circ(c, dir * 6 + 6, -20, 2.2); c.fill();
+    c.strokeStyle = INK; c.lineWidth = 2.4; c.beginPath(); c.moveTo(dir * 5 - 11, -28); c.lineTo(dir * 5 - 1, -26); c.moveTo(dir * 5 + 1, -26); c.lineTo(dir * 5 + 11, -28); c.stroke();
+    if (hp < 2) { c.strokeStyle = '#2B1A12'; c.lineWidth = 2; c.beginPath(); c.moveTo(-8, -35); c.lineTo(-3, -26); c.lineTo(-9, -18); c.lineTo(-4, -10); c.moveTo(-3, -26); c.lineTo(5, -24); c.stroke(); }
+    c.restore();
+  }
+  // a stone rune standing on a ledge; lit = the carving glows gold
+  function drawRune(c, x, y, t, on) {
+    c.save(); c.translate(x, y);
+    if (on) glowDisc(c, 0, -30, 46 + Math.sin(t * 4) * 4, 'rgba(255,214,90,');
+    else { const k = (t * 1.1) % 1; c.save(); c.globalAlpha = 0.8 * (1 - k); c.strokeStyle = '#9FF0FF'; c.lineWidth = 3; circ(c, 0, -30, 14 + k * 24); c.stroke(); c.restore(); }
+    c.beginPath(); c.moveTo(-16, 0); c.lineTo(-18, -44); c.quadraticCurveTo(0, -60, 18, -44); c.lineTo(16, 0); c.closePath();
+    const g = c.createLinearGradient(-18, 0, 18, 0); g.addColorStop(0, '#8E8379'); g.addColorStop(1, '#B3A79C'); c.fillStyle = g; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.6; c.stroke();
+    c.strokeStyle = on ? '#FFE07A' : '#5D534C'; c.lineWidth = 3; c.lineCap = 'round';
+    c.beginPath(); c.moveTo(-8, -12); c.lineTo(-1, -40); c.lineTo(8, -12); c.moveTo(-5, -24); c.lineTo(5, -24); c.moveTo(0, -12); c.lineTo(0, -6); c.stroke();
+    if (on) { c.globalCompositeOperation = 'lighter'; c.strokeStyle = 'rgba(255,240,170,.6)'; c.lineWidth = 6; c.stroke(); }
+    c.restore();
+  }
+  // the Mountain Shade: a looming cloud of dark rock dust with amber eyes; size shrinks as runes are lit
+  function drawShade(c, x, y, t, size, flash, alpha) {
+    c.save(); c.translate(x, y); c.scale(size, size); c.globalAlpha *= alpha;
+    if (flash) c.filter = 'brightness(2)';
+    for (let i = 0; i < 9; i++) {
+      const a = i / 9 * 6.28 + t * 0.6, r = 34 + Math.sin(t * 2 + i) * 6;
+      c.fillStyle = i % 2 ? 'rgba(58,44,70,.85)' : 'rgba(84,66,92,.8)';
+      circ(c, Math.cos(a) * r * 0.9, Math.sin(a) * r * 0.7 - 6, 30 + (i % 3) * 6); c.fill();
+    }
+    // wispy tail
+    c.fillStyle = 'rgba(58,44,70,.6)';
+    c.beginPath(); c.moveTo(-40, 10); c.quadraticCurveTo(-20, 70 + Math.sin(t * 3) * 10, 0, 50); c.quadraticCurveTo(20, 76 + Math.cos(t * 3) * 10, 40, 10); c.closePath(); c.fill();
+    // orbiting rock shards
+    for (let i = 0; i < 4; i++) {
+      const a = t * 1.4 + i * 1.57; c.save(); c.translate(Math.cos(a) * 70, Math.sin(a) * 34 - 6); c.rotate(a * 2);
+      c.beginPath(); c.moveTo(-8, -5); c.lineTo(0, -10); c.lineTo(9, -3); c.lineTo(5, 7); c.lineTo(-6, 6); c.closePath(); fs(c, '#7E6F66', 2); c.restore();
+    }
+    // eyes and frown
+    c.fillStyle = '#FFB13B';
+    for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 8, -14); c.lineTo(s * 26, -20); c.lineTo(s * 22, -6); c.closePath(); c.fill(); }
+    c.strokeStyle = '#1C1222'; c.lineWidth = 4; c.beginPath(); c.moveTo(-14, 12); c.quadraticCurveTo(0, 4, 14, 12); c.stroke();
+    c.restore();
+  }
+  // a column of water shooting upwards (x0..x1, from bot up to top)
+  function drawJet(c, x0, x1, top, bot, t) {
+    const w = x1 - x0;
+    const g = c.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, 'rgba(120,210,245,.35)'); g.addColorStop(0.5, 'rgba(225,250,255,.75)'); g.addColorStop(1, 'rgba(120,210,245,.35)');
+    c.fillStyle = g; c.fillRect(x0 + 6, top, w - 12, bot - top);
+    c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 2.5;
+    for (let k = 0; k < 5; k++) { const yy = bot - ((t * 260 + k * 97) % (bot - top)); c.beginPath(); c.moveTo(x0 + 10 + (k * 13) % (w - 20), yy); c.lineTo(x0 + 10 + (k * 13) % (w - 20), yy - 22); c.stroke(); }
+    c.fillStyle = 'rgba(240,252,255,.85)';
+    for (let k = 0; k < 4; k++) { const h = 16 + Math.abs(Math.sin(t * 7 + k)) * 18; ell(c, x0 + w * (0.2 + k * 0.2), top - h / 2 + 4, 7, h / 2); c.fill(); }
+    for (let k = 0; k < 3; k++) { ell(c, x0 + w * (0.25 + k * 0.25), bot - 4, 12, 5); c.fill(); }
+  }
+  // decorative waterfall down a cliff face
+  function drawFalls(c, x, top, bot, t) {
+    const g = c.createLinearGradient(0, top, 0, bot); g.addColorStop(0, 'rgba(170,230,255,.85)'); g.addColorStop(1, 'rgba(120,200,240,.6)');
+    c.fillStyle = g; c.fillRect(x - 14, top, 28, bot - top);
+    c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2;
+    for (let k = 0; k < 6; k++) { const yy = top + ((t * 300 + k * 61) % (bot - top)); c.beginPath(); c.moveTo(x - 10 + k * 4, yy); c.lineTo(x - 10 + k * 4, yy + 26); c.stroke(); }
+    c.fillStyle = 'rgba(255,255,255,.8)'; for (let k = 0; k < 3; k++) { circ(c, x - 12 + k * 12, bot - 4 - Math.abs(Math.sin(t * 6 + k)) * 6, 7); c.fill(); }
+  }
+
+  window.ART = { drawRock, drawRune, drawShade, drawJet, drawFalls, drawBeacon, drawBubble, drawVent, drawJelly, drawUrchin, drawSpout, drawCrab, drawSea, drawSeaGrass, setCity, drawPower, powerIcon, drawToken, drawFabric, drawDrum, drawDrummer, drawNote, IMG, loadSprites, spr, drawBuddy, T, INK, C, rr, circ, ell, fs, drawHero, drawMist, drawBug, drawGuardian, drawBead, drawDrop, drawWaterStar, drawShard, drawHeart,
     buildTiles, tileCache, TIMG, drawBoat, drawCheckpoint, drawSign, drawValve, drawGate, drawLighthouse, buildBackground, palm };
 })();

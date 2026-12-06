@@ -37,7 +37,12 @@
         mask: 'قناع المرجان أمامك… به تغوص في البحر الأحمر',
         swim: 'في الماء: اضغط «قفز» مطوّلًا لتصعد، واتركه لتغوص. راقب فقاعات الهواء!',
         current: 'التيار عند السطح يدفعك للخلف… غُص إلى القاع حيث الماء هادئ',
-        beacons: 'درع سلطعون المرجان صلب! أشعل المنارات الأربع ليُفتح، ثم اقفز عليه'
+        beacons: 'درع سلطعون المرجان صلب! أشعل المنارات الأربع ليُفتح، ثم اقفز عليه',
+        gloves: 'قفازات الصخر أمامك… بها تتسلّق جبال التاكا',
+        wall: 'اقفز نحو الجدار وأنت تضغط السهم باتجاهه لتنزلق عليه، ثم اضغط «قفز» لترتدّ إلى الأعلى',
+        jet: 'نافورة الماء ترفعك إلى الأعلى… قف فوقها',
+        climb: 'المدخنة الكبيرة: ارتدّ بين الجدارين حتى القمة',
+        shade: 'ظل الجبل لا يُهزم بالضرب! أشعل نقاطه الحجرية الأربع وأنت تتسلّق'
       },
       toast: {
         checkpoint: 'نقطة حفظ', token: 'رمز الخرطوم: قطرة ماء', star: 'نجمة الماء! +٥٠ خرزة',
@@ -49,10 +54,12 @@
         drum: 'عاد الإيقاع إلى الطبلة', drumMiss: 'انتظر حتى تضيء الطبلة', drumsAll: 'عاد الإيقاع… هدأ عازف الضباب!',
         tokenPs: 'رمز بورتسودان: صدفة', mask: 'قناع المرجان! تستطيع الغوص الآن', air: 'نفد الهواء! اصعد أو التقط فقاعة',
         bubble: 'هواء!', beacon: 'أشعلت منارة {n} من ٤', beaconsAll: 'أُضيئت المنارات… انفتح درع السلطعون!',
-        shell: 'الدرع مغلق! أشعل المنارات أولًا', crabHit: 'أصبت السلطعون! {n} من ٣', crabCalm: 'هدأ سلطعون المرجان… وعاد إلى البحر'
+        shell: 'الدرع مغلق! أشعل المنارات أولًا', crabHit: 'أصبت السلطعون! {n} من ٣', crabCalm: 'هدأ سلطعون المرجان… وعاد إلى البحر',
+        tokenKs: 'رمز كسلا: جبال التاكا', gloves: 'قفازات الصخر! انزلق على الجدران واقفز منها',
+        rune: 'أضأت نقطة حجرية {n} من ٤', runesAll: 'تبدّد ظل الجبل… انفتح الطريق إلى القمة!'
       },
-      lvl: { khartoum: 'الخرطوم — ملتقى النهرين', omdurman: 'أم درمان — سوق الحكايات', portsudan: 'بورتسودان — طريق البحر الأحمر' },
-      shard: { khartoum: 'استعدت شظية الانطلاقة من بلورة النيل', omdurman: 'استعدت شظية الصوت والذاكرة', portsudan: 'استعدت شظية المد والجزر' },
+      lvl: { khartoum: 'الخرطوم — ملتقى النهرين', omdurman: 'أم درمان — سوق الحكايات', portsudan: 'بورتسودان — طريق البحر الأحمر', kassala: 'كسلا — صعود جبال التاكا' },
+      shard: { khartoum: 'استعدت شظية الانطلاقة من بلورة النيل', omdurman: 'استعدت شظية الصوت والذاكرة', portsudan: 'استعدت شظية المد والجزر', kassala: 'استعدت شظية الصمود' },
       dash: 'اندفاع'
     },
     en: {
@@ -91,7 +98,12 @@
         mask: 'The Coral Mask is ahead… with it you can dive into the Red Sea',
         swim: 'In water: hold Jump to rise, let go to dive. Watch your air bubbles!',
         current: 'The current near the surface pushes you back… dive to the calm seabed',
-        beacons: 'The Coral Crab\'s shell is hard! Light the four beacons to open it, then jump on it'
+        beacons: 'The Coral Crab\'s shell is hard! Light the four beacons to open it, then jump on it',
+        gloves: 'The Rock Gloves are ahead… with them you can climb the Taka mountains',
+        wall: 'Jump at a wall while pressing toward it to slide, then press Jump to kick off upwards',
+        jet: 'The water jet lifts you up… stand in it',
+        climb: 'The great chimney: kick between the two walls up to the ridge',
+        shade: 'The Mountain Shade cannot be hit! Light its four stone runes as you climb'
       },
       toast: {
         checkpoint: 'Checkpoint', token: 'Khartoum symbol: water drop', star: 'Water star! +50 beads',
@@ -103,10 +115,12 @@
         drum: 'The drum has its rhythm back', drumMiss: 'Wait until the drum glows', drumsAll: 'The rhythm is back… the Mist Drummer is calm!',
         tokenPs: 'Port Sudan symbol: seashell', mask: 'Coral Mask! You can dive now', air: 'Out of air! Swim up or grab a bubble',
         bubble: 'Air!', beacon: 'Beacon {n} of 4 lit', beaconsAll: 'The beacons shine… the crab\'s shell is open!',
-        shell: 'The shell is closed! Light the beacons first', crabHit: 'You hit the crab! {n} of 3', crabCalm: 'The Coral Crab is calm… and back to the sea'
+        shell: 'The shell is closed! Light the beacons first', crabHit: 'You hit the crab! {n} of 3', crabCalm: 'The Coral Crab is calm… and back to the sea',
+        tokenKs: 'Kassala symbol: the Taka mountains', gloves: 'Rock Gloves! Slide on walls and jump off them',
+        rune: 'Stone rune {n} of 4 lit', runesAll: 'The Mountain Shade fades… the way to the summit is open!'
       },
-      lvl: { khartoum: 'Khartoum — Where Two Rivers Meet', omdurman: 'Omdurman — The Market of Tales', portsudan: 'Port Sudan — The Red Sea Road' },
-      shard: { khartoum: 'You recovered the Shard of Departure', omdurman: 'You recovered the Shard of Sound and Memory', portsudan: 'You recovered the Shard of the Tides' },
+      lvl: { khartoum: 'Khartoum — Where Two Rivers Meet', omdurman: 'Omdurman — The Market of Tales', portsudan: 'Port Sudan — The Red Sea Road', kassala: 'Kassala — Climbing the Taka Mountains' },
+      shard: { khartoum: 'You recovered the Shard of Departure', omdurman: 'You recovered the Shard of Sound and Memory', portsudan: 'You recovered the Shard of the Tides', kassala: 'You recovered the Shard of Steadfastness' },
       dash: 'Dash'
     }
   };

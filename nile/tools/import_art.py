@@ -66,6 +66,8 @@ SETS = {
                  'palm': 'khartoum_plat', 'brick': 'omdurman_block', 'bridge': 'omdurman_plat'},
     'portsudan': {'top': 'portsudan_top', 'fill': 'portsudan_fill', 'stone': 'portsudan_block', 'box': 'portsudan_box',
                   'palm': 'portsudan_plat', 'brick': 'omdurman_block', 'bridge': 'suakin_plat'},
+    'kassala': {'top': 'kassala_top', 'fill': 'kassala_fill', 'stone': 'kassala_block', 'box': 'kassala_box',
+                'palm': 'dongola_plat', 'brick': 'omdurman_block', 'bridge': 'kassala_plat'},
 }
 for city, pick in SETS.items():
     os.makedirs(f'{tout}/{city}'); tmeta[city] = {}
@@ -80,6 +82,10 @@ for city, pick in SETS.items():
             up = max(0, (im.height - TS) / TS); down = 1
         elif key in ('palm', 'bridge'):  # platforms: top edge on the tile top, may hang below
             s = TS / w; im = im.resize((TS, round(h * s)), Image.LANCZOS); up, down = 0, im.height / TS
+            if src == 'kassala_plat':  # rope bridge: the hand ropes stick up, the planks sit on the tile top
+                a = np.array(im)[..., 3] > 128; rows = a.sum(1)
+                plank = int(np.argmax(rows > 0.85 * TS))
+                up = plank / TS; down = (im.height - plank) / TS
         else:
             im = im.resize((TS, TS), Image.LANCZOS); up, down = 0, 1
         im.save(f'{tout}/{city}/{key}.png', optimize=True)

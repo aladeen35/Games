@@ -285,5 +285,94 @@
     return done('portsudan');
   }
 
-  window.LEVELS = { TILE, khartoum, omdurman, portsudan };
+  /* Kassala — climbing the Taka mountains: Rock Gloves (wall slide + wall jump), water jets, crumbling ledges,
+     stone creatures, and the Mountain Shade that is beaten by lighting four stone runes. 32 rows tall. */
+  function kassala() {
+    const b = builder(216, 32, 29);
+    const { set, beads, bead, box, e, done } = b;
+    const Y = y => y + 2; // rows below are written for a 30-row mountain, shifted down two rows
+    const fill = (x0, x1, y0, y1, v) => b.fill(x0, x1, Y(y0), Y(y1), v);
+    const ground = (x0, x1, top) => b.ground(x0, x1, Y(top));
+    const ey = (t, x, y, o) => e(t, x, Y(y), o);
+
+    // A — the valley floor, the Rock Gloves and the first chimney
+    ground(0, 11, 27);
+    ey('start', 2, 27);
+    ey('sign', 4, 27, { hint: 'gloves' });
+    ey('power', 7, 27 - 0.9, { kind: 'gloves' });
+    ey('sign', 10, 27, { hint: 'wall' });
+    ground(12, 15, 27);
+    fill(12, 12, 19, 24, STONE);                       // pillar with a gap under it
+    for (let i = 0; i < 4; i++) bead(i % 2 ? 13.2 : 14.8, 25.5 - i * 1.4);
+    ground(16, 34, 21);
+    box(22, Y(17), 'bead'); set(23, Y(17), BRICK); box(24, Y(17), 'vest'); set(25, Y(17), BRICK);
+    beads(22, 25, Y(16));
+    ey('rock', 27, 21);
+    fill(30, 31, 19, 20, STONE); ey('token', 30.5, 17.4);
+    ey('sign', 33.5, 21, { hint: 'jet' });
+
+    // B — the waterfall gorge: a water jet lifts you to a rope bridge
+    ground(35, 46, 27);
+    ey('falls', 34.5, 21, { y1: Y(27) });
+    ey('jet', 39, 16, { x1: 40, y1: Y(27) });
+    for (let i = 0; i < 4; i++) bead(39.5, Y(25 - i * 2.4));
+    fill(41, 46, 17, 17, BRIDGE); beads(42, 45, Y(16));
+    ey('rock', 43, 27);
+
+    // C — the high meadow and the crumbling ledges over a ravine
+    ground(47, 62, 18);
+    ey('check', 49, 18);
+    fill(53, 56, 14, 14, BRICK); box(54, Y(14), 'rhythm'); box(56, Y(14), 'beads');
+    ey('rock', 59, 18); ey('fly', 57, 18 - 5, { range: 2.5 });
+    ey('crumble', 64, 18, { w: 2 }); ey('crumble', 67, 18, { w: 2 }); ey('crumble', 70, 18, { w: 2 });
+    beads(64, 71, Y(16.6));
+    ground(72, 101, 18);
+    fill(75, 77, 16, 17, STONE); ey('token', 76, 12.6, { hidden: true });
+    ey('mist', 80, 18); ey('rock', 88, 18);
+    box(84, Y(14), 'compass'); set(83, Y(14), BRICK); set(85, Y(14), BRICK);
+    box(91, Y(14), 'heart'); set(90, Y(14), BRICK); set(92, Y(14), BRICK);
+    ey('sign', 95, 18, { hint: 'climb' });
+
+    // D — the great chimney up to the ridge
+    fill(97, 97, 9, 15, STONE);
+    for (let i = 0; i < 6; i++) bead(i % 2 ? 98.4 : 100.6, Y(16 - i * 1.5));
+    ground(102, 123, 8);
+
+    // E — the ridge: a rope bridge over the abyss and a jet to a hidden ledge
+    ey('check', 104, 8);
+    ey('rock', 112, 8); ey('fly', 117, 8 - 4.5, { range: 3 }); ey('rock', 120, 8);
+    ey('falls', 123.5, 8, { y1: Y(29) });
+    fill(124, 129, 8, 8, BRIDGE); beads(124, 129, Y(7));
+    ground(130, 150, 8);
+    ey('jet', 133, 3, { x1: 133, y1: Y(8) });
+    fill(134, 138, 3, 3, BRIDGE);
+    ey('star', 135.5, 1.2); ey('token', 137.5, 1.4, { hidden: true });
+    box(142, Y(4), 'beads'); set(141, Y(4), BRICK); set(143, Y(4), BRICK);
+    ey('mist', 145, 8);
+    ey('sign', 148.5, 8, { hint: 'shade' });
+
+    // F — the Mountain Shade's hollow: four stone runes on the way back up
+    ground(151, 185, 24);
+    ey('rune', 155, 24);
+    fill(160, 163, 21, 21, BRIDGE);
+    fill(166, 169, 18, 18, BRIDGE);
+    fill(160, 163, 15, 15, BRIDGE); ey('rune', 161.5, 15);
+    fill(166, 169, 12, 12, BRIDGE);
+    fill(172, 175, 9, 9, BRIDGE); ey('rune', 173.5, 9);
+    fill(181, 181, 9, 20, STONE); ey('rune', 181, 9);   // pillar; the chimney 182..185 is the quick way up
+    beads(160, 163, Y(20)); beads(166, 169, Y(11)); beads(172, 175, Y(8));
+    ey('shade', 158, 23, { x0: 151 });
+    ground(186, 215, 6);
+    e('gate', 190, 0, { h: Y(6) });
+
+    // G — the summit lighthouse
+    ey('sign', 193, 6, { hint: 'light' });
+    ey('shard', 198, 6 - 1.6);
+    beads(199, 202, Y(6 - 1.5));
+    ey('lighthouse', 207, 6);
+    fill(214, 215, -2, 5, STONE);
+    return done('kassala');
+  }
+
+  window.LEVELS = { TILE, khartoum, omdurman, portsudan, kassala };
 })();

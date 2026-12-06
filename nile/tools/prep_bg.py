@@ -27,6 +27,9 @@ CITIES = {
     'portsudan': ('bg-03-portsudan', 672, [((330, 489, 528, 650), 200, 0, 10, True, True),   # left box row + reflection (mirrored water)
                                            ((1554, 489, 1762, 650), -318, 0, 12, False, True), # right box row
                                            ((978, 424, 1052, 492), 80, 0, 6)]),               # box on the pier
+    'kassala': ('bg-04-kassala', 640, [((294, 488, 540, 642), 270, 0, 14, False, True),    # box row in the lake (left)
+                                       ((1508, 488, 1752, 642), -310, 0, 14, False, True),  # box row (right)
+                                       ((982, 421, 1050, 490), 54, 0, 5)]),                 # box on the rope bridge
 }
 for city, (src, h, patches) in CITIES.items():
     im = cv2.imread(f'img/src/v2/{src}.png')

@@ -96,7 +96,8 @@
   const CITY = {
     khartoum: { sky: ['#4E9FE6', '#5FACEE'], key: 0, token: 'drop', tokenToast: 'token', icon: 'img/ui/i_drop.png' },
     omdurman: { sky: ['#DA9062', '#E3A275'], key: 2, token: 'drum', tokenToast: 'tokenOm', icon: 'img/sprites/sym_1.png' },
-    portsudan: { sky: ['#4FA6EC', '#5CB2F2'], key: 5, token: 'shell', tokenToast: 'tokenPs', icon: 'img/sprites/sym_2.png', sea: true }
+    portsudan: { sky: ['#4FA6EC', '#5CB2F2'], key: 5, token: 'shell', tokenToast: 'tokenPs', icon: 'img/sprites/sym_2.png', sea: true },
+    kassala: { sky: ['#F2A35C', '#F4B271'], key: 7, token: 'taka', tokenToast: 'tokenKs', icon: 'img/sprites/sym_3.png' }
   };
   const SURF = 384; // screen height of the ground line when the camera rests (same framing in every level)
   let levelId = 'khartoum';
@@ -107,6 +108,7 @@
     ART.setCity(levelId, scale); SND.key(CITY[levelId].key); SND.tempo(1);
     G = {
       level: levelId, city: CITY[levelId], powers: [], drums: [], drummer: null, compass: false, dashHintShown: false,
+      jets: [], falls: [], runes: [], runesOn: 0, shade: null,
       beacons: [], beaconsOn: 0, vents: [], bubbles: [], currents: [], spouts: [], crab: null, air: 1, shellToastT: 0,
       g: new Uint8Array(lvl.g), boxes: Object.assign({}, lvl.boxes), multi: {},
       beads: [], tokens: [], stars: [], hearts: [], enemies: [], fliers: [], boats: [], checks: [], signs: [], valves: [],
@@ -131,6 +133,12 @@
         case 'drum': { const d = { kind: 'drum', x: x + T / 2 - 22, y: y - 46, w: 44, dx: 0, dy: 0, idx: G.drums.length, done: false, lit: false }; G.drums.push(d); G.boats.push(d); break; }
         case 'drummer': G.drummer = { x: x, y: y, x0: e.x0 * T, x1: e.x1 * T, dir: 1, calm: false, flash: 0, beat: 0, lit: 0, spawnT: 3, w: 110, h: 100, leave: 0 }; break;
         case 'star': G.stars.push({ x: x, y: y, got: false }); break;
+        case 'jet': G.jets.push({ x0: x, x1: (e.x1 + 1) * T, top: y, bot: e.y1 * T }); break;
+        case 'falls': G.falls.push({ x: x, top: y, bot: e.y1 * T }); break;
+        case 'crumble': G.boats.push({ kind: 'crumble', x: x, y: y, x0: x, y0: y, w: (e.w || 2) * T, dx: 0, dy: 0, t: 0, falling: false, vy: 0, respawn: 0 }); break;
+        case 'rock': G.enemies.push({ kind: 'rock', x: x + T / 2, y: y, vx: 45, dir: -1, alive: true, sq: 0, die: 0, w: 40, h: 34, hp: 2, flash: 0, ph: Math.random() * 6 }); break;
+        case 'rune': G.runes.push({ x: x + T / 2, y: y, on: false }); break;
+        case 'shade': G.shade = { x: x, y: y, x0: e.x0 * T, active: false, size: 1, flash: 0, stun: 0, dead: false, fade: 1 }; break;
         case 'beacon': G.beacons.push({ x: x + T / 2, y: y, on: false }); break;
         case 'vent': G.vents.push({ x: x + T / 2, y: y, t: Math.random() * 1.4 }); break;
         case 'current': G.currents.push({ x0: x, y0: y, x1: e.x1 * T, y1: e.y1 * T, vx: e.vx || 0, vy: e.vy || 0 }); break;
@@ -172,7 +180,7 @@
 
   function newPlayer(x, y) {
     return { x: x - P.w / 2, y: y - P.h, vx: 0, vy: 0, dir: 1, onGround: false, boat: null, coyote: 0, buf: 0, jumpHeld: false, prevJump: false,
-      vest: false, rhythm: 0, swim: false, leapT: 0, breathT: 0, dashT: 0, dashCD: 0, airDash: true, prevDash: false, ghosts: [], noteT: 0,
+      vest: false, rhythm: 0, wallT: 0, wallDir: 0, wallLock: 0, sliding: false, swim: false, leapT: 0, breathT: 0, dashT: 0, dashCD: 0, airDash: true, prevDash: false, ghosts: [], noteT: 0,
       phase: 0, hearts: 3, inv: 1, hurtT: 0, squash: 0, blinkT: 2, blink: false, dustT: 0, safe: { x, y }, hasShard: false, gone: 0, safeT: 0 };
   }
 
@@ -192,7 +200,7 @@
   let hudCache = '';
   function updateHud(force) {
     if (!G) return;
-    const key = [G.p.hearts, G.beadCount, G.tokenCount, G.lives, I18N.lang, G.p.vest, Math.ceil(Math.max(0, G.p.rhythm)), G.compass, !!save.abilities.dash, !!save.abilities.dive, G.level].join('|');
+    const key = [G.p.hearts, G.beadCount, G.tokenCount, G.lives, I18N.lang, G.p.vest, Math.ceil(Math.max(0, G.p.rhythm)), G.compass, !!save.abilities.dash, !!save.abilities.dive, !!save.abilities.wall, G.level].join('|');
     if (!force && key === hudCache) return;
     hudCache = key;
     let h = '';
@@ -206,6 +214,7 @@
     let f = '';
     if (save.abilities.dash) f += `<img src="${ART.powerIcon('scarf')}" alt="">`;
     if (save.abilities.dive) f += `<img src="${ART.powerIcon('mask')}" alt="">`;
+    if (save.abilities.wall) f += `<img src="${ART.powerIcon('gloves')}" alt="">`;
     if (G.p.vest) f += `<img src="${ART.powerIcon('vest')}" alt="">`;
     if (G.p.rhythm > 0) f += `<img src="${ART.powerIcon('rhythm')}" alt=""><b class="t">${I18N.num(Math.ceil(G.p.rhythm))}</b>`;
     if (G.compass) f += `<img src="${ART.powerIcon('compass')}" alt="">`;
@@ -349,6 +358,13 @@
       const nx = Math.min(b.x1, Math.max(b.x0, b.x + b.vx * dt));
       b.dx = nx - b.x; b.x = nx;
       if (b.x <= b.x0 || b.x >= b.x1) b.vx *= -1;
+    } else if (b.kind === 'crumble') {
+      // shakes once stepped on, then drops; comes back a little later
+      b.dx = 0; b.dy = 0;
+      if (b.falling) {
+        b.vy += 1800 * dt; b.dy = b.vy * dt; b.y += b.dy;
+        if (b.y > lvl.H * T + 60) { b.respawn -= dt; if (b.respawn <= 0) { b.y = b.y0; b.t = 0; b.falling = false; b.vy = 0; } }
+      } else if (b.t > 0) { b.t += dt; if (b.t > 0.55) { b.falling = true; b.vy = 0; b.respawn = 2.2; } }
     } else if (b.kind === 'fabric') {
       const a = b.amp * Math.sin(G.clock * b.sp + b.ph);
       const nx = b.ax + Math.sin(a) * b.len - b.w / 2, ny = b.ay + Math.cos(a) * b.len;
@@ -380,6 +396,8 @@
     const ctl = !G.won && p.hurtT <= 0;
     let ax = 0;
     if (ctl) { if (inp('left')) ax -= 1; if (inp('right')) ax += 1; }
+    const axIn = ax; p.wallLock -= dt;
+    if (p.wallLock > 0) ax = 0; // just kicked off a wall: keep flying away from it for a moment
     if (G.won) {
       const target = G.light.x - 110;
       ax = Math.abs(p.x + P.w / 2 - target) > 8 ? Math.sign(target - (p.x + P.w / 2)) : 0;
@@ -429,6 +447,29 @@
     const gEff = p.vy < 0 && p.jumpHeld ? P.gravHold : P.grav;
     p.vy = Math.min(P.maxFall, p.vy + gEff * dt);
     }
+    // Rock Gloves: hold toward a wall in the air to slide down it, press Jump to kick off upwards
+    p.sliding = false;
+    if (save.abilities.wall && !p.onGround && !swim && p.dashT <= 0 && !G.won) {
+      const d = axIn;
+      const wallAt = dd => {
+        const tx = Math.floor((dd > 0 ? p.x + P.w + 2 : p.x - 2) / T);
+        for (const yy of [p.y + 10, p.y + P.h / 2, p.y + P.h - 8]) { const v = tileAt(tx, Math.floor(yy / T)); if (solid(v) && v !== GATE) return true; }
+        return false;
+      };
+      if (d && wallAt(d)) {
+        p.wallT = 0.12; p.wallDir = d;
+        if (p.vy > 150) { p.vy = 150; p.sliding = true; p.dustT -= dt; if (p.dustT < 0) { p.dustT = 0.08; dust(d > 0 ? p.x + P.w : p.x, p.y + P.h - 10, 1, -d); } }
+        else if (p.vy > 0) p.sliding = true;
+      }
+    }
+    p.wallT -= dt;
+    if (save.abilities.wall && p.wallT > 0 && jumpEdge && !p.onGround && !swim && p.leapT <= 0) {
+      p.vy = -P.jumpV * 0.95; p.vx = -p.wallDir * 430; p.dir = -p.wallDir; p.wallLock = 0.17; p.wallT = 0;
+      p.jumpHeld = true; p.buf = 0; p.airDash = true; SND.play('jump');
+      dust(p.wallDir > 0 ? p.x + P.w : p.x, p.y + P.h / 2, 5, -p.wallDir);
+    }
+    // water jets lift anyone standing in them
+    for (const j of G.jets) if (pcx0 > j.x0 + 4 && pcx0 < j.x1 - 4 && p.y + P.h > j.top && p.y < j.bot) { p.vy = Math.max(-620, p.vy - 5200 * dt); p.onGround = false; p.boat = null; p.airDash = true; }
     // currents push the swimmer; a spout throws you up out of the sea
     let cvx = 0, cvy = 0;
     if (inSea) {
@@ -474,6 +515,7 @@
     if (p.boat && (p.x + P.w < p.boat.x || p.x > p.boat.x + p.boat.w || p.y + P.h < p.boat.y - 2)) p.boat = null;
     p.onGround = landed || (p.vy >= 0 && (standingOn(p) || (p.boat && Math.abs(p.y + P.h - p.boat.y) < 2)));
     if (p.onGround) { p.coyote = P.coyote; p.jumpHeld = false; p.airDash = true; }
+    if (p.boat && p.boat.kind === 'crumble' && !p.boat.t) { p.boat.t = 0.001; SND.play('thud'); }
     if (p.onGround && !wasGround && vyBefore > 450) { p.squash = Math.min(1, vyBefore / 1100); dust(p.x + P.w / 2, p.y + P.h, 6); }
     if (p.x < 0) { p.x = 0; p.vx = Math.max(0, p.vx); }
 
@@ -548,6 +590,7 @@
       if (w.kind === 'rhythm') { p.rhythm = 9; SND.tempo(1.35); toast('rhythm'); }
       if (w.kind === 'compass') { G.compass = true; toast('compass'); }
       if (w.kind === 'mask') { save.abilities.dive = true; persist(); toast('mask'); }
+      if (w.kind === 'gloves') { save.abilities.wall = true; persist(); toast('gloves'); }
       updateHud(true);
     }
     for (const s of G.stars) if (!s.got && near(s.x, s.y, 18)) { s.got = true; G.starGot = true; addBeads(50); SND.play('token'); sparkle(s.x, s.y, 24); toast('star'); }
@@ -669,13 +712,43 @@
       const ex0 = e.x - e.w / 2, ey0 = e.y - e.h;
       if (p.x + P.w > ex0 + 3 && p.x < ex0 + e.w - 3 && p.y + P.h > ey0 && p.y < e.y) {
         const prevBot = p.y + P.h - p.vy * dt;
-        if (p.rhythm > 0 || p.dashT > 0 && e.kind !== 'bug' && e.kind !== 'urchin') { killEnemy(e, true); addBeads(1); }
+        if (p.rhythm > 0 || p.dashT > 0 && e.kind !== 'bug' && e.kind !== 'urchin' && e.kind !== 'rock') { killEnemy(e, true); addBeads(1); }
+        else if (e.kind === 'rock' && e.hp > 1 && p.vy > 0 && prevBot <= ey0 + 14) { // the first stomp only cracks the stone
+          e.hp--; e.flash = 0.2; SND.play('bump'); G.shake = 0.1; p.vy = -(inp('jump') ? P.stompVHold : P.stompV); p.jumpHeld = inp('jump'); p.y = ey0 - P.h;
+          for (let i = 0; i < 5; i++) part({ x: e.x + (Math.random() - 0.5) * 30, y: ey0 + 6, vx: (Math.random() - 0.5) * 200, vy: -200 - Math.random() * 150, g: 1600, life: 0.7, size: 7, color: '#8E8379', kind: 'frag', rot: Math.random() * 6 });
+        }
         else if (e.kind !== 'urchin' && p.vy > 0 && prevBot <= ey0 + 14) {
           killEnemy(e); p.vy = -(inp('jump') ? P.stompVHold : P.stompV); p.jumpHeld = inp('jump'); p.y = ey0 - P.h;
         } else hurt(e.x);
       }
     }
+    for (const e of G.enemies) if (e.flash > 0) e.flash -= dt;
     G.enemies = G.enemies.filter(e => e.alive || e.die > 0);
+
+    // ---- runes and the Mountain Shade
+    for (const r of G.runes) {
+      if (r.on || !near(r.x, r.y - 28, 20)) continue;
+      r.on = true; G.runesOn++; SND.play('valve'); sparkle(r.x, r.y - 30, 16, '#FFE07A');
+      const sh = G.shade;
+      if (sh) { sh.flash = 0.4; sh.stun = 1.6; const d = Math.sign(sh.x - pcx) || 1; sh.x += d * 220; sh.y += 120; }
+      if (G.runesOn >= G.runes.length) { if (sh) sh.dead = true; G.gateOpening = true; SND.play('win'); toast('runesAll'); G.shake = 0.5; for (const e of G.enemies) if (e.alive && Math.abs(e.x - pcx) < 900) killEnemy(e); }
+      else toast('rune', G.runesOn);
+    }
+    const sh = G.shade;
+    if (sh) {
+      sh.flash = Math.max(0, sh.flash - dt);
+      sh.size += ((1.35 - G.runesOn * 0.18) - sh.size) * Math.min(1, dt * 3);
+      if (!sh.active && pcx > sh.x0 + 40) { sh.active = true; SND.play('thud'); }
+      if (sh.dead) { sh.fade = Math.max(0, sh.fade - dt * 0.7); sh.y -= 40 * dt; }
+      else if (sh.active) {
+        sh.stun -= dt;
+        if (sh.stun <= 0) { // drifts toward the hero through rock, a bit slower than a climber
+          const dx = pcx - sh.x, dy = pcy - sh.y, d = Math.hypot(dx, dy) || 1, sp = 70 + G.runesOn * 8;
+          sh.x += dx / d * sp * dt; sh.y += dy / d * sp * dt;
+        }
+        if (Math.hypot(pcx - sh.x, pcy - sh.y) < 52 * sh.size) hurt(sh.x);
+      }
+    }
 
     // ---- guardian
     const gd = G.guardian;
@@ -753,7 +826,9 @@
     // rest on the usual ground framing; follow the hero up when climbing and down when diving
     const rest = lvl.GR * T - SURF;
     const deep = p.y + P.h / 2 > lvl.GR * T + T * 1.2;
-    const ty = Math.max(0, Math.min(lvl.H * T - VIEW_H, deep ? p.y + P.h / 2 - VIEW_H * 0.5 : Math.min(rest, p.y - VIEW_H * 0.3)));
+    let tyRaw = deep ? p.y + P.h / 2 - VIEW_H * 0.5 : Math.min(rest, p.y - VIEW_H * 0.3);
+    if (G.won && G.light) tyRaw = Math.min(tyRaw, G.light.y - 390); // keep the lighthouse lamp in view for the finale
+    const ty = Math.max(0, Math.min(lvl.H * T - VIEW_H, tyRaw));
     G.camY += (ty - G.camY) * Math.min(1, dt * 4);
     G.shake = Math.max(0, G.shake - dt);
     G.fade = Math.max(0, G.fade - dt * 1.8);
@@ -861,6 +936,9 @@
     for (const c of G.checks) if (vis(c.x)) ART.drawCheckpoint(ctx, c.x, c.y, time, c.on);
     for (const v of G.valves) if (vis(v.x)) ART.drawValve(ctx, v.x, v.y, time, v.on, v.spin);
     for (const b of G.beacons) if (vis(b.x)) ART.drawBeacon(ctx, b.x, b.y, time, b.on);
+    for (const f of G.falls) if (vis(f.x)) ART.drawFalls(ctx, f.x, f.top, f.bot, time);
+    for (const j of G.jets) if (vis(j.x0)) ART.drawJet(ctx, j.x0, j.x1, j.top, j.bot, time);
+    for (const r of G.runes) if (vis(r.x)) ART.drawRune(ctx, r.x, r.y, time, r.on);
     for (const v of G.vents) if (vis(v.x)) ART.drawVent(ctx, v.x, v.y, time);
     for (const sp of G.spouts) if (vis(sp.x0)) ART.drawSpout(ctx, sp.x0, sp.x1, sp.top, sp.bot, time);
     if (G.light && vis(G.light.x, 500)) ART.drawLighthouse(ctx, G.light.x, G.light.y, time, G.light.lit);
@@ -868,6 +946,15 @@
     for (const b of G.boats) {
       if (!vis(b.x)) continue;
       if (b.kind === 'fabric') ART.drawFabric(ctx, b, time);
+      else if (b.kind === 'crumble') {
+        const sx = b.t > 0 && !b.falling ? Math.sin(time * 70) * 2 : 0, im = tc.palm;
+        for (let k = 0; k < b.w / T; k++) {
+          if (im.up != null) ctx.drawImage(im, b.x + k * T + sx, b.y - im.up * T, T + 0.6, (im.up + im.down) * T);
+          else ctx.drawImage(im, b.x + k * T + sx, b.y, T + 0.6, T * 0.5);
+        }
+        ctx.strokeStyle = 'rgba(43,26,18,.55)'; ctx.lineWidth = 2; ctx.beginPath();
+        ctx.moveTo(b.x + b.w * 0.45 + sx, b.y + 2); ctx.lineTo(b.x + b.w * 0.52 + sx, b.y + 9); ctx.lineTo(b.x + b.w * 0.47 + sx, b.y + 15); ctx.stroke();
+      }
       else if (b.kind === 'drum') ART.drawDrum(ctx, b.x + b.w / 2, b.y + 46, time, b.lit, b.done);
       else ART.drawBoat(ctx, b.x, b.y, b.w, time);
     }
@@ -893,12 +980,14 @@
       if (e.kind === 'bug') ART.drawBug(ctx, e.x, e.y, e.ph, e.dir, sq);
       else if (e.kind === 'jelly') ART.drawJelly(ctx, e.x, e.y, e.ph, sq);
       else if (e.kind === 'urchin') ART.drawUrchin(ctx, e.x, e.y, e.ph);
+      else if (e.kind === 'rock') ART.drawRock(ctx, e.x, e.y, e.ph, e.dir, e.hp, sq, e.flash > 0);
       else ART.drawMist(ctx, e.x, e.y, e.ph, e.dir, sq, e.kind === 'fly');
       ctx.globalAlpha = 1;
     }
     if (G.drummer && vis(G.drummer.x, 300) && G.drummer.leave < 6) ART.drawDrummer(ctx, G.drummer.x, G.drummer.y, time, G.drummer.dir, G.drummer.calm, G.drummer.flash > 0);
     if (G.crab && vis(G.crab.x, 300) && G.crab.leave < 3) { ctx.globalAlpha = Math.max(0, 1 - G.crab.leave / 3); ART.drawCrab(ctx, G.crab.x, G.crab.y, time, G.crab.dir, G.crab); ctx.globalAlpha = 1; }
     for (const b of G.bubbles) if (vis(b.x)) ART.drawBubble(ctx, b.x, b.y, b.r, time);
+    if (G.shade && (G.shade.active || G.shade.dead) && G.shade.fade > 0) ART.drawShade(ctx, G.shade.x, G.shade.y, time, G.shade.size, G.shade.flash > 0, G.shade.fade);
     if (G.guardian && vis(G.guardian.x, 300)) ART.drawGuardian(ctx, G.guardian.x, G.guardian.y, time, G.guardian.dir, G.guardian.calm, G.guardian.flash > 0);
 
     // companion
@@ -913,12 +1002,14 @@
       if (G.won && G.light.lit) pose = 'cheer';
       else if (p.hurtT > 0) pose = 'hurt';
       else if (p.dashT > 0) pose = 'dash';
+      else if (p.sliding) pose = 'wall';
       else if (p.swim && !p.onGround) pose = Math.abs(p.vx) > 60 ? 'swim' : 'tread';
       else if (!p.onGround) pose = p.vy < 0 ? 'jump' : 'fall';
       else if (p.squash > 0.45) pose = 'land';
       else if ((inp('left') && p.vx > 120) || (inp('right') && p.vx < -120)) pose = 'skid';
       else if (Math.abs(p.vx) > 20) pose = 'run';
       if (G.won && !G.light.lit && Math.abs(p.vx) < 20) { p.dir = 1; }
+      if (pose === 'wall') p.dir = -p.wallDir;
       ART.drawHero(ctx, { x: p.x + P.w / 2, y: p.y + P.h + 1, dir: p.dir, pose, phase: p.phase, t: time, speed: Math.min(1, Math.abs(p.vx) / P.run), blink: p.blink, squash: p.squash, form: { vest: p.vest, rhythm: p.rhythm > 0 } });
       // compass: a small arrow above the hero pointing to the nearest hidden symbol
       if (G.compass) {
@@ -1101,7 +1192,7 @@
     box.querySelectorAll('.city.open').forEach(el => el.addEventListener('click', () => play(ORDER[+el.dataset.i])));
     $('mapShards').innerHTML = `<span class="ico ico-shard"></span><b>${I18N.num(ORDER.filter(id => save.cleared[id]).length)}/${I18N.num(10)}</b>`;
   }
-  const ORDER = ['khartoum', 'omdurman', 'portsudan'];
+  const ORDER = ['khartoum', 'omdurman', 'portsudan', 'kassala'];
   function openMap() { state = 'map'; buildMap(); show('scrMap'); SND.music(false); }
 
   function play(id) {
