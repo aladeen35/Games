@@ -26,8 +26,8 @@
     const M = window.SPRITE_META || {}, TM = window.TILE_META || {};
     return Promise.all([
       ...Object.keys(M).map(n => one(base + n + '.png', im => { IMG[n] = im; })),
-      ...Object.keys(TM).map(n => one('img/tiles/' + n + '.png', im => { TIMG[n] = im; })),
-      one('img/bg/khartoum.jpg', im => { IMG.bg_khartoum = im; })
+      ...Object.keys(TM).flatMap(city => Object.keys(TM[city]).map(n => one('img/tiles/' + city + '/' + n + '.png', im => { (TIMG[city] = TIMG[city] || {})[n] = im; }))),
+      ...Object.keys(TM).map(city => one('img/bg/' + city + '.jpg', im => { IMG['bg_' + city] = im; }))
     ]);
   }
   // draws sprite `name` with its anchor at (x,y) at its natural world size times `s`
@@ -55,7 +55,17 @@
     if (pose === 'hurt') name = 'hero_hurt';
     if (pose === 'dash') name = 'hero_dash';
     if (pose === 'cheer') { name = 'hero_cheer'; y -= Math.abs(Math.sin(t * 7)) * 8; }
+    const f = p.form || {};
+    c.save();
+    if (f.rhythm) c.filter = `drop-shadow(0 0 5px hsl(${(t * 400) % 360},95%,62%)) drop-shadow(0 0 2px #fff)`;
+    else if (f.vest) c.filter = 'drop-shadow(0 0 4px rgba(255,213,74,.95)) drop-shadow(0 0 1px #FFF2B0)';
+    if (f.ghost) { c.globalAlpha *= f.ghost; c.filter = 'brightness(1.6) saturate(.4)'; }
     spr(c, name, p.x, y, 1, p.dir < 0, rot * p.dir, sx, sy);
+    c.restore();
+    if (f.vest && !f.ghost) { // a faint golden shield ring
+      c.save(); c.globalAlpha *= 0.35 + Math.sin(t * 5) * 0.12; c.strokeStyle = '#FFE08A'; c.lineWidth = 2.5;
+      ell(c, p.x, p.y - 42, 34, 50); c.stroke(); c.restore();
+    }
   }
 
   /* ------------------------------------------------------------------ hero */
@@ -505,15 +515,17 @@
   }
 
   // restyled image tiles replace the drawn ones; up/down = how far the image reaches above / below the tile (in tiles)
+  let city = 'khartoum';
   function useImageTiles() {
-    const TM = window.TILE_META || {};
-    for (const k in TM) if (TIMG[k]) { const im = TIMG[k]; im.up = TM[k].up; im.down = TM[k].down; tileCache[k] = im; }
-    if (TIMG.box) {
-      const cv = document.createElement('canvas'); cv.width = TIMG.box.width; cv.height = TIMG.box.height;
-      const c = cv.getContext('2d'); c.filter = 'saturate(.25) brightness(.72) sepia(.35)'; c.drawImage(TIMG.box, 0, 0);
+    const TM = (window.TILE_META || {})[city] || {}, TI = TIMG[city] || {};
+    for (const k in TM) if (TI[k]) { const im = TI[k]; im.up = TM[k].up; im.down = TM[k].down; tileCache[k] = im; }
+    if (TI.box) {
+      const cv = document.createElement('canvas'); cv.width = TI.box.width; cv.height = TI.box.height;
+      const c = cv.getContext('2d'); c.filter = 'saturate(.25) brightness(.72) sepia(.35)'; c.drawImage(TI.box, 0, 0);
       cv.up = 0; cv.down = 1; tileCache.used = cv;
     }
   }
+  function setCity(name, scale) { city = name; buildTiles(scale); }
 
   /* -------------------------------------------------------------- objects */
   function drawBoat(c, x, y, w, t) {
@@ -758,6 +770,117 @@
     return { far, mid, W, H };
   }
 
-  window.ART = { IMG, loadSprites, spr, drawBuddy, T, INK, C, rr, circ, ell, fs, drawHero, drawMist, drawBug, drawGuardian, drawBead, drawDrop, drawWaterStar, drawShard, drawHeart,
+  /* ------------------------------------------------- power-ups and Omdurman */
+  function glowDisc(c, x, y, r, col) { const g = c.createRadialGradient(x, y, 2, x, y, r); g.addColorStop(0, col + '0.75)'); g.addColorStop(1, col + '0)'); c.fillStyle = g; circ(c, x, y, r); c.fill(); }
+  function drawNote(c, x, y, s, col) {
+    c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = col; c.strokeStyle = col; c.lineWidth = 2.2;
+    ell(c, 0, 0, 5, 3.8, -0.4); c.fill(); c.beginPath(); c.moveTo(4.4, -1); c.lineTo(4.4, -18); c.quadraticCurveTo(10, -14, 11, -8); c.stroke(); c.restore();
+  }
+  // kind: scarf | vest | rhythm | compass ; (x,y) = centre
+  function drawPower(c, x, y, t, kind, noGlow) {
+    const b = Math.sin(t * 3) * 4;
+    c.save(); c.translate(x, y + b);
+    if (!noGlow) glowDisc(c, 0, 0, 34, kind === 'vest' ? 'rgba(255,214,90,' : kind === 'rhythm' ? 'rgba(255,150,220,' : kind === 'compass' ? 'rgba(150,220,255,' : 'rgba(255,240,170,');
+    if (kind === 'scarf') {
+      c.rotate(Math.sin(t * 2) * 0.12);
+      const W = 46, Hh = 14;
+      for (let i = 0; i < 5; i++) {
+        c.fillStyle = SCARF[i];
+        c.beginPath();
+        for (let k = 0; k <= 10; k++) { const xx = -W / 2 + k * W / 10, yy = -Hh / 2 + i * Hh / 5 + Math.sin(k * 0.7 + t * 6) * 3; k ? c.lineTo(xx, yy) : c.moveTo(xx, yy); }
+        for (let k = 10; k >= 0; k--) { const xx = -W / 2 + k * W / 10, yy = -Hh / 2 + (i + 1) * Hh / 5 + Math.sin(k * 0.7 + t * 6) * 3; c.lineTo(xx, yy); }
+        c.closePath(); c.fill();
+      }
+      c.strokeStyle = INK; c.lineWidth = 2; c.beginPath();
+      for (let k = 0; k <= 10; k++) { const xx = -W / 2 + k * W / 10, yy = -Hh / 2 + Math.sin(k * 0.7 + t * 6) * 3; k ? c.lineTo(xx, yy) : c.moveTo(xx, yy); }
+      for (let k = 10; k >= 0; k--) { const xx = -W / 2 + k * W / 10, yy = Hh / 2 + Math.sin(k * 0.7 + t * 6) * 3; c.lineTo(xx, yy); }
+      c.closePath(); c.stroke();
+      c.fillStyle = '#F2C230'; for (let k = 0; k < 4; k++) { c.fillRect(W / 2 - 1 + Math.sin(t * 6 + 7) * 3, -Hh / 2 + k * 4, 6, 2); }
+      c.strokeStyle = 'rgba(160,230,255,.8)'; c.lineWidth = 2;
+      for (let k = 0; k < 3; k++) { c.beginPath(); c.moveTo(-W / 2 - 6 - k * 4, -8 + k * 8); c.lineTo(-W / 2 - 18 - k * 4, -8 + k * 8); c.stroke(); }
+    } else if (kind === 'vest') {
+      c.beginPath(); c.moveTo(-15, -18); c.lineTo(-5, -18); c.lineTo(0, -6); c.lineTo(5, -18); c.lineTo(15, -18); c.lineTo(17, 16); c.quadraticCurveTo(0, 22, -17, 16); c.closePath();
+      const g = c.createLinearGradient(-17, -18, 17, 20); g.addColorStop(0, '#5A4636'); g.addColorStop(1, '#2E241C'); c.fillStyle = g; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.4; c.stroke();
+      c.strokeStyle = '#E2B33C'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(-5, -16); c.lineTo(0, -4); c.lineTo(5, -16); c.stroke();
+      c.fillStyle = '#D8483B'; for (let k = 0; k < 4; k++) { tri(c, -14 + k * 8, 13, -10 + k * 8, 6, -6 + k * 8, 13); c.fill(); }
+      c.fillStyle = '#F2C230'; for (let k = 0; k < 4; k++) { tri(c, -14 + k * 8, 6, -10 + k * 8, 13, -6 + k * 8, 6); c.globalAlpha = 0.9; c.fill(); c.globalAlpha = 1; }
+      c.strokeStyle = 'rgba(255,240,170,.9)'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 25 + Math.sin(t * 4) * 1.5, -2.6, -0.5); c.stroke();
+    } else if (kind === 'rhythm') {
+      if (IMG.drum) spr(c, 'drum', 0, 18, 0.72);
+      for (let k = 0; k < 3; k++) { const a = t * 2.2 + k * 2.09; drawNote(c, Math.cos(a) * 26, Math.sin(a) * 18 - 6, 1, ['#FF6FB5', '#7FD0F0', '#FFD54A'][k]); }
+    } else if (kind === 'compass') {
+      circ(c, 0, 0, 18); const g = c.createRadialGradient(-5, -6, 2, 0, 0, 18); g.addColorStop(0, '#FFE7A0'); g.addColorStop(1, '#B8892A'); c.fillStyle = g; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.4; c.stroke();
+      circ(c, 0, 0, 12.5); c.fillStyle = '#1E5FA8'; c.fill(); c.strokeStyle = '#FFF1C4'; c.lineWidth = 1.5; c.stroke();
+      c.save(); c.rotate(Math.sin(t * 1.7) * 0.6);
+      c.fillStyle = '#E8483B'; tri(c, 0, -11, -3.5, 0, 3.5, 0); c.fill(); c.fillStyle = '#FFFFFF'; tri(c, 0, 11, -3.5, 0, 3.5, 0); c.fill();
+      c.restore(); circ(c, 0, 0, 2.2); c.fillStyle = INK; c.fill();
+      circ(c, 0, -21, 4); c.strokeStyle = INK; c.lineWidth = 2.4; c.stroke();
+    }
+    c.restore();
+  }
+  function tri(c, x1, y1, x2, y2, x3, y3) { c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.lineTo(x3, y3); c.closePath(); }
+  const iconCache = {};
+  function powerIcon(kind) {
+    if (iconCache[kind]) return iconCache[kind];
+    const cv = document.createElement('canvas'); cv.width = cv.height = 96; const c = cv.getContext('2d');
+    c.translate(48, 48); c.scale(1.6, 1.6); c.lineJoin = c.lineCap = 'round';
+    drawPower(c, 0, kind === 'rhythm' ? -4 : 0, 0.6, kind, true);
+    return (iconCache[kind] = cv.toDataURL());
+  }
+  // hidden/visible city symbol: Khartoum = water drop, Omdurman = drum
+  function drawToken(c, x, y, t, kind, alpha) {
+    c.save(); c.globalAlpha *= alpha == null ? 1 : alpha;
+    if (kind === 'drum' && IMG.sym_1) { const b = Math.sin(t * 3) * 4; glow(c, x, y + b, 30, 'rgba(255,220,150,'); spr(c, 'sym_1', x, y + b + 24, 1); }
+    else drawDrop(c, x, y, t);
+    c.restore();
+  }
+  // a hanging fabric: anchor (ax, ay) on a beam, platform at (x, y) with width w
+  const FABRIC = [['#D8483B', '#F2C230'], ['#2B3F8C', '#E2B33C'], ['#19A89F', '#FFF1D6'], ['#F08A24', '#2B3F8C']];
+  function drawFabric(c, b, t) {
+    const [col, band] = FABRIC[b.col % FABRIC.length];
+    // beam with a lantern
+    rr(c, b.ax - 40, b.ay - 8, 80, 12, 4); fs(c, '#8B5A2B', 2.2);
+    c.strokeStyle = '#7A5230'; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(b.ax - 6, b.ay + 2); c.lineTo(b.x + 6, b.y + 2); c.moveTo(b.ax + 6, b.ay + 2); c.lineTo(b.x + b.w - 6, b.y + 2); c.stroke();
+    // cloth hanging under the plank, swaying a bit behind the motion
+    const sway = (b.dx || 0) * -2.5;
+    c.beginPath(); c.moveTo(b.x + 2, b.y + 8); c.lineTo(b.x + b.w - 2, b.y + 8);
+    c.quadraticCurveTo(b.x + b.w + sway, b.y + 50, b.x + b.w - 8 + sway, b.y + 78);
+    for (let k = 0; k < 6; k++) { const xx = b.x + b.w - 8 + sway - (k + 1) * (b.w - 16) / 6; c.lineTo(xx + (b.w - 16) / 12, b.y + 70); c.lineTo(xx, b.y + 78); }
+    c.quadraticCurveTo(b.x + sway, b.y + 50, b.x + 2, b.y + 8); c.closePath();
+    const g = c.createLinearGradient(b.x, 0, b.x + b.w, 0); g.addColorStop(0, col); g.addColorStop(0.5, '#ffffff22'); g.addColorStop(1, col);
+    c.fillStyle = col; c.fill(); c.fillStyle = 'rgba(255,255,255,.12)'; c.fill(); c.strokeStyle = INK; c.lineWidth = 2; c.stroke();
+    c.save(); c.clip(); c.fillStyle = band;
+    for (let k = 0; k < b.w / 12; k++) { tri(c, b.x + k * 12 + sway * 0.5, b.y + 40, b.x + k * 12 + 6 + sway * 0.5, b.y + 30, b.x + k * 12 + 12 + sway * 0.5, b.y + 40); c.fill(); }
+    c.restore();
+    // plank you stand on
+    rr(c, b.x, b.y, b.w, 10, 3); fs(c, '#A8723E', 2.2);
+    c.fillStyle = '#C58C52'; c.fillRect(b.x + 4, b.y + 2, b.w - 8, 2.5);
+  }
+  // drum platform: lit = glowing in the beat, done = rhythm restored
+  function drawDrum(c, x, y, t, lit, done) {
+    if (lit || done) glowDisc(c, x, y - 30, lit ? 58 : 40, done ? 'rgba(255,214,90,' : 'rgba(150,230,255,');
+    if (!spr(c, 'drum', x, y + 2, 1, false, 0, 1 + (lit ? Math.sin(t * 30) * 0.03 : 0), 1)) { rr(c, x - 22, y - 46, 44, 46, 8); fs(c, '#B9663C', 2.4); }
+    if (done) for (let k = 0; k < 2; k++) drawNote(c, x - 12 + k * 22, y - 62 - ((t * 30 + k * 14) % 26), 1, '#FFD54A');
+  }
+  // the Mist Drummer: a big storm cloud beating a drum; calm = gentle and smiling
+  function drawDrummer(c, x, y, t, dir, calm, flash) {
+    c.save();
+    if (flash) c.filter = 'brightness(1.7)';
+    else if (!calm) c.filter = 'brightness(.72) saturate(.55) contrast(1.1)';
+    const beat = calm ? 0 : Math.abs(Math.sin(t * 7));
+    if (!calm) { c.globalAlpha *= 0.5; c.fillStyle = '#8E95A6'; for (let i = 0; i < 5; i++) { circ(c, x + Math.sin(t * 2 + i * 1.3) * 70, y + 16 + Math.cos(t * 3 + i) * 6, 12); c.fill(); } c.globalAlpha /= 0.5; }
+    spr(c, 'mist', x, y + beat * 4, 2.5, dir < 0, 0, 1 + beat * 0.04, 1 - beat * 0.04);
+    c.filter = flash ? 'brightness(1.7)' : 'none';
+    spr(c, 'drum', x + 4, y + 30, 0.9);
+    // drumsticks
+    c.strokeStyle = '#6B421E'; c.lineWidth = 5; c.lineCap = 'round';
+    for (const s of [-1, 1]) { const a = calm ? 0.2 : Math.sin(t * 14 + (s > 0 ? Math.PI : 0)) * 0.6; c.beginPath(); c.moveTo(x + s * 46, y - 40); c.lineTo(x + s * 14 + Math.sin(a) * 18, y - 18 + Math.cos(a) * 8); c.stroke(); }
+    c.filter = 'none';
+    if (calm) for (let k = 0; k < 3; k++) drawNote(c, x - 30 + k * 30, y - 130 - ((t * 24 + k * 20) % 40), 1.3, ['#FF6FB5', '#7FD0F0', '#FFD54A'][k]);
+    c.restore();
+  }
+
+  window.ART = { setCity, drawPower, powerIcon, drawToken, drawFabric, drawDrum, drawDrummer, drawNote, IMG, loadSprites, spr, drawBuddy, T, INK, C, rr, circ, ell, fs, drawHero, drawMist, drawBug, drawGuardian, drawBead, drawDrop, drawWaterStar, drawShard, drawHeart,
     buildTiles, tileCache, TIMG, drawBoat, drawCheckpoint, drawSign, drawValve, drawGate, drawLighthouse, buildBackground, palm };
 })();

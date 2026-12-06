@@ -15,8 +15,9 @@
   <div class="hud-group">
     <div id="hearts" class="hud-pill"></div>
     <div class="hud-pill"><span class="ico ico-bead"></span><b id="beads">0</b></div>
-    <div class="hud-pill"><span class="ico ico-drop"></span><b id="tokens">0/3</b></div>
+    <div class="hud-pill"><span class="ico ico-drop" id="tokIco"></span><b id="tokens">0/3</b></div>
     <div class="hud-pill"><span class="ico ico-life"></span><b id="lives">3</b></div>
+    <div class="hud-pill forms hidden" id="forms"></div>
   </div>
   <button id="btnPause" class="round-btn" aria-label="pause"><span class="pause-ico"></span></button>
 </div>
@@ -27,6 +28,7 @@
   <div class="pad pad-right" data-k="right"><span class="arrow arrow-r"></span></div>
   <div class="pad pad-run"   data-k="run"><span data-i18n="run"></span></div>
   <div class="pad pad-jump"  data-k="jump"><span data-i18n="jump"></span></div>
+  <div class="pad pad-dash hidden" data-k="dash"><span data-i18n="dash"></span></div>
 </div>
 
 <div id="toast" class="hidden"></div>
@@ -86,7 +88,7 @@
 <section id="scrDone" class="screen dim hidden">
   <div class="panel">
     <h2 data-i18n="done"></h2>
-    <p class="shard-line" data-i18n="shardGot"></p>
+    <p class="shard-line" id="shardLine"></p>
     <div class="stats">
       <div><span class="ico ico-bead"></span><b id="stBeads"></b></div>
       <div><span class="ico ico-drop"></span><b id="stTokens"></b></div>

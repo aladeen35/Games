@@ -3,8 +3,8 @@
   const E = 0, GROUND = 1, STONE = 2, BRICK = 3, BOX = 4, USED = 5, PALM = 6, BRIDGE = 7, WATER = 8, FAKE = 9;
   const TILE = { E, GROUND, STONE, BRICK, BOX, USED, PALM, BRIDGE, WATER, FAKE };
 
-  function khartoum() {
-    const W = 216, H = 14, GR = 11;
+  function builder(W) {
+    const H = 14, GR = 11;
     const g = new Uint8Array(W * H);
     const boxes = {};
     const ents = [];
@@ -18,6 +18,12 @@
     const beads = (x0, x1, y) => { for (let x = x0; x <= x1; x++) bead(x, y); };
     const arc = (x0, n, y, h) => { for (let i = 0; i < n; i++) ents.push({ t: 'bead', x: x0 + i, y: y - Math.sin((i + 0.5) / n * Math.PI) * h }); };
     const e = (t, x, y, o) => ents.push(Object.assign({ t, x, y }, o || {}));
+    const done = name => ({ W, H, GR, g, boxes, ents, name });
+    return { W, H, GR, set, fill, ground, water, box, bead, beads, arc, e, done };
+  }
+
+  function khartoum() {
+    const { GR, set, fill, ground, water, box, bead, beads, arc, e, done } = builder(216);
 
     // A — start bank
     ground(0, 32);
@@ -119,8 +125,79 @@
     e('lighthouse', 206, GR);
     fill(214, 215, 0, 10, STONE);
 
-    return { W, H, GR, g, boxes, ents, name: 'khartoum' };
+    return done('khartoum');
   }
 
-  window.LEVELS = { TILE, khartoum };
+  /* Omdurman — the market of tales: rooftops, swinging fabrics, three hidden drum symbols and the Mist Drummer. */
+  function omdurman() {
+    const { GR, set, fill, ground, box, bead, beads, arc, e, done } = builder(220);
+
+    // A — the Wind Scarf and the first wide alley
+    ground(0, 24);
+    e('start', 2, GR);
+    e('sign', 4, GR, { hint: 'scarf' });
+    e('power', 7, 9.4, { kind: 'scarf' });
+    box(10, 7, 'bead'); set(11, 7, BRICK); box(12, 7, 'vest'); set(13, 7, BRICK);
+    beads(10, 13, 6);
+    e('sign', 17, GR, { hint: 'dash' });
+    e('mist', 21, GR);
+    arc(25, 9, 9.6, 2.4);                         // 25..33 is an open alley: run, jump, then dash
+
+    // B — rooftops above the market street
+    ground(34, 80);
+    e('sign', 35.5, GR, { hint: 'roof' });
+    fill(38, 42, 8, 10, STONE); beads(38, 42, 7);
+    fill(45, 48, 6, 10, STONE); beads(45, 46, 5);
+    e('token', 47.5, 4.2, { hidden: true });
+    fill(51, 55, 7, 10, STONE); beads(51, 55, 6);
+    fill(58, 64, 7, 7, BRICK); box(61, 7, 'rhythm'); box(59, 7, 'beads');
+    e('bug', 50, GR); e('bug', 57, GR); e('bug', 66, GR);
+    fill(68, 70, 9, 10, STONE); fill(69, 70, 8, 8, STONE);
+    e('fly', 66, 6.2, { range: 3 });
+    e('check', 72, GR);
+    box(75, 7, 'compass'); set(74, 7, BRICK); set(76, 7, BRICK);
+    e('sign', 79, GR, { hint: 'fabric' });
+
+    // C — the fabric market over a deep courtyard
+    e('fabric', 85, 0.4, { len: 7.6, amp: 0.30, w: 2, ph: 0, col: 0 });
+    e('fabric', 91.5, 0.4, { len: 7.3, amp: 0.34, w: 2, ph: 1.6, col: 1 });
+    fill(96, 97, 8, 13, STONE); beads(96, 97, 7);
+    e('token', 96.5, 5.4, { hidden: true });
+    e('fabric', 102, 0.4, { len: 7.5, amp: 0.36, w: 2, ph: 3.1, col: 2 });
+    e('fabric', 108.5, 0.4, { len: 7.4, amp: 0.32, w: 2, ph: 0.8, col: 3 });
+    e('fly', 99.5, 4.2, { range: 2.5 });
+    beads(84, 86, 6.8); beads(90, 92, 6.6); beads(101, 103, 6.7); beads(107, 109, 6.8);
+
+    // D — the long street and the high ledge (dash needed)
+    ground(113, 150);
+    e('check', 115, GR);
+    e('mist', 122, GR); e('bug', 126, GR);
+    fill(128, 129, 8, 10, STONE);
+    fill(135, 139, 4, 4, BRIDGE);
+    e('token', 137.5, 3, { hidden: true });
+    beads(135, 139, 2.6);
+    fill(142, 146, 7, 7, BRICK); box(144, 7, 'heart');
+    e('star', 145.5, 3.2); fill(145, 146, 4, 4, BRIDGE);
+    e('mist', 141, GR); e('bug', 148, GR);
+
+    // E — the Mist Drummer's square
+    ground(151, 219);
+    e('sign', 153.5, GR, { hint: 'drums' });
+    e('drum', 160, GR); e('drum', 170, GR); e('drum', 180, GR);
+    fill(164, 166, 7, 7, BRIDGE); fill(174, 176, 7, 7, BRIDGE);
+    beads(164, 166, 6); beads(174, 176, 6);
+    e('drummer', 170, GR - 5.8, { x0: 156, x1: 185 });
+    e('gate', 189, 3, { h: 8 });
+
+    // F — to the beacon
+    e('sign', 192.5, GR, { hint: 'light' });
+    fill(195, 196, 10, 10, STONE);
+    e('shard', 199, 9.4);
+    beads(200, 203, 9.5);
+    e('lighthouse', 210, GR);
+    fill(218, 219, 0, 10, STONE);
+    return done('omdurman');
+  }
+
+  window.LEVELS = { TILE, khartoum, omdurman };
 })();

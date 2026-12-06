@@ -125,3 +125,7 @@ canvas#game { position: fixed; inset: 0; width: 100vw; height: 100vh; display: b
 .city .dot { border: 0; background: url(../img/ui/node_locked.png) center / contain no-repeat; color: transparent; }
 .city.open .dot { background: url(../img/ui/node_open.png) center / contain no-repeat; box-shadow: none; filter: drop-shadow(0 0 10px #6cf); }
 .city.cleared .dot { background: url(../img/ui/node_done.png) center / contain no-repeat; }
+.pad-dash { width: 17vh; height: 17vh; min-width: 62px; min-height: 62px; right: calc(16px + var(--sr) + max(25vh, 88px) * 0.25); bottom: calc(16px + max(25vh, 88px) + 8px); background-image: url(../img/ui/btn_dash.png); }
+.forms { gap: 4px; padding: 2px 8px; }
+.forms img { width: 26px; height: 26px; display: block; }
+.forms .t { font-size: .8em; min-width: 1.2em; text-align: center; }

@@ -28,13 +28,25 @@
         run: 'اضغط «جري» مع السهم لتقفز أبعد',
         secret: 'بعض الجدران تخفي أسرارًا… جرّب المرور',
         guard: 'حارس الجسر لا يُهزم بالضرب! افتح صمامات الماء الثلاثة',
-        light: 'أوصل الشظية إلى المنارة'
+        light: 'أوصل الشظية إلى المنارة',
+        scarf: 'وشاح الريح أمامك… التقطه!',
+        dash: 'اجرِ واقفز، ثم اضغط زر الاندفاع في الهواء لتعبر الزقاق',
+        roof: 'الأسطح طريق آخر… وفيها رموز مخفية',
+        fabric: 'الأقمشة المعلّقة تتأرجح… اقفز عليها في اللحظة المناسبة',
+        drums: 'أعد الإيقاع: اقفز على كل طبلة لحظة إضاءتها'
       },
       toast: {
         checkpoint: 'نقطة حفظ', token: 'رمز الخرطوم: قطرة ماء', star: 'نجمة الماء! +٥٠ خرزة',
         life: 'حياة إضافية!', heart: 'قلب إضافي', valve: 'فتحت صمامًا', valvesAll: 'عاد الماء إلى مجراه… هدأ الحارس!',
-        secret: 'وجدت ممرًا سريًا!', fall: 'أوه! الماء عميق', buddy: 'حرّرت الفنك! سيجمع معك خرزات إضافية'
-      }
+        secret: 'وجدت ممرًا سريًا!', fall: 'أوه! الماء عميق', buddy: 'حرّرت الفنك! سيجمع معك خرزات إضافية',
+        pit: 'أوه! سقطت', tokenOm: 'رمز أم درمان: طبلة',
+        scarf: 'وشاح الريح! اندفاعة في الهواء', vest: 'صديرية الحماية: تصدّ عنك ضربة', vestLost: 'صدّت الصديرية الضربة',
+        rhythm: 'قوة الإيقاع! لا شيء يوقفك', compass: 'بوصلة النيل: تكشف الرموز المخفية',
+        drum: 'عاد الإيقاع إلى الطبلة', drumMiss: 'انتظر حتى تضيء الطبلة', drumsAll: 'عاد الإيقاع… هدأ عازف الضباب!'
+      },
+      lvl: { khartoum: 'الخرطوم — ملتقى النهرين', omdurman: 'أم درمان — سوق الحكايات' },
+      shard: { khartoum: 'استعدت شظية الانطلاقة من بلورة النيل', omdurman: 'استعدت شظية الصوت والذاكرة' },
+      dash: 'اندفاع'
     },
     en: {
       title: 'Nile Adventure', subtitle: 'The Sudan Trail', start: 'Start the adventure',
@@ -63,13 +75,25 @@
         run: 'Hold Run with an arrow to jump farther',
         secret: 'Some walls hide secrets… try walking in',
         guard: 'The Bridge Guardian cannot be beaten by force! Open the three water valves',
-        light: 'Bring the shard to the lighthouse'
+        light: 'Bring the shard to the lighthouse',
+        scarf: 'The Wind Scarf is ahead… grab it!',
+        dash: 'Run and jump, then press Dash in the air to cross the alley',
+        roof: 'The rooftops are another way… with hidden symbols',
+        fabric: 'The hanging fabrics swing… jump at the right moment',
+        drums: 'Restore the rhythm: land on each drum while it glows'
       },
       toast: {
         checkpoint: 'Checkpoint', token: 'Khartoum symbol: water drop', star: 'Water star! +50 beads',
         life: 'Extra life!', heart: 'Extra heart', valve: 'Valve opened', valvesAll: 'The river flows again… the guardian is calm!',
-        secret: 'You found a secret passage!', fall: 'Oops! The water is deep', buddy: 'You freed the fennec! It collects bonus beads with you'
-      }
+        secret: 'You found a secret passage!', fall: 'Oops! The water is deep', buddy: 'You freed the fennec! It collects bonus beads with you',
+        pit: 'Oops! You fell', tokenOm: 'Omdurman symbol: drum',
+        scarf: 'Wind Scarf! Dash in the air', vest: 'Guard Vest: blocks one hit', vestLost: 'The vest blocked the hit',
+        rhythm: 'Rhythm power! Nothing can stop you', compass: 'Nile Compass: reveals hidden symbols',
+        drum: 'The drum has its rhythm back', drumMiss: 'Wait until the drum glows', drumsAll: 'The rhythm is back… the Mist Drummer is calm!'
+      },
+      lvl: { khartoum: 'Khartoum — Where Two Rivers Meet', omdurman: 'Omdurman — The Market of Tales' },
+      shard: { khartoum: 'You recovered the Shard of Departure', omdurman: 'You recovered the Shard of Sound and Memory' },
+      dash: 'Dash'
     }
   };
 

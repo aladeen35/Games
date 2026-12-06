@@ -59,12 +59,16 @@
     check()  { [587, 880].forEach((f, i) => tone('triangle', f, f, 0.2, 0.22, ac && ac.currentTime + i * 0.1)); },
     win()    { [523, 587, 659, 784, 880, 1047, 1319].forEach((f, i) => tone('triangle', f, f, 0.28, 0.24, ac && ac.currentTime + i * 0.11)); },
     life()   { [659, 784, 1319, 1047, 1175, 1568].forEach((f, i) => tone('square', f, f, 0.1, 0.12, ac && ac.currentTime + i * 0.07)); },
+    dash()   { noise(0.22, 0.35, 2400, null, null, 0.6); tone('sine', 900, 1500, 0.15, 0.12); },
+    drum()   { tone('sine', 150, 60, 0.28, 0.7); noise(0.08, 0.3, 900); tone('triangle', 440, 440, 0.12, 0.12, ac && ac.currentTime + 0.05); },
+    thud()   { tone('sine', 110, 70, 0.14, 0.4); },
+    shield() { [1319, 1760].forEach((f, i) => tone('sine', f, f * 0.98, 0.3, 0.18, ac && ac.currentTime + i * 0.05)); noise(0.2, 0.15, 5000); },
     over()   { [392, 330, 262, 196].forEach((f, i) => tone('triangle', f, f, 0.35, 0.22, ac && ac.currentTime + i * 0.2)); }
   };
 
   /* Music: major pentatonic melody over a 6/8 "dalluka"-style drum pattern. */
   const PENTA = [0, 2, 4, 7, 9];
-  const ROOT = 293.66; // D4
+  let ROOT = 293.66; // D4 (Khartoum); other cities shift the key
   const MEL = [0, 2, 3, 2, 1, 0, -1, 0, 1, 2, 4, 3, 2, 1, 2, -1,
                3, 4, 5, 4, 3, 2, -1, 1, 2, 3, 2, 1, 0, 1, 0, -1];
   const BASS = [0, 0, 3, 3, 1, 1, 0, 0];
@@ -73,7 +77,7 @@
     const o = Math.floor(deg / 5), d = ((deg % 5) + 5) % 5;
     return ROOT * Math.pow(2, (PENTA[d] + 12 * (o + (oct || 0))) / 12);
   }
-  const STEP = 0.19;
+  const STEP0 = 0.19; let STEP = STEP0;
   function schedule() {
     while (nextTime < ac.currentTime + 0.25) {
       const s = musicStep;
@@ -96,6 +100,8 @@
       if (on && !musicTimer) { nextTime = ac.currentTime + 0.1; musicTimer = setInterval(schedule, 80); }
       if (!on && musicTimer) { clearInterval(musicTimer); musicTimer = null; }
     },
+    tempo(k) { STEP = STEP0 / (k || 1); },
+    key(semis) { ROOT = 293.66 * Math.pow(2, (semis || 0) / 12); },
     get enabled() { return enabled; },
     toggle() {
       enabled = !enabled;

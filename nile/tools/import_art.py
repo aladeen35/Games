@@ -26,7 +26,7 @@ GROUPS = {
     'guardian': ('guardian', 108), 'check': ('check_off', 112), 'valve': ('valve_off', 56), 'light': ('light_off', 330),
 }
 SINGLE = {'bead': 26, 'drop': 44, 'star': 54, 'shard': 70, 'heart': 32, 'sign': 56, 'gate': 384, 'boat': 96,
-          'jar': 52, 'chest': 40, 'flag': 96}
+          'jar': 52, 'chest': 40, 'flag': 96, 'drum': 50}
 def group_of(n):
     for g in GROUPS:
         if n == g or n.startswith(g + '_'): return g
@@ -55,28 +55,33 @@ for n, im in sorted(ims.items()):
         rows = (a > 128).sum(1); ay = float(np.argmax(rows[a.shape[0] // 2:]) + a.shape[0] // 2) / a.shape[0]
     meta[n] = {'w': o.width, 'h': o.height, 'ax': round(ax, 3), 'ay': round(ay, 3), 'k': round(1 / RES, 4)}
 
-# ---- tiles
+# ---- tiles (one set per city)
 TS = 128
-tout = 'img/tiles'; shutil.rmtree(tout, ignore_errors=True); os.makedirs(tout)
+tout = 'img/tiles'; shutil.rmtree(tout, ignore_errors=True)
 tmeta = {}
-PICK = {'top': 'khartoum_top', 'fill': 'khartoum_fill', 'stone': 'khartoum_block', 'box': 'khartoum_box',
-        'palm': 'khartoum_plat', 'brick': 'omdurman_block', 'bridge': 'omdurman_plat'}
-for key, src in PICK.items():
-    im = load(f'{SRC}/tiles/{src}.png')
-    w, h = im.size
-    if key == 'fill':  # drop the bevel so the fill repeats like a texture
-        im = im.crop((int(w * .06), int(h * .06), int(w * .94), int(h * .94))).resize((TS, TS), Image.LANCZOS); up, down = 0, 1
-    elif key == 'top':  # body is the bottom square; grass sticks up above the tile
-        body = w
-        im = im.crop((int(w * .05), 0, int(w * .95), int(h - w * .05)))
-        s = TS / im.width; im = im.resize((TS, round(im.height * s)), Image.LANCZOS)
-        up = (im.height - TS) / TS; down = 1
-    elif key in ('palm', 'bridge'):  # platforms: top edge on the tile top, may hang below
-        s = TS / w; im = im.resize((TS, round(h * s)), Image.LANCZOS); up, down = 0, im.height / TS
-    else:
-        im = im.resize((TS, TS), Image.LANCZOS); up, down = 0, 1
-    im.save(f'{tout}/{key}.png', optimize=True)
-    tmeta[key] = {'up': round(up, 3), 'down': round(down, 3)}
+SETS = {
+    'khartoum': {'top': 'khartoum_top', 'fill': 'khartoum_fill', 'stone': 'khartoum_block', 'box': 'khartoum_box',
+                 'palm': 'khartoum_plat', 'brick': 'omdurman_block', 'bridge': 'omdurman_plat'},
+    'omdurman': {'top': 'omdurman_top', 'fill': 'omdurman_fill', 'stone': 'elobeid_block', 'box': 'omdurman_box',
+                 'palm': 'khartoum_plat', 'brick': 'omdurman_block', 'bridge': 'omdurman_plat'},
+}
+for city, pick in SETS.items():
+    os.makedirs(f'{tout}/{city}'); tmeta[city] = {}
+    for key, src in pick.items():
+        im = load(f'{SRC}/tiles/{src}.png')
+        w, h = im.size
+        if key == 'fill':  # drop the bevel so the fill repeats like a texture
+            im = im.crop((int(w * .06), int(h * .06), int(w * .94), int(h * .94))).resize((TS, TS), Image.LANCZOS); up, down = 0, 1
+        elif key == 'top':  # body is the bottom square; decoration sticks up above the tile
+            im = im.crop((int(w * .05), 0, int(w * .95), int(h - w * .05)))
+            s = TS / im.width; im = im.resize((TS, round(im.height * s)), Image.LANCZOS)
+            up = max(0, (im.height - TS) / TS); down = 1
+        elif key in ('palm', 'bridge'):  # platforms: top edge on the tile top, may hang below
+            s = TS / w; im = im.resize((TS, round(h * s)), Image.LANCZOS); up, down = 0, im.height / TS
+        else:
+            im = im.resize((TS, TS), Image.LANCZOS); up, down = 0, 1
+        im.save(f'{tout}/{city}/{key}.png', optimize=True)
+        tmeta[city][key] = {'up': round(up, 3), 'down': round(down, 3)}
 
 with open(f'{out}/meta.js', 'w') as fh:
     fh.write('window.SPRITE_META = ' + json.dumps(meta) + ';\n')
