@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#13294B">
+<title>مغامرة النيل: درب السودان</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div class="hud-group">
+    <div id="hearts" class="hud-pill"></div>
+    <div class="hud-pill"><span class="ico ico-bead"></span><b id="beads">0</b></div>
+    <div class="hud-pill"><span class="ico ico-drop"></span><b id="tokens">0/3</b></div>
+    <div class="hud-pill"><span class="ico ico-life"></span><b id="lives">3</b></div>
+  </div>
+  <button id="btnPause" class="round-btn" aria-label="pause"><span class="pause-ico"></span></button>
+</div>
+
+<!-- touch controls (visual only; input is read from the whole layer) -->
+<div id="controls" class="hidden">
+  <div class="pad pad-left"  data-k="left"><span class="arrow arrow-l"></span></div>
+  <div class="pad pad-right" data-k="right"><span class="arrow arrow-r"></span></div>
+  <div class="pad pad-run"   data-k="run"><span data-i18n="run"></span></div>
+  <div class="pad pad-jump"  data-k="jump"><span data-i18n="jump"></span></div>
+</div>
+
+<div id="toast" class="hidden"></div>
+<div id="hint" class="hidden"></div>
+
+<!-- Title -->
+<section id="scrTitle" class="screen">
+  <div class="title-card">
+    <h1 data-i18n="title"></h1>
+    <h2 data-i18n="subtitle"></h2>
+    <button class="btn primary" id="btnStart" data-i18n="start"></button>
+    <div class="row">
+      <button class="btn small" id="btnLang"></button>
+      <button class="btn small" id="btnSound"></button>
+    </div>
+  </div>
+  <div class="rotate-note" data-i18n="rotate"></div>
+</section>
+
+<!-- Story -->
+<section id="scrStory" class="screen hidden">
+  <div class="story-card">
+    <p id="storyText"></p>
+    <div class="row">
+      <button class="btn" id="btnSkip" data-i18n="skip"></button>
+      <button class="btn primary" id="btnNext" data-i18n="next"></button>
+    </div>
+  </div>
+</section>
+
+<!-- Map -->
+<section id="scrMap" class="screen hidden">
+  <div class="map-head">
+    <button class="btn small" id="btnMapBack" data-i18n="back"></button>
+    <h2 data-i18n="map"></h2>
+    <div id="mapShards" class="hud-pill"></div>
+  </div>
+  <div id="mapPath"></div>
+  <p class="map-note" data-i18n="mapNote"></p>
+</section>
+
+<!-- Pause -->
+<section id="scrPause" class="screen dim hidden">
+  <div class="panel">
+    <h2 data-i18n="paused"></h2>
+    <button class="btn primary" id="btnResume" data-i18n="resume"></button>
+    <button class="btn" id="btnRestart" data-i18n="restart"></button>
+    <div class="row">
+      <button class="btn small" id="btnLang2"></button>
+      <button class="btn small" id="btnSound2"></button>
+    </div>
+    <button class="btn" id="btnQuit" data-i18n="toMap"></button>
+  </div>
+</section>
+
+<!-- Level complete -->
+<section id="scrDone" class="screen dim hidden">
+  <div class="panel">
+    <h2 data-i18n="done"></h2>
+    <p class="shard-line" data-i18n="shardGot"></p>
+    <div class="stats">
+      <div><span class="ico ico-bead"></span><b id="stBeads"></b></div>
+      <div><span class="ico ico-drop"></span><b id="stTokens"></b></div>
+      <div><span class="ico ico-star"></span><b id="stStar"></b></div>
+      <div><span class="ico ico-clock"></span><b id="stTime"></b></div>
+    </div>
+    <button class="btn primary" id="btnDoneMap" data-i18n="toMap"></button>
+    <button class="btn" id="btnDoneAgain" data-i18n="again"></button>
+  </div>
+</section>
+
+<!-- Game over -->
+<section id="scrOver" class="screen dim hidden">
+  <div class="panel">
+    <h2 data-i18n="over"></h2>
+    <p data-i18n="overMsg"></p>
+    <button class="btn primary" id="btnOverAgain" data-i18n="again"></button>
+    <button class="btn" id="btnOverMap" data-i18n="toMap"></button>
+  </div>
+</section>
+
+<script src="js/i18n.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/art.js"></script>
+<script src="js/level.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
