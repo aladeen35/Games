@@ -1,0 +1,68 @@
+# طلبات الصور — مغامرة النيل (الدفعة الثانية)
+
+الدفعة الأولى (البطل، الأعداء، المقتنيات) مقصوصة ومركّبة في اللعبة الآن. هذه الطلبات التالية لتحسين الشخصية وشكل المراحل.
+
+## قواعد ثابتة لكل الصور
+- **نفس أسلوب الصورة الأولى:** كرتون ثلاثي الأبعاد ناعم، إضاءة دافئة من أعلى اليسار.
+- **خلفية بيضاء نقية تمامًا** (لا رمادي ولا ظل على الأرض ولا تدرّج). الأداة تقصّ الأبيض تلقائيًا.
+- **مسافة واضحة بين كل عنصر وآخر** (لا تتلامس العناصر؛ التلامس يدمجها).
+- **منظر جانبي** والشخصيات تنظر **إلى اليمين**.
+- **لا نص، لا شعارات، لا أرقام** داخل الصور.
+- الأفضل صورة أفقية عريضة بدقة عالية (مثلًا 2048 بكسل عرضًا أو أكثر).
+- انسخ الوصف الإنجليزي كما هو في أداة توليد الصور (النتائج أدق بالإنجليزية)، وأرفق صورة الدفعة الأولى كمرجع إن كانت الأداة تسمح.
+
+---
+
+## ١) النور — تصحيح النظارة وحركات ناقصة (الأهم)
+في صورتك الأولى النظارة **شمسية داكنة**، بينما في صورتك الحقيقية **نظارة طبية شفافة بإطار أسود مستطيل**. نحتاج نسخة بالنظارة الصحيحة، مع الحركات الناقصة.
+
+```
+Sprite sheet of the same cartoon character as the reference: a cheerful Sudanese young man, curly black hair, full black beard, RECTANGULAR BLACK-FRAMED CLEAR prescription glasses (transparent lenses, eyes visible, NOT sunglasses), white turban with a tail, white jalabiya, dark embroidered vest with red and gold patterns, colourful striped scarf, small brown leather crossbody bag, brown shoes.
+Side view facing right, full body, same size and scale in every frame, one horizontal row, generous white space between frames, pure white background, no ground shadow, no text.
+Frames: 1 idle standing, 2-7 run cycle (6 frames, contact-pass-reach), 8 jump going up (arms up), 9 falling down (arms out, scarf floating up), 10 braking/skidding (leaning back), 11 hurt (knocked back, surprised face), 12 crouching, 13 air dash with the scarf glowing and streaming behind, 14 victory cheer (fist up, big smile).
+Stylized 3D cartoon render, soft warm lighting, game asset.
+```
+
+## ٢) الرفيق: الفنك الصغير
+يظهر محبوسًا داخل فقاعة ضباب، وبعد تحريره يتبع النور ويجمع معه خرزات إضافية.
+
+```
+Sprite sheet of a cute small fennec fox companion, sandy golden fur with a little blue-and-gold Nubian patterned collar, very big ears, big friendly eyes, fluffy tail with a white tip.
+Side view facing right, same size in every frame, one horizontal row, generous white space between frames, pure white background, no shadow, no text.
+Frames: 1 sitting idle, 2-5 run cycle (4 frames), 6 jumping, 7 happy wagging tail, 8 sad and scared (trapped).
+Same stylized 3D cartoon style as the reference, soft warm lighting, game asset.
+```
+
+## ٣) قطع الأرض والمنصات (مربعات من الأمام)
+```
+Set of square 2D platformer tiles, flat FRONT orthographic view (no perspective, no 3D angle), each tile a perfect square, edges designed to repeat seamlessly side by side, arranged in a grid with white space between tiles, pure white background, no text.
+Tiles: 1 riverbank ground top (golden sand surface with a thin grass edge and small tufts, earthy layers below), 2 ground fill (layered warm brown earth with pebbles, no grass), 3 pale sandstone paving block, 4 sun-dried mud brick block (reddish clay bricks), 5 decorated "Nile box" (wooden crate with gold frame and a turquoise Nubian geometric diamond pattern), 6 the same box empty/used (plain darker wood), 7 woven palm-frond floating platform (horizontal), 8 wooden bridge plank segment with rope, 9 stone pillar segment, 10 coral stone block (Red Sea coral rock).
+Stylized 3D cartoon, warm Sudanese colours, matching the reference style.
+```
+
+## ٤) عناصر الزينة والتفاعل
+```
+Collection of separate 2D platformer props, side view, each item isolated with lots of white space, pure white background, no shadows, no text, same stylized 3D cartoon style as the reference:
+1 checkpoint lantern on a wooden pole (unlit), 2 the same lantern lit and glowing, 3 small wooden hint signpost (blank board), 4 iron water valve wheel on a stone base, 5 stone gate with turquoise and gold Nubian band, 6 small white coastal lighthouse on coral stone base (off), 7 the same lighthouse with a glowing crystal at the top (on), 8 small wooden Nile felucca boat with white sail, side view, 9 market stall with striped awning and baskets, 10 clay water jars (zeer), 11 two Sudanese drums, 12 hanging colourful woven fabrics on a rope, 13 date palm tree, 14 acacia tree, 15 grass tufts and small desert bushes, 16 small flowers, 17 a white stork, 18 a fluffy grey magic mist cloud (no face).
+```
+
+## ٥) الخلفيات (طبقات للعمق)
+كل طبقة صورة **عريضة جدًا** (نسبة 3:1 أو أعرض)، **منظر جانبي مسطّح**، و**السماء بيضاء نقية** في الطبقتين البعيدة والوسطى حتى أقصّها.
+
+```
+LAYER A (sky, keep the sky): Wide panoramic 2D game background sky only, soft morning gradient from light blue to warm cream near the horizon, a few soft stylized clouds, gentle sun glow on the right, no ground, no buildings, no text. Ultra-wide 3:1.
+```
+```
+LAYER B (far): Wide panoramic side-view silhouette layer of Khartoum skyline in soft hazy blue-beige tones: distant domes, minarets, low buildings, palm silhouettes, gentle hills, a hint of the river. Flat 2D side view, horizontally tileable (left and right edges match), PURE WHITE SKY above, no text. Stylized cartoon matching the reference. Ultra-wide 3:1.
+```
+```
+LAYER C (middle): Wide panoramic side-view layer of the Nile riverbank in Khartoum: mud-brick houses with colourful Nubian painted bands, market awnings, date palms, feluccas on the blue river, warm morning light. Flat 2D side view, horizontally tileable, PURE WHITE SKY above, no characters, no text. Stylized 3D cartoon matching the reference. Ultra-wide 3:1.
+```
+```
+LAYER D (front decoration): Wide strip of foreground plants for a 2D platformer: tall reeds, papyrus, big green leaves and grass, dark-ish and slightly blurred, bottom-aligned, PURE WHITE background above, horizontally tileable, no text. Ultra-wide 4:1.
+```
+
+---
+
+## الترتيب المقترح
+١ ثم ٣ ثم ٥ ثم ٤ ثم ٢. أرسل كل صورة هنا في المحادثة كما هي، وأنا أقصّها وأركّبها في اللعبة وأرسل لك APK جديدًا.

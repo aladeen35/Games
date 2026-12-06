@@ -133,6 +133,7 @@
         case 'lighthouse': G.light = { x: x, y: y, lit: false }; break;
         case 'secret': G.secret = { x: x, y: y, w: e.w * T / T, h: e.h }; break;
         case 'nileSplit': G.nileSplit = x; break;
+        case 'buddy': G.buddy = { x: x, y: y, free: false, dir: 1, hop: 0, vy: 0, oy: 0 }; break;
       }
     }
     G.respawn = Object.assign({}, G.spawn);
@@ -368,8 +369,28 @@
     const pcx = p.x + P.w / 2, pcy = p.y + P.h / 2;
     const near = (x, y, r) => Math.abs(pcx - x) < r + P.w / 2 && Math.abs(pcy - y) < r + P.h / 2;
 
-    // ---- collectibles
-    for (const b of G.beads) if (!b.got && near(b.x, b.y, 10)) { b.got = true; addBeads(1); SND.play('bead'); sparkle(b.x, b.y, 4); }
+    // ---- companion: the fennec follows the hero once freed and collects bonus beads
+    const bd = G.buddy;
+    if (bd) {
+      if (!bd.free) {
+        if (near(bd.x, bd.y - 20, 22)) { bd.free = true; SND.play('token'); toast('buddy'); sparkle(bd.x, bd.y - 20, 22, '#FFE58A'); for (let i = 0; i < 10; i++) part({ x: bd.x + (Math.random() - 0.5) * 50, y: bd.y - 30, vx: (Math.random() - 0.5) * 160, vy: -Math.random() * 140, life: 0.7, size: 10, color: 'rgba(210,216,226,.9)', kind: 'puff' }); }
+      } else {
+        const tx = pcx - p.dir * 46, ty = p.onGround ? p.y + P.h : bd.y;
+        const dx = tx - bd.x;
+        bd.x += Math.sign(dx) * Math.min(Math.abs(dx), Math.max(60, Math.abs(dx) * 4.5) * dt);
+        if (Math.abs(dx) > 4) bd.dir = Math.sign(dx);
+        if (Math.abs(dx) > 700) { bd.x = tx; bd.y = p.y + P.h; }
+        bd.y += (ty - bd.y) * Math.min(1, dt * 8);
+        // little hops while moving
+        bd.hop += dt * (Math.abs(dx) > 10 ? 14 : 0);
+        bd.oy = Math.abs(dx) > 10 ? -Math.abs(Math.sin(bd.hop)) * 10 : bd.oy * 0.8;
+        for (const b of G.beads) if (!b.got && Math.abs(b.x - bd.x) < 70 && Math.abs(b.y - (bd.y - 20)) < 80) { b.got = true; addBeads(2); SND.play('bead'); sparkle(b.x, b.y, 6, '#FFD36B'); }
+      }
+    }
+
+    // ---- collectibles (each bead is worth double once the fennec travels with you)
+    const beadVal = G.buddy && G.buddy.free ? 2 : 1;
+    for (const b of G.beads) if (!b.got && near(b.x, b.y, 10)) { b.got = true; addBeads(beadVal); SND.play('bead'); sparkle(b.x, b.y, 4); }
     for (const k of G.tokens) if (!k.got && near(k.x, k.y, 16)) { k.got = true; G.tokenCount++; SND.play('token'); sparkle(k.x, k.y, 18, '#9FE9FF'); toast('token'); }
     for (const s of G.stars) if (!s.got && near(s.x, s.y, 18)) { s.got = true; G.starGot = true; addBeads(50); SND.play('token'); sparkle(s.x, s.y, 24); toast('star'); }
     for (const h of G.hearts) {
@@ -598,6 +619,9 @@
     }
     if (G.guardian && vis(G.guardian.x, 300)) ART.drawGuardian(ctx, G.guardian.x, G.guardian.y, time, G.guardian.dir, G.guardian.calm, G.guardian.flash > 0);
 
+    // companion
+    if (G.buddy && vis(G.buddy.x)) ART.drawBuddy(ctx, G.buddy.x, G.buddy.y + G.buddy.oy, time, G.buddy.dir, !G.buddy.free);
+
     // player
     const p = G.p;
     if (p.x > -500 && !(p.inv > 0 && !G.won && Math.floor(time * 16) % 2)) {
@@ -783,6 +807,7 @@
   }
 
   // boot
+  ART.loadSprites('img/sprites/');
   I18N.set(I18N.lang);
   refreshToggles();
   resize();

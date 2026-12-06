@@ -20,6 +20,7 @@
       lvlName: 'الخرطوم — ملتقى النهرين',
       hints: {
         move: 'استخدم الأسهم للحركة، وزر «قفز» للقفز',
+        buddy: 'فنك صغير حبسه الضباب… المسه لتحرّره',
         high: 'اضغط «قفز» مطوّلًا لقفزة أعلى',
         box: 'اضرب صندوق النيل من الأسفل!',
         stomp: 'اقفز فوق كائن الضباب لتبدّده',
@@ -32,7 +33,7 @@
       toast: {
         checkpoint: 'نقطة حفظ', token: 'رمز الخرطوم: قطرة ماء', star: 'نجمة الماء! +٥٠ خرزة',
         life: 'حياة إضافية!', heart: 'قلب إضافي', valve: 'فتحت صمامًا', valvesAll: 'عاد الماء إلى مجراه… هدأ الحارس!',
-        secret: 'وجدت ممرًا سريًا!', fall: 'أوه! الماء عميق'
+        secret: 'وجدت ممرًا سريًا!', fall: 'أوه! الماء عميق', buddy: 'حرّرت الفنك! سيجمع معك خرزات إضافية'
       }
     },
     en: {
@@ -54,6 +55,7 @@
       lvlName: 'Khartoum — Where Two Rivers Meet',
       hints: {
         move: 'Use the arrows to move and Jump to jump',
+        buddy: 'A little fennec is trapped in the mist… touch it to free it',
         high: 'Hold Jump longer for a higher jump',
         box: 'Hit the Nile box from below!',
         stomp: 'Jump on a mist creature to clear it',
@@ -66,7 +68,7 @@
       toast: {
         checkpoint: 'Checkpoint', token: 'Khartoum symbol: water drop', star: 'Water star! +50 beads',
         life: 'Extra life!', heart: 'Extra heart', valve: 'Valve opened', valvesAll: 'The river flows again… the guardian is calm!',
-        secret: 'You found a secret passage!', fall: 'Oops! The water is deep'
+        secret: 'You found a secret passage!', fall: 'Oops! The water is deep', buddy: 'You freed the fennec! It collects bonus beads with you'
       }
     }
   };

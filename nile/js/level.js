@@ -79,6 +79,7 @@
     fill(108, 114, 7, 7, BRICK); box(110, 7, 'beads'); box(112, 7, 'heart');
     beads(108, 114, 6);
     e('bug', 110, GR); e('bug', 115.5, GR);
+    e('buddy', 105.5, GR); e('sign', 104.6, GR, { hint: 'buddy' });
     e('sign', 116.6, GR, { hint: 'secret' });
     set(118, 10, STONE);
     fill(120, 125, 7, 10, STONE);
