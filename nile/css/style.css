@@ -92,3 +92,36 @@ canvas#game { position: fixed; inset: 0; width: 100vw; height: 100vh; display: b
 .arrow-r { border-left: 4.4vh solid rgba(43,26,18,.75); margin-left: 1vh; }
 
 @media (prefers-reduced-motion: reduce) { .city.open .dot { animation: none; } #toast { animation: none; } }
+
+/* ---------- restyled art (img/ui) ---------- */
+.btn { border: 0; background: none; box-shadow: none; border-style: solid; border-width: .5em 1.15em;
+  border-image: url(../img/ui/pill_cream.png) 49% 29% fill / 50% 2.3em stretch; padding: .1em .2em; min-height: 50px; filter: drop-shadow(0 3px 0 rgba(43,26,18,.45)); }
+.btn.primary { background: none; border-image-source: url(../img/ui/pill_gold.png); }
+.btn:active { transform: translateY(3px); box-shadow: none; filter: none; }
+.title-card, .story-card, .panel { background: none; border: 0; box-shadow: none; border-style: solid; border-width: 34px;
+  border-image: url(../img/ui/panel.png) 12% fill / 34px stretch; filter: drop-shadow(0 8px 0 rgba(43,26,18,.35)); }
+.title-card { padding: 4px 18px 8px; }
+.story-card, .panel { padding: 2px 10px; }
+.round-btn { background: url(../img/ui/btn_pause.png) center / contain no-repeat; border: 0; }
+.round-btn .pause-ico { display: none; }
+.heart { width: 24px; height: 21px; background: url(../img/ui/heart_full.png) center / contain no-repeat; }
+.heart.empty { background-image: url(../img/ui/heart_empty.png); opacity: .8; }
+.heart::before { display: none; }
+.ico { border: 0 !important; border-radius: 0 !important; clip-path: none !important; box-shadow: none !important; transform: none !important;
+  width: 24px; height: 24px; background: center / contain no-repeat !important; }
+.ico-bead { background-image: url(../img/ui/i_bead.png) !important; }
+.ico-drop { background-image: url(../img/ui/i_drop.png) !important; }
+.ico-life { background-image: url(../img/ui/i_life.png) !important; width: 26px; height: 26px; }
+.ico-star { background-image: url(../img/ui/i_badge.png) !important; }
+.ico-clock { background-image: url(../img/ui/i_clock.png) !important; }
+.ico-shard { background-image: url(../img/ui/i_shard.png) !important; }
+.pad { border: 0; background: center / contain no-repeat; opacity: .82; }
+.pad.on { background-color: transparent; opacity: 1; filter: brightness(1.15); }
+.pad > * { display: none; }
+.pad-left { background-image: url(../img/ui/btn_left.png); }
+.pad-right { background-image: url(../img/ui/btn_right.png); }
+.pad-jump { background-image: url(../img/ui/btn_jump.png); background-color: transparent; }
+.pad-run { background-image: url(../img/ui/btn_run.png); }
+.city .dot { border: 0; background: url(../img/ui/node_locked.png) center / contain no-repeat; color: transparent; }
+.city.open .dot { background: url(../img/ui/node_open.png) center / contain no-repeat; box-shadow: none; filter: drop-shadow(0 0 10px #6cf); }
+.city.cleared .dot { background: url(../img/ui/node_done.png) center / contain no-repeat; }

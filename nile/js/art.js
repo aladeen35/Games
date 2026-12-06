@@ -20,39 +20,42 @@
 
 
   /* --------------------------------------------------- image sprites (AI art) */
-  const IMG = {};
+  const IMG = {}, TIMG = {};
+  const one = (src, done) => new Promise(res => { const im = new Image(); im.onload = () => { done(im); res(); }; im.onerror = res; im.src = src; });
   function loadSprites(base) {
-    const M = window.SPRITE_META || {};
-    return Promise.all(Object.keys(M).map(n => new Promise(res => {
-      const im = new Image(); im.onload = () => { IMG[n] = im; res(); }; im.onerror = res; im.src = base + n + '.png';
-    })));
+    const M = window.SPRITE_META || {}, TM = window.TILE_META || {};
+    return Promise.all([
+      ...Object.keys(M).map(n => one(base + n + '.png', im => { IMG[n] = im; })),
+      ...Object.keys(TM).map(n => one('img/tiles/' + n + '.png', im => { TIMG[n] = im; })),
+      one('img/bg/khartoum.jpg', im => { IMG.bg_khartoum = im; })
+    ]);
   }
-  // draws sprite `name` with its anchor at (x,y); s = world units per sprite pixel
+  // draws sprite `name` with its anchor at (x,y) at its natural world size times `s`
   function spr(c, name, x, y, s, flip, rot, sx, sy) {
     const im = IMG[name]; if (!im) return false;
     const m = window.SPRITE_META[name];
+    s = (s == null ? 1 : s) * m.k;
     c.save(); c.translate(x, y); if (rot) c.rotate(rot);
     c.scale((flip ? -s : s) * (sx || 1), s * (sy || 1));
     c.drawImage(im, -m.ax * m.w, -m.ay * m.h, m.w, m.h);
     c.restore(); return true;
   }
-  const HERO_S = 84 / 190;
   function heroSprite(c, p) {
     const pose = p.pose, t = p.t, sq = p.squash || 0;
     let name = 'hero_idle', rot = 0, sx = 1 + sq * 0.16, sy = 1 - sq * 0.16, y = p.y;
     if (pose === 'idle') sy *= 1 + Math.sin(t * 2.6) * 0.012;
     if (pose === 'run') {
-      name = 'hero_run' + (1 + (Math.floor(p.phase / (Math.PI / 2)) % 4 + 4) % 4);
-      y += -Math.abs(Math.sin(p.phase * 2)) * 1.5;
+      name = 'hero_run' + (1 + (Math.floor(p.phase / (Math.PI / 3)) % 6 + 6) % 6);
+      y += -Math.abs(Math.sin(p.phase)) * 1.5;
     }
-    if (pose === 'skid') { name = 'hero_run3'; rot = -0.12; }
+    if (pose === 'land') name = 'hero_crouch';
+    if (pose === 'skid') name = 'hero_skid';
     if (pose === 'jump') name = 'hero_jump';
-    if (pose === 'fall') { name = 'hero_jump'; rot = 0.08; }
-    if (pose === 'hurt') { rot = -0.25; }
+    if (pose === 'fall') name = 'hero_fall';
+    if (pose === 'hurt') name = 'hero_hurt';
+    if (pose === 'dash') name = 'hero_dash';
     if (pose === 'cheer') { name = 'hero_cheer'; y -= Math.abs(Math.sin(t * 7)) * 8; }
-    if (pose === 'hurt') c.filter = 'sepia(1) saturate(4) hue-rotate(-40deg) brightness(1.1)';
-    spr(c, name, p.x, y, HERO_S, p.dir < 0, rot * p.dir, sx, sy);
-    c.filter = 'none';
+    spr(c, name, p.x, y, 1, p.dir < 0, rot * p.dir, sx, sy);
   }
 
   /* ------------------------------------------------------------------ hero */
@@ -234,8 +237,8 @@
     if (IMG.mist) {
       const b = flying ? Math.sin(t * 5) * 3 : -Math.abs(Math.sin(t * 6)) * 5;
       const land = flying ? 0 : Math.max(0, Math.cos(t * 12)) * 0.06;
-      if (flying) { c.globalAlpha *= 0.55; c.fillStyle = '#E4E8EF'; for (let i = 0; i < 3; i++) { circ(c, x - dir * (26 + i * 9), y - 24 + Math.sin(t * 8 + i) * 3, 7 - i * 2); c.fill(); } c.globalAlpha /= 0.55; }
-      spr(c, squash ? 'mist_calm' : 'mist', x, y + b, 50 / 109, dir < 0, 0, 1 + land + (squash || 0) * 0.3, 1 - land - (squash || 0) * 0.3);
+      if (squash) spr(c, 'mist_flat', x, y, 1, dir < 0);
+      else spr(c, flying ? 'mist_fly' : 'mist', x, y + b, 1, dir < 0, 0, 1 + land, 1 - land);
       return;
     }
     c.save(); c.translate(x, y);
@@ -271,7 +274,7 @@
   }
 
   function drawBug(c, x, y, t, dir, squash) {
-    if (IMG.bug) { spr(c, 'bug', x, y, 54 / 101, dir < 0, Math.sin(t * 18) * 0.04, 1, 1 - (squash || 0) * 0.6); return; }
+    if (IMG.bug) { if (squash) spr(c, 'bug_flat', x, y, 1, dir < 0); else spr(c, 'bug', x, y, 1, dir < 0, Math.sin(t * 18) * 0.04); return; }
     c.save(); c.translate(x, y); c.scale(dir, 1 - (squash || 0) * 0.6);
     const k = Math.sin(t * 18);
     c.strokeStyle = INK; c.lineWidth = 2.6; c.lineCap = 'round';
@@ -304,7 +307,7 @@
         c.restore();
       }
       if (hitFlash) c.filter = 'brightness(1.6)';
-      spr(c, calm ? 'guardian_calm' : 'guardian', x, y + (calm ? 0 : -Math.abs(step) * 4), 124 / 244, dir < 0 && !calm, calm ? 0 : step * 0.04);
+      spr(c, calm ? 'guardian_calm' : 'guardian', x, y + (calm ? 0 : -Math.abs(step) * 4), 1, dir < 0 && !calm, calm ? 0 : step * 0.04);
       c.filter = 'none';
       return;
     }
@@ -352,7 +355,7 @@
 
   /* ---------------------------------------------------------- collectibles */
   function drawBead(c, x, y, t, small) {
-    if (IMG.bead) { const k = Math.cos(t * 4 + x * 0.05); spr(c, 'bead', x, y + (small ? 9 : 13), (small ? 18 : 26) / 45, k < 0, 0, Math.max(0.3, Math.abs(k)), 1); return; }
+    if (IMG.bead) { const k = Math.cos(t * 4 + x * 0.05); spr(c, 'bead', x, y + (small ? 10 : 15), small ? 0.75 : 1.15, k < 0, 0, Math.max(0.65, Math.abs(k)), 1); return; }
     const k = Math.cos(t * 4 + x * 0.05), w = Math.max(0.25, Math.abs(k));
     const r = small ? 8 : 11;
     c.save(); c.translate(x, y); c.scale(w, 1);
@@ -364,7 +367,7 @@
     c.restore();
   }
   function drawDrop(c, x, y, t) {
-    if (IMG.drop) { const b = Math.sin(t * 3) * 4; glow(c, x, y + b, 28, 'rgba(150,230,255,'); spr(c, 'drop', x, y + b + 22, 44 / 81); return; }
+    if (IMG.drop) { const b = Math.sin(t * 3) * 4; glow(c, x, y + b, 28, 'rgba(150,230,255,'); spr(c, 'drop', x, y + b + 22); return; }
     c.save(); c.translate(x, y + Math.sin(t * 3) * 4);
     c.globalAlpha = 0.35 + Math.sin(t * 4) * 0.15; circ(c, 0, 0, 26); c.fillStyle = '#9FE9FF'; c.fill(); c.globalAlpha = 1;
     c.beginPath(); c.moveTo(0, -20); c.bezierCurveTo(6, -10, 15, -2, 15, 6); c.arc(0, 6, 15, 0, Math.PI); c.bezierCurveTo(-15, -2, -6, -10, 0, -20); c.closePath();
@@ -384,7 +387,7 @@
     c.closePath();
   }
   function drawWaterStar(c, x, y, t) {
-    if (IMG.star) { const b = Math.sin(t * 2.5) * 5; glow(c, x, y + b, 34, 'rgba(255,240,170,'); spr(c, 'star', x, y + b + 24, 54 / 86, false, Math.sin(t * 2) * 0.15); return; }
+    if (IMG.star) { const b = Math.sin(t * 2.5) * 5; glow(c, x, y + b, 34, 'rgba(255,240,170,'); spr(c, 'star', x, y + b + 27, 1, false, Math.sin(t * 2) * 0.15); return; }
     c.save(); c.translate(x, y + Math.sin(t * 2.5) * 5);
     c.globalAlpha = 0.4; circ(c, 0, 0, 30); c.fillStyle = '#FFF3B0'; c.fill(); c.globalAlpha = 1;
     c.save(); c.rotate(Math.sin(t * 2) * 0.2); star(c, 19, 8, 5); fs(c, '#FFD54A', 2.6); c.restore();
@@ -396,7 +399,7 @@
     c.restore();
   }
   function drawShard(c, x, y, t, scale) {
-    if (IMG.shard) { const k = scale || 1; glow(c, x, y, 46 * k, 'rgba(160,255,250,'); spr(c, 'shard', x, y + 34 * k, 70 * k / 93, false, Math.sin(t * 1.5) * 0.1); return; }
+    if (IMG.shard) { const k = scale || 1; glow(c, x, y, 46 * k, 'rgba(160,255,250,'); spr(c, 'shard', x, y + 35 * k, k, false, Math.sin(t * 1.5) * 0.1); return; }
     c.save(); c.translate(x, y); c.scale(scale || 1, scale || 1);
     const g0 = c.createRadialGradient(0, 0, 2, 0, 0, 50); g0.addColorStop(0, 'rgba(160,255,250,.75)'); g0.addColorStop(1, 'rgba(160,255,250,0)');
     c.fillStyle = g0; circ(c, 0, 0, 50); c.fill();
@@ -409,7 +412,7 @@
     c.restore();
   }
   function drawHeart(c, x, y, t) {
-    if (IMG.heart) { const k = 1 + Math.sin(t * 6) * 0.06; spr(c, 'heart', x, y + 14 + Math.sin(t * 4) * 2, 32 / 66, false, 0, k, k); return; }
+    if (IMG.heart) { const k = 1 + Math.sin(t * 6) * 0.06; spr(c, 'heart', x, y + 16 + Math.sin(t * 4) * 2, 1, false, 0, k, k); return; }
     c.save(); c.translate(x, y + Math.sin(t * 4) * 2); const s = 1 + Math.sin(t * 6) * 0.06; c.scale(s, s);
     c.beginPath(); c.moveTo(0, 12); c.bezierCurveTo(-18, 0, -14, -16, 0, -8); c.bezierCurveTo(14, -16, 18, 0, 0, 12); fs(c, C.red, 2.6);
     c.fillStyle = 'rgba(255,255,255,.7)'; ell(c, -6, -5, 3, 2, -0.5); c.fill();
@@ -498,10 +501,23 @@
       c.fillStyle = '#C58C52'; c.fillRect(2, 4, 12, 3); c.fillRect(18, 4, 12, 3); c.fillRect(34, 4, 12, 3);
       c.strokeStyle = '#7A5230'; c.lineWidth = 2; c.beginPath(); c.moveTo(0, 22); c.quadraticCurveTo(24, 30, T, 22); c.stroke();
     });
+    useImageTiles();
+  }
+
+  // restyled image tiles replace the drawn ones; up/down = how far the image reaches above / below the tile (in tiles)
+  function useImageTiles() {
+    const TM = window.TILE_META || {};
+    for (const k in TM) if (TIMG[k]) { const im = TIMG[k]; im.up = TM[k].up; im.down = TM[k].down; tileCache[k] = im; }
+    if (TIMG.box) {
+      const cv = document.createElement('canvas'); cv.width = TIMG.box.width; cv.height = TIMG.box.height;
+      const c = cv.getContext('2d'); c.filter = 'saturate(.25) brightness(.72) sepia(.35)'; c.drawImage(TIMG.box, 0, 0);
+      cv.up = 0; cv.down = 1; tileCache.used = cv;
+    }
   }
 
   /* -------------------------------------------------------------- objects */
   function drawBoat(c, x, y, w, t) {
+    if (IMG.boat) { const m = window.SPRITE_META.boat; spr(c, 'boat', x + w / 2, y + 4 + Math.sin(t * 2.2 + x * 0.01) * 2, (w + 20) / (m.w * m.k)); return; }
     c.save(); c.translate(x, y + Math.sin(t * 2.2 + x * 0.01) * 2);
     // mast + sail (decor)
     c.strokeStyle = INK; c.lineWidth = 4; c.beginPath(); c.moveTo(w * 0.45, 0); c.lineTo(w * 0.45, -78); c.stroke();
@@ -518,6 +534,7 @@
     c.restore();
   }
   function drawCheckpoint(c, x, y, t, on) {
+    if (IMG.check_on) { if (on) { c.save(); c.globalAlpha = 0.35 + Math.sin(t * 6) * 0.1; circ(c, x - 10, y - 100, 26); c.fillStyle = '#FFD86B'; c.fill(); c.restore(); } spr(c, on ? 'check_on' : 'check_off', x, y + 2); return; }
     c.save(); c.translate(x, y);
     rr(c, -4, -86, 8, 86, 3); fs(c, '#8B5A2B', 2.4);
     const wv = Math.sin(t * 5) * 3;
@@ -532,6 +549,7 @@
     c.restore();
   }
   function drawSign(c, x, y) {
+    if (spr(c, 'sign', x, y + 2)) return;
     c.save(); c.translate(x, y);
     rr(c, -3, -40, 6, 40, 2); fs(c, '#8B5A2B', 2);
     rr(c, -18, -56, 36, 24, 4); fs(c, '#E9C98C', 2.4);
@@ -539,6 +557,7 @@
     c.restore();
   }
   function drawValve(c, x, y, t, on, prog) {
+    if (IMG.valve_on) { spr(c, on ? 'valve_on' : 'valve_off', x, y + 2); return; }
     c.save(); c.translate(x, y);
     rr(c, -16, -18, 32, 18, 4); fs(c, '#7D8590', 2.4);
     c.strokeStyle = INK; c.lineWidth = 6; c.beginPath(); c.moveTo(0, -18); c.lineTo(0, -34); c.stroke();
@@ -553,6 +572,12 @@
   }
   function drawGate(c, x, y, w, h, open) {
     // x,y = top-left of gate tiles; open = 0..1 (slides up)
+    if (IMG.gate) {
+      const gw = 116, gh = h + 52;
+      c.save(); c.beginPath(); c.rect(x + w / 2 - gw, y - 400, gw * 2, h + 400); c.clip();
+      c.drawImage(IMG.gate, x + w / 2 - gw / 2, y + h - gh - open * (h - 12), gw, gh);
+      c.restore(); return;
+    }
     c.save(); c.beginPath(); c.rect(x - 6, y - 400, w + 12, h + 400); c.clip();
     const oy = -open * (h - 12);
     // posts
@@ -567,6 +592,18 @@
   }
   function drawLighthouse(c, x, y, t, lit) {
     // x = center, y = ground
+    if (IMG.light_on) {
+      if (lit) {
+        c.save(); c.translate(x, y); c.globalCompositeOperation = 'lighter';
+        const g = c.createRadialGradient(0, -262, 4, 0, -262, 140); g.addColorStop(0, 'rgba(255,240,170,.9)'); g.addColorStop(1, 'rgba(255,240,170,0)');
+        c.fillStyle = g; circ(c, 0, -262, 140); c.fill();
+        c.translate(0, -262); c.rotate(Math.sin(t * 0.8) * 0.5);
+        const g2 = c.createLinearGradient(0, 0, 420, 0); g2.addColorStop(0, 'rgba(255,240,170,.55)'); g2.addColorStop(1, 'rgba(255,240,170,0)');
+        c.fillStyle = g2; c.beginPath(); c.moveTo(0, -6); c.lineTo(420, -60); c.lineTo(420, 60); c.lineTo(0, 6); c.closePath(); c.fill();
+        c.restore();
+      }
+      spr(c, lit ? 'light_on' : 'light_off', x, y + 4); return;
+    }
     c.save(); c.translate(x, y);
     // coral stone base
     c.beginPath(); c.moveTo(-70, 0); c.quadraticCurveTo(-72, -40, -48, -46); c.lineTo(48, -46); c.quadraticCurveTo(72, -40, 70, 0); c.closePath(); fs(c, '#D9B99A', 3);
@@ -603,7 +640,16 @@
 
   /* ------------------------------------------------------------- companion */
   // fennec fox; uses sprites 'buddy' / 'buddy_trapped' when provided, else a simple drawing
-  function drawBuddy(c, x, y, t, dir, trapped) {
+  function drawBuddy(c, x, y, t, dir, trapped, state) {
+    if (IMG.buddy_idle) {
+      let n = 'buddy_idle';
+      if (trapped) n = 'buddy_trapped';
+      else if (state === 'air') n = 'buddy_jump';
+      else if (state === 'run') n = 'buddy_run' + (1 + Math.floor(t * 12) % 4);
+      else if (state === 'happy') n = 'buddy_happy';
+      spr(c, n, x, y + (trapped ? 8 : 2), 1, dir < 0, 0, 1, trapped ? 1 + Math.sin(t * 3) * 0.02 : 1);
+      return;
+    }
     if (trapped) {
       const g = c.createRadialGradient(x, y - 26, 4, x, y - 26, 40); g.addColorStop(0, 'rgba(225,230,240,.2)'); g.addColorStop(1, 'rgba(190,198,212,.85)');
     }
@@ -713,5 +759,5 @@
   }
 
   window.ART = { IMG, loadSprites, spr, drawBuddy, T, INK, C, rr, circ, ell, fs, drawHero, drawMist, drawBug, drawGuardian, drawBead, drawDrop, drawWaterStar, drawShard, drawHeart,
-    buildTiles, tileCache, drawBoat, drawCheckpoint, drawSign, drawValve, drawGate, drawLighthouse, buildBackground, palm };
+    buildTiles, tileCache, TIMG, drawBoat, drawCheckpoint, drawSign, drawValve, drawGate, drawLighthouse, buildBackground, palm };
 })();

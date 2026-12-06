@@ -50,7 +50,7 @@ boxes = [tuple(st[i, :4]) for i in range(1, n) if st[i, cv2.CC_STAT_AREA] > 1500
 def split(b):
     # a piece much wider than tall is usually two sprites touching: cut at the thinnest column
     x, y, bw, bh = b
-    if bw < 1.45 * bh: return [b]
+    if os.environ.get("NOSPLIT") or bw < float(os.environ.get("SPLIT", 1.45)) * bh: return [b]
     cols = fg[y:y + bh, x:x + bw].sum(0).astype(float)
     a, z = int(bw * 0.3), int(bw * 0.7)
     c = a + int(np.argmin(cols[a:z]))

@@ -379,11 +379,14 @@
         const dx = tx - bd.x;
         bd.x += Math.sign(dx) * Math.min(Math.abs(dx), Math.max(60, Math.abs(dx) * 4.5) * dt);
         if (Math.abs(dx) > 4) bd.dir = Math.sign(dx);
+        bd.moving = Math.abs(dx) > 10;
         if (Math.abs(dx) > 700) { bd.x = tx; bd.y = p.y + P.h; }
         bd.y += (ty - bd.y) * Math.min(1, dt * 8);
         // little hops while moving
         bd.hop += dt * (Math.abs(dx) > 10 ? 14 : 0);
-        bd.oy = Math.abs(dx) > 10 ? -Math.abs(Math.sin(bd.hop)) * 10 : bd.oy * 0.8;
+        bd.oy = Math.abs(dx) > 10 ? -Math.abs(Math.sin(bd.hop)) * 4 : bd.oy * 0.8;
+        if (!p.onGround && p.vy < 0 && Math.abs(bd.y - ty) < 4 && bd.oy > -2) bd.jumpT = 0.35;
+        if (bd.jumpT > 0) { bd.jumpT -= dt; bd.oy = -Math.sin((0.35 - bd.jumpT) / 0.35 * Math.PI) * 26; }
         for (const b of G.beads) if (!b.got && Math.abs(b.x - bd.x) < 70 && Math.abs(b.y - (bd.y - 20)) < 80) { b.got = true; addBeads(2); SND.play('bead'); sparkle(b.x, b.y, 6, '#FFD36B'); }
       }
     }
@@ -534,8 +537,21 @@
     const camX = G.camX + (G.shake > 0 ? (Math.random() - 0.5) * 10 * G.shake : 0);
     const camY = G.camY + (G.shake > 0 ? (Math.random() - 0.5) * 10 * G.shake : 0);
 
-    // sky
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+    const bgi = ART.IMG.bg_khartoum;
+    if (bgi) { // painted city backdrop, mirrored every other repeat so the seams match
+      const g = ctx.createLinearGradient(0, 0, 0, H * 0.3); g.addColorStop(0, '#4E9FE6'); g.addColorStop(1, '#5FACEE');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      const bh = 430 * scale, bw = bgi.width * bh / bgi.height;
+      const cy0 = lvl.H * T - VIEW_H, top = (lvl.GR * T - cy0 + (cy0 - camY) * 0.3 + 30) * scale - bh;
+      const sx0 = camX * 0.22 * scale;
+      let i = Math.floor(sx0 / bw), x = i * bw - sx0;
+      for (; x < W; x += bw, i++) {
+        if (i % 2) { ctx.save(); ctx.translate(Math.floor(x) + Math.ceil(bw), 0); ctx.scale(-1, 1); ctx.drawImage(bgi, 0, top, Math.ceil(bw) + 1, bh); ctx.restore(); }
+        else ctx.drawImage(bgi, Math.floor(x), top, Math.ceil(bw) + 1, bh);
+      }
+    } else {
+    // sky
     const sky = ctx.createLinearGradient(0, 0, 0, H);
     sky.addColorStop(0, '#5FB4EA'); sky.addColorStop(0.55, '#BDE3F5'); sky.addColorStop(1, '#FBE6C2');
     ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
@@ -559,6 +575,7 @@
     };
     layer(bg.far, 0.12, 10);
     layer(bg.mid, 0.38, 40);
+    }
 
     // world transform
     const ox = Math.round(-camX * scale), oy = Math.round(-camY * scale);
@@ -582,10 +599,11 @@
       else if (v === L.USED) img = tc.used;
       else if (v === L.PALM) img = tc.palm;
       else if (v === L.BRIDGE) img = tc.bridge;
-      else if (v === L.FAKE) { ctx.globalAlpha = G.secretAlpha; ctx.drawImage(tc.stone, px, py, T + 0.6, T + 0.6); ctx.globalAlpha = 1; continue; }
+      else if (v === L.FAKE) { ctx.globalAlpha = G.secretAlpha; ctx.drawImage(tc.stone, px - 0.3, py, T + 0.6, T + 0.6); ctx.globalAlpha = 1; continue; }
       const b = G.bumps[x + y * lvl.W];
       const off = b ? -Math.sin((0.2 - b) / 0.2 * Math.PI) * 12 : 0;
-      ctx.drawImage(img, px, py + off, T + 0.6, T + 0.6);
+      if (img.up != null) ctx.drawImage(img, px - 0.3, py + off - img.up * T, T + 0.6, (img.up + img.down) * T + 0.6);
+      else ctx.drawImage(img, px, py + off, T + 0.6, T + 0.6);
       if (v === L.BOX) { // glint
         const k = (time * 0.7 + x * 0.13) % 2;
         if (k < 0.35) { ctx.save(); ctx.beginPath(); ctx.rect(px + 2, py + off + 2, T - 4, T - 4); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,.55)'; const gx = px - 20 + k / 0.35 * (T + 40); ctx.beginPath(); ctx.moveTo(gx, py + off); ctx.lineTo(gx + 10, py + off); ctx.lineTo(gx - 10, py + off + T); ctx.lineTo(gx - 20, py + off + T); ctx.fill(); ctx.restore(); }
@@ -620,7 +638,7 @@
     if (G.guardian && vis(G.guardian.x, 300)) ART.drawGuardian(ctx, G.guardian.x, G.guardian.y, time, G.guardian.dir, G.guardian.calm, G.guardian.flash > 0);
 
     // companion
-    if (G.buddy && vis(G.buddy.x)) ART.drawBuddy(ctx, G.buddy.x, G.buddy.y + G.buddy.oy, time, G.buddy.dir, !G.buddy.free);
+    if (G.buddy && vis(G.buddy.x)) ART.drawBuddy(ctx, G.buddy.x, G.buddy.y + G.buddy.oy, time, G.buddy.dir, !G.buddy.free, G.won ? 'happy' : G.buddy.oy < -6 ? 'air' : G.buddy.moving ? 'run' : 'idle');
 
     // player
     const p = G.p;
@@ -630,6 +648,7 @@
       if (G.won && G.light.lit) pose = 'cheer';
       else if (p.hurtT > 0) pose = 'hurt';
       else if (!p.onGround) pose = p.vy < 0 ? 'jump' : 'fall';
+      else if (p.squash > 0.45) pose = 'land';
       else if ((inp('left') && p.vx > 120) || (inp('right') && p.vx < -120)) pose = 'skid';
       else if (Math.abs(p.vx) > 20) pose = 'run';
       if (G.won && !G.light.lit && Math.abs(p.vx) < 20) { p.dir = 1; }
@@ -744,7 +763,7 @@
     });
     box.innerHTML = html;
     box.querySelectorAll('.city.open').forEach(el => el.addEventListener('click', () => play()));
-    $('mapShards').innerHTML = `<span class="ico" style="background:linear-gradient(#E8FFFE,#4FE0D6);border:2px solid #2B1A12;border-radius:4px;transform:rotate(45deg);width:14px;height:14px"></span><b>${I18N.num(save.cleared.khartoum ? 1 : 0)}/${I18N.num(10)}</b>`;
+    $('mapShards').innerHTML = `<span class="ico ico-shard"></span><b>${I18N.num(save.cleared.khartoum ? 1 : 0)}/${I18N.num(10)}</b>`;
   }
   function openMap() { state = 'map'; buildMap(); show('scrMap'); SND.music(false); }
 
@@ -807,7 +826,7 @@
   }
 
   // boot
-  ART.loadSprites('img/sprites/');
+  ART.loadSprites('img/sprites/').then(() => resize());
   I18N.set(I18N.lang);
   refreshToggles();
   resize();
