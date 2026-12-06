@@ -1219,6 +1219,7 @@
 
   $('btnStart').onclick = () => { SND.unlock(); SND.play('check'); save.seenStory ? openMap() : showStory(); };
   $('btnNext').onclick = nextStory;
+  $('btnBeads').onclick = () => { location.href = 'beads.html'; };
   $('btnSkip').onclick = () => { save.seenStory = true; persist(); openMap(); };
   $('btnMapBack').onclick = () => { state = 'title'; show('scrTitle'); };
   $('btnPause').onclick = pause;

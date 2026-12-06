@@ -2,7 +2,7 @@
 (function () {
   const S = {
     ar: {
-      title: 'مغامرة النيل', subtitle: 'درب السودان', start: 'ابدأ المغامرة',
+      title: 'مغامرة النيل', subtitle: 'درب السودان', start: 'ابدأ المغامرة', beadsGame: 'لعبة خرزات النيل',
       rotate: 'أدِر الهاتف للوضع الأفقي', skip: 'تخطٍّ', next: 'التالي', back: 'رجوع',
       map: 'خريطة السودان السحرية', mapNote: 'المدن الأخرى تُفتح في التحديثات القادمة',
       paused: 'استراحة', resume: 'متابعة', restart: 'إعادة المرحلة', toMap: 'الخريطة',
@@ -63,7 +63,7 @@
       dash: 'اندفاع'
     },
     en: {
-      title: 'Nile Adventure', subtitle: 'The Sudan Trail', start: 'Start the adventure',
+      title: 'Nile Adventure', subtitle: 'The Sudan Trail', start: 'Start the adventure', beadsGame: 'Play Nile Beads',
       rotate: 'Rotate your phone to landscape', skip: 'Skip', next: 'Next', back: 'Back',
       map: 'The magic map of Sudan', mapNote: 'More cities unlock in upcoming updates',
       paused: 'Paused', resume: 'Resume', restart: 'Restart level', toMap: 'Map',

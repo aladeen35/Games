@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#13294B">
+<title>خرزات النيل</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/beads.css">
+</head>
+<body>
+<canvas id="board"></canvas>
+
+<div id="hud" class="hidden">
+  <div class="hud-group">
+    <div class="hud-pill"><b id="hLevel"></b></div>
+    <div class="hud-pill"><span class="ico ico-bead"></span><b id="hScore">0</b></div>
+  </div>
+  <div class="gauge"><div id="hProg"></div></div>
+  <div class="hud-group">
+    <div class="hud-pill" id="hLives"></div>
+    <button id="btnPause" class="round-btn" aria-label="pause"><span class="pause-ico"></span></button>
+  </div>
+</div>
+<div id="toast" class="hidden"></div>
+
+<section id="scrMenu" class="screen">
+  <div class="title-card">
+    <h1 data-t="title"></h1>
+    <h2 data-t="subtitle"></h2>
+    <p class="story" data-t="story"></p>
+    <div class="row">
+      <button class="btn primary" id="btnPlay" data-t="play"></button>
+      <button class="btn" id="btnLevels" data-t="levels"></button>
+    </div>
+    <div class="row">
+      <button class="btn small" id="btnToNile" data-t="toNile"></button>
+      <button class="btn small" id="btnLang"></button>
+      <button class="btn small" id="btnSound"></button>
+    </div>
+  </div>
+  <div class="rotate-note" data-t="rotate"></div>
+</section>
+
+<section id="scrLevels" class="screen hidden">
+  <div class="map-head">
+    <button class="btn small" id="btnLvlBack" data-t="back"></button>
+    <h2 data-t="levels"></h2>
+    <span></span>
+  </div>
+  <div id="lvlGrid"></div>
+</section>
+
+<section id="scrPause" class="screen dim hidden">
+  <div class="panel">
+    <h2 data-t="paused"></h2>
+    <button class="btn primary" id="btnResume" data-t="resume"></button>
+    <button class="btn" id="btnRestart" data-t="restart"></button>
+    <button class="btn" id="btnMenu" data-t="menu"></button>
+  </div>
+</section>
+
+<section id="scrWin" class="screen dim hidden">
+  <div class="panel">
+    <h2 data-t="win"></h2>
+    <div class="stats">
+      <div><span data-t="score"></span> <b id="wScore"></b></div>
+      <div><span data-t="best"></span> <b id="wBest"></b></div>
+    </div>
+    <button class="btn primary" id="btnNext" data-t="next"></button>
+    <div class="row">
+      <button class="btn small" id="btnAgain" data-t="again"></button>
+      <button class="btn small" id="btnWinMenu" data-t="levels"></button>
+    </div>
+  </div>
+</section>
+
+<section id="scrLose" class="screen dim hidden">
+  <div class="panel">
+    <h2 id="loseTitle"></h2>
+    <p id="loseMsg"></p>
+    <button class="btn primary" id="btnRetry"></button>
+    <button class="btn" id="btnLoseMenu" data-t="menu"></button>
+  </div>
+</section>
+
+<script src="js/audio.js"></script>
+<script src="js/beads.js"></script>
+</body>
+</html>

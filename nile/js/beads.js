@@ -1,0 +1,639 @@
+/* Nile Beads — a bead-chain shooter in the world of Nile Adventure.
+   The Idle Mist drags a necklace of Nile beads along a carved clay channel to its whirlpool.
+   The fennec on a woven palm tray (tabaq) shoots beads into the chain: three or more of one colour vanish.
+   Board space is 1280x720, letterboxed to the screen. */
+(function () {
+  const BW = 1280, BH = 720, D = 40, R = D / 2;
+  const $ = id => document.getElementById(id);
+  const cv = $('board'), ctx = cv.getContext('2d');
+  let dpr = 1, scale = 1, offX = 0, offY = 0, W = 0, H = 0;
+
+  /* ------------------------------------------------------------------ text */
+  const TXT = {
+    ar: {
+      title: 'خرزات النيل', subtitle: 'عقد الضباب', play: 'العب', levels: 'المراحل', back: 'رجوع', toNile: 'مغامرة النيل',
+      story: 'سرق الضباب العاطل عقد خرز النيل، ويسحبه نحو دوّامته! أطلق الخرز من طبق الفنك: كل ثلاث خرزات متشابهة أو أكثر تتحرّر. المس الطبق لتبديل الخرزة.',
+      paused: 'استراحة', resume: 'متابعة', restart: 'إعادة المرحلة', menu: 'القائمة',
+      win: 'أنقذت العقد!', next: 'المرحلة التالية', again: 'العب مجددًا',
+      lose: 'ابتلعت الدوّامة العقد!', retry: 'حاول مجددًا', over: 'انتهت المحاولات', overMsg: 'الفنك لا يستسلم… جرّب من جديد',
+      score: 'النقاط', best: 'الأفضل', level: 'المرحلة', locked: 'مقفلة', langBtn: 'English',
+      soundOn: 'الصوت: يعمل', soundOff: 'الصوت: مغلق', rotate: 'أدِر الهاتف للوضع الأفقي',
+      combo: 'سلسلة ×{n}!', gap: 'سدّ الفجوة +{n}', clear: 'مسحت العقد! +{n}',
+      p_slow: 'تمهّل الضباب', p_back: 'العقد يتراجع', p_blast: 'انفجار!', p_aim: 'عين الصقر',
+      shapes: ['الدوّامة', 'الثعبان', 'الفناء', 'الصفوف'],
+      places: ['الخرطوم', 'أم درمان', 'بورتسودان', 'كسلا']
+    },
+    en: {
+      title: 'Nile Beads', subtitle: 'The Mist Necklace', play: 'Play', levels: 'Levels', back: 'Back', toNile: 'Nile Adventure',
+      story: 'The Idle Mist stole the Nile bead necklace and drags it to its whirlpool! Shoot beads from the fennec\'s tray: three or more of a colour break free. Tap the tray to swap beads.',
+      paused: 'Paused', resume: 'Resume', restart: 'Restart level', menu: 'Menu',
+      win: 'Necklace saved!', next: 'Next level', again: 'Play again',
+      lose: 'The whirlpool swallowed the necklace!', retry: 'Try again', over: 'Out of tries', overMsg: 'The fennec never gives up… try again',
+      score: 'Score', best: 'Best', level: 'Level', locked: 'Locked', langBtn: 'العربية',
+      soundOn: 'Sound: on', soundOff: 'Sound: off', rotate: 'Rotate your phone to landscape',
+      combo: 'Chain ×{n}!', gap: 'Gap bonus +{n}', clear: 'Necklace cleared! +{n}',
+      p_slow: 'Mist slows down', p_back: 'Necklace pulls back', p_blast: 'Blast!', p_aim: 'Falcon eye',
+      shapes: ['Whirl', 'Snake', 'Courtyard', 'Rows'],
+      places: ['Khartoum', 'Omdurman', 'Port Sudan', 'Kassala']
+    }
+  };
+  let lang = localStorage.getItem('nile.lang') || 'ar';
+  const t = (k, n) => { const v = TXT[lang][k]; return typeof v === 'string' ? v.replace('{n}', num(n)) : v; };
+  const num = n => lang === 'ar' ? String(n).replace(/[0-9]/g, d => '٠١٢٣٤٥٦٧٨٩'[d]) : String(n);
+  function applyLang() {
+    document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-t]').forEach(el => { el.textContent = t(el.dataset.t); });
+    $('btnLang').textContent = t('langBtn'); $('btnSound').textContent = t(SND.enabled ? 'soundOn' : 'soundOff');
+  }
+
+  /* ---------------------------------------------------------------- colours */
+  // each bead colour carries a Sudanese motif
+  const COLS = [
+    { c: '#2A8FE0', d: '#0E4E8A', l: '#9ED8FF', sym: 'drop' },   // Nile blue: water drop
+    { c: '#E0483B', d: '#8C1F18', l: '#FFB0A6', sym: 'tri' },    // red: Nubian triangles
+    { c: '#F2C230', d: '#A07510', l: '#FFF0A8', sym: 'sun' },    // gold: sun star
+    { c: '#3FAE4A', d: '#1B6526', l: '#B8F0A6', sym: 'palm' },   // green: palm frond
+    { c: '#9A5BD6', d: '#542A85', l: '#E0C2FF', sym: 'henna' },  // purple: henna flower
+    { c: '#22BFB2', d: '#0D6E66', l: '#B4FFF6', sym: 'shell' }   // turquoise: Red Sea shell
+  ];
+
+  /* ----------------------------------------------------------------- levels */
+  // shape: 0 whirl (spiral), 1 snake (three rows), 2 courtyard (squarish spiral), 3 rows (shooter at the bottom)
+  const LEVELS = [
+    { shape: 0, cols: 4, n: 55, v: 36 }, { shape: 1, cols: 4, n: 65, v: 38 }, { shape: 2, cols: 4, n: 75, v: 40 },
+    { shape: 3, cols: 5, n: 75, v: 40 }, { shape: 0, cols: 5, n: 85, v: 43, turns: 1.9 }, { shape: 1, cols: 5, n: 95, v: 45 },
+    { shape: 2, cols: 5, n: 100, v: 47 }, { shape: 3, cols: 5, n: 105, v: 48 }, { shape: 0, cols: 6, n: 105, v: 48, turns: 2 },
+    { shape: 1, cols: 6, n: 115, v: 50 }, { shape: 2, cols: 6, n: 120, v: 52 }, { shape: 3, cols: 6, n: 130, v: 54 }
+  ];
+  const CITIES = ['khartoum', 'omdurman', 'portsudan', 'kassala'];
+
+  // path generators return points in board space; the shooter position comes with them
+  function buildPath(L) {
+    const pts = []; let shooter;
+    if (L.shape === 0 || L.shape === 2) {
+      const cx = 640, cy = 392, turns = L.turns || 1.6, r0 = 300, r1 = 122, sq = L.shape === 2;
+      const a0 = Math.PI * 0.98;
+      // lead-in from the jar at the left edge
+      for (let x = 70; x < cx - r0 * 1.38; x += 8) pts.push([x, cy + Math.sin(a0) * r0]);
+      const N = 900;
+      for (let i = 0; i <= N; i++) {
+        const k = i / N, r = r0 + (r1 - r0) * k, a = a0 + turns * Math.PI * 2 * k;
+        let c = Math.cos(a), s = Math.sin(a);
+        if (sq) { const e = 0.55; c = Math.sign(c) * Math.pow(Math.abs(c), e); s = Math.sign(s) * Math.pow(Math.abs(s), e); }
+        pts.push([cx + c * r * 1.38, cy + s * r]);
+      }
+      shooter = { x: cx, y: cy };
+    } else if (L.shape === 1) {
+      // three wavy rows joined by U-turns; the shooter sits between the second and third
+      const rows = [140, 270, 618], xl = 150, xr = 1150;
+      const row = (y, a, b) => { const st = a < b ? 8 : -8; for (let x = a; st > 0 ? x <= b : x >= b; x += st) pts.push([x, y + Math.sin(x * 0.012) * 14]); };
+      const turn = (x, y0, y1, side) => { const r = (y1 - y0) / 2, cy = (y0 + y1) / 2; for (let i = 1; i < 40; i++) { const a = -Math.PI / 2 + i / 40 * Math.PI; pts.push([x + side * Math.cos(a) * Math.min(r, 90), cy + Math.sin(a) * r]); } };
+      row(rows[0], 40, xr); turn(xr, rows[0], rows[1], 1); row(rows[1], xr, xl); turn(xl, rows[1], rows[2], -1); row(rows[2], xl, 1080);
+      shooter = { x: 640, y: 432 };
+    } else {
+      // four rows from the top down; the shooter stands at the bottom centre
+      const rows = [140, 244, 348, 452], xl = 140, xr = 1140;
+      const row = (y, a, b) => { const st = a < b ? 8 : -8; for (let x = a; st > 0 ? x <= b : x >= b; x += st) pts.push([x, y + Math.sin(x * 0.015 + y) * 10]); };
+      const turn = (x, y0, y1, side) => { const r = (y1 - y0) / 2, cy = (y0 + y1) / 2; for (let i = 1; i < 30; i++) { const a = -Math.PI / 2 + i / 30 * Math.PI; pts.push([x + side * Math.cos(a) * r, cy + Math.sin(a) * r]); } };
+      row(rows[0], 40, xr); turn(xr, rows[0], rows[1], 1); row(rows[1], xr, xl); turn(xl, rows[1], rows[2], -1);
+      row(rows[2], xl, xr); turn(xr, rows[2], rows[3], 1); row(rows[3], xr, 300);
+      shooter = { x: 640, y: 636 };
+    }
+    // resample at a fixed step so position-at-distance is a lookup
+    const STEP = 4, xs = [], ys = [];
+    xs.push(pts[0][0]); ys.push(pts[0][1]);
+    let need = STEP;
+    for (let i = 1; i < pts.length; i++) {
+      const [ax, ay] = pts[i - 1], [bx, by] = pts[i];
+      const seg = Math.hypot(bx - ax, by - ay); let pos = 0;
+      while (seg - pos >= need) { pos += need; xs.push(ax + (bx - ax) * pos / seg); ys.push(ay + (by - ay) * pos / seg); need = STEP; }
+      need -= seg - pos;
+    }
+    return { xs, ys, STEP, len: (xs.length - 1) * STEP, shooter };
+  }
+  function at(path, s) {
+    const f = Math.max(0, Math.min(path.xs.length - 1.001, s / path.STEP)), i = Math.floor(f), k = f - i;
+    return { x: path.xs[i] + (path.xs[i + 1] - path.xs[i]) * k, y: path.ys[i] + (path.ys[i + 1] - path.ys[i]) * k, a: Math.atan2(path.ys[i + 1] - path.ys[i], path.xs[i + 1] - path.xs[i]) };
+  }
+
+  /* ------------------------------------------------------------------ state */
+  const save = JSON.parse(localStorage.getItem('nile.beads') || '{}');
+  save.open = save.open || 1; save.best = save.best || {};
+  const persist = () => localStorage.setItem('nile.beads', JSON.stringify(save));
+  let state = 'menu', G = null, time = 0;
+
+  function startLevel(i) {
+    const L = LEVELS[i], path = buildPath(L);
+    G = {
+      li: i, L, path, beads: [], toSpawn: L.n, total: L.n, cols: L.cols, score: 0, lives: G && G.li === i ? G.lives : 3,
+      shots: [], parts: [], texts: [], cool: 0, cur: 0, next: 0, aim: -Math.PI / 2, aiming: false,
+      rush: true, slow: 0, back: 0, aimT: 0, lost: false, lostT: 0, won: false, wonT: 0, danger: 0, lastCol: -1, runLen: 0,
+      city: CITIES[i % 4], clock: 0, warnT: 0
+    };
+    G.cur = pickCol(true); G.next = pickCol(true);
+    buildBoard(); updateHud();
+  }
+
+  // new chain colour: often repeats the previous one (makes pairs), never three in a row
+  function chainCol() {
+    let c;
+    if (G.lastCol >= 0 && G.runLen < 2 && Math.random() < 0.38) c = G.lastCol;
+    else { do c = Math.floor(Math.random() * G.cols); while (c === G.lastCol && G.runLen >= 2); }
+    G.runLen = c === G.lastCol ? G.runLen + 1 : 1; G.lastCol = c; return c;
+  }
+  // shooter colour: only colours still in the chain
+  function pickCol(any) {
+    const live = [...new Set(G.beads.map(b => b.c))];
+    if (!live.length || any) return Math.floor(Math.random() * G.cols);
+    return live[Math.floor(Math.random() * live.length)];
+  }
+  function newBead(c, s) {
+    const power = G.total - G.toSpawn > 12 && Math.random() < 0.045 ? ['slow', 'back', 'blast', 'aim'][Math.floor(Math.random() * 4)] : null;
+    return { c, s, g: 1, power, pulled: false, from: null, ins: false };
+  }
+
+  /* ---------------------------------------------------------------- update */
+  const gapOf = (a, b) => D * (a.g + b.g) / 2;
+  function update(dt) {
+    G.clock += dt;
+    const B = G.beads, path = G.path;
+    // spawn from the jar
+    while (G.toSpawn > 0 && !G.lost && (!B.length || B[0].s >= 0)) {
+      B.unshift(newBead(chainCol(), B.length ? B[0].s - D : -D * 0.2)); G.toSpawn--;
+    }
+    // groups: indexes where a gap starts
+    const head = B.length ? B[B.length - 1].s : 0;
+    if (G.rush && head > path.len * 0.26) G.rush = false;
+    let speed = G.rush ? 520 : G.L.v * (G.slow > 0 ? 0.35 : 1);
+    // slower near the start, a touch faster near the end keeps tension
+    if (!G.rush) speed *= 0.85 + 0.3 * Math.min(1, head / path.len);
+    if (G.back > 0) speed = -150;
+    if (G.lost) speed = 900;
+    G.slow -= dt; G.back -= dt; G.aimT -= dt;
+
+    // rear group moves; front groups are pulled back when their ends match
+    let end = Math.min(1, B.length); while (end < B.length && B[end].s - B[end - 1].s <= gapOf(B[end - 1], B[end]) + 1) end++;
+    if (G.lost) for (const b of B) b.s += speed * dt; else for (let i = 0; i < end; i++) B[i].s += speed * dt;
+    if (G.back > 0 && B.length && B[0].s < -D) for (let i = 0; i < end; i++) B[i].s += (-D - B[0].s);
+    for (let i = end; i < B.length; i++) {
+      // i starts a detached group; find its end
+      let j = i + 1; while (j < B.length && B[j].s - B[j - 1].s <= gapOf(B[j - 1], B[j]) + 1) j++;
+      if (B[i - 1].c === B[i].c && !B[i].ins && !B[i - 1].ins && !G.lost) {
+        for (let k = i; k < j; k++) B[k].s -= 520 * dt;
+        B[i].pulled = true;
+      }
+      i = j - 1;
+    }
+    // keep beads apart (pushes the ones ahead) and grow inserted beads
+    for (let i = 0; i < B.length; i++) {
+      const b = B[i];
+      if (b.ins) { b.g = Math.min(1, b.g + dt * 7); }
+      if (i > 0) {
+        const need = B[i - 1].s + gapOf(B[i - 1], b);
+        if (b.s < need) {
+          b.s = need;
+          if (b.pulled) { b.pulled = false; SND.play('clack'); checkMatch(i, true); return; }
+        }
+      }
+    }
+    for (let i = 0; i < B.length; i++) if (B[i].ins && B[i].g >= 1) { B[i].ins = false; B[i].from = null; if (checkMatch(i, false)) return; }
+
+    // shots
+    for (const sh of G.shots) {
+      const steps = 4;
+      for (let k = 0; k < steps && !sh.done; k++) {
+        sh.x += sh.vx * dt / steps; sh.y += sh.vy * dt / steps;
+        if (sh.x < -40 || sh.x > BW + 40 || sh.y < -40 || sh.y > BH + 40) { sh.done = true; break; }
+        for (let i = 0; i < B.length; i++) {
+          const b = B[i]; if (b.s < 0) continue;
+          const p = at(path, b.s);
+          if ((p.x - sh.x) ** 2 + (p.y - sh.y) ** 2 < (D * 0.92) ** 2) { insert(sh, i, p); sh.done = true; break; }
+        }
+      }
+    }
+    G.shots = G.shots.filter(s => !s.done);
+    G.cool -= dt;
+
+    // lose / win
+    const headS = B.length ? B[B.length - 1].s : 0;
+    G.danger = Math.max(0, Math.min(1, (headS / path.len - 0.72) / 0.22));
+    if (G.danger > 0.3 && !G.lost) { G.warnT -= dt; if (G.warnT <= 0) { G.warnT = 1.1 - G.danger * 0.6; SND.play('thud'); } }
+    if (!G.lost && headS >= path.len) { G.lost = true; SND.play('over'); SND.music(false); }
+    if (G.lost) {
+      while (B.length && B[B.length - 1].s >= path.len) { const b = B.pop(); const p = at(path, path.len); burst(p.x, p.y, b.c, 3); }
+      G.lostT += dt;
+      if (!B.length || G.lostT > 6) { if (state === 'play') onLose(); }
+    } else if (G.toSpawn === 0 && !B.length && !G.won) { G.won = true; G.wonT = 0; onWin(); }
+
+    // particles and floating text
+    for (const q of G.parts) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.vy += (q.g || 0) * dt; }
+    G.parts = G.parts.filter(q => q.t < q.life);
+    for (const x of G.texts) { x.t += dt; x.y -= 30 * dt; }
+    G.texts = G.texts.filter(x => x.t < 1.4);
+    updateHud();
+  }
+
+  function insert(sh, i, p) {
+    const B = G.beads, b = B[i];
+    // in front of or behind the bead that was hit, by the side along the channel
+    const ahead = (sh.x - p.x) * Math.cos(p.a) + (sh.y - p.y) * Math.sin(p.a) > 0;
+    const nb = { c: sh.c, s: ahead ? b.s : b.s - D / 2, g: 0, ins: true, from: { x: sh.x, y: sh.y }, power: null, pulled: false };
+    B.splice(ahead ? i + 1 : i, 0, nb);
+    SND.play('clack');
+  }
+
+  // a run of 3+ around index i vanishes; `chain` counts combos from closing gaps
+  function checkMatch(i, chain) {
+    const B = G.beads; if (!B[i]) return false;
+    const c = B[i].c;
+    let a = i, b = i;
+    const joined = (x, y) => B[y].s - B[x].s <= gapOf(B[x], B[y]) + 1.5;
+    while (a > 0 && B[a - 1].c === c && joined(a - 1, a)) a--;
+    while (b < B.length - 1 && B[b + 1].c === c && joined(b, b + 1)) b++;
+    const n = b - a + 1;
+    if (n < 3 || B.slice(a, b + 1).some(q => q.ins)) { if (chain) G.combo = 0; return false; }
+    G.combo = chain ? (G.combo || 0) + 1 : 0;
+    const mult = 1 + G.combo;
+    const pts = n * 10 * mult;
+    G.score += pts;
+    const mid = at(G.path, (B[a].s + B[b].s) / 2);
+    G.texts.push({ x: mid.x, y: mid.y - 30, s: '+' + num(pts), t: 0, col: COLS[c].l });
+    if (G.combo > 0) { G.texts.push({ x: mid.x, y: mid.y - 62, s: t('combo', mult), t: 0, col: '#FFE07A', big: true }); SND.play('combo'); } else SND.play('pop');
+    const powers = [];
+    for (let k = a; k <= b; k++) { const p = at(G.path, B[k].s); burst(p.x, p.y, B[k].c, 10); if (B[k].power) powers.push([B[k].power, p]); }
+    B.splice(a, n);
+    // a gap that cannot close by itself (ends differ) is just left; matching ends get pulled together
+    for (const [pw, p] of powers) power(pw, p);
+    if (G.gapBonusFor !== B.length && a > 0 && a < B.length && B[a - 1].c !== B[a].c && n >= 3 && !chain) { /* nothing */ }
+    // swap the shooter colours if they are gone from the chain
+    const live = new Set(B.map(q => q.c));
+    if (live.size && G.toSpawn === 0) { if (!live.has(G.cur)) G.cur = pickCol(); if (!live.has(G.next)) G.next = pickCol(); }
+    return true;
+  }
+
+  function power(kind, p) {
+    if (kind === 'slow') { G.slow = 6; toastText(t('p_slow')); }
+    if (kind === 'back') { G.back = 1.6; toastText(t('p_back')); }
+    if (kind === 'aim') { G.aimT = 12; toastText(t('p_aim')); }
+    if (kind === 'blast') {
+      toastText(t('p_blast')); SND.play('brick');
+      const B = G.beads;
+      for (let k = B.length - 1; k >= 0; k--) { const q = at(G.path, B[k].s); if (Math.hypot(q.x - p.x, q.y - p.y) < 120) { burst(q.x, q.y, B[k].c, 6); B.splice(k, 1); G.score += 10; } }
+      for (let i = 0; i < 18; i++) { const a = Math.random() * 6.28, s = 200 + Math.random() * 200; G.parts.push({ x: p.x, y: p.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 0, life: 0.6, r: 5, col: '#FFD54A', kind: 'spark' }); }
+    }
+  }
+
+  function burst(x, y, c, n) {
+    for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = 60 + Math.random() * 180; G.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, g: 300, t: 0, life: 0.5 + Math.random() * 0.3, r: 3 + Math.random() * 4, col: COLS[c].c, kind: 'dot' }); }
+    G.parts.push({ x, y, vx: 0, vy: 0, t: 0, life: 0.35, r: R, col: COLS[c].l, kind: 'ring' });
+  }
+
+  function shoot() {
+    if (G.cool > 0 || G.lost || G.won || G.shots.length >= 2) return;
+    const sp = 1500, s = G.path.shooter;
+    G.shots.push({ x: s.x + Math.cos(G.aim) * 54, y: s.y + Math.sin(G.aim) * 54, vx: Math.cos(G.aim) * sp, vy: Math.sin(G.aim) * sp, c: G.cur });
+    G.cur = G.next; G.next = pickCol(); G.cool = 0.2; G.recoil = 1;
+    SND.play('shoot');
+  }
+  function swap() { if (G.lost || G.won) return; const c = G.cur; G.cur = G.next; G.next = c; G.swapT = 1; SND.play('bead'); }
+
+  /* ------------------------------------------------------------------ input */
+  const toBoard = (x, y) => ({ x: (x * dpr - offX) / scale, y: (y * dpr - offY) / scale });
+  let downOnShooter = false;
+  function aimAt(e) { const p = toBoard(e.clientX, e.clientY), s = G.path.shooter; G.aim = Math.atan2(p.y - s.y, p.x - s.x); }
+  cv.addEventListener('pointerdown', e => {
+    SND.unlock(); if (state !== 'play') return;
+    const p = toBoard(e.clientX, e.clientY), s = G.path.shooter;
+    downOnShooter = Math.hypot(p.x - s.x, p.y - s.y) < 64;
+    if (downOnShooter) return;
+    G.aiming = true; aimAt(e); e.preventDefault();
+  });
+  cv.addEventListener('pointermove', e => { if (state === 'play' && (G.aiming || e.pointerType === 'mouse')) aimAt(e); });
+  cv.addEventListener('pointerup', e => {
+    if (state !== 'play') return;
+    if (downOnShooter) { downOnShooter = false; const p = toBoard(e.clientX, e.clientY), s = G.path.shooter; if (Math.hypot(p.x - s.x, p.y - s.y) < 70) swap(); return; }
+    if (G.aiming) { aimAt(e); G.aiming = false; shoot(); }
+  });
+  addEventListener('keydown', e => {
+    if (state !== 'play') { if (e.code === 'Escape' && state === 'pause') resume(); return; }
+    if (e.code === 'Space') shoot(); if (e.code === 'KeyS' || e.code === 'ArrowDown') swap();
+    if (e.code === 'ArrowLeft') G.aim -= 0.08; if (e.code === 'ArrowRight') G.aim += 0.08;
+    if (e.code === 'Escape' || e.code === 'KeyP') pause();
+  });
+
+  /* ---------------------------------------------------------------- render */
+  const IMG = {};
+  ['mist', 'buddy_idle', 'buddy_happy'].forEach(n => { const im = new Image(); im.src = 'img/sprites/' + n + '.png'; IMG[n] = im; });
+  CITIES.forEach(n => { const im = new Image(); im.onload = () => { if (G && G.city === n) buildBoard(); }; im.src = 'img/bg/' + n + '.jpg'; IMG['bg_' + n] = im; });
+  const INK = '#2B1A12';
+
+  // pre-rendered bead layers (sphere, motif, gloss) at the current pixel scale
+  let beadImg = [], symImg = [], gloss = null, tabaq = null, board = null;
+  function mk(w, h, fn) { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); fn(c.getContext('2d')); return c; }
+  function buildBeads() {
+    const px = Math.max(8, Math.round(D * scale)) + 4, k = (px - 4) / D;
+    beadImg = COLS.map(C => mk(px, px, c => {
+      c.translate(px / 2, px / 2); c.scale(k, k);
+      const g = c.createRadialGradient(-6, -7, 2, 0, 0, R);
+      g.addColorStop(0, C.l); g.addColorStop(0.45, C.c); g.addColorStop(1, C.d);
+      c.beginPath(); c.arc(0, 0, R - 1, 0, 6.283); c.fillStyle = g; c.fill();
+      c.lineWidth = 2; c.strokeStyle = 'rgba(43,26,18,.75)'; c.stroke();
+    }));
+    symImg = COLS.map(C => mk(px, px, c => { c.translate(px / 2, px / 2); c.scale(k, k); motif(c, C.sym); }));
+    gloss = mk(px, px, c => {
+      c.translate(px / 2, px / 2); c.scale(k, k);
+      const g = c.createRadialGradient(-7, -9, 1, -7, -9, 11); g.addColorStop(0, 'rgba(255,255,255,.85)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      c.fillStyle = g; c.beginPath(); c.ellipse(-6, -8, 9, 6, -0.6, 0, 6.283); c.fill();
+      c.fillStyle = 'rgba(255,255,255,.25)'; c.beginPath(); c.ellipse(5, 10, 6, 2.5, -0.5, 0, 6.283); c.fill();
+    });
+    const tp = Math.round(140 * scale);
+    tabaq = mk(tp, tp, c => { c.translate(tp / 2, tp / 2); c.scale(tp / 140, tp / 140); drawTabaq(c); });
+  }
+  // the motif painted on each bead (drawn in cream with a dark edge)
+  function motif(c, sym) {
+    c.fillStyle = 'rgba(255,246,228,.95)'; c.strokeStyle = 'rgba(43,26,18,.55)'; c.lineWidth = 1.4; c.lineJoin = 'round';
+    c.beginPath();
+    if (sym === 'drop') { c.moveTo(0, -11); c.bezierCurveTo(7, -2, 8, 3, 8, 5); c.arc(0, 5, 8, 0, Math.PI); c.bezierCurveTo(-8, 3, -7, -2, 0, -11); }
+    if (sym === 'tri') { for (let i = -1; i <= 1; i++) { c.moveTo(i * 9 - 5, 6); c.lineTo(i * 9, -7); c.lineTo(i * 9 + 5, 6); c.closePath(); } }
+    if (sym === 'sun') { for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283, r = i % 2 ? 5 : 11; c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } c.closePath(); }
+    if (sym === 'palm') { c.moveTo(-1, 11); c.quadraticCurveTo(1, 0, -1, -10); c.lineTo(1, -10); c.quadraticCurveTo(3, 0, 1, 11); c.closePath(); for (let i = 0; i < 4; i++) { const y = -7 + i * 4.5; c.moveTo(0, y); c.quadraticCurveTo(-6, y - 3, -10 + i, y + 2); c.quadraticCurveTo(-5, y, 0, y + 1.6); c.moveTo(0, y); c.quadraticCurveTo(6, y - 3, 10 - i, y + 2); c.quadraticCurveTo(5, y, 0, y + 1.6); } }
+    if (sym === 'henna') { for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283 - 1.57; c.moveTo(0, 0); c.ellipse(Math.cos(a) * 6, Math.sin(a) * 6, 5, 3, a, 0, 6.283); } }
+    if (sym === 'shell') { c.moveTo(0, 9); for (let i = 0; i <= 6; i++) { const a = Math.PI + i / 6 * Math.PI; c.lineTo(Math.cos(a) * 11, Math.sin(a) * 9 + 2); } c.closePath(); }
+    c.fill(); c.stroke();
+    if (sym === 'henna') { c.beginPath(); c.arc(0, 0, 2.6, 0, 6.283); c.fillStyle = '#F2C230'; c.fill(); }
+    if (sym === 'shell') { c.beginPath(); for (let i = 1; i < 6; i++) { const a = Math.PI + i / 6 * Math.PI; c.moveTo(0, 8); c.lineTo(Math.cos(a) * 9, Math.sin(a) * 7 + 2); } c.stroke(); }
+  }
+  // woven palm-frond tray: concentric coloured rings with triangle weave
+  function drawTabaq(c) {
+    const rings = [['#E0483B', '#F2C230'], ['#2B7A3B', '#F6E7C6'], ['#F2C230', '#9A5BD6'], ['#13294B', '#E0483B'], ['#F6E7C6', '#2B7A3B']];
+    c.beginPath(); c.arc(0, 0, 66, 0, 6.283); c.fillStyle = '#C8964E'; c.fill(); c.lineWidth = 4; c.strokeStyle = INK; c.stroke();
+    rings.forEach(([a, b], i) => {
+      const r1 = 62 - i * 11, r2 = r1 - 11;
+      c.beginPath(); c.arc(0, 0, r1, 0, 6.283); c.fillStyle = a; c.fill();
+      const n = 18 - i * 2;
+      c.fillStyle = b;
+      for (let k = 0; k < n; k++) { const a0 = k / n * 6.283, a1 = (k + 0.5) / n * 6.283, am = (k + 0.25) / n * 6.283; c.beginPath(); c.moveTo(Math.cos(a0) * r2, Math.sin(a0) * r2); c.lineTo(Math.cos(am) * r1, Math.sin(am) * r1); c.lineTo(Math.cos(a1) * r2, Math.sin(a1) * r2); c.closePath(); c.fill(); }
+      c.beginPath(); c.arc(0, 0, r1, 0, 6.283); c.lineWidth = 1.5; c.strokeStyle = 'rgba(43,26,18,.45)'; c.stroke();
+    });
+    c.beginPath(); c.arc(0, 0, 8, 0, 6.283); c.fillStyle = '#F2C230'; c.fill(); c.lineWidth = 2; c.strokeStyle = INK; c.stroke();
+  }
+
+  // static board: city backdrop, sand wash, carved channel with Nubian dots, the jar
+  function buildBoard() {
+    if (!G) return;
+    board = mk(W, H, c => {
+      const bg = IMG['bg_' + G.city];
+      if (bg && bg.complete && bg.naturalWidth) { const s = Math.max(W / bg.width, H / bg.height); c.drawImage(bg, (W - bg.width * s) / 2, (H - bg.height * s) / 2, bg.width * s, bg.height * s); }
+      else { c.fillStyle = '#E8C383'; c.fillRect(0, 0, W, H); }
+      c.fillStyle = 'rgba(244,222,176,.62)'; c.fillRect(0, 0, W, H);
+      const vg = c.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, W * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(60,30,10,.35)');
+      c.fillStyle = vg; c.fillRect(0, 0, W, H);
+      c.setTransform(scale, 0, 0, scale, offX, offY);
+      // Nubian triangle bands along the top and bottom of the board
+      for (const [y, flip] of [[2, 1], [BH - 2, -1]]) {
+        c.fillStyle = '#13294B'; c.fillRect(-200, flip > 0 ? y - 2 : y - 16, BW + 400, 18);
+        const cols = ['#E0483B', '#F2C230', '#22BFB2'];
+        for (let x = -200, i = 0; x < BW + 200; x += 22, i++) { c.fillStyle = cols[i % 3]; c.beginPath(); c.moveTo(x, y + flip * 14); c.lineTo(x + 11, y + flip * 2); c.lineTo(x + 22, y + flip * 14); c.closePath(); c.fill(); }
+      }
+      const P = G.path;
+      const line = (w, col) => { c.beginPath(); c.moveTo(P.xs[0], P.ys[0]); for (let i = 1; i < P.xs.length; i += 2) c.lineTo(P.xs[i], P.ys[i]); c.lineWidth = w; c.strokeStyle = col; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(); };
+      c.save(); c.translate(0, 4); line(D + 20, 'rgba(70,40,15,.35)'); c.restore();
+      line(D + 16, '#E9C48A'); line(D + 8, '#9A6A3A'); line(D + 2, '#7A4F2A');
+      c.save(); c.translate(0, -2); line(D - 10, 'rgba(255,240,210,.10)'); c.restore();
+      // painted dots on the rims
+      const cols = ['#E0483B', '#2A8FE0', '#F2C230'];
+      for (let s = 30, i = 0; s < P.len - 40; s += 46, i++) {
+        const p = at(P, s), nx = -Math.sin(p.a), ny = Math.cos(p.a);
+        for (const side of [-1, 1]) { c.beginPath(); c.arc(p.x + nx * side * (D / 2 + 6), p.y + ny * side * (D / 2 + 6), 2.6, 0, 6.283); c.fillStyle = cols[(i + (side > 0 ? 1 : 0)) % 3]; c.fill(); }
+      }
+      // the clay jar the necklace comes out of
+      const p0 = at(P, 0);
+      c.save(); c.translate(p0.x, p0.y); c.rotate(p0.a + Math.PI);
+      c.beginPath(); c.ellipse(26, 0, 40, 32, 0, 0, 6.283); const g = c.createLinearGradient(0, -32, 0, 32); g.addColorStop(0, '#D98C52'); g.addColorStop(1, '#8E5428'); c.fillStyle = g; c.fill(); c.lineWidth = 3; c.strokeStyle = INK; c.stroke();
+      c.fillStyle = '#F6E7C6'; for (let k = 0; k < 5; k++) { c.beginPath(); c.moveTo(6 + k * 10, -14); c.lineTo(11 + k * 10, -24); c.lineTo(16 + k * 10, -14); c.closePath(); c.fill(); }
+      c.beginPath(); c.ellipse(-12, 0, 8, 22, 0, 0, 6.283); c.fillStyle = '#6B3A1A'; c.fill(); c.stroke();
+      c.restore();
+    });
+  }
+
+  function drawBead(c, x, y, ci, roll, power, alpha) {
+    const s = D + 4 / scale;
+    if (alpha != null) c.globalAlpha = alpha;
+    c.drawImage(beadImg[ci], x - s / 2, y - s / 2, s, s);
+    c.save(); c.translate(x, y); c.rotate(roll); c.drawImage(symImg[ci], -s / 2, -s / 2, s, s); c.restore();
+    c.drawImage(gloss, x - s / 2, y - s / 2, s, s);
+    if (power) { // a golden ring and a small badge
+      c.beginPath(); c.arc(x, y, R + 2 + Math.sin(time * 6) * 1.5, 0, 6.283); c.lineWidth = 3; c.strokeStyle = '#FFE07A'; c.stroke();
+      c.fillStyle = INK; c.beginPath(); c.arc(x + 12, y - 12, 8, 0, 6.283); c.fill();
+      c.fillStyle = '#FFE07A'; c.font = 'bold 11px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText({ slow: '⌛', back: '↶', blast: '✸', aim: '◎' }[power], x + 12, y - 11);
+    }
+    c.globalAlpha = 1;
+  }
+
+  function draw() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (board) ctx.drawImage(board, 0, 0); else { ctx.fillStyle = '#E8C383'; ctx.fillRect(0, 0, W, H); }
+    if (!G) return;
+    ctx.setTransform(scale, 0, 0, scale, offX, offY);
+    const P = G.path;
+
+    // the mist whirlpool at the end of the channel
+    const pe = at(P, P.len);
+    ctx.save(); ctx.translate(pe.x, pe.y);
+    const dg = G.danger;
+    const glow = ctx.createRadialGradient(0, 0, 10, 0, 0, 80);
+    glow.addColorStop(0, `rgba(${90 + dg * 160},${70 - dg * 40},${110 - dg * 60},.75)`); glow.addColorStop(1, 'rgba(60,50,80,0)');
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, 0, 80, 0, 6.283); ctx.fill();
+    for (let k = 0; k < 4; k++) {
+      ctx.rotate(time * (1.2 + dg * 2) + k * 1.57);
+      ctx.beginPath(); ctx.arc(0, 0, 18 + k * 9, 0, 3.6); ctx.lineWidth = 6; ctx.strokeStyle = `rgba(200,205,220,${0.75 - k * 0.12})`; ctx.stroke();
+    }
+    ctx.restore();
+    if (IMG.mist.complete && IMG.mist.naturalWidth) {
+      const h = 56 + Math.sin(time * 3) * 3, w = IMG.mist.width * h / IMG.mist.height;
+      ctx.save(); if (dg > 0.2) ctx.filter = `brightness(${1 - dg * 0.3}) saturate(${1 + dg})`;
+      ctx.drawImage(IMG.mist, pe.x - w / 2, pe.y - h * 0.8 - 6, w, h); ctx.restore();
+    }
+
+    // the necklace
+    const B = G.beads;
+    for (let i = 0; i < B.length; i++) {
+      const b = B[i]; if (b.s < -R) continue;
+      const p = at(P, b.s);
+      let x = p.x, y = p.y;
+      if (b.from) { const k = b.g * b.g * (3 - 2 * b.g); x = b.from.x + (p.x - b.from.x) * k; y = b.from.y + (p.y - b.from.y) * k; }
+      ctx.fillStyle = 'rgba(40,20,5,.28)'; ctx.beginPath(); ctx.ellipse(x + 2, y + 5, R * 0.9, R * 0.55, 0, 0, 6.283); ctx.fill();
+      drawBead(ctx, x, y, b.c, b.s / R + p.a, b.power, b.s < 0 ? Math.max(0, 1 + b.s / R) : null);
+    }
+    // flying shots with a short trail
+    for (const s of G.shots) {
+      for (let k = 1; k <= 3; k++) { ctx.globalAlpha = 0.18 / k; ctx.beginPath(); ctx.arc(s.x - s.vx * 0.012 * k, s.y - s.vy * 0.012 * k, R * (1 - k * 0.12), 0, 6.283); ctx.fillStyle = COLS[s.c].l; ctx.fill(); }
+      ctx.globalAlpha = 1; drawBead(ctx, s.x, s.y, s.c, time * 10, null);
+    }
+
+    // shooter: the tray turns to aim, the fennec sits on top
+    const sp = P.shooter;
+    G.recoil = Math.max(0, (G.recoil || 0) - 0.12);
+    G.swapT = Math.max(0, (G.swapT || 0) - 0.08);
+    // aim guide
+    const ax = Math.cos(G.aim), ay = Math.sin(G.aim);
+    const guide = G.aimT > 0 ? 1400 : 170;
+    ctx.save(); ctx.setLineDash([6, 10]); ctx.lineDashOffset = -time * 40; ctx.lineWidth = G.aimT > 0 ? 4 : 3;
+    ctx.strokeStyle = G.aimT > 0 ? COLS[G.cur].l : 'rgba(255,255,255,.7)';
+    let gx = sp.x + ax * 60, gy = sp.y + ay * 60, ex = gx, ey = gy;
+    if (G.aimT > 0) { // stop at the first bead in the way
+      for (let d = 0; d < guide; d += 10) { ex = gx + ax * d; ey = gy + ay * d; let hit = false; for (const b of B) { if (b.s < 0) continue; const p = at(P, b.s); if ((p.x - ex) ** 2 + (p.y - ey) ** 2 < R * R) { hit = true; break; } } if (hit || ex < 0 || ex > BW || ey < 0 || ey > BH) break; }
+    } else { ex = gx + ax * guide; ey = gy + ay * guide; }
+    ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(ex, ey); ctx.stroke(); ctx.restore();
+
+    ctx.save(); ctx.translate(sp.x, sp.y);
+    ctx.fillStyle = 'rgba(40,20,5,.3)'; ctx.beginPath(); ctx.ellipse(4, 10, 70, 60, 0, 0, 6.283); ctx.fill();
+    ctx.rotate(G.aim);
+    if (tabaq) ctx.drawImage(tabaq, -70, -70, 140, 140);
+    // carved spout
+    const rc = G.recoil * 8;
+    ctx.beginPath(); ctx.moveTo(30 - rc, -16); ctx.lineTo(70 - rc, -13); ctx.lineTo(70 - rc, 13); ctx.lineTo(30 - rc, 16); ctx.closePath();
+    const sg = ctx.createLinearGradient(0, -16, 0, 16); sg.addColorStop(0, '#C58C52'); sg.addColorStop(1, '#7A4F2A'); ctx.fillStyle = sg; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.fillStyle = '#F2C230'; ctx.fillRect(56 - rc, -13, 5, 26);
+    ctx.restore();
+    // current bead in the spout, next bead on the tray
+    const cx = sp.x + ax * (64 - G.recoil * 8), cy = sp.y + ay * (64 - G.recoil * 8);
+    drawBead(ctx, cx, cy, G.cur, time * 2, null);
+    const nx = sp.x - ax * 44, ny = sp.y - ay * 44;
+    ctx.save(); ctx.translate(nx, ny); ctx.scale(0.55 + G.swapT * 0.2, 0.55 + G.swapT * 0.2); drawBead(ctx, 0, 0, G.next, 0, null); ctx.restore();
+    const fen = G.won ? IMG.buddy_happy : IMG.buddy_idle;
+    if (fen.complete && fen.naturalWidth) {
+      const h = 74, w = fen.width * h / fen.height;
+      ctx.save(); ctx.translate(sp.x, sp.y + 18); if (ax < 0) ctx.scale(-1, 1);
+      ctx.drawImage(fen, -w / 2, -h, w, h); ctx.restore();
+    }
+
+    // particles
+    for (const q of G.parts) {
+      const a = 1 - q.t / q.life; ctx.globalAlpha = Math.max(0, a);
+      if (q.kind === 'ring') { ctx.beginPath(); ctx.arc(q.x, q.y, q.r * (1 + (1 - a) * 1.2), 0, 6.283); ctx.lineWidth = 4 * a; ctx.strokeStyle = q.col; ctx.stroke(); }
+      else { ctx.beginPath(); ctx.arc(q.x, q.y, q.r * (q.kind === 'spark' ? a : 1), 0, 6.283); ctx.fillStyle = q.col; ctx.fill(); }
+    }
+    ctx.globalAlpha = 1;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const x of G.texts) {
+      ctx.globalAlpha = Math.max(0, 1 - x.t / 1.4);
+      ctx.font = `bold ${x.big ? 34 : 24}px Baloo, sans-serif`;
+      ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.strokeText(x.s, x.x, x.y); ctx.fillStyle = x.col; ctx.fillText(x.s, x.x, x.y);
+    }
+    ctx.globalAlpha = 1;
+    // danger: red pulse at the screen edges
+    if (G.danger > 0 && !G.lost) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      const a = G.danger * (0.25 + 0.15 * Math.sin(time * 8));
+      const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, W * 0.7); g.addColorStop(0, 'rgba(200,30,20,0)'); g.addColorStop(1, `rgba(200,30,20,${a})`);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
+  }
+
+  /* -------------------------------------------------------------------- UI */
+  let hudKey = '';
+  function updateHud() {
+    if (!G) return;
+    const prog = 1 - (G.toSpawn + G.beads.length) / G.total;
+    const k = [G.score, G.lives, Math.round(prog * 100), lang, G.li].join('|');
+    if (k === hudKey) return; hudKey = k;
+    $('hScore').textContent = num(G.score);
+    $('hLevel').textContent = t('level') + ' ' + num(G.li + 1);
+    $('hProg').style.width = Math.max(0, Math.min(100, prog * 100)) + '%';
+    let l = ''; for (let i = 0; i < 3; i++) l += `<span class="life${i < G.lives ? '' : ' off'}"></span>`;
+    $('hLives').innerHTML = l;
+  }
+  let toastT = null;
+  function toastText(s) { const el = $('toast'); el.textContent = s; el.classList.remove('hidden'); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; clearTimeout(toastT); toastT = setTimeout(() => el.classList.add('hidden'), 1500); }
+  const SCREENS = ['scrMenu', 'scrLevels', 'scrPause', 'scrWin', 'scrLose'];
+  function show(id) { SCREENS.forEach(s => $(s).classList.toggle('hidden', s !== id)); $('hud').classList.toggle('hidden', !(id == null || id === 'scrPause')); }
+  function levelGrid() {
+    let h = '';
+    LEVELS.forEach((L, i) => {
+      const open = i < save.open, best = save.best[i];
+      h += `<button class="lvl${open ? '' : ' locked'}${best ? ' done' : ''}" data-i="${i}" ${open ? '' : 'disabled'}>
+        <b>${num(i + 1)}</b><span>${t('shapes')[L.shape]}</span><small>${open ? (best ? '★ ' + num(best) : t('places')[i % 4]) : t('locked')}</small></button>`;
+    });
+    $('lvlGrid').innerHTML = h;
+    $('lvlGrid').querySelectorAll('.lvl:not(.locked)').forEach(b => b.onclick = () => play(+b.dataset.i));
+  }
+  function play(i) { SND.unlock(); G = null; startLevel(i); state = 'play'; show(null); SND.key([0, 2, 5, 7][i % 4]); SND.tempo(1); SND.music(true); }
+  function pause() { if (state !== 'play') return; state = 'pause'; show('scrPause'); SND.music(false); }
+  function resume() { state = 'play'; show(null); SND.music(true); }
+  function onWin() {
+    // bonus for the beads still unspawned is zero here; reward a quick clear instead
+    const bonus = Math.max(0, Math.round(3000 - G.clock * 20));
+    G.score += bonus; G.texts.push({ x: BW / 2, y: BH / 2, s: t('clear', bonus), t: 0, col: '#FFE07A', big: true });
+    SND.play('win'); SND.music(false);
+    save.best[G.li] = Math.max(save.best[G.li] || 0, G.score);
+    save.open = Math.max(save.open, Math.min(LEVELS.length, G.li + 2)); persist();
+    setTimeout(() => {
+      if (!G || !G.won) return;
+      state = 'win';
+      $('wScore').textContent = num(G.score); $('wBest').textContent = num(save.best[G.li]);
+      $('btnNext').classList.toggle('hidden', G.li >= LEVELS.length - 1);
+      show('scrWin');
+    }, 1600);
+  }
+  function onLose() {
+    state = 'lose'; G.lives--;
+    $('loseTitle').textContent = t(G.lives > 0 ? 'lose' : 'over');
+    $('loseMsg').textContent = G.lives > 0 ? '' : t('overMsg');
+    $('btnRetry').textContent = t(G.lives > 0 ? 'retry' : 'again');
+    show('scrLose');
+  }
+  function retry() {
+    const li = G.li, lives = G.lives > 0 ? G.lives : 3;
+    startLevel(li); G.lives = lives; state = 'play'; show(null); SND.music(true); hudKey = '';
+  }
+
+  $('btnPlay').onclick = () => { play(Math.min(save.open, LEVELS.length) - 1); };
+  $('btnLevels').onclick = () => { levelGrid(); state = 'levels'; show('scrLevels'); };
+  $('btnLvlBack').onclick = () => { state = 'menu'; show('scrMenu'); };
+  $('btnToNile').onclick = () => { location.href = 'index.html'; };
+  $('btnLang').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; localStorage.setItem('nile.lang', lang); applyLang(); hudKey = ''; updateHud(); levelGrid(); };
+  $('btnSound').onclick = () => { SND.toggle(); applyLang(); };
+  $('btnPause').onclick = pause;
+  $('btnResume').onclick = resume;
+  $('btnRestart').onclick = () => { G.lives = 3; retry(); };
+  $('btnMenu').onclick = () => { state = 'menu'; SND.music(false); show('scrMenu'); };
+  $('btnNext').onclick = () => play(G.li + 1);
+  $('btnAgain').onclick = () => play(G.li);
+  $('btnWinMenu').onclick = () => { levelGrid(); state = 'levels'; show('scrLevels'); };
+  $('btnRetry').onclick = () => { if (G.lives <= 0) G.lives = 3; retry(); };
+  $('btnLoseMenu').onclick = () => { state = 'menu'; show('scrMenu'); };
+  window.__androidBack = () => {
+    if (state === 'play') { pause(); return 'ok'; }
+    if (state === 'pause') { resume(); return 'ok'; }
+    if (state !== 'menu') { state = 'menu'; show('scrMenu'); return 'ok'; }
+    location.href = 'index.html'; return 'ok';
+  };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); SND.suspend(); } else SND.resume(); });
+
+  function resize() {
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    W = cv.width = Math.round(innerWidth * dpr); H = cv.height = Math.round(innerHeight * dpr);
+    scale = Math.min(W / BW, H / BH); offX = (W - BW * scale) / 2; offY = (H - BH * scale) / 2;
+    buildBeads(); buildBoard();
+  }
+  addEventListener('resize', () => { clearTimeout(resize.t); resize.t = setTimeout(resize, 120); });
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
+    if (state === 'play' && G) { const n = Math.ceil(dt / (1 / 120)); for (let i = 0; i < n && state === 'play'; i++) update(dt / n); }
+    else if (G && state === 'menu') { G.aim = -Math.PI / 2 + Math.sin(time) * 0.6; }
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  // boot: a demo board behind the menu
+  applyLang();
+  startLevel(0);
+  resize();
+  show('scrMenu');
+  requestAnimationFrame(frame);
+  window.__beads = { get G() { return G; }, get state() { return state; }, play, shoot, swap, save, at: (s) => at(G.path, s) };
+})();

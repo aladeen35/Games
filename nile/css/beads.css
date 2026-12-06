@@ -1,0 +1,20 @@
+/* Nile Beads: board canvas, HUD gauge, level grid */
+canvas#board { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; touch-action: none; }
+#hud { align-items: center; }
+.gauge { flex: 0 1 30vw; height: 18px; margin-top: 4px; border: 3px solid var(--ink); border-radius: 999px; background: rgba(255,246,228,.85); overflow: hidden; }
+.gauge > div { height: 100%; width: 0; background: repeating-linear-gradient(-45deg, #F2C230 0 10px, #E2A42A 10px 20px); transition: width .3s; }
+#hLives { gap: 4px; padding: 4px 10px; }
+.life { width: 20px; height: 20px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #9ED8FF, #2A8FE0 50%, #0E4E8A); border: 2px solid var(--ink); }
+.life.off { filter: grayscale(1); opacity: .35; }
+.title-card .story { margin: 0; max-width: min(620px, 80vw); font-size: clamp(13px, 3.8vh, 18px); line-height: 1.5; }
+#scrMenu { background: radial-gradient(ellipse at 50% 120%, rgba(255,210,120,.35), transparent 60%); }
+#scrLevels { background: linear-gradient(#F7E2B5, #E8C383); justify-content: flex-start; }
+#lvlGrid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; width: min(980px, 96vw); margin: auto; }
+.lvl { font: inherit; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 8px 4px; border-radius: 18px; border: 3px solid var(--ink);
+  background: radial-gradient(circle at 50% 30%, #FFF6E4, #F3D9A4); box-shadow: 0 4px 0 var(--ink); cursor: pointer; color: var(--navy); min-height: 44px; }
+.lvl b { font-size: clamp(20px, 7vh, 34px); line-height: 1.1; }
+.lvl span { font-size: clamp(11px, 3.2vh, 15px); font-weight: 700; color: var(--gold-d); }
+.lvl small { font-size: clamp(10px, 2.8vh, 13px); opacity: .8; }
+.lvl.done { background: radial-gradient(circle at 50% 30%, #FFF3B0, #E2B33C); }
+.lvl.locked { opacity: .5; cursor: default; filter: grayscale(.6); }
+.lvl:active:not(.locked) { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
