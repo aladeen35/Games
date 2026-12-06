@@ -1,0 +1,108 @@
+<!doctype html><html><head><meta charset="utf-8"><title>refs</title>
+<style>body{margin:0;background:#888}canvas{display:block;margin:10px;background:#fff}</style></head><body>
+<script>window.SPRITE_META={};</script>
+<script src="../../js/art.js"></script>
+<script src="themes.js"></script>
+<script src="refs.js"></script>
+<script>
+window.SHEETS = {};
+function sheet(name, W, H, draw) { const cv = document.createElement('canvas'); cv.width = W; cv.height = H; cv.id = name; document.body.appendChild(cv); const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); c.lineJoin = 'round'; c.lineCap = 'round'; draw(c, W, H); SHEETS[name] = cv; }
+// place helper: draw fn in local units at scale s with origin (x,y)
+function at(c, x, y, s, fn) { c.save(); c.translate(x, y); c.scale(s, s); fn(c); c.restore(); }
+const A = ART, F = REFS;
+
+// 1) UI
+sheet('01-ui-buttons', 2048, 1152, (c) => {
+  const icons = ['left', 'right', 'jump', 'run', 'dash', 'pause', 'sound', 'mute', 'globe', 'home', 'replay', 'play'];
+  icons.forEach((k, i) => F.roundBtn(c, 140 + (i % 6) * 320, 150 + Math.floor(i / 6) * 260, 95, ['#FFF6E4', '#FFF6E4', '#E2B33C', '#19A89F', '#8FD2EA', '#FFF6E4', '#FFF6E4', '#FFF6E4', '#FFF6E4', '#FFF6E4', '#FFF6E4', '#E2B33C'][i], k));
+  F.pillBtn(c, 80, 700, 520, 130, '#E2B33C');
+  F.pillBtn(c, 700, 700, 520, 130, '#FFF6E4');
+  F.pillBtn(c, 1320, 700, 520, 130, '#19A89F');
+  F.hudPill(c, 80, 940, 360, 110); F.hudPill(c, 520, 940, 360, 110);
+  F.mapNode(c, 1100, 990, 70, 'locked'); F.mapNode(c, 1400, 990, 70, 'open'); F.mapNode(c, 1700, 990, 70, 'cleared');
+});
+sheet('02-ui-panel-icons', 2048, 1152, (c) => {
+  F.panel(c, 80, 80, 1000, 680);
+  const t = 0.3;
+  const icons = [cc => A.drawHeart(cc, 0, 0, t), cc => { A.drawHeart(cc, 0, 0, t); }, cc => A.drawBead(cc, 0, 0, t), cc => A.drawDrop(cc, 0, 0, t), cc => A.drawWaterStar(cc, 0, 0, t), cc => A.drawShard(cc, 0, 0, t, 1)];
+  icons.forEach((fn, i) => at(c, 1260 + (i % 3) * 270, 220 + Math.floor(i / 3) * 300, 4.2, cc => { if (i === 1) cc.filter = 'grayscale(1) opacity(.45)'; fn(cc); cc.filter = 'none'; }));
+  // hero face icon for lives (head crop)
+  c.save(); c.beginPath(); c.arc(1530, 960, 120, 0, Math.PI * 2); c.fillStyle = '#FFF6E4'; c.fill(); c.lineWidth = 8; c.strokeStyle = A.INK; c.stroke(); c.clip();
+  at(c, 1500, 1260, 4.2, cc => A.drawHero(cc, { x: 0, y: 0, dir: 1, pose: 'idle', phase: 0, t: 0, speed: 0 })); c.restore();
+  // clock + sound slider knob + star badge
+  c.beginPath(); c.arc(1260, 960, 90, 0, Math.PI * 2); c.fillStyle = '#FFF6E4'; c.fill(); c.lineWidth = 9; c.strokeStyle = A.INK; c.stroke();
+  c.beginPath(); c.moveTo(1260, 960); c.lineTo(1260, 900); c.moveTo(1260, 960); c.lineTo(1300, 980); c.stroke();
+  c.fillStyle = '#E2B33C'; F.star5(c, 1820, 960, 110, 50); c.fill(); c.lineWidth = 8; c.stroke();
+  // empty panel-sized dialog ribbon
+  c.fillStyle = '#D8483B'; c.beginPath(); c.moveTo(180, 880); c.lineTo(980, 880); c.lineTo(1040, 960); c.lineTo(980, 1040); c.lineTo(180, 1040); c.lineTo(120, 960); c.closePath(); c.fill(); c.lineWidth = 8; c.strokeStyle = A.INK; c.stroke();
+});
+
+// 2) tiles (5 cities per sheet): rows = cities, cols = top, fill, block, platform, box
+function tileSheet(name, list) {
+  sheet(name, 2048, 1700, (c) => {
+    const S = 230, gx = 150, gy = 90;
+    list.forEach((th, r) => ['top', 'fill', 'block', 'plat', 'box'].forEach((k, i) => F.tile(c, 120 + i * (S + gx), 90 + r * (S + gy), S, th, k)));
+  });
+}
+tileSheet('03-tiles-1', THEMES.slice(0, 5));
+tileSheet('04-tiles-2', THEMES.slice(5, 10));
+
+// 3) interactive props
+sheet('05-props', 2048, 1400, (c) => {
+  const t = 0.2;
+  const cell = (i, s, fn) => at(c, 180 + (i % 6) * 340, 420 + Math.floor(i / 6) * 470, s, fn);
+  cell(0, 2.6, cc => A.drawCheckpoint(cc, 0, 0, t, false));
+  cell(1, 2.6, cc => A.drawCheckpoint(cc, 0, 0, t, true));
+  cell(2, 3.4, cc => A.drawSign(cc, 0, 0));
+  cell(3, 3.4, cc => A.drawValve(cc, 0, 0, t, false, 0));
+  cell(4, 3.4, cc => A.drawValve(cc, 0, 0, t, true, 0.1));
+  cell(5, 1.4, cc => A.drawGate(cc, -36, -240, 72, 240, 0));
+  cell(6, 1.0, cc => A.drawLighthouse(cc, 0, 0, t, false));
+  cell(7, 1.0, cc => A.drawLighthouse(cc, 0, 0, t, true));
+  cell(8, 1.6, cc => A.drawBoat(cc, -72, -20, 144, 0));
+  cell(9, 3, cc => { A.rr(cc, -26, -60, 52, 60, 18); A.fs(cc, '#B9663C', 3); A.ell(cc, 0, -60, 16, 6); A.fs(cc, '#8C4A28', 3); }); // zeer jar
+  cell(10, 3, cc => { cc.strokeStyle = A.INK; cc.lineWidth = 3; A.rr(cc, -30, -40, 60, 40, 6); A.fs(cc, '#8B5A2B', 3); cc.fillStyle = '#E2B33C'; cc.beginPath(); cc.moveTo(0, -36); cc.lineTo(10, -20); cc.lineTo(0, -4); cc.lineTo(-10, -20); cc.closePath(); cc.fill(); }); // chest
+  cell(11, 3, cc => { cc.strokeStyle = A.INK; cc.lineWidth = 3; cc.beginPath(); cc.moveTo(0, 0); cc.lineTo(0, -80); cc.stroke(); cc.beginPath(); cc.moveTo(0, -80); cc.quadraticCurveTo(20, -84, 40, -76); cc.lineTo(40, -56); cc.quadraticCurveTo(20, -62, 0, -58); cc.closePath(); A.fs(cc, '#19A89F', 3); }); // wind flag
+});
+
+// 4) collectibles + city symbols
+sheet('06-collectibles-symbols', 2048, 1152, (c) => {
+  const t = 0.3;
+  [cc => cc.scale(2.2,2.2) || A.drawBead(cc, 0, 0, t), cc => A.drawDrop(cc, 0, 0, t), cc => A.drawWaterStar(cc, 0, 0, t), cc => A.drawShard(cc, 0, 0, t, 1), cc => A.drawHeart(cc, 0, 0, t)]
+    .forEach((fn, i) => at(c, 220 + i * 400, 220, 4.4, fn));
+  for (let k = 0; k < 10; k++) F.symbol(c, 150 + (k % 5) * 430, 600 + Math.floor(k / 5) * 320, 3.4, k);
+});
+
+// 5) hero frames (14)
+sheet('07-hero-frames', 2048, 1152, (c) => {
+  const frames = [['idle', 0], ['run', 0.3], ['run', 1.35], ['run', 2.4], ['run', 3.45], ['run', 4.5], ['run', 5.55], ['jump', 0], ['fall', 0], ['skid', 0], ['hurt', 0.1], ['crouch', 0], ['dash', 0], ['cheer', 0.22]];
+  frames.forEach((f, i) => {
+    const x = 160 + (i % 7) * 280, y = 470 + Math.floor(i / 7) * 540;
+    at(c, x, y, 3.3, cc => {
+      if (f[0] === 'dash') { cc.strokeStyle = '#8FD2EA'; cc.lineWidth = 3; for (let k = 0; k < 4; k++) { cc.beginPath(); cc.moveTo(-60, -70 + k * 14); cc.lineTo(-26, -70 + k * 14); cc.stroke(); } }
+      A.drawHero(cc, { x: 0, y: 0, dir: 1, pose: f[0] === 'dash' ? 'run' : f[0], phase: f[0] === 'dash' ? 1.0 : f[1], t: f[1], speed: f[0] === 'run' || f[0] === 'dash' ? 1 : 0 });
+    });
+  });
+});
+
+// 6) companion frames
+sheet('08-fennec-frames', 2048, 900, (c) => {
+  for (let i = 0; i < 8; i++) at(c, 160 + (i % 4) * 520, 360 + Math.floor(i / 4) * 420, 3.6, cc => A.drawBuddy(cc, 0, i === 5 ? -18 : 0, i * 0.4, 1, i === 7));
+});
+
+// 7) enemies + guardian
+sheet('09-enemies', 2048, 1152, (c) => {
+  const t = 0.4;
+  at(c, 220, 420, 5, cc => A.drawMist(cc, 0, 0, t, 1, 0, false));
+  at(c, 620, 420, 5, cc => A.drawMist(cc, 0, 0, t, 1, 1, false));
+  at(c, 1020, 380, 5, cc => A.drawMist(cc, 0, 0, t, 1, 0, true));
+  at(c, 1420, 420, 6, cc => A.drawBug(cc, 0, 0, t, 1, 0));
+  at(c, 1820, 420, 6, cc => A.drawBug(cc, 0, 0, t, 1, 1));
+  at(c, 520, 1080, 1.9, cc => A.drawGuardian(cc, 0, 0, t, 1, false, false));
+  at(c, 1500, 1080, 1.9, cc => A.drawGuardian(cc, 0, 0, t, 1, true, false));
+});
+
+// 8) background per city
+THEMES.forEach((th, i) => sheet('bg-' + String(i + 1).padStart(2, '0') + '-' + th.id, 2400, 800, (c, W, H) => F.scene(c, W, H, th)));
+window.READY = true;
+</script></body></html>
