@@ -3,8 +3,8 @@
   const E = 0, GROUND = 1, STONE = 2, BRICK = 3, BOX = 4, USED = 5, PALM = 6, BRIDGE = 7, WATER = 8, FAKE = 9;
   const TILE = { E, GROUND, STONE, BRICK, BOX, USED, PALM, BRIDGE, WATER, FAKE };
 
-  function builder(W) {
-    const H = 14, GR = 11;
+  function builder(W, H, GR) {
+    H = H || 14; GR = GR || 11;
     const g = new Uint8Array(W * H);
     const boxes = {};
     const ents = [];
@@ -18,8 +18,10 @@
     const beads = (x0, x1, y) => { for (let x = x0; x <= x1; x++) bead(x, y); };
     const arc = (x0, n, y, h) => { for (let i = 0; i < n; i++) ents.push({ t: 'bead', x: x0 + i, y: y - Math.sin((i + 0.5) / n * Math.PI) * h }); };
     const e = (t, x, y, o) => ents.push(Object.assign({ t, x, y }, o || {}));
+    // open sea: a seabed from row `bed` down, water above it up to the surface
+    const sea = (x0, x1, bed) => { ground(x0, x1, bed); water(x0, x1); };
     const done = name => ({ W, H, GR, g, boxes, ents, name });
-    return { W, H, GR, set, fill, ground, water, box, bead, beads, arc, e, done };
+    return { W, H, GR, set, fill, ground, water, sea, box, bead, beads, arc, e, done };
   }
 
   function khartoum() {
@@ -199,5 +201,89 @@
     return done('omdurman');
   }
 
-  window.LEVELS = { TILE, khartoum, omdurman };
+  /* Port Sudan — the Red Sea road: diving with the coral mask, air bubbles, currents, four beacons and the Coral Crab.
+     A deeper world (20 rows, surface on row 12) so there is room under the sea. */
+  function portsudan() {
+    const { GR, set, fill, ground, sea, box, bead, beads, arc, e, done } = builder(232, 20, 12);
+
+    // A — the beach and the coral mask
+    ground(0, 22);
+    e('start', 2, GR);
+    e('sign', 4, GR, { hint: 'mask' });
+    e('power', 7, GR - 0.9, { kind: 'mask' });
+    box(11, GR - 4, 'bead'); set(12, GR - 4, BRICK); box(13, GR - 4, 'vest'); set(14, GR - 4, BRICK);
+    beads(11, 14, GR - 5);
+    e('mist', 17, GR);
+    e('sign', 20.5, GR, { hint: 'swim' });
+
+    // B — the first dive: a reef under the surface, bubbles to breathe
+    sea(23, 58, 18);
+    e('boat', 24, GR, { w: 3 });
+    for (let i = 0; i < 6; i++) bead(24 + i, GR + 1 + i * 0.8);   // a trail leading down
+    beads(30, 34, 17);
+    e('vent', 33, 18);
+    fill(37, 38, 15, 17, STONE); fill(44, 46, 16, 17, STONE);
+    beads(37, 38, 14); beads(44, 46, 15);
+    e('jelly', 41, 15, { range: 1.6 });
+    e('urchin', 40, 18); e('urchin', 48, 18); e('urchin', 49, 18);
+    fill(51, 55, 15, 15, STONE); e('token', 53, 16.5);        // a shell under a reef roof
+    e('jelly', 56, 14.5, { range: 1.4 });
+    fill(30, 32, GR - 3, GR - 3, BRIDGE); fill(45, 47, GR - 3, GR - 3, BRIDGE);
+    beads(30, 32, GR - 4); beads(45, 47, GR - 4);
+
+    // C — the harbour: piers and boxes
+    ground(59, 78);
+    e('check', 61, GR);
+    fill(64, 66, GR - 2, GR - 1, STONE);
+    fill(69, 73, GR - 4, GR - 4, BRICK); box(70, GR - 4, 'beads'); box(72, GR - 4, 'rhythm');
+    e('bug', 67.5, GR); e('bug', 75, GR); e('fly', 71, GR - 6.5, { range: 2.5 });
+    e('sign', 77, GR, { hint: 'current' });
+
+    // D — the current channel: the surface pushes you back, the bottom is calm
+    sea(79, 124, 18);
+    e('current', 80, 12, { x1: 115, y1: 15.2, vx: -170 });
+    for (let x = 82; x <= 112; x += 2) bead(x, 17);
+    e('vent', 88, 18); e('vent', 101, 18);
+    e('urchin', 85, 18); e('urchin', 95, 18); e('urchin', 107, 18);
+    e('jelly', 92, 16, { range: 1.2 }); e('jelly', 104, 16.4, { range: 1.2 });
+    fill(97, 100, 15, 15, STONE); e('token', 98.5, 16.6, { hidden: true });
+    // a spout at the end throws you up to a high pier
+    e('spout', 118, 12, { x1: 120 });
+    fill(116, 121, GR - 4, GR - 4, PALM);
+    e('star', 118.5, GR - 6.5); beads(116, 121, GR - 5);
+    e('fly', 110, GR - 2.6, { range: 2 });
+
+    // E — the coral rocks
+    ground(125, 160);
+    e('check', 127, GR);
+    fill(131, 132, GR - 2, GR - 1, STONE); fill(136, 138, GR - 3, GR - 1, STONE);
+    box(142, GR - 4, 'compass'); set(141, GR - 4, BRICK); set(143, GR - 4, BRICK);
+    e('mist', 140, GR); e('bug', 146, GR); e('mist', 152, GR);
+    fill(148, 152, GR - 7, GR - 7, BRIDGE); e('token', 150, GR - 8.2, { hidden: true });
+    fill(146, 146, GR - 4, GR - 1, STONE); beads(148, 152, GR - 8);
+    box(155, GR - 4, 'heart'); set(154, GR - 4, BRICK); set(156, GR - 4, BRICK);
+    e('sign', 159, GR, { hint: 'beacons' });
+
+    // F — the Coral Crab's beach: four beacons (ground, pillar, under the lagoon, high pier)
+    ground(161, 185);
+    e('beacon', 166, GR);
+    fill(172, 176, GR - 3, GR - 3, BRIDGE); e('beacon', 174, GR - 3); fill(169, 170, GR - 1, GR - 1, PALM);
+    sea(186, 194, 18);
+    e('beacon', 190, 18); e('vent', 188, 18); beads(187, 193, 16);
+    ground(195, 231);
+    fill(197, 197, GR - 3, GR - 1, STONE);
+    fill(199, 203, GR - 6, GR - 6, BRIDGE); e('beacon', 201, GR - 6);
+    e('crab', 176, GR, { x0: 162, x1: 185 });
+    e('gate', 206, GR - 8, { h: 8 });
+
+    // G — to the lighthouse
+    e('sign', 209, GR, { hint: 'light' });
+    e('shard', 214, GR - 1.6);
+    beads(215, 218, GR - 1.5);
+    e('lighthouse', 224, GR);
+    fill(230, 231, 0, GR - 1, STONE);
+    return done('portsudan');
+  }
+
+  window.LEVELS = { TILE, khartoum, omdurman, portsudan };
 })();

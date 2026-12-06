@@ -33,7 +33,11 @@
         dash: 'اجرِ واقفز، ثم اضغط زر الاندفاع في الهواء لتعبر الزقاق',
         roof: 'الأسطح طريق آخر… وفيها رموز مخفية',
         fabric: 'الأقمشة المعلّقة تتأرجح… اقفز عليها في اللحظة المناسبة',
-        drums: 'أعد الإيقاع: اقفز على كل طبلة لحظة إضاءتها'
+        drums: 'أعد الإيقاع: اقفز على كل طبلة لحظة إضاءتها',
+        mask: 'قناع المرجان أمامك… به تغوص في البحر الأحمر',
+        swim: 'في الماء: اضغط «قفز» مطوّلًا لتصعد، واتركه لتغوص. راقب فقاعات الهواء!',
+        current: 'التيار عند السطح يدفعك للخلف… غُص إلى القاع حيث الماء هادئ',
+        beacons: 'درع سلطعون المرجان صلب! أشعل المنارات الأربع ليُفتح، ثم اقفز عليه'
       },
       toast: {
         checkpoint: 'نقطة حفظ', token: 'رمز الخرطوم: قطرة ماء', star: 'نجمة الماء! +٥٠ خرزة',
@@ -42,10 +46,13 @@
         pit: 'أوه! سقطت', tokenOm: 'رمز أم درمان: طبلة',
         scarf: 'وشاح الريح! اندفاعة في الهواء', vest: 'صديرية الحماية: تصدّ عنك ضربة', vestLost: 'صدّت الصديرية الضربة',
         rhythm: 'قوة الإيقاع! لا شيء يوقفك', compass: 'بوصلة النيل: تكشف الرموز المخفية',
-        drum: 'عاد الإيقاع إلى الطبلة', drumMiss: 'انتظر حتى تضيء الطبلة', drumsAll: 'عاد الإيقاع… هدأ عازف الضباب!'
+        drum: 'عاد الإيقاع إلى الطبلة', drumMiss: 'انتظر حتى تضيء الطبلة', drumsAll: 'عاد الإيقاع… هدأ عازف الضباب!',
+        tokenPs: 'رمز بورتسودان: صدفة', mask: 'قناع المرجان! تستطيع الغوص الآن', air: 'نفد الهواء! اصعد أو التقط فقاعة',
+        bubble: 'هواء!', beacon: 'أشعلت منارة {n} من ٤', beaconsAll: 'أُضيئت المنارات… انفتح درع السلطعون!',
+        shell: 'الدرع مغلق! أشعل المنارات أولًا', crabHit: 'أصبت السلطعون! {n} من ٣', crabCalm: 'هدأ سلطعون المرجان… وعاد إلى البحر'
       },
-      lvl: { khartoum: 'الخرطوم — ملتقى النهرين', omdurman: 'أم درمان — سوق الحكايات' },
-      shard: { khartoum: 'استعدت شظية الانطلاقة من بلورة النيل', omdurman: 'استعدت شظية الصوت والذاكرة' },
+      lvl: { khartoum: 'الخرطوم — ملتقى النهرين', omdurman: 'أم درمان — سوق الحكايات', portsudan: 'بورتسودان — طريق البحر الأحمر' },
+      shard: { khartoum: 'استعدت شظية الانطلاقة من بلورة النيل', omdurman: 'استعدت شظية الصوت والذاكرة', portsudan: 'استعدت شظية المد والجزر' },
       dash: 'اندفاع'
     },
     en: {
@@ -80,7 +87,11 @@
         dash: 'Run and jump, then press Dash in the air to cross the alley',
         roof: 'The rooftops are another way… with hidden symbols',
         fabric: 'The hanging fabrics swing… jump at the right moment',
-        drums: 'Restore the rhythm: land on each drum while it glows'
+        drums: 'Restore the rhythm: land on each drum while it glows',
+        mask: 'The Coral Mask is ahead… with it you can dive into the Red Sea',
+        swim: 'In water: hold Jump to rise, let go to dive. Watch your air bubbles!',
+        current: 'The current near the surface pushes you back… dive to the calm seabed',
+        beacons: 'The Coral Crab\'s shell is hard! Light the four beacons to open it, then jump on it'
       },
       toast: {
         checkpoint: 'Checkpoint', token: 'Khartoum symbol: water drop', star: 'Water star! +50 beads',
@@ -89,10 +100,13 @@
         pit: 'Oops! You fell', tokenOm: 'Omdurman symbol: drum',
         scarf: 'Wind Scarf! Dash in the air', vest: 'Guard Vest: blocks one hit', vestLost: 'The vest blocked the hit',
         rhythm: 'Rhythm power! Nothing can stop you', compass: 'Nile Compass: reveals hidden symbols',
-        drum: 'The drum has its rhythm back', drumMiss: 'Wait until the drum glows', drumsAll: 'The rhythm is back… the Mist Drummer is calm!'
+        drum: 'The drum has its rhythm back', drumMiss: 'Wait until the drum glows', drumsAll: 'The rhythm is back… the Mist Drummer is calm!',
+        tokenPs: 'Port Sudan symbol: seashell', mask: 'Coral Mask! You can dive now', air: 'Out of air! Swim up or grab a bubble',
+        bubble: 'Air!', beacon: 'Beacon {n} of 4 lit', beaconsAll: 'The beacons shine… the crab\'s shell is open!',
+        shell: 'The shell is closed! Light the beacons first', crabHit: 'You hit the crab! {n} of 3', crabCalm: 'The Coral Crab is calm… and back to the sea'
       },
-      lvl: { khartoum: 'Khartoum — Where Two Rivers Meet', omdurman: 'Omdurman — The Market of Tales' },
-      shard: { khartoum: 'You recovered the Shard of Departure', omdurman: 'You recovered the Shard of Sound and Memory' },
+      lvl: { khartoum: 'Khartoum — Where Two Rivers Meet', omdurman: 'Omdurman — The Market of Tales', portsudan: 'Port Sudan — The Red Sea Road' },
+      shard: { khartoum: 'You recovered the Shard of Departure', omdurman: 'You recovered the Shard of Sound and Memory', portsudan: 'You recovered the Shard of the Tides' },
       dash: 'Dash'
     }
   };

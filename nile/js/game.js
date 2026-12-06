@@ -95,8 +95,10 @@
   // per-city look and feel
   const CITY = {
     khartoum: { sky: ['#4E9FE6', '#5FACEE'], key: 0, token: 'drop', tokenToast: 'token', icon: 'img/ui/i_drop.png' },
-    omdurman: { sky: ['#DA9062', '#E3A275'], key: 2, token: 'drum', tokenToast: 'tokenOm', icon: 'img/sprites/sym_1.png' }
+    omdurman: { sky: ['#DA9062', '#E3A275'], key: 2, token: 'drum', tokenToast: 'tokenOm', icon: 'img/sprites/sym_1.png' },
+    portsudan: { sky: ['#4FA6EC', '#5CB2F2'], key: 5, token: 'shell', tokenToast: 'tokenPs', icon: 'img/sprites/sym_2.png', sea: true }
   };
+  const SURF = 384; // screen height of the ground line when the camera rests (same framing in every level)
   let levelId = 'khartoum';
 
   function startLevel(id) {
@@ -105,6 +107,7 @@
     ART.setCity(levelId, scale); SND.key(CITY[levelId].key); SND.tempo(1);
     G = {
       level: levelId, city: CITY[levelId], powers: [], drums: [], drummer: null, compass: false, dashHintShown: false,
+      beacons: [], beaconsOn: 0, vents: [], bubbles: [], currents: [], spouts: [], crab: null, air: 1, shellToastT: 0,
       g: new Uint8Array(lvl.g), boxes: Object.assign({}, lvl.boxes), multi: {},
       beads: [], tokens: [], stars: [], hearts: [], enemies: [], fliers: [], boats: [], checks: [], signs: [], valves: [],
       guardian: null, gate: null, shard: null, light: null, secret: null, nileSplit: 1e9,
@@ -128,6 +131,13 @@
         case 'drum': { const d = { kind: 'drum', x: x + T / 2 - 22, y: y - 46, w: 44, dx: 0, dy: 0, idx: G.drums.length, done: false, lit: false }; G.drums.push(d); G.boats.push(d); break; }
         case 'drummer': G.drummer = { x: x, y: y, x0: e.x0 * T, x1: e.x1 * T, dir: 1, calm: false, flash: 0, beat: 0, lit: 0, spawnT: 3, w: 110, h: 100, leave: 0 }; break;
         case 'star': G.stars.push({ x: x, y: y, got: false }); break;
+        case 'beacon': G.beacons.push({ x: x + T / 2, y: y, on: false }); break;
+        case 'vent': G.vents.push({ x: x + T / 2, y: y, t: Math.random() * 1.4 }); break;
+        case 'current': G.currents.push({ x0: x, y0: y, x1: e.x1 * T, y1: e.y1 * T, vx: e.vx || 0, vy: e.vy || 0 }); break;
+        case 'spout': { let r = lvl.GR; while (r < lvl.H && lvl.g[e.x + r * lvl.W] === L.WATER) r++; G.spouts.push({ x0: x, x1: (e.x1 + 1) * T, top: lvl.GR * T, bot: r * T }); break; }
+        case 'jelly': G.enemies.push({ kind: 'jelly', x: x + T / 2, y: y, y0: y, range: (e.range || 1) * T, dir: 1, alive: true, sq: 0, die: 0, w: 32, h: 30, ph: Math.random() * 6 }); break;
+        case 'urchin': G.enemies.push({ kind: 'urchin', x: x + T / 2, y: y, dir: 1, alive: true, sq: 0, die: 0, w: 34, h: 26, ph: Math.random() * 6 }); break;
+        case 'crab': G.crab = { x: x, y: y, x0: e.x0 * T + 70, x1: e.x1 * T - 70, dir: -1, open: 0, hits: 0, stun: 0, charge: 0, cool: 1, calm: false, flash: 0, leave: 0, moving: false }; break;
         case 'mist': case 'bug': G.enemies.push({ kind: e.t, x: x + T / 2, y: y, vx: e.t === 'bug' ? 70 : 55, dir: -1, alive: true, sq: 0, die: 0, w: e.t === 'bug' ? 34 : 36, h: e.t === 'bug' ? 26 : 34, ph: Math.random() * 6 }); break;
         case 'fly': G.enemies.push({ kind: 'fly', x0: x + T / 2, y0: y, x: x + T / 2, y: y, range: e.range * T, dir: 1, alive: true, sq: 0, die: 0, w: 36, h: 30, ph: Math.random() * 6 }); break;
         case 'boat': {
@@ -162,7 +172,7 @@
 
   function newPlayer(x, y) {
     return { x: x - P.w / 2, y: y - P.h, vx: 0, vy: 0, dir: 1, onGround: false, boat: null, coyote: 0, buf: 0, jumpHeld: false, prevJump: false,
-      vest: false, rhythm: 0, dashT: 0, dashCD: 0, airDash: true, prevDash: false, ghosts: [], noteT: 0,
+      vest: false, rhythm: 0, swim: false, leapT: 0, breathT: 0, dashT: 0, dashCD: 0, airDash: true, prevDash: false, ghosts: [], noteT: 0,
       phase: 0, hearts: 3, inv: 1, hurtT: 0, squash: 0, blinkT: 2, blink: false, dustT: 0, safe: { x, y }, hasShard: false, gone: 0, safeT: 0 };
   }
 
@@ -173,8 +183,8 @@
   function splash(x, y) { for (let i = 0; i < 16; i++) part({ x: x + (Math.random() - 0.5) * 30, y, vx: (Math.random() - 0.5) * 220, vy: -200 - Math.random() * 320, g: 1400, life: 0.8, size: 4 + Math.random() * 4, color: 'rgba(190,235,255,.95)', kind: 'dot' }); }
 
   let toastTimer = null;
-  function toast(key) {
-    const el = $('toast'); el.textContent = I18N.t('toast.' + key); el.classList.remove('hidden');
+  function toast(key, n) {
+    const el = $('toast'); el.textContent = String(I18N.t('toast.' + key)).replace('{n}', I18N.num(n)); el.classList.remove('hidden');
     el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
     clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.add('hidden'), 1800);
   }
@@ -182,7 +192,7 @@
   let hudCache = '';
   function updateHud(force) {
     if (!G) return;
-    const key = [G.p.hearts, G.beadCount, G.tokenCount, G.lives, I18N.lang, G.p.vest, Math.ceil(Math.max(0, G.p.rhythm)), G.compass, !!save.abilities.dash, G.level].join('|');
+    const key = [G.p.hearts, G.beadCount, G.tokenCount, G.lives, I18N.lang, G.p.vest, Math.ceil(Math.max(0, G.p.rhythm)), G.compass, !!save.abilities.dash, !!save.abilities.dive, G.level].join('|');
     if (!force && key === hudCache) return;
     hudCache = key;
     let h = '';
@@ -195,6 +205,7 @@
     // the hero's current forms
     let f = '';
     if (save.abilities.dash) f += `<img src="${ART.powerIcon('scarf')}" alt="">`;
+    if (save.abilities.dive) f += `<img src="${ART.powerIcon('mask')}" alt="">`;
     if (G.p.vest) f += `<img src="${ART.powerIcon('vest')}" alt="">`;
     if (G.p.rhythm > 0) f += `<img src="${ART.powerIcon('rhythm')}" alt=""><b class="t">${I18N.num(Math.ceil(G.p.rhythm))}</b>`;
     if (G.compass) f += `<img src="${ART.powerIcon('compass')}" alt="">`;
@@ -375,9 +386,18 @@
     }
     const running = ctl && inp('run');
     const boost = p.rhythm > 0 ? 1.22 : 1;
-    const maxV = G.won ? 200 : (running ? P.run : P.walk) * boost;
+    // the sea (Port Sudan, with the Coral Mask): float, swim, breathe
+    const pcx0 = p.x + P.w / 2, SY = lvl.GR * T;
+    const seaOn = G.city.sea && save.abilities.dive;
+    const waterAt = (x, y) => tileAt(Math.floor(x / T), Math.floor(y / T)) === L.WATER;
+    const inSea = seaOn && waterAt(pcx0, SY + 12) && p.y + P.h > SY + 10;
+    const midY = p.y + P.h * 0.55;
+    const swim = inSea && midY > SY + 6 && waterAt(pcx0, midY);
+    p.swim = swim; p.leapT -= dt;
+    const maxV = G.won ? 200 : swim ? (running ? 310 : 230) * boost : (running ? P.run : P.walk) * boost;
+    if (swim && !ax && p.dashT <= 0) p.vx *= Math.max(0, 1 - dt * 3);
     if (ax) {
-      const acc = p.onGround ? (Math.sign(p.vx) === -ax && Math.abs(p.vx) > 40 ? P.skidAcc : P.accG) : P.accA;
+      const acc = swim ? P.accA * 0.75 : p.onGround ? (Math.sign(p.vx) === -ax && Math.abs(p.vx) > 40 ? P.skidAcc : P.accG) : P.accA;
       p.vx += ax * acc * dt;
       if (Math.abs(p.vx) > maxV) p.vx = Math.sign(p.vx) * Math.max(maxV, Math.abs(p.vx) - P.fric * dt);
       p.dir = ax;
@@ -387,7 +407,17 @@
 
     // jump: buffer + coyote + variable height
     const jumpNow = ctl && inp('jump');
-    if (jumpNow && !p.prevJump) p.buf = P.buffer;
+    const jumpEdge = jumpNow && !p.prevJump;
+    if (inSea && jumpEdge && midY < SY + 40 && p.leapT <= 0) { // leap out of the water at the surface
+      p.vy = -P.jumpV; p.leapT = 0.3; p.jumpHeld = true; p.onGround = false; SND.play('jump'); splash(pcx0, SY + 4);
+    }
+    if (swim && p.leapT <= 0) {
+      if (jumpEdge) { p.vy = Math.min(p.vy, -330); SND.play('swim'); }
+      const target = jumpNow ? (midY < SY + 22 ? 0 : -220) : 135;
+      p.vy += (target - p.vy) * Math.min(1, dt * 4);
+      p.prevJump = jumpNow; p.buf = 0; p.coyote = 0; p.jumpHeld = false;
+    } else {
+    if (jumpEdge) p.buf = P.buffer;
     p.prevJump = jumpNow;
     p.buf -= dt; p.coyote -= dt;
     if (p.buf > 0 && (p.onGround || p.coyote > 0)) {
@@ -398,6 +428,16 @@
     if (!jumpNow) { if (p.jumpHeld && p.vy < -P.jumpCut) p.vy = -P.jumpCut; p.jumpHeld = false; }
     const gEff = p.vy < 0 && p.jumpHeld ? P.gravHold : P.grav;
     p.vy = Math.min(P.maxFall, p.vy + gEff * dt);
+    }
+    // currents push the swimmer; a spout throws you up out of the sea
+    let cvx = 0, cvy = 0;
+    if (inSea) {
+      for (const c of G.currents) if (pcx0 > c.x0 && pcx0 < c.x1 && midY > c.y0 && midY < c.y1) { cvx += c.vx; cvy += c.vy; }
+      for (const sp of G.spouts) if (pcx0 > sp.x0 && pcx0 < sp.x1) {
+        if (midY < SY + 44 && p.leapT <= 0) { p.vy = -1150; p.leapT = 0.4; p.jumpHeld = false; splash(pcx0, SY + 4); SND.play('jump'); }
+        else if (swim) cvy -= 380;
+      }
+    }
 
     // Wind Scarf: a short dash, once per jump in the air (and also on the ground)
     const dashNow = ctl && inp('dash') && save.abilities.dash;
@@ -428,8 +468,8 @@
     const wasGround = p.onGround, vyBefore = p.vy;
     let landed = false;
     for (let i = 0; i < steps; i++) {
-      moveX(p, p.vx * dt / steps);
-      if (moveY(p, p.vy * dt / steps)) landed = true;
+      moveX(p, (p.vx + cvx) * dt / steps);
+      if (moveY(p, (p.vy + cvy) * dt / steps)) landed = true;
     }
     if (p.boat && (p.x + P.w < p.boat.x || p.x > p.boat.x + p.boat.w || p.y + P.h < p.boat.y - 2)) p.boat = null;
     p.onGround = landed || (p.vy >= 0 && (standingOn(p) || (p.boat && Math.abs(p.y + P.h - p.boat.y) < 2)));
@@ -443,10 +483,23 @@
       if (p.safeT > 0.15) p.safe = { x: p.x + P.w / 2, y: p.y + P.h };
     } else p.safeT = 0;
 
+    // air: the head under water uses it up; the surface and bubbles refill it
+    if (seaOn) {
+      const under = waterAt(p.x + P.w / 2, p.y + 10) && p.y + 10 > SY + 8;
+      if (under) {
+        G.air -= dt / 13; p.breathT -= dt;
+        if (p.breathT <= 0) { p.breathT = 0.45 + Math.random() * 0.4; part({ x: p.x + P.w / 2 + p.dir * 10, y: p.y + 12, vy: -70, vx: (Math.random() - 0.5) * 20, life: 1.2, size: 3 + Math.random() * 3, kind: 'bubble' }); }
+        if (G.air <= 0) {
+          G.air = 0.4; toast('air');
+          if (p.rhythm <= 0) { p.hearts--; SND.play('hurt'); G.shake = 0.2; updateHud(); p.inv = 1; if (p.hearts <= 0) { loseLife(); return; } }
+        }
+      } else G.air = Math.min(1, G.air + dt * 0.8);
+    }
+
     // water
     if (p.y + P.h > lvl.GR * T + 14) {
       const v = tileAt(Math.floor((p.x + P.w / 2) / T), lvl.GR);
-      if (v === L.WATER) { fallInWater(); return; }
+      if (v === L.WATER && !seaOn) { fallInWater(); return; }
       if (p.y > lvl.H * T) { fallInWater(true); return; }
     }
 
@@ -494,6 +547,7 @@
       if (w.kind === 'vest') { p.vest = true; toast('vest'); }
       if (w.kind === 'rhythm') { p.rhythm = 9; SND.tempo(1.35); toast('rhythm'); }
       if (w.kind === 'compass') { G.compass = true; toast('compass'); }
+      if (w.kind === 'mask') { save.abilities.dive = true; persist(); toast('mask'); }
       updateHud(true);
     }
     for (const s of G.stars) if (!s.got && near(s.x, s.y, 18)) { s.got = true; G.starGot = true; addBeads(50); SND.play('token'); sparkle(s.x, s.y, 24); toast('star'); }
@@ -536,6 +590,58 @@
         else toast('valve');
       }
     }
+    // beacons: touch to light; all four open the Coral Crab's shield
+    for (const b of G.beacons) {
+      if (b.on || !near(b.x, b.y - 40, 22)) continue;
+      b.on = true; G.beaconsOn++; SND.play('check'); sparkle(b.x, b.y - 86, 16, '#FFF2B0');
+      if (G.beaconsOn >= G.beacons.length) { SND.play('power'); toast('beaconsAll'); G.shake = 0.3; } else toast('beacon', G.beaconsOn);
+    }
+    // vents breathe out big air bubbles; touching one refills your air
+    for (const v of G.vents) {
+      v.t -= dt;
+      if (v.t <= 0 && Math.abs(v.x - pcx) < viewW) { v.t = 1.4; G.bubbles.push({ x: v.x, y: v.y - 22, r: 13, ph: Math.random() * 6 }); }
+    }
+    for (const b of G.bubbles) {
+      b.ph += dt; b.y -= 75 * dt; b.x += Math.sin(b.ph * 3) * 20 * dt;
+      if (!b.pop && near(b.x, b.y, b.r - 4)) { b.pop = true; if (G.air < 0.6) toast('bubble'); G.air = 1; SND.play('bubble'); sparkle(b.x, b.y, 6, '#CFF6FF'); }
+      if (b.y < lvl.GR * T + 16) b.pop = true;
+    }
+    G.bubbles = G.bubbles.filter(b => !b.pop);
+    // the Coral Crab: patrols its beach and charges; only its open shell can be stomped
+    const cb = G.crab;
+    G.shellToastT -= dt;
+    if (cb) {
+      cb.flash = Math.max(0, cb.flash - dt);
+      if (G.beaconsOn >= G.beacons.length && G.beacons.length) cb.open = Math.min(1, cb.open + dt * 2);
+      if (!cb.calm) {
+        const active = pcx > cb.x0 - 400 && pcx < cb.x1 + 400;
+        cb.stun -= dt; cb.cool -= dt;
+        let sp = 0;
+        if (cb.stun > 0) sp = 0;
+        else if (cb.charge > 0) { cb.charge -= dt; sp = 250 + cb.hits * 40; }
+        else {
+          sp = 80 + cb.hits * 25;
+          if (active && cb.cool <= 0 && Math.abs(pcx - cb.x) < 330 && Math.abs(p.y + P.h - cb.y) < 70) { cb.dir = Math.sign(pcx - cb.x) || 1; cb.charge = 0.85; cb.cool = 2.3; SND.play('thud'); }
+        }
+        cb.x += cb.dir * sp * dt;
+        if (cb.x < cb.x0) { cb.x = cb.x0; cb.dir = 1; cb.charge = 0; } if (cb.x > cb.x1) { cb.x = cb.x1; cb.dir = -1; cb.charge = 0; }
+        cb.moving = sp > 0;
+        const cx0 = cb.x - 62, cy0 = cb.y - 84;
+        if (active && p.x + P.w > cx0 + 8 && p.x < cx0 + 124 - 8 && p.y + P.h > cy0 + 8 && p.y < cb.y) {
+          const prevBot = p.y + P.h - p.vy * dt;
+          if (p.vy > 0 && prevBot <= cy0 + 24) {
+            p.vy = -P.stompVHold; p.y = cy0 - P.h; p.jumpHeld = inp('jump');
+            if (cb.open >= 1 && cb.stun <= 0) {
+              cb.hits++; cb.flash = 0.3; cb.stun = 1.3; SND.play('stomp'); G.shake = 0.3; sparkle(cb.x, cy0, 14, '#FFB08A');
+              if (cb.hits >= 3) {
+                cb.calm = true; G.gateOpening = true; SND.play('win'); toast('crabCalm'); G.shake = 0.5;
+                for (const e of G.enemies) if (e.alive && Math.abs(e.x - cb.x) < 800) killEnemy(e);
+              } else toast('crabHit', cb.hits);
+            } else { SND.play('bump'); cb.flash = 0.15; if (G.shellToastT <= 0 && cb.open < 1) { toast('shell'); G.shellToastT = 3; } }
+          } else hurt(cb.x);
+        }
+      } else { cb.leave += dt; cb.dir = 1; cb.moving = true; cb.x += 90 * dt; }
+    }
     if (G.gateOpening && G.gateOpen < 1) {
       G.gateOpen = Math.min(1, G.gateOpen + dt * 0.6);
       if (G.gateOpen >= 1) for (let i = 0; i < G.gate.th; i++) G.g[G.gate.tx + (G.gate.ty + i) * lvl.W] = L.E;
@@ -547,7 +653,9 @@
       e.ph += dt;
       if (!e.alive) { e.die -= dt; continue; }
       if (e.x < G.camX - 400 || e.x > G.camX + viewW + 400) continue; // sleep off-screen
-      if (e.kind === 'fly') {
+      if (e.kind === 'urchin') { /* sits still on the seabed */ }
+      else if (e.kind === 'jelly') { e.y = e.y0 + Math.sin(e.ph * 1.3) * e.range; }
+      else if (e.kind === 'fly') {
         e.x = e.x0 + Math.sin(e.ph * 0.9) * e.range; e.dir = Math.cos(e.ph * 0.9) >= 0 ? 1 : -1;
         e.y = e.y0 + Math.sin(e.ph * 3) * 10;
       } else {
@@ -561,8 +669,8 @@
       const ex0 = e.x - e.w / 2, ey0 = e.y - e.h;
       if (p.x + P.w > ex0 + 3 && p.x < ex0 + e.w - 3 && p.y + P.h > ey0 && p.y < e.y) {
         const prevBot = p.y + P.h - p.vy * dt;
-        if (p.rhythm > 0 || p.dashT > 0 && e.kind !== 'bug') { killEnemy(e, true); addBeads(1); }
-        else if (p.vy > 0 && prevBot <= ey0 + 14) {
+        if (p.rhythm > 0 || p.dashT > 0 && e.kind !== 'bug' && e.kind !== 'urchin') { killEnemy(e, true); addBeads(1); }
+        else if (e.kind !== 'urchin' && p.vy > 0 && prevBot <= ey0 + 14) {
           killEnemy(e); p.vy = -(inp('jump') ? P.stompVHold : P.stompV); p.jumpHeld = inp('jump'); p.y = ey0 - P.h;
         } else hurt(e.x);
       }
@@ -642,7 +750,10 @@
     const tx = pcx + G.look - viewW * 0.45;
     G.camX += (tx - G.camX) * Math.min(1, dt * 7);
     G.camX = Math.max(0, Math.min(lvl.W * T - viewW, G.camX));
-    const ty = Math.max(0, Math.min(lvl.H * T - VIEW_H, p.y - VIEW_H * 0.3));
+    // rest on the usual ground framing; follow the hero up when climbing and down when diving
+    const rest = lvl.GR * T - SURF;
+    const deep = p.y + P.h / 2 > lvl.GR * T + T * 1.2;
+    const ty = Math.max(0, Math.min(lvl.H * T - VIEW_H, deep ? p.y + P.h / 2 - VIEW_H * 0.5 : Math.min(rest, p.y - VIEW_H * 0.3)));
     G.camY += (ty - G.camY) * Math.min(1, dt * 4);
     G.shake = Math.max(0, G.shake - dt);
     G.fade = Math.max(0, G.fade - dt * 1.8);
@@ -677,7 +788,7 @@
       const g = ctx.createLinearGradient(0, 0, 0, H * 0.3); g.addColorStop(0, G.city.sky[0]); g.addColorStop(1, G.city.sky[1]);
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       const bh = 430 * scale, bw = bgi.width * bh / bgi.height;
-      const cy0 = lvl.H * T - VIEW_H, top = (lvl.GR * T - cy0 + (cy0 - camY) * 0.3 + 30) * scale - bh;
+      const cy0 = lvl.GR * T - SURF, top = (lvl.GR * T - cy0 + (cy0 - camY) * 0.3 + 30) * scale - bh;
       const sx0 = camX * 0.22 * scale;
       let i = Math.floor(sx0 / bw), x = i * bw - sx0;
       for (; x < W; x += bw, i++) {
@@ -749,6 +860,9 @@
     for (const s of G.signs) if (vis(s.x)) ART.drawSign(ctx, s.x, s.y);
     for (const c of G.checks) if (vis(c.x)) ART.drawCheckpoint(ctx, c.x, c.y, time, c.on);
     for (const v of G.valves) if (vis(v.x)) ART.drawValve(ctx, v.x, v.y, time, v.on, v.spin);
+    for (const b of G.beacons) if (vis(b.x)) ART.drawBeacon(ctx, b.x, b.y, time, b.on);
+    for (const v of G.vents) if (vis(v.x)) ART.drawVent(ctx, v.x, v.y, time);
+    for (const sp of G.spouts) if (vis(sp.x0)) ART.drawSpout(ctx, sp.x0, sp.x1, sp.top, sp.bot, time);
     if (G.light && vis(G.light.x, 500)) ART.drawLighthouse(ctx, G.light.x, G.light.y, time, G.light.lit);
     if (G.gate && vis(G.gate.x, 300)) ART.drawGate(ctx, G.gate.x, G.gate.y, G.gate.w, G.gate.h, G.gateOpen);
     for (const b of G.boats) {
@@ -777,10 +891,14 @@
       if (!e.alive) { ctx.globalAlpha = Math.max(0, e.die / 0.45); }
       const sq = e.alive ? 0 : 1;
       if (e.kind === 'bug') ART.drawBug(ctx, e.x, e.y, e.ph, e.dir, sq);
+      else if (e.kind === 'jelly') ART.drawJelly(ctx, e.x, e.y, e.ph, sq);
+      else if (e.kind === 'urchin') ART.drawUrchin(ctx, e.x, e.y, e.ph);
       else ART.drawMist(ctx, e.x, e.y, e.ph, e.dir, sq, e.kind === 'fly');
       ctx.globalAlpha = 1;
     }
     if (G.drummer && vis(G.drummer.x, 300) && G.drummer.leave < 6) ART.drawDrummer(ctx, G.drummer.x, G.drummer.y, time, G.drummer.dir, G.drummer.calm, G.drummer.flash > 0);
+    if (G.crab && vis(G.crab.x, 300) && G.crab.leave < 3) { ctx.globalAlpha = Math.max(0, 1 - G.crab.leave / 3); ART.drawCrab(ctx, G.crab.x, G.crab.y, time, G.crab.dir, G.crab); ctx.globalAlpha = 1; }
+    for (const b of G.bubbles) if (vis(b.x)) ART.drawBubble(ctx, b.x, b.y, b.r, time);
     if (G.guardian && vis(G.guardian.x, 300)) ART.drawGuardian(ctx, G.guardian.x, G.guardian.y, time, G.guardian.dir, G.guardian.calm, G.guardian.flash > 0);
 
     // companion
@@ -795,6 +913,7 @@
       if (G.won && G.light.lit) pose = 'cheer';
       else if (p.hurtT > 0) pose = 'hurt';
       else if (p.dashT > 0) pose = 'dash';
+      else if (p.swim && !p.onGround) pose = Math.abs(p.vx) > 60 ? 'swim' : 'tread';
       else if (!p.onGround) pose = p.vy < 0 ? 'jump' : 'fall';
       else if (p.squash > 0.45) pose = 'land';
       else if ((inp('left') && p.vx > 120) || (inp('right') && p.vx < -120)) pose = 'skid';
@@ -813,6 +932,15 @@
           ctx.restore();
         }
       }
+    }
+    // air meter: five bubbles above the hero while diving
+    if (G.city.sea && G.air < 0.999 && p.x > -500) {
+      for (let i = 0; i < 5; i++) {
+        const full = G.air > i / 5 + 0.02;
+        ctx.globalAlpha = full ? 1 : 0.25;
+        ART.drawBubble(ctx, p.x + P.w / 2 - 28 + i * 14, p.y - 18 - (G.compass ? 26 : 0), 5.5, time);
+      }
+      ctx.globalAlpha = 1;
     }
     // carried shard
     if (p.hasShard) {
@@ -840,11 +968,13 @@
       else if (q.kind === 'star') { ctx.fillStyle = q.color; ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.t * 6); ctx.fillRect(-q.size / 2, -q.size / 2, q.size, q.size); ctx.restore(); }
       else if (q.kind === 'frag') { ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.rot); ctx.fillStyle = q.color; ctx.fillRect(-q.size / 2, -q.size / 2, q.size, q.size * 0.7); ctx.strokeStyle = ART.INK; ctx.lineWidth = 2; ctx.strokeRect(-q.size / 2, -q.size / 2, q.size, q.size * 0.7); ctx.restore(); }
       else if (q.kind === 'note') ART.drawNote(ctx, q.x, q.y, 1, q.color);
+      else if (q.kind === 'bubble') { if (!G.city.sea || q.y > lvl.GR * T + 10) ART.drawBubble(ctx, q.x + Math.sin(q.t * 8) * 3, q.y, q.size, time); }
       else if (q.kind === 'bead') { ctx.globalAlpha = 1; ART.drawBead(ctx, q.x, q.y, time * 4, true); }
       else { ART.circ(ctx, q.x, q.y, q.size); ctx.fillStyle = q.color; ctx.fill(); }
     }
     ctx.globalAlpha = 1;
 
+    if (G.city.sea) drawWaterFront(x0, x1);
     // fog of the Idle Mist
     if (G.fog > 0.01) {
       for (let i = 0; i < 9; i++) {
@@ -865,8 +995,51 @@
     if (G.fade > 0) { ctx.fillStyle = `rgba(13,26,48,${Math.min(1, G.fade)})`; ctx.fillRect(0, 0, W, H); }
   }
 
+  // spans of water along the surface row
+  function waterSpans(x0, x1, fn) {
+    let x = x0;
+    while (x <= x1) {
+      if (G.g[x + lvl.GR * lvl.W] !== L.WATER) { x++; continue; }
+      let e = x; while (e + 1 <= x1 && G.g[e + 1 + lvl.GR * lvl.W] === L.WATER) e++;
+      fn(x, e); x = e + 1;
+    }
+  }
+  function drawWaterFront(x0, x1) {
+    const top = lvl.GR * T, bot = lvl.H * T;
+    waterSpans(x0, x1, (a, e) => {
+      const ax = a * T, bx = (e + 1) * T;
+      ctx.fillStyle = 'rgba(40,150,210,.16)';
+      ctx.beginPath(); ctx.moveTo(ax, bot);
+      for (let wx = ax; wx <= bx; wx += 12) ctx.lineTo(wx, top + 8 + Math.sin(wx * 0.05 + time * 3) * 3);
+      ctx.lineTo(bx, top + 8); ctx.lineTo(bx, bot); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 3; ctx.beginPath();
+      for (let wx = ax; wx <= bx; wx += 12) ctx.lineTo(wx, top + 8 + Math.sin(wx * 0.05 + time * 3) * 3);
+      ctx.stroke();
+    });
+    // currents: streaks drifting with the flow
+    ctx.strokeStyle = 'rgba(230,250,255,.45)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round';
+    for (const c of G.currents) {
+      if (c.x1 < G.camX - 100 || c.x0 > G.camX + viewW + 100) continue;
+      const w = c.x1 - c.x0, h = c.y1 - c.y0 - 24;
+      for (let i = 0; i < 26; i++) {
+        const xx = c.x0 + ((((i * 137) + time * c.vx * 1.2) % w) + w) % w, yy = c.y0 + 22 + (i * 53) % h;
+        ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx - Math.sign(c.vx) * 26, yy + Math.sin(time * 3 + i) * 2); ctx.stroke();
+      }
+    }
+  }
   function drawWater(x0, x1) {
     const top = lvl.GR * T, bot = lvl.H * T;
+    if (G.city.sea) {
+      waterSpans(x0, x1, (a, e) => {
+        ART.drawSea(ctx, a * T, (e + 1) * T, top, bot, time);
+        for (let x = a; x <= e; x++) { // sea grass and corals on the bed
+          if (x % 2) continue;
+          let r = lvl.GR; while (r < lvl.H && G.g[x + r * lvl.W] === L.WATER) r++;
+          if (r < lvl.H && r > lvl.GR + 1) ART.drawSeaGrass(ctx, x * T + 12 + (x * 7) % 18, r * T + 2, time, x);
+        }
+      });
+      return;
+    }
     let x = x0;
     while (x <= x1) {
       if (G.g[x + lvl.GR * lvl.W] !== L.WATER) { x++; continue; }
@@ -928,7 +1101,7 @@
     box.querySelectorAll('.city.open').forEach(el => el.addEventListener('click', () => play(ORDER[+el.dataset.i])));
     $('mapShards').innerHTML = `<span class="ico ico-shard"></span><b>${I18N.num(ORDER.filter(id => save.cleared[id]).length)}/${I18N.num(10)}</b>`;
   }
-  const ORDER = ['khartoum', 'omdurman'];
+  const ORDER = ['khartoum', 'omdurman', 'portsudan'];
   function openMap() { state = 'map'; buildMap(); show('scrMap'); SND.music(false); }
 
   function play(id) {
@@ -946,6 +1119,7 @@
     $('shardLine').textContent = I18N.t('shard.' + id);
     $('stBeads').textContent = I18N.num(G.beadCount);
     $('stTokens').textContent = I18N.num(G.tokenCount) + '/' + I18N.num(3);
+    $('stTokIco').style.setProperty('background-image', `url(${G.city.icon})`, 'important');
     $('stStar').textContent = G.starGot ? '✔' : '—';
     const s = Math.round(G.clock); $('stTime').textContent = I18N.num(Math.floor(s / 60)) + ':' + I18N.num(String(s % 60).padStart(2, '0'));
     show('scrDone');

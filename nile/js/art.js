@@ -54,6 +54,8 @@
     if (pose === 'fall') name = 'hero_fall';
     if (pose === 'hurt') name = 'hero_hurt';
     if (pose === 'dash') name = 'hero_dash';
+    if (pose === 'swim') { name = 'hero_dash'; rot = 0.32; y += Math.sin(t * 6) * 3; }
+    if (pose === 'tread') { name = 'hero_fall'; y += Math.sin(t * 3) * 4; }
     if (pose === 'cheer') { name = 'hero_cheer'; y -= Math.abs(Math.sin(t * 7)) * 8; }
     const f = p.form || {};
     c.save();
@@ -780,7 +782,18 @@
   function drawPower(c, x, y, t, kind, noGlow) {
     const b = Math.sin(t * 3) * 4;
     c.save(); c.translate(x, y + b);
-    if (!noGlow) glowDisc(c, 0, 0, 34, kind === 'vest' ? 'rgba(255,214,90,' : kind === 'rhythm' ? 'rgba(255,150,220,' : kind === 'compass' ? 'rgba(150,220,255,' : 'rgba(255,240,170,');
+    if (!noGlow) glowDisc(c, 0, 0, 34, kind === 'vest' ? 'rgba(255,214,90,' : kind === 'rhythm' ? 'rgba(255,150,220,' : kind === 'compass' || kind === 'mask' ? 'rgba(150,220,255,' : 'rgba(255,240,170,');
+    if (kind === 'mask') {
+      // diving mask with a coral-pink frame and a snorkel
+      c.strokeStyle = INK; c.lineWidth = 2.4;
+      rr(c, 16, -26, 7, 30, 3.5); fs(c, '#F2C230', 2.2); rr(c, 15, -30, 9, 6, 2); fs(c, '#D8483B', 2);
+      c.beginPath(); c.moveTo(-24, -2); c.quadraticCurveTo(-30, 10, -20, 12); c.moveTo(24, -2); c.quadraticCurveTo(30, 10, 20, 12); c.stroke();
+      rr(c, -22, -14, 44, 26, 12); fs(c, '#F08A7A', 2.6);
+      rr(c, -17, -10, 34, 18, 9); const g = c.createLinearGradient(-17, -10, 17, 8); g.addColorStop(0, '#BFF3FF'); g.addColorStop(1, '#3FA9D6'); c.fillStyle = g; c.fill(); c.lineWidth = 2; c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-11, -5); c.lineTo(-4, -5); c.stroke();
+      rr(c, -5, 6, 10, 7, 3); fs(c, '#F08A7A', 2);
+      for (let k = 0; k < 3; k++) { const bt = (t * 0.9 + k / 3) % 1; c.globalAlpha = 1 - bt; circ(c, 20 + Math.sin(bt * 9) * 3, -32 - bt * 26, 2.5 + k); c.strokeStyle = '#BFF3FF'; c.lineWidth = 1.6; c.stroke(); c.globalAlpha = 1; }
+    }
     if (kind === 'scarf') {
       c.rotate(Math.sin(t * 2) * 0.12);
       const W = 46, Hh = 14;
@@ -831,6 +844,7 @@
   function drawToken(c, x, y, t, kind, alpha) {
     c.save(); c.globalAlpha *= alpha == null ? 1 : alpha;
     if (kind === 'drum' && IMG.sym_1) { const b = Math.sin(t * 3) * 4; glow(c, x, y + b, 30, 'rgba(255,220,150,'); spr(c, 'sym_1', x, y + b + 24, 1); }
+    else if (kind === 'shell' && IMG.sym_2) { const b = Math.sin(t * 3) * 4; glow(c, x, y + b, 30, 'rgba(255,200,190,'); spr(c, 'sym_2', x, y + b + 24, 1); }
     else drawDrop(c, x, y, t);
     c.restore();
   }
@@ -881,6 +895,149 @@
     c.restore();
   }
 
-  window.ART = { setCity, drawPower, powerIcon, drawToken, drawFabric, drawDrum, drawDrummer, drawNote, IMG, loadSprites, spr, drawBuddy, T, INK, C, rr, circ, ell, fs, drawHero, drawMist, drawBug, drawGuardian, drawBead, drawDrop, drawWaterStar, drawShard, drawHeart,
+  /* ------------------------------------------------------------ Port Sudan */
+  // a small red-and-white beacon (the lighthouse sprite at a third of its size); lit = shining
+  function drawBeacon(c, x, y, t, on) {
+    if (on) {
+      c.save(); c.globalCompositeOperation = 'lighter';
+      glowDisc(c, x, y - 104, 70 + Math.sin(t * 4) * 6, 'rgba(255,240,170,');
+      c.translate(x, y - 104); c.rotate(Math.sin(t * 1.4) * 0.6);
+      const g = c.createLinearGradient(0, 0, 170, 0); g.addColorStop(0, 'rgba(255,240,170,.5)'); g.addColorStop(1, 'rgba(255,240,170,0)');
+      c.fillStyle = g; c.beginPath(); c.moveTo(0, -3); c.lineTo(170, -26); c.lineTo(170, 26); c.lineTo(0, 3); c.closePath(); c.fill();
+      c.restore();
+    }
+    // a rock base so the beacon reads as part of the level, not the backdrop
+    c.fillStyle = 'rgba(43,26,18,.22)'; ell(c, x, y, 34, 6); c.fill();
+    if (!on) { // unlit: a pulsing ring around the lamp invites a touch
+      const k = (t * 1.2) % 1;
+      c.save(); c.globalAlpha = 0.9 * (1 - k); c.strokeStyle = '#9FF0FF'; c.lineWidth = 3; circ(c, x, y - 104, 12 + k * 26); c.stroke(); c.restore();
+    }
+    c.save(); c.filter = 'drop-shadow(0 0 1.5px #2B1A12) drop-shadow(0 0 1.5px #2B1A12)';
+    const ok = spr(c, on ? 'light_on' : 'light_off', x, y + 2, 0.4);
+    c.restore();
+    if (!ok) { c.save(); c.translate(x, y); c.scale(0.34, 0.34); drawLighthouse(c, 0, 0, t, on); c.restore(); }
+  }
+  function drawBubble(c, x, y, r, t) {
+    circ(c, x, y, r); const g = c.createRadialGradient(x - r * 0.3, y - r * 0.3, 1, x, y, r);
+    g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(0.6, 'rgba(190,240,255,.25)'); g.addColorStop(1, 'rgba(160,230,255,.55)');
+    c.fillStyle = g; c.fill(); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1.8; c.stroke();
+    c.beginPath(); c.arc(x - r * 0.35, y - r * 0.35, r * 0.35, 3.4, 4.6); c.stroke();
+  }
+  // a vent in the seabed (rocks + a coral tuft) that breathes out air bubbles
+  function drawVent(c, x, y, t) {
+    c.fillStyle = '#8C6F86'; ell(c, x - 12, y - 6, 16, 9); c.fill(); ell(c, x + 12, y - 5, 14, 8); c.fill();
+    c.strokeStyle = INK; c.lineWidth = 2; ell(c, x, y - 8, 9, 5); c.fillStyle = '#3B2E40'; c.fill(); c.stroke();
+    for (let k = 0; k < 3; k++) { const bt = (t * 1.6 + k / 3) % 1; c.globalAlpha = 0.8 * (1 - bt); drawBubble(c, x + Math.sin(bt * 10 + k) * 4, y - 14 - bt * 30, 3 + k, t); c.globalAlpha = 1; }
+  }
+  function drawJelly(c, x, y, t, sq) {
+    c.save(); c.translate(x, y);
+    const p = Math.sin(t * 4) * 0.12;
+    c.strokeStyle = 'rgba(255,170,210,.9)'; c.lineWidth = 2.5; c.lineCap = 'round';
+    for (let k = 0; k < 5; k++) { const sx = -12 + k * 6; c.beginPath(); c.moveTo(sx, -6); c.quadraticCurveTo(sx + Math.sin(t * 5 + k) * 6, 8, sx + Math.sin(t * 4 + k * 2) * 4, 18 - sq * 10); c.stroke(); }
+    c.scale(1 + p, 1 - p * 0.8 - sq * 0.4);
+    c.beginPath(); c.moveTo(-18, -4); c.quadraticCurveTo(-18, -30, 0, -30); c.quadraticCurveTo(18, -30, 18, -4); c.quadraticCurveTo(9, 0, 0, -4); c.quadraticCurveTo(-9, 0, -18, -4); c.closePath();
+    const g = c.createLinearGradient(0, -30, 0, 0); g.addColorStop(0, 'rgba(255,150,205,.95)'); g.addColorStop(1, 'rgba(220,120,230,.75)');
+    c.fillStyle = g; c.fill(); c.strokeStyle = INK; c.lineWidth = 2.2; c.stroke();
+    c.fillStyle = 'rgba(255,255,255,.6)'; ell(c, -7, -20, 5, 3, -0.5); c.fill();
+    c.fillStyle = INK; circ(c, -6, -12, 2.4); c.fill(); circ(c, 6, -12, 2.4); c.fill();
+    c.restore();
+  }
+  function drawUrchin(c, x, y, t) {
+    c.save(); c.translate(x, y - 14);
+    c.strokeStyle = '#2E1F3A'; c.lineWidth = 2.6; c.lineCap = 'round';
+    for (let k = 0; k < 14; k++) { const a = Math.PI + k / 13 * Math.PI, l = 22 + Math.sin(t * 3 + k) * 2; c.beginPath(); c.moveTo(Math.cos(a) * 8, Math.sin(a) * 8); c.lineTo(Math.cos(a) * l, Math.sin(a) * l * 0.95); c.stroke(); }
+    ell(c, 0, 4, 15, 11); fs(c, '#5B3A78', 2.4);
+    c.fillStyle = '#7D57A0'; circ(c, -4, 0, 4); c.fill();
+    c.restore();
+  }
+  // a spout of water shooting up from the seabed to the surface (x0..x1, top = surface y)
+  function drawSpout(c, x0, x1, top, bot, t) {
+    const g = c.createLinearGradient(0, top, 0, bot); g.addColorStop(0, 'rgba(230,250,255,.55)'); g.addColorStop(1, 'rgba(230,250,255,.1)');
+    c.fillStyle = g; c.fillRect(x0 + 8, top, x1 - x0 - 16, bot - top);
+    for (let k = 0; k < 7; k++) { const bt = (t * 1.3 + k / 7) % 1; drawBubble(c, x0 + 14 + ((k * 37) % (x1 - x0 - 28)), bot - bt * (bot - top), 3 + (k % 3) * 2, t); }
+    // the jet above the surface
+    c.fillStyle = 'rgba(235,250,255,.8)';
+    for (let k = 0; k < 4; k++) { const h = 30 + Math.abs(Math.sin(t * 6 + k)) * 26; ell(c, x0 + (x1 - x0) * (0.25 + k * 0.17), top - h / 2, 8, h / 2); c.fill(); }
+  }
+  // the Coral Crab: shell = closed coral shield; open = shield folded back; hit = flash; calm = smiling
+  function drawCrab(c, x, y, t, dir, st) {
+    c.save(); c.translate(x, y);
+    if (st.flash > 0) c.filter = 'brightness(1.8)';
+    const walk = st.calm ? 0 : Math.sin(t * 12) * (st.moving ? 1 : 0.2);
+    // legs
+    c.strokeStyle = INK; c.lineWidth = 7; c.lineCap = 'round';
+    for (const s of [-1, 1]) for (let k = 0; k < 3; k++) {
+      const bx = s * (22 + k * 12), w = walk * (k % 2 ? 1 : -1) * 5;
+      c.strokeStyle = INK; c.lineWidth = 8; c.beginPath(); c.moveTo(bx, -26); c.lineTo(bx + s * 18 + w, -30); c.lineTo(bx + s * 26 + w, -2); c.stroke();
+      c.strokeStyle = '#E2583E'; c.lineWidth = 4.5; c.beginPath(); c.moveTo(bx, -26); c.lineTo(bx + s * 18 + w, -30); c.lineTo(bx + s * 26 + w, -2); c.stroke();
+    }
+    // claws (snap while angry)
+    const snap = st.calm ? 0.25 : Math.abs(Math.sin(t * 5)) * 0.5;
+    for (const s of [-1, 1]) {
+      c.save(); c.translate(s * 58, -58 - (st.calm ? 0 : Math.sin(t * 3 + s) * 4)); c.scale(s, 1);
+      c.strokeStyle = INK; c.lineWidth = 9; c.beginPath(); c.moveTo(-24, 26); c.lineTo(-6, 10); c.stroke();
+      c.strokeStyle = '#E2583E'; c.lineWidth = 5; c.beginPath(); c.moveTo(-24, 26); c.lineTo(-6, 10); c.stroke();
+      c.save(); c.rotate(-snap); c.beginPath(); c.moveTo(-8, 4); c.quadraticCurveTo(4, -24, 24, -12); c.quadraticCurveTo(10, -6, 4, 4); c.closePath(); fs(c, '#F06A4A', 2.4); c.restore();
+      c.save(); c.rotate(snap * 0.6); c.beginPath(); c.moveTo(-8, 6); c.quadraticCurveTo(8, 14, 22, 4); c.quadraticCurveTo(8, 2, 2, -2); c.closePath(); fs(c, '#F06A4A', 2.4); c.restore();
+      c.restore();
+    }
+    // body
+    ell(c, 0, -34, 52, 28); const g = c.createLinearGradient(0, -62, 0, -6); g.addColorStop(0, '#FF8A5C'); g.addColorStop(1, '#D8483B'); c.fillStyle = g; c.fill(); c.strokeStyle = INK; c.lineWidth = 3; c.stroke();
+    c.fillStyle = '#FFC1A0'; ell(c, 0, -22, 32, 10); c.fill();
+    // eyes on stalks
+    for (const s of [-1, 1]) {
+      c.strokeStyle = INK; c.lineWidth = 4; c.beginPath(); c.moveTo(s * 14, -56); c.lineTo(s * 18, -78); c.stroke();
+      circ(c, s * 18, -82, 9); fs(c, '#FFFFFF', 2.4);
+      circ(c, s * 18 + dir * 3, st.calm ? -83 : -81, 4.2); c.fillStyle = INK; c.fill();
+      if (!st.calm) { c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.moveTo(s * 8, -94); c.lineTo(s * 26, -88); c.stroke(); }
+    }
+    // mouth
+    c.strokeStyle = INK; c.lineWidth = 2.6; c.beginPath();
+    if (st.calm) c.arc(0, -36, 9, 0.2, Math.PI - 0.2); else { c.moveTo(-9, -32); c.quadraticCurveTo(0, -38, 9, -32); }
+    c.stroke();
+    // coral shield on the back: closes over the shell, folds back when open
+    const o = st.open;
+    for (const s of [-1, 1]) {
+      c.save(); c.translate(s * 6, -54); c.rotate(s * (0.15 + o * 1.05));
+      c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(s * 50, -6, s * 54, 18); c.quadraticCurveTo(s * 30, 4, 0, 6); c.closePath();
+      fs(c, o > 0.5 ? '#C9A0B8' : '#F29BB8', 2.6);
+      c.fillStyle = '#FFD1E0'; for (let k = 0; k < 4; k++) { circ(c, s * (12 + k * 10), 4 - k * 0.5 + (k % 2) * 4, 3); c.fill(); }
+      c.restore();
+    }
+    if (!o) { // coral spikes on top while shielded
+      c.fillStyle = '#F29BB8'; c.strokeStyle = INK; c.lineWidth = 2;
+      for (let k = -2; k <= 2; k++) { tri(c, k * 14 - 6, -60, k * 14, -76 - (k % 2 ? 0 : 6), k * 14 + 6, -60); c.fill(); c.stroke(); }
+    } else if (!st.calm) { // the soft shell top glows: jump here
+      c.save(); c.globalAlpha = 0.5 + Math.sin(t * 8) * 0.3; c.strokeStyle = '#FFF2B0'; c.lineWidth = 3; ell(c, 0, -62, 26, 8); c.stroke(); c.restore();
+    }
+    c.restore();
+  }
+  // under-sea look for deep water: coloured depth, light shafts, sea grass and corals on the bed
+  function drawSea(c, ax, bx, top, bot, t) {
+    const g = c.createLinearGradient(0, top, 0, bot); g.addColorStop(0, '#5FD0E6'); g.addColorStop(0.35, '#2E9CCB'); g.addColorStop(1, '#14457E');
+    c.fillStyle = g; c.beginPath(); c.moveTo(ax, bot);
+    for (let wx = ax; wx <= bx; wx += 12) c.lineTo(wx, top + 8 + Math.sin(wx * 0.05 + t * 3) * 3);
+    c.lineTo(bx, top + 8); c.lineTo(bx, bot); c.closePath(); c.fill();
+    c.save(); c.beginPath(); c.rect(ax, top, bx - ax, bot - top); c.clip();
+    c.globalCompositeOperation = 'lighter';
+    for (let x = Math.floor(ax / 160) * 160; x < bx; x += 160) {
+      const a = 0.06 + Math.sin(t * 0.7 + x) * 0.03;
+      c.fillStyle = `rgba(200,250,255,${a})`;
+      c.beginPath(); c.moveTo(x, top); c.lineTo(x + 50, top); c.lineTo(x + 130, bot); c.lineTo(x + 70, bot); c.closePath(); c.fill();
+    }
+    c.restore();
+  }
+  function drawSeaGrass(c, x, y, t, k) {
+    const cols = ['#2E9E6F', '#45B07A', '#F08A7A', '#F2C230', '#B57BD8'];
+    if (k % 3 === 0) { // coral fan
+      c.strokeStyle = cols[2 + (k % 3)]; c.lineWidth = 4; c.lineCap = 'round';
+      for (let i = -2; i <= 2; i++) { c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + i * 6, y - 18, x + i * 9 + Math.sin(t + i) * 2, y - 30 - (2 - Math.abs(i)) * 6); c.stroke(); }
+    } else {
+      c.strokeStyle = cols[k % 2]; c.lineWidth = 5; c.lineCap = 'round';
+      for (let i = 0; i < 3; i++) { const h = 30 + ((k * 7 + i * 13) % 24); c.beginPath(); c.moveTo(x + i * 7, y); c.quadraticCurveTo(x + i * 7 + Math.sin(t * 1.6 + i + k) * 9, y - h / 2, x + i * 7 + Math.sin(t * 1.6 + i + k + 1) * 6, y - h); c.stroke(); }
+    }
+  }
+
+  window.ART = { drawBeacon, drawBubble, drawVent, drawJelly, drawUrchin, drawSpout, drawCrab, drawSea, drawSeaGrass, setCity, drawPower, powerIcon, drawToken, drawFabric, drawDrum, drawDrummer, drawNote, IMG, loadSprites, spr, drawBuddy, T, INK, C, rr, circ, ell, fs, drawHero, drawMist, drawBug, drawGuardian, drawBead, drawDrop, drawWaterStar, drawShard, drawHeart,
     buildTiles, tileCache, TIMG, drawBoat, drawCheckpoint, drawSign, drawValve, drawGate, drawLighthouse, buildBackground, palm };
 })();

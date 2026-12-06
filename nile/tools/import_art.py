@@ -64,6 +64,8 @@ SETS = {
                  'palm': 'khartoum_plat', 'brick': 'omdurman_block', 'bridge': 'omdurman_plat'},
     'omdurman': {'top': 'omdurman_top', 'fill': 'omdurman_fill', 'stone': 'elobeid_block', 'box': 'omdurman_box',
                  'palm': 'khartoum_plat', 'brick': 'omdurman_block', 'bridge': 'omdurman_plat'},
+    'portsudan': {'top': 'portsudan_top', 'fill': 'portsudan_fill', 'stone': 'portsudan_block', 'box': 'portsudan_box',
+                  'palm': 'portsudan_plat', 'brick': 'omdurman_block', 'bridge': 'suakin_plat'},
 }
 for city, pick in SETS.items():
     os.makedirs(f'{tout}/{city}'); tmeta[city] = {}

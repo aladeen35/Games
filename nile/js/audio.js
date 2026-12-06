@@ -61,6 +61,8 @@
     life()   { [659, 784, 1319, 1047, 1175, 1568].forEach((f, i) => tone('square', f, f, 0.1, 0.12, ac && ac.currentTime + i * 0.07)); },
     dash()   { noise(0.22, 0.35, 2400, null, null, 0.6); tone('sine', 900, 1500, 0.15, 0.12); },
     drum()   { tone('sine', 150, 60, 0.28, 0.7); noise(0.08, 0.3, 900); tone('triangle', 440, 440, 0.12, 0.12, ac && ac.currentTime + 0.05); },
+    swim()   { noise(0.18, 0.16, 700, null, null, 0.7); tone('sine', 300, 420, 0.12, 0.06); },
+    bubble() { tone('sine', 500, 1300, 0.12, 0.2); tone('sine', 900, 1600, 0.08, 0.12, ac && ac.currentTime + 0.06); },
     thud()   { tone('sine', 110, 70, 0.14, 0.4); },
     shield() { [1319, 1760].forEach((f, i) => tone('sine', f, f * 0.98, 0.3, 0.18, ac && ac.currentTime + i * 0.05)); noise(0.2, 0.15, 5000); },
     over()   { [392, 330, 262, 196].forEach((f, i) => tone('triangle', f, f, 0.35, 0.22, ac && ac.currentTime + i * 0.2)); }
