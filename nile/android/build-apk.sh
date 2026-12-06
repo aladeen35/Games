@@ -10,8 +10,8 @@ ROOT="$(cd "$AND/.." && pwd)"
 REPO="$(cd "$ROOT/.." && pwd)"
 ANDROID_JAR="${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}"
 DX_JAR="${DX_JAR:-$REPO/android/tools/dalvik-dx.jar}"
-VERSION_CODE=7
-VERSION_NAME=0.7
+VERSION_CODE=8
+VERSION_NAME=0.8
 PKG=com.albushra.nile
 KS="${KEYSTORE:-$AND/nile.keystore}"
 KS_PASS="${KEYSTORE_PASS:-nileadventure2026}"
@@ -24,7 +24,7 @@ rm -rf "$OUT"; mkdir -p "$OUT/compiled" "$OUT/gen" "$OUT/classes" "$OUT/assets" 
 echo "① copy game files"
 mkdir -p "$OUT/assets/img"
 cp -r "$ROOT/index.html" "$ROOT/beads.html" "$ROOT/css" "$ROOT/js" "$ROOT/fonts" "$OUT/assets/"
-cp -r "$ROOT/img/sprites" "$ROOT/img/tiles" "$ROOT/img/ui" "$ROOT/img/bg" "$OUT/assets/img/"
+cp -r "$ROOT/img/sprites" "$ROOT/img/tiles" "$ROOT/img/ui" "$ROOT/img/bg" "$ROOT/img/beads" "$OUT/assets/img/"
 
 echo "② compile resources"
 aapt2 compile --dir "$AND/res" -o "$OUT/compiled/res.zip"

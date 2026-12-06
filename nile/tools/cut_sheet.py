@@ -29,7 +29,7 @@ bg = (ff == 2)
 holes = (ff == 1).astype(np.uint8)
 n, lab, st, _ = cv2.connectedComponentsWithStats(holes, 8)
 for i in range(1, n):
-    if st[i, cv2.CC_STAT_AREA] > 900: bg |= (lab == i)
+    if st[i, cv2.CC_STAT_AREA] > int(os.environ.get("HOLE", 900)): bg |= (lab == i)  # HOLE: keep white eyes
 
 fg = (~bg).astype(np.uint8)
 fg = cv2.morphologyEx(fg, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
@@ -43,7 +43,8 @@ a3 = np.maximum(alpha[..., None], 1e-3)
 col = np.clip((img - (1 - a3) * 255) / a3, 0, 255)
 
 # group pieces: dilate so loose bits (scarf fringe, sparkles) join their sprite
-grp = cv2.dilate(fg, np.ones((15, 15), np.uint8))
+D = int(os.environ.get("DIL", 15))  # raise it to keep far bubbles or splashes with their sprite
+grp = cv2.dilate(fg, np.ones((D, D), np.uint8))
 n, lab, st, _ = cv2.connectedComponentsWithStats(grp, 8)
 boxes = [tuple(st[i, :4]) for i in range(1, n) if st[i, cv2.CC_STAT_AREA] > 1500]
 

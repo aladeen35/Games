@@ -49,12 +49,12 @@
   /* ---------------------------------------------------------------- colours */
   // each bead colour carries a Sudanese motif
   const COLS = [
-    { c: '#2A8FE0', d: '#0E4E8A', l: '#9ED8FF', sym: 'drop' },   // Nile blue: water drop
-    { c: '#E0483B', d: '#8C1F18', l: '#FFB0A6', sym: 'tri' },    // red: Nubian triangles
-    { c: '#F2C230', d: '#A07510', l: '#FFF0A8', sym: 'sun' },    // gold: sun star
-    { c: '#3FAE4A', d: '#1B6526', l: '#B8F0A6', sym: 'palm' },   // green: palm frond
-    { c: '#9A5BD6', d: '#542A85', l: '#E0C2FF', sym: 'henna' },  // purple: henna flower
-    { c: '#22BFB2', d: '#0D6E66', l: '#B4FFF6', sym: 'shell' }   // turquoise: Red Sea shell
+    { c: '#E0483B', d: '#8C1F18', l: '#FFB0A6', sym: 'drop', img: 'red' },     // red: water drop
+    { c: '#2A7FE0', d: '#0E4E8A', l: '#9ED8FF', sym: 'tri', img: 'blue' },     // Nile blue: Nubian triangle
+    { c: '#F2C230', d: '#A07510', l: '#FFF0A8', sym: 'sun', img: 'yellow' },   // gold: sun star
+    { c: '#3FAE4A', d: '#1B6526', l: '#B8F0A6', sym: 'palm', img: 'green' },   // green: palm tree
+    { c: '#9A5BD6', d: '#542A85', l: '#E0C2FF', sym: 'henna', img: 'purple' }, // purple: henna flower
+    { c: '#F08A24', d: '#A0500E', l: '#FFD3A0', sym: 'shell', img: 'orange' }  // orange: Red Sea shell
   ];
 
   /* ----------------------------------------------------------------- levels */
@@ -324,6 +324,9 @@
   /* ---------------------------------------------------------------- render */
   const IMG = {};
   ['mist', 'buddy_idle', 'buddy_happy'].forEach(n => { const im = new Image(); im.src = 'img/sprites/' + n + '.png'; IMG[n] = im; });
+  // painted beads, tray and jar (fall back to the code-drawn ones until they load)
+  const ART = {};
+  [...COLS.map(C => 'bead_' + C.img), 'tabaq', 'jar'].forEach(n => { const im = new Image(); im.onload = () => { ART[n] = im; if (G) { buildBeads(); if (n === 'jar') buildBoard(); } }; im.src = 'img/beads/' + n + '.png'; });
   CITIES.forEach(n => { const im = new Image(); im.onload = () => { if (G && G.city === n) buildBoard(); }; im.src = 'img/bg/' + n + '.jpg'; IMG['bg_' + n] = im; });
   const INK = '#2B1A12';
 
@@ -333,13 +336,15 @@
   function buildBeads() {
     const px = Math.max(8, Math.round(D * scale)) + 4, k = (px - 4) / D;
     beadImg = COLS.map(C => mk(px, px, c => {
+      const pic = ART['bead_' + C.img];
+      if (pic) { c.imageSmoothingQuality = 'high'; c.drawImage(pic, 2, 2, px - 4, px - 4); return; }
       c.translate(px / 2, px / 2); c.scale(k, k);
       const g = c.createRadialGradient(-6, -7, 2, 0, 0, R);
       g.addColorStop(0, C.l); g.addColorStop(0.45, C.c); g.addColorStop(1, C.d);
       c.beginPath(); c.arc(0, 0, R - 1, 0, 6.283); c.fillStyle = g; c.fill();
       c.lineWidth = 2; c.strokeStyle = 'rgba(43,26,18,.75)'; c.stroke();
     }));
-    symImg = COLS.map(C => mk(px, px, c => { c.translate(px / 2, px / 2); c.scale(k, k); motif(c, C.sym); }));
+    symImg = COLS.map(C => ART['bead_' + C.img] ? null : mk(px, px, c => { c.translate(px / 2, px / 2); c.scale(k, k); motif(c, C.sym); }));
     gloss = mk(px, px, c => {
       c.translate(px / 2, px / 2); c.scale(k, k);
       const g = c.createRadialGradient(-7, -9, 1, -7, -9, 11); g.addColorStop(0, 'rgba(255,255,255,.85)'); g.addColorStop(1, 'rgba(255,255,255,0)');
@@ -347,7 +352,10 @@
       c.fillStyle = 'rgba(255,255,255,.25)'; c.beginPath(); c.ellipse(5, 10, 6, 2.5, -0.5, 0, 6.283); c.fill();
     });
     const tp = Math.round(140 * scale);
-    tabaq = mk(tp, tp, c => { c.translate(tp / 2, tp / 2); c.scale(tp / 140, tp / 140); drawTabaq(c); });
+    tabaq = mk(tp, tp, c => {
+      if (ART.tabaq) { c.imageSmoothingQuality = 'high'; c.drawImage(ART.tabaq, 0, 0, tp, tp); return; }
+      c.translate(tp / 2, tp / 2); c.scale(tp / 140, tp / 140); drawTabaq(c);
+    });
   }
   // the motif painted on each bead (drawn in cream with a dark edge)
   function motif(c, sym) {
@@ -409,19 +417,27 @@
       // the clay jar the necklace comes out of
       const p0 = at(P, 0);
       c.save(); c.translate(p0.x, p0.y); c.rotate(p0.a + Math.PI);
+      if (ART.jar) { // painted jar lying on its side, its mouth on the channel
+        const w = 112, h = w * ART.jar.height / ART.jar.width; c.drawImage(ART.jar, -22, -h / 2, w, h); c.restore();
+      } else {
       c.beginPath(); c.ellipse(26, 0, 40, 32, 0, 0, 6.283); const g = c.createLinearGradient(0, -32, 0, 32); g.addColorStop(0, '#D98C52'); g.addColorStop(1, '#8E5428'); c.fillStyle = g; c.fill(); c.lineWidth = 3; c.strokeStyle = INK; c.stroke();
       c.fillStyle = '#F6E7C6'; for (let k = 0; k < 5; k++) { c.beginPath(); c.moveTo(6 + k * 10, -14); c.lineTo(11 + k * 10, -24); c.lineTo(16 + k * 10, -14); c.closePath(); c.fill(); }
       c.beginPath(); c.ellipse(-12, 0, 8, 22, 0, 0, 6.283); c.fillStyle = '#6B3A1A'; c.fill(); c.stroke();
       c.restore();
+      }
     });
   }
 
   function drawBead(c, x, y, ci, roll, power, alpha) {
     const s = D + 4 / scale;
     if (alpha != null) c.globalAlpha = alpha;
-    c.drawImage(beadImg[ci], x - s / 2, y - s / 2, s, s);
-    c.save(); c.translate(x, y); c.rotate(roll); c.drawImage(symImg[ci], -s / 2, -s / 2, s, s); c.restore();
-    c.drawImage(gloss, x - s / 2, y - s / 2, s, s);
+    if (symImg[ci]) {
+      c.drawImage(beadImg[ci], x - s / 2, y - s / 2, s, s);
+      c.save(); c.translate(x, y); c.rotate(roll); c.drawImage(symImg[ci], -s / 2, -s / 2, s, s); c.restore();
+    } else { // the painted bead rolls as one piece (a slight wobble keeps the motif readable)
+      c.save(); c.translate(x, y); c.rotate(Math.sin(roll * 0.5) * 0.5); c.drawImage(beadImg[ci], -s / 2, -s / 2, s, s); c.restore();
+      c.drawImage(gloss, x - s / 2, y - s / 2, s, s);
+    }
     if (power) { // a golden ring and a small badge
       c.beginPath(); c.arc(x, y, R + 2 + Math.sin(time * 6) * 1.5, 0, 6.283); c.lineWidth = 3; c.strokeStyle = '#FFE07A'; c.stroke();
       c.fillStyle = INK; c.beginPath(); c.arc(x + 12, y - 12, 8, 0, 6.283); c.fill();

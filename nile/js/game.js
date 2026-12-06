@@ -1003,13 +1003,14 @@
       else if (p.hurtT > 0) pose = 'hurt';
       else if (p.dashT > 0) pose = 'dash';
       else if (p.sliding) pose = 'wall';
-      else if (p.swim && !p.onGround) pose = Math.abs(p.vx) > 60 ? 'swim' : 'tread';
+      // treading (with a splash ring) only at the surface; below it the hero always swims
+      else if (p.swim && !p.onGround) pose = Math.abs(p.vx) > 60 || p.y + P.h / 2 > lvl.GR * T + 40 ? 'swim' : 'tread';
       else if (!p.onGround) pose = p.vy < 0 ? 'jump' : 'fall';
       else if (p.squash > 0.45) pose = 'land';
       else if ((inp('left') && p.vx > 120) || (inp('right') && p.vx < -120)) pose = 'skid';
       else if (Math.abs(p.vx) > 20) pose = 'run';
       if (G.won && !G.light.lit && Math.abs(p.vx) < 20) { p.dir = 1; }
-      if (pose === 'wall') p.dir = -p.wallDir;
+      if (pose === 'wall') p.dir = ART.IMG.hero_wall ? p.wallDir : -p.wallDir; // the painted pose grips the wall
       ART.drawHero(ctx, { x: p.x + P.w / 2, y: p.y + P.h + 1, dir: p.dir, pose, phase: p.phase, t: time, speed: Math.min(1, Math.abs(p.vx) / P.run), blink: p.blink, squash: p.squash, form: { vest: p.vest, rhythm: p.rhythm > 0 } });
       // compass: a small arrow above the hero pointing to the nearest hidden symbol
       if (G.compass) {

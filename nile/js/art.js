@@ -54,9 +54,9 @@
     if (pose === 'fall') name = 'hero_fall';
     if (pose === 'hurt') name = 'hero_hurt';
     if (pose === 'dash') name = 'hero_dash';
-    if (pose === 'swim') { name = 'hero_dash'; rot = 0.32; y += Math.sin(t * 6) * 3; }
-    if (pose === 'wall') { name = 'hero_fall'; sx *= 0.96; }
-    if (pose === 'tread') { name = 'hero_fall'; y += Math.sin(t * 3) * 4; }
+    if (pose === 'swim') { if (IMG.hero_swim) { name = 'hero_swim'; rot = Math.sin(t * 6) * 0.04; y += Math.sin(t * 6) * 2 - 4; } else { name = 'hero_dash'; rot = 0.32; y += Math.sin(t * 6) * 3; } }
+    if (pose === 'wall') { if (IMG.hero_wall) name = 'hero_wall'; else { name = 'hero_fall'; sx *= 0.96; } }
+    if (pose === 'tread') { name = IMG.hero_tread ? 'hero_tread' : 'hero_fall'; y += Math.sin(t * 3) * 4 + (IMG.hero_tread ? 8 : 0); }
     if (pose === 'cheer') { name = 'hero_cheer'; y -= Math.abs(Math.sin(t * 7)) * 8; }
     const f = p.form || {};
     c.save();
@@ -783,6 +783,10 @@
   function drawPower(c, x, y, t, kind, noGlow) {
     const b = Math.sin(t * 3) * 4;
     c.save(); c.translate(x, y + b);
+    if ((kind === 'mask' || kind === 'gloves') && IMG[kind]) {
+      if (!noGlow) glowDisc(c, 0, 0, 34, kind === 'mask' ? 'rgba(150,220,255,' : 'rgba(190,255,170,');
+      spr(c, kind, 0, 0); c.restore(); return;
+    }
     if (!noGlow) glowDisc(c, 0, 0, 34, kind === 'vest' ? 'rgba(255,214,90,' : kind === 'rhythm' ? 'rgba(255,150,220,' : kind === 'compass' || kind === 'mask' ? 'rgba(150,220,255,' : kind === 'gloves' ? 'rgba(190,255,170,' : 'rgba(255,240,170,');
     if (kind === 'gloves') {
       // a pair of leather climbing gloves with a gold cuff and a small green leaf charm
@@ -946,6 +950,11 @@
     for (let k = 0; k < 3; k++) { const bt = (t * 1.6 + k / 3) % 1; c.globalAlpha = 0.8 * (1 - bt); drawBubble(c, x + Math.sin(bt * 10 + k) * 4, y - 14 - bt * 30, 3 + k, t); c.globalAlpha = 1; }
   }
   function drawJelly(c, x, y, t, sq) {
+    if (IMG.jelly) { // painted jelly: a slow pulse, squashed when stomped
+      const p = Math.sin(t * 4) * 0.06;
+      spr(c, 'jelly', x, y - 6 + Math.sin(t * 2) * 2, 1, false, Math.sin(t * 1.6) * 0.06, 1 + p, 1 - p - sq * 0.4);
+      return;
+    }
     c.save(); c.translate(x, y);
     const p = Math.sin(t * 4) * 0.12;
     c.strokeStyle = 'rgba(255,170,210,.9)'; c.lineWidth = 2.5; c.lineCap = 'round';
@@ -959,6 +968,7 @@
     c.restore();
   }
   function drawUrchin(c, x, y, t) {
+    if (IMG.urchin) { const b = Math.sin(t * 3) * 0.03; spr(c, 'urchin', x, y + 2, 1, Math.sin(t * 0.7) < 0, 0, 1 + b, 1 - b); return; }
     c.save(); c.translate(x, y - 14);
     c.strokeStyle = '#2E1F3A'; c.lineWidth = 2.6; c.lineCap = 'round';
     for (let k = 0; k < 14; k++) { const a = Math.PI + k / 13 * Math.PI, l = 22 + Math.sin(t * 3 + k) * 2; c.beginPath(); c.moveTo(Math.cos(a) * 8, Math.sin(a) * 8); c.lineTo(Math.cos(a) * l, Math.sin(a) * l * 0.95); c.stroke(); }
@@ -977,6 +987,14 @@
   }
   // the Coral Crab: shell = closed coral shield; open = shield folded back; hit = flash; calm = smiling
   function drawCrab(c, x, y, t, dir, st) {
+    if (IMG.crab) { // painted crab: angry with the shell shut, smiling with it open
+      c.save();
+      if (st.flash > 0) c.filter = 'brightness(1.8)';
+      const walk = st.calm ? 0 : Math.sin(t * 12) * (st.moving ? 1 : 0.2);
+      const open = st.open || st.calm, b = open ? Math.sin(t * 2.5) * 0.02 : Math.abs(walk) * 0.03;
+      spr(c, open ? 'crab_calm' : 'crab', x, y + 2, 1, dir < 0, walk * 0.04, 1 + b, 1 - b);
+      c.restore(); return;
+    }
     c.save(); c.translate(x, y);
     if (st.flash > 0) c.filter = 'brightness(1.8)';
     const walk = st.calm ? 0 : Math.sin(t * 12) * (st.moving ? 1 : 0.2);
@@ -1057,6 +1075,12 @@
   /* --------------------------------------------------------------- Kassala */
   // stone creature: a walking granite boulder; hp 1 = cracked
   function drawRock(c, x, y, t, dir, hp, sq, flash) {
+    if (IMG.rock) {
+      c.save(); if (flash) c.filter = 'brightness(1.8)';
+      const step = Math.sin(t * 9);
+      spr(c, hp < 2 ? 'rock_crack' : 'rock', x, y + 1 - Math.abs(step) * 2, 1, dir < 0, step * 0.05, 1 + sq * 0.3, 1 - sq * 0.5);
+      c.restore(); return;
+    }
     c.save(); c.translate(x, y);
     if (flash) c.filter = 'brightness(1.8)';
     const step = Math.sin(t * 9);
@@ -1073,6 +1097,14 @@
   }
   // a stone rune standing on a ledge; lit = the carving glows gold
   function drawRune(c, x, y, t, on) {
+    if (IMG.rune_off) {
+      c.save(); c.translate(x, y);
+      if (on) glowDisc(c, 0, -30, 50 + Math.sin(t * 4) * 4, 'rgba(255,214,90,');
+      else { const k = (t * 1.1) % 1; c.save(); c.globalAlpha = 0.8 * (1 - k); c.strokeStyle = '#9FF0FF'; c.lineWidth = 3; circ(c, 0, -30, 16 + k * 26); c.stroke(); c.restore(); }
+      c.restore();
+      spr(c, on ? 'rune_on' : 'rune_off', x, y + 1);
+      return;
+    }
     c.save(); c.translate(x, y);
     if (on) glowDisc(c, 0, -30, 46 + Math.sin(t * 4) * 4, 'rgba(255,214,90,');
     else { const k = (t * 1.1) % 1; c.save(); c.globalAlpha = 0.8 * (1 - k); c.strokeStyle = '#9FF0FF'; c.lineWidth = 3; circ(c, 0, -30, 14 + k * 24); c.stroke(); c.restore(); }
@@ -1085,6 +1117,16 @@
   }
   // the Mountain Shade: a looming cloud of dark rock dust with amber eyes; size shrinks as runes are lit
   function drawShade(c, x, y, t, size, flash, alpha) {
+    if (IMG.shade) {
+      c.save(); c.globalAlpha *= alpha; if (flash) c.filter = 'brightness(2)';
+      // a dusty trail under the cloud, then the painted shade breathing and swaying
+      c.fillStyle = 'rgba(58,44,70,.45)';
+      c.beginPath(); c.moveTo(x - 40 * size, y + 20 * size); c.quadraticCurveTo(x - 20 * size, y + (78 + Math.sin(t * 3) * 10) * size, x, y + 58 * size);
+      c.quadraticCurveTo(x + 20 * size, y + (82 + Math.cos(t * 3) * 10) * size, x + 40 * size, y + 20 * size); c.closePath(); c.fill();
+      const br = Math.sin(t * 2) * 0.04;
+      spr(c, 'shade', x, y - 8 * size + Math.sin(t * 1.5) * 4, size, false, Math.sin(t * 0.9) * 0.05, 1 + br, 1 - br);
+      c.restore(); return;
+    }
     c.save(); c.translate(x, y); c.scale(size, size); c.globalAlpha *= alpha;
     if (flash) c.filter = 'brightness(2)';
     for (let i = 0; i < 9; i++) {

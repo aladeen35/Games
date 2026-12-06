@@ -24,9 +24,15 @@ def load(path):
 GROUPS = {
     'hero': ('hero_idle', 84), 'buddy': ('buddy_idle', 46), 'mist': ('mist', 48), 'bug': ('bug', 38),
     'guardian': ('guardian', 108), 'check': ('check_off', 112), 'valve': ('valve_off', 56), 'light': ('light_off', 330),
+    'crab': ('crab', 104), 'rock': ('rock', 46), 'rune': ('rune_off', 60),
 }
 SINGLE = {'bead': 26, 'drop': 44, 'star': 54, 'shard': 70, 'heart': 32, 'sign': 56, 'gate': 384, 'boat': 96,
-          'jar': 52, 'chest': 40, 'flag': 96, 'drum': 50}
+          'jar': 52, 'chest': 40, 'flag': 96, 'drum': 50,
+          # batch 2 (Port Sudan / Kassala creatures and icons)
+          'jelly': 58, 'urchin': 46, 'mask': 50, 'gloves': 44, 'shade': 136}
+# poses drawn in another sheet at another scale: their own world height (matched by turban width)
+EXTRA = {'hero_swim': 63, 'hero_tread': 88, 'hero_wall': 80}
+CENTER = {'jelly', 'mask', 'gloves', 'shade'}  # drawn around their centre, not standing on the ground
 def group_of(n):
     for g in GROUPS:
         if n == g or n.startswith(g + '_'): return g
@@ -38,8 +44,9 @@ pieces = {os.path.splitext(os.path.basename(f))[0]: f for d in ('sprites', 'prop
 ims = {n: load(f) for n, f in pieces.items()}
 meta = {}
 for n, im in sorted(ims.items()):
-    g = group_of(n)
-    if g: ref, wh = GROUPS[g]; k = wh / ims[ref].height
+    g = None if n in EXTRA else group_of(n)
+    if n in EXTRA: k = EXTRA[n] / im.height
+    elif g: ref, wh = GROUPS[g]; k = wh / ims[ref].height
     elif n.startswith('sym_'): k = 48 / im.height
     else: k = SINGLE[n] / im.height
     px = RES * k  # output pixels per source pixel
@@ -47,10 +54,13 @@ for n, im in sorted(ims.items()):
     o.save(f'{out}/{n}.png', optimize=True)
     a = np.array(o)[..., 3].astype(float)
     ax = 0.5
-    if n.startswith('hero') or n.startswith('buddy'):  # anchor x on the head / body mass so frames do not jitter
+    if n == 'hero_wall':  # the rock strip (73% across) sits just inside the wall: hitbox half width 14 + 6
+        ax = (0.732 * o.width / RES - 20) / (o.width / RES)
+    elif n == 'hero_swim': ax = 0.5
+    elif n.startswith('hero') or n.startswith('buddy'):  # anchor x on the head / body mass so frames do not jitter
         band = a[: max(1, a.shape[0] // 3)] if n.startswith('hero') else a
         cols = band.sum(0); ax = float((cols * np.arange(len(cols))).sum() / cols.sum() / a.shape[1])
-    ay = 1
+    ay = 0.5 if n in CENTER else 1
     if n == 'boat':  # the deck (widest row of the hull) is where the player stands
         rows = (a > 128).sum(1); ay = float(np.argmax(rows[a.shape[0] // 2:]) + a.shape[0] // 2) / a.shape[0]
     meta[n] = {'w': o.width, 'h': o.height, 'ax': round(ax, 3), 'ay': round(ay, 3), 'k': round(1 / RES, 4)}
