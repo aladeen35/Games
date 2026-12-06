@@ -83,3 +83,11 @@ LAYER D (front decoration): Wide strip of foreground plants for a 2D platformer:
 - **نقطة حجرية:** لوح حجري منحوت عليه رمز، بنسختين: مطفأ ومضيء بالذهبي.
 - **أيقونة قفازات الصخر.**
 - **البطل وهو ينزلق على جدار.**
+
+## طلبات خرزات النيل (الإصدار 0.7) — مرسومة بالكود حاليًا
+على خلفية بيضاء نقية، بنفس أسلوب الفنك والبطل:
+```
+1) Six glossy round game beads in a row, each a different colour (red, blue, yellow, green, purple, orange), each with a small white Sudanese motif engraved on its face: water drop, triangle, sun, palm tree, henna flower, sea shell. Top-down view, soft highlight, thin dark outline, pure white background, no text.
+2) A round woven palm-leaf tray (Sudanese tabaq) seen from above, with bright red, green, yellow and navy triangle patterns in rings, thick dark rim, empty centre, pure white background, no text.
+3) A clay water jar lying on its side with its mouth facing right, warm terracotta colour, a white zigzag band painted around it, side view, pure white background, no text.
+```
