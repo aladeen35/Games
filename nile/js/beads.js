@@ -20,8 +20,8 @@
       soundOn: 'الصوت: يعمل', soundOff: 'الصوت: مغلق', rotate: 'أدِر الهاتف للوضع الأفقي',
       combo: 'سلسلة ×{n}!', gap: 'سدّ الفجوة +{n}', clear: 'مسحت العقد! +{n}',
       p_slow: 'تمهّل الضباب', p_back: 'العقد يتراجع', p_blast: 'انفجار!', p_aim: 'عين الصقر',
-      shapes: ['الدوّامة', 'الثعبان', 'الفناء', 'الصفوف'],
-      places: ['الخرطوم', 'أم درمان', 'بورتسودان', 'كسلا']
+      shapes: ['الدوّامة', 'الثعبان', 'الفناء', 'الصفوف', 'الأمواج', 'الهلال'],
+      places: ['الخرطوم', 'أم درمان', 'بورتسودان', 'كسلا', 'دنقلا', 'ود مدني', 'الأبيض', 'نيالا', 'عطبرة']
     },
     en: {
       title: 'Nile Beads', subtitle: 'The Mist Necklace', play: 'Play', levels: 'Levels', back: 'Back', toNile: 'Nile Adventure',
@@ -33,8 +33,8 @@
       soundOn: 'Sound: on', soundOff: 'Sound: off', rotate: 'Rotate your phone to landscape',
       combo: 'Chain ×{n}!', gap: 'Gap bonus +{n}', clear: 'Necklace cleared! +{n}',
       p_slow: 'Mist slows down', p_back: 'Necklace pulls back', p_blast: 'Blast!', p_aim: 'Falcon eye',
-      shapes: ['Whirl', 'Snake', 'Courtyard', 'Rows'],
-      places: ['Khartoum', 'Omdurman', 'Port Sudan', 'Kassala']
+      shapes: ['Whirl', 'Snake', 'Courtyard', 'Rows', 'Waves', 'Crescent'],
+      places: ['Khartoum', 'Omdurman', 'Port Sudan', 'Kassala', 'Dongola', 'Wad Madani', 'El Obeid', 'Nyala', 'Atbara']
     }
   };
   let lang = localStorage.getItem('nile.lang') || 'ar';
@@ -58,14 +58,20 @@
   ];
 
   /* ----------------------------------------------------------------- levels */
-  // shape: 0 whirl (spiral), 1 snake (three rows), 2 courtyard (squarish spiral), 3 rows (shooter at the bottom)
+  // shape: 0 whirl (spiral), 1 snake (three rows), 2 courtyard (squarish spiral), 3 rows (shooter at the bottom),
+  // 4 waves (columns up and down, shooter at the bottom), 5 crescent (two nested arcs around the shooter)
   const LEVELS = [
     { shape: 0, cols: 4, n: 55, v: 36 }, { shape: 1, cols: 4, n: 65, v: 38 }, { shape: 2, cols: 4, n: 75, v: 40 },
     { shape: 3, cols: 5, n: 75, v: 40 }, { shape: 0, cols: 5, n: 85, v: 43, turns: 1.9 }, { shape: 1, cols: 5, n: 95, v: 45 },
     { shape: 2, cols: 5, n: 100, v: 47 }, { shape: 3, cols: 5, n: 105, v: 48 }, { shape: 0, cols: 6, n: 105, v: 48, turns: 2 },
-    { shape: 1, cols: 6, n: 115, v: 50 }, { shape: 2, cols: 6, n: 120, v: 52 }, { shape: 3, cols: 6, n: 130, v: 54 }
+    { shape: 1, cols: 6, n: 115, v: 50 }, { shape: 2, cols: 6, n: 120, v: 52 }, { shape: 3, cols: 6, n: 130, v: 54 },
+    // second wave (0.9): one level per new city
+    { shape: 4, cols: 5, n: 80, v: 44 }, { shape: 5, cols: 5, n: 105, v: 50 }, { shape: 0, cols: 6, n: 125, v: 53, turns: 2.2 },
+    { shape: 4, cols: 6, n: 100, v: 47 }, { shape: 5, cols: 6, n: 130, v: 56 }
   ];
-  const CITIES = ['khartoum', 'omdurman', 'portsudan', 'kassala'];
+  const CITIES = ['khartoum', 'omdurman', 'portsudan', 'kassala', 'dongola', 'madani', 'elobeid', 'nyala', 'atbara'];
+  // the first twelve levels cycle the first four cities; each later level has a city of its own
+  const cityOf = i => i < 12 ? i % 4 : 4 + (i - 12) % 5;
 
   // path generators return points in board space; the shooter position comes with them
   function buildPath(L) {
@@ -90,6 +96,29 @@
       const turn = (x, y0, y1, side) => { const r = (y1 - y0) / 2, cy = (y0 + y1) / 2; for (let i = 1; i < 40; i++) { const a = -Math.PI / 2 + i / 40 * Math.PI; pts.push([x + side * Math.cos(a) * Math.min(r, 90), cy + Math.sin(a) * r]); } };
       row(rows[0], 40, xr); turn(xr, rows[0], rows[1], 1); row(rows[1], xr, xl); turn(xl, rows[1], rows[2], -1); row(rows[2], xl, 1080);
       shooter = { x: 640, y: 432 };
+    } else if (L.shape === 4) {
+      // seven columns, down and up, joined by U-turns; the shooter stands at the bottom centre
+      const cols = [130, 300, 470, 640, 810, 980, 1150], y0 = 160, y1 = 505;
+      const col = (x, a, b) => { const st = a < b ? 8 : -8; for (let y = a; st > 0 ? y <= b : y >= b; y += st) pts.push([x + Math.sin(y * 0.012 + x) * 5, y]); };
+      const turn = (x0, x1, y, side) => { const r = (x1 - x0) / 2, cx = (x0 + x1) / 2; for (let i = 1; i < 30; i++) { const a = Math.PI + i / 30 * Math.PI; pts.push([cx + Math.cos(a) * r, y - side * Math.sin(a) * r]); } };
+      for (let x = 40; x < 80; x += 8) pts.push([x, y0 - 50]);
+      for (let i = 0; i < 12; i++) { const a = -Math.PI / 2 + i / 12 * Math.PI / 2; pts.push([80 + Math.cos(a) * 50, y0 + Math.sin(a) * 50]); }
+      cols.forEach((x, i) => { const down = i % 2 === 0; col(x, down ? y0 : y1, down ? y1 : y0); if (i < cols.length - 1) turn(x, cols[i + 1], down ? y1 : y0, down ? -1 : 1); });
+      shooter = { x: 640, y: 636 };
+    } else if (L.shape === 5) {
+      // a crescent: up from the bottom left, over the top, a U-turn on the right, then back over a smaller arc
+      const cx = 640, cy = 470;
+      for (let x = 40; x < 70; x += 8) pts.push([x, 600]);
+      for (let i = 0; i < 12; i++) { const a = Math.PI / 2 - i / 12 * Math.PI / 2; pts.push([70 + Math.cos(a) * 50, 550 + Math.sin(a) * 50]); }
+      for (let y = 550; y > cy; y -= 8) pts.push([120, y]);
+      const arc = (rx, ry, from, to) => { const n = Math.ceil(Math.abs(to - from) * (rx + ry) / 2 / 6); for (let i = 0; i <= n; i++) { const a = from + (to - from) * i / n; pts.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]); } };
+      arc(520, 360, Math.PI, Math.PI * 2);
+      for (let y = cy; y < 560; y += 8) pts.push([1160, y]);
+      for (let i = 1; i < 30; i++) { const a = i / 30 * Math.PI; pts.push([1090 + Math.cos(a) * 70, 560 + Math.sin(a) * 70]); }
+      for (let y = 560; y > cy; y -= 8) pts.push([1020, y]);
+      arc(380, 228, Math.PI * 2, Math.PI);
+      for (let y = cy; y < 580; y += 8) pts.push([260, y]);
+      shooter = { x: cx, y: cy };
     } else {
       // four rows from the top down; the shooter stands at the bottom centre
       const rows = [140, 244, 348, 452], xl = 140, xr = 1140;
@@ -128,7 +157,7 @@
       li: i, L, path, beads: [], toSpawn: L.n, total: L.n, cols: L.cols, score: 0, lives: G && G.li === i ? G.lives : 3,
       shots: [], parts: [], texts: [], cool: 0, cur: 0, next: 0, aim: -Math.PI / 2, aiming: false,
       rush: true, slow: 0, back: 0, aimT: 0, lost: false, lostT: 0, won: false, wonT: 0, danger: 0, lastCol: -1, runLen: 0,
-      city: CITIES[i % 4], clock: 0, warnT: 0
+      city: CITIES[cityOf(i)], clock: 0, warnT: 0
     };
     G.cur = pickCol(true); G.next = pickCol(true);
     buildBoard(); updateHud();
@@ -570,7 +599,7 @@
     LEVELS.forEach((L, i) => {
       const open = i < save.open, best = save.best[i];
       h += `<button class="lvl${open ? '' : ' locked'}${best ? ' done' : ''}" data-i="${i}" ${open ? '' : 'disabled'}>
-        <b>${num(i + 1)}</b><span>${t('shapes')[L.shape]}</span><small>${open ? (best ? '★ ' + num(best) : t('places')[i % 4]) : t('locked')}</small></button>`;
+        <b>${num(i + 1)}</b><span>${t('shapes')[L.shape]}</span><small>${open ? (best ? '★ ' + num(best) : t('places')[cityOf(i)]) : t('locked')}</small></button>`;
     });
     $('lvlGrid').innerHTML = h;
     $('lvlGrid').querySelectorAll('.lvl:not(.locked)').forEach(b => b.onclick = () => play(+b.dataset.i));
