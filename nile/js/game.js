@@ -97,7 +97,13 @@
     khartoum: { sky: ['#4E9FE6', '#5FACEE'], key: 0, token: 'drop', tokenToast: 'token', icon: 'img/ui/i_drop.png' },
     omdurman: { sky: ['#DA9062', '#E3A275'], key: 2, token: 'drum', tokenToast: 'tokenOm', icon: 'img/sprites/sym_1.png' },
     portsudan: { sky: ['#4FA6EC', '#5CB2F2'], key: 5, token: 'shell', tokenToast: 'tokenPs', icon: 'img/sprites/sym_2.png', sea: true },
-    kassala: { sky: ['#F2A35C', '#F4B271'], key: 7, token: 'taka', tokenToast: 'tokenKs', icon: 'img/sprites/sym_3.png' }
+    kassala: { sky: ['#F2A35C', '#F4B271'], key: 7, token: 'taka', tokenToast: 'tokenKs', icon: 'img/sprites/sym_3.png' },
+    // second wave: each city adds one mechanic; `all` = the toast when its switches open the gate
+    dongola: { sky: ['#EE9469', '#F0A07A'], key: 9, token: 'date', tokenToast: 'tokenDg', icon: 'img/sprites/sym_4.png', all: 'tabletsAll' },
+    madani: { sky: ['#5DA4E8', '#6CB0EE'], key: 4, token: 'leaf', tokenToast: 'tokenMd', icon: 'img/sprites/sym_5.png', all: 'sluicesAll' },
+    elobeid: { sky: ['#0F225B', '#1A2C66'], key: 10, token: 'gum', tokenToast: 'tokenEo', icon: 'img/sprites/sym_6.png', all: 'firesAll' },
+    nyala: { sky: ['#87B3CA', '#93BDD2'], key: 3, token: 'fruit', tokenToast: 'tokenNy', icon: 'img/sprites/sym_7.png' },
+    atbara: { sky: ['#E3835A', '#E8946B'], key: 6, token: 'gear', tokenToast: 'tokenAt', icon: 'img/sprites/sym_8.png', all: 'steamAll' }
   };
   const SURF = 384; // screen height of the ground line when the camera rests (same framing in every level)
   let levelId = 'khartoum';
@@ -108,7 +114,7 @@
     ART.setCity(levelId, scale); SND.key(CITY[levelId].key); SND.tempo(1);
     G = {
       level: levelId, city: CITY[levelId], powers: [], drums: [], drummer: null, compass: false, dashHintShown: false,
-      jets: [], falls: [], runes: [], runesOn: 0, shade: null,
+      jets: [], falls: [], runes: [], runesOn: 0, shade: null, winds: [],
       beacons: [], beaconsOn: 0, vents: [], bubbles: [], currents: [], spouts: [], crab: null, air: 1, shellToastT: 0,
       g: new Uint8Array(lvl.g), boxes: Object.assign({}, lvl.boxes), multi: {},
       beads: [], tokens: [], stars: [], hearts: [], enemies: [], fliers: [], boats: [], checks: [], signs: [], valves: [],
@@ -134,6 +140,22 @@
         case 'drummer': G.drummer = { x: x, y: y, x0: e.x0 * T, x1: e.x1 * T, dir: 1, calm: false, flash: 0, beat: 0, lit: 0, spawnT: 3, w: 110, h: 100, leave: 0 }; break;
         case 'star': G.stars.push({ x: x, y: y, got: false }); break;
         case 'jet': G.jets.push({ x0: x, x1: (e.x1 + 1) * T, top: y, bot: e.y1 * T }); break;
+        // Atbara: a steam vent puffs on and off (on for `on` s every `per` s)
+        case 'steam': G.jets.push({ x0: x, x1: (e.x1 + 1) * T, top: y, bot: e.y1 * T, steam: true, per: e.per || 2.4, on: e.on || 1.2, ph: e.ph || 0 }); break;
+        // Dongola: a mirage slab that fades in and out; solid only while it is there
+        case 'mirage': G.boats.push({ kind: 'mirage', x: x, y: y, w: (e.w || 2) * T, dx: 0, dy: 0, per: e.per || 4, ph: e.ph || 0, a: 1, solid: true }); break;
+        // Wad Madani: a cotton bale that bounces you high
+        case 'spring': G.boats.push({ kind: 'spring', x: x + T / 2 - 34, y: y - 40, w: 68, dx: 0, dy: 0, sq: 0 }); break;
+        // El Obeid: a gusty wind over an area; vx > 0 blows forward, < 0 against you
+        case 'wind': G.winds.push({ x0: x, x1: e.x1 * T, y0: e.y0 * T, y1: y, vx: e.vx, per: e.per || 4, ph: e.ph || 0, k: 0 }); break;
+        // Nyala: a vine swing (a fabric swing drawn as a vine with a wooden seat)
+        case 'vine': {
+          const ax = x + T / 2, ay = y, len = e.len * T, w = (e.w || 2) * T;
+          G.boats.push({ kind: 'fabric', vine: true, ax, ay, len, amp: e.amp, sp: e.sp || 1.15, ph: e.ph, w, col: 0, x: ax - w / 2, y: ay + len, dx: 0, dy: 0 });
+          break;
+        }
+        // Atbara: a rail cart running between x0 and x1 on row y
+        case 'cart': G.boats.push({ kind: 'cart', x: x, y: y, w: (e.w || 3) * T, x0: e.x0 * T, x1: e.x1 * T - (e.w || 3) * T, vx: e.v || 110, dx: 0, dy: 0 }); break;
         case 'falls': G.falls.push({ x: x, top: y, bot: e.y1 * T }); break;
         case 'crumble': G.boats.push({ kind: 'crumble', x: x, y: y, x0: x, y0: y, w: (e.w || 2) * T, dx: 0, dy: 0, t: 0, falling: false, vy: 0, respawn: 0 }); break;
         case 'rock': G.enemies.push({ kind: 'rock', x: x + T / 2, y: y, vx: 45, dir: -1, alive: true, sq: 0, die: 0, w: 40, h: 34, hp: 2, flash: 0, ph: Math.random() * 6 }); break;
@@ -328,9 +350,14 @@
       }
       // boats
       for (const b of G.boats) {
+        if (b.kind === 'mirage' && !b.solid) continue;
         if (prevBot <= b.y + 1 + Math.max(0, -b.dy) && p.y + P.h >= b.y && p.x + P.w > b.x && p.x < b.x + b.w) {
           p.y = b.y - P.h; p.vy = 0;
           if (p.boat !== b && b.kind === 'drum') { p.boat = b; onDrum(b); return false; }
+          if (b.kind === 'spring') { // cotton bale: hold Jump for the big bounce
+            p.vy = inp('jump') ? -1240 : -900; p.onGround = false; p.boat = null; p.jumpHeld = false; p.airDash = true;
+            b.sq = 1; SND.play('jump'); dust(p.x + P.w / 2, b.y, 4); return false;
+          }
           p.boat = b; return true;
         }
       }
@@ -365,6 +392,21 @@
         b.vy += 1800 * dt; b.dy = b.vy * dt; b.y += b.dy;
         if (b.y > lvl.H * T + 60) { b.respawn -= dt; if (b.respawn <= 0) { b.y = b.y0; b.t = 0; b.falling = false; b.vy = 0; } }
       } else if (b.t > 0) { b.t += dt; if (b.t > 0.55) { b.falling = true; b.vy = 0; b.respawn = 2.2; } }
+    } else if (b.kind === 'cart') {
+      // runs end to end and waits a moment at each stop so you can step on or off
+      b.dx = 0; b.dy = 0;
+      if (b.wait > 0) { b.wait -= dt; return; }
+      const nx = Math.min(b.x1, Math.max(b.x0, b.x + b.vx * dt));
+      b.dx = nx - b.x; b.x = nx;
+      if (b.x <= b.x0 || b.x >= b.x1) { b.vx *= -1; b.wait = 1.3; }
+    } else if (b.kind === 'mirage') {
+      // visible ~60% of the cycle, then shimmers away; a short warning flicker before it goes
+      const k = ((G.clock + b.ph) % b.per) / b.per;
+      b.a = k < 0.55 ? 1 : k < 0.65 ? 1 - (k - 0.55) / 0.1 : k < 0.9 ? 0 : (k - 0.9) / 0.1;
+      b.warn = k > 0.43 && k < 0.55;
+      b.solid = b.a > 0.6; b.dx = 0; b.dy = 0;
+    } else if (b.kind === 'spring') {
+      b.dx = 0; b.dy = 0; b.sq = Math.max(0, b.sq - dt * 4);
     } else if (b.kind === 'fabric') {
       const a = b.amp * Math.sin(G.clock * b.sp + b.ph);
       const nx = b.ax + Math.sin(a) * b.len - b.w / 2, ny = b.ay + Math.cos(a) * b.len;
@@ -469,9 +511,16 @@
       dust(p.wallDir > 0 ? p.x + P.w : p.x, p.y + P.h / 2, 5, -p.wallDir);
     }
     // water jets lift anyone standing in them
-    for (const j of G.jets) if (pcx0 > j.x0 + 4 && pcx0 < j.x1 - 4 && p.y + P.h > j.top && p.y < j.bot) { p.vy = Math.max(-620, p.vy - 5200 * dt); p.onGround = false; p.boat = null; p.airDash = true; }
+    for (const j of G.jets) j.live = !j.steam || ((G.clock + j.ph) % j.per) < j.on;
+    for (const j of G.jets) if (j.live && pcx0 > j.x0 + 4 && pcx0 < j.x1 - 4 && p.y + P.h > j.top && p.y < j.bot) { p.vy = Math.max(-620, p.vy - 5200 * dt); p.onGround = false; p.boat = null; p.airDash = true; }
     // currents push the swimmer; a spout throws you up out of the sea
     let cvx = 0, cvy = 0;
+    // El Obeid wind: gusts build up and die down; it pushes on the ground and in the air
+    for (const w of G.winds) {
+      const k = Math.sin((G.clock + w.ph) / w.per * 6.283);
+      w.k += ((k > -0.2 ? Math.min(1, (k + 0.2) * 2) : 0) - w.k) * Math.min(1, dt * 3);
+      if (pcx0 > w.x0 && pcx0 < w.x1 && p.y + P.h > w.y0 && p.y < w.y1 && !G.won) cvx += w.vx * w.k * (p.dashT > 0 ? 0.3 : 1);
+    }
     if (inSea) {
       for (const c of G.currents) if (pcx0 > c.x0 && pcx0 < c.x1 && midY > c.y0 && midY < c.y1) { cvx += c.vx; cvy += c.vy; }
       for (const sp of G.spouts) if (pcx0 > sp.x0 && pcx0 < sp.x1) {
@@ -512,7 +561,7 @@
       moveX(p, (p.vx + cvx) * dt / steps);
       if (moveY(p, (p.vy + cvy) * dt / steps)) landed = true;
     }
-    if (p.boat && (p.x + P.w < p.boat.x || p.x > p.boat.x + p.boat.w || p.y + P.h < p.boat.y - 2)) p.boat = null;
+    if (p.boat && (p.x + P.w < p.boat.x || p.x > p.boat.x + p.boat.w || p.y + P.h < p.boat.y - 2 || (p.boat.kind === 'mirage' && !p.boat.solid))) p.boat = null;
     p.onGround = landed || (p.vy >= 0 && (standingOn(p) || (p.boat && Math.abs(p.y + P.h - p.boat.y) < 2)));
     if (p.onGround) { p.coyote = P.coyote; p.jumpHeld = false; p.airDash = true; }
     if (p.boat && p.boat.kind === 'crumble' && !p.boat.t) { p.boat.t = 0.001; SND.play('thud'); }
@@ -629,7 +678,7 @@
       if (v.on) { v.spin = Math.min(1, v.spin + dt * 1.5); continue; }
       if (near(v.x, v.y - 24, 18)) {
         v.on = true; G.valvesOn++; SND.play('valve'); sparkle(v.x, v.y - 38, 12, '#9FE9FF');
-        if (G.valvesOn >= G.valves.length) { G.guardian.calm = true; G.gateOpening = true; SND.play('win'); toast('valvesAll'); G.shake = 0.5; }
+        if (G.valvesOn >= G.valves.length) { if (G.guardian) G.guardian.calm = true; G.gateOpening = true; SND.play('win'); toast(G.city.all || 'valvesAll'); G.shake = 0.5; }
         else toast('valve');
       }
     }
@@ -637,7 +686,10 @@
     for (const b of G.beacons) {
       if (b.on || !near(b.x, b.y - 40, 22)) continue;
       b.on = true; G.beaconsOn++; SND.play('check'); sparkle(b.x, b.y - 86, 16, '#FFF2B0');
-      if (G.beaconsOn >= G.beacons.length) { SND.play('power'); toast('beaconsAll'); G.shake = 0.3; } else toast('beacon', G.beaconsOn);
+      if (G.beaconsOn >= G.beacons.length) {
+        SND.play('power'); G.shake = 0.3;
+        if (G.crab) toast('beaconsAll'); else { G.gateOpening = true; SND.play('win'); toast(G.city.all); }
+      } else toast(G.crab ? 'beacon' : 'fire', G.beaconsOn);
     }
     // vents breathe out big air bubbles; touching one refills your air
     for (const v of G.vents) {
@@ -731,8 +783,8 @@
       r.on = true; G.runesOn++; SND.play('valve'); sparkle(r.x, r.y - 30, 16, '#FFE07A');
       const sh = G.shade;
       if (sh) { sh.flash = 0.4; sh.stun = 1.6; const d = Math.sign(sh.x - pcx) || 1; sh.x += d * 220; sh.y += 120; }
-      if (G.runesOn >= G.runes.length) { if (sh) sh.dead = true; G.gateOpening = true; SND.play('win'); toast('runesAll'); G.shake = 0.5; for (const e of G.enemies) if (e.alive && Math.abs(e.x - pcx) < 900) killEnemy(e); }
-      else toast('rune', G.runesOn);
+      if (G.runesOn >= G.runes.length) { if (sh) sh.dead = true; G.gateOpening = true; SND.play('win'); toast(G.city.all || 'runesAll'); G.shake = 0.5; for (const e of G.enemies) if (e.alive && Math.abs(e.x - pcx) < 900) killEnemy(e); }
+      else toast(sh ? 'rune' : 'tablet', G.runesOn);
     }
     const sh = G.shade;
     if (sh) {
@@ -935,9 +987,10 @@
     for (const s of G.signs) if (vis(s.x)) ART.drawSign(ctx, s.x, s.y);
     for (const c of G.checks) if (vis(c.x)) ART.drawCheckpoint(ctx, c.x, c.y, time, c.on);
     for (const v of G.valves) if (vis(v.x)) ART.drawValve(ctx, v.x, v.y, time, v.on, v.spin);
-    for (const b of G.beacons) if (vis(b.x)) ART.drawBeacon(ctx, b.x, b.y, time, b.on);
+    for (const b of G.beacons) if (vis(b.x)) { if (G.crab) ART.drawBeacon(ctx, b.x, b.y, time, b.on); else ART.drawFireTower(ctx, b.x, b.y, time, b.on); }
     for (const f of G.falls) if (vis(f.x)) ART.drawFalls(ctx, f.x, f.top, f.bot, time);
-    for (const j of G.jets) if (vis(j.x0)) ART.drawJet(ctx, j.x0, j.x1, j.top, j.bot, time);
+    for (const j of G.jets) if (vis(j.x0)) { if (j.steam) ART.drawSteam(ctx, j, time); else ART.drawJet(ctx, j.x0, j.x1, j.top, j.bot, time); }
+    for (const w of G.winds) if (w.x1 > camX - 100 && w.x0 < camX + viewW + 100) ART.drawWind(ctx, w, time);
     for (const r of G.runes) if (vis(r.x)) ART.drawRune(ctx, r.x, r.y, time, r.on);
     for (const v of G.vents) if (vis(v.x)) ART.drawVent(ctx, v.x, v.y, time);
     for (const sp of G.spouts) if (vis(sp.x0)) ART.drawSpout(ctx, sp.x0, sp.x1, sp.top, sp.bot, time);
@@ -956,6 +1009,9 @@
         ctx.moveTo(b.x + b.w * 0.45 + sx, b.y + 2); ctx.lineTo(b.x + b.w * 0.52 + sx, b.y + 9); ctx.lineTo(b.x + b.w * 0.47 + sx, b.y + 15); ctx.stroke();
       }
       else if (b.kind === 'drum') ART.drawDrum(ctx, b.x + b.w / 2, b.y + 46, time, b.lit, b.done);
+      else if (b.kind === 'mirage') ART.drawMirage(ctx, b, time, tc.palm);
+      else if (b.kind === 'spring') ART.drawSpring(ctx, b, time);
+      else if (b.kind === 'cart') { ART.drawRail(ctx, b.x0, b.x1 + b.w, b.y); ART.drawCart(ctx, b, time); }
       else ART.drawBoat(ctx, b.x, b.y, b.w, time);
     }
     for (const w of G.powers) if (!w.got && vis(w.x)) ART.drawPower(ctx, w.x, w.y, time, w.kind);
@@ -1193,7 +1249,7 @@
     box.querySelectorAll('.city.open').forEach(el => el.addEventListener('click', () => play(ORDER[+el.dataset.i])));
     $('mapShards').innerHTML = `<span class="ico ico-shard"></span><b>${I18N.num(ORDER.filter(id => save.cleared[id]).length)}/${I18N.num(10)}</b>`;
   }
-  const ORDER = ['khartoum', 'omdurman', 'portsudan', 'kassala'];
+  const ORDER = ['khartoum', 'omdurman', 'portsudan', 'kassala', 'dongola', 'madani', 'elobeid', 'nyala', 'atbara'];
   function openMap() { state = 'map'; buildMap(); show('scrMap'); SND.music(false); }
 
   function play(id) {
@@ -1267,5 +1323,5 @@
   G.camY = lvl.H * T - VIEW_H;
   show('scrTitle');
   requestAnimationFrame(frame);
-  window.__nile = { get G() { return G; }, get state() { return state; }, play, P, keys, save };
+  window.__nile = { get G() { return G; }, get lvl() { return lvl; }, get state() { return state; }, play, P, keys, save };
 })();

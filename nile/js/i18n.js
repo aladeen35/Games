@@ -42,7 +42,19 @@
         wall: 'اقفز نحو الجدار وأنت تضغط السهم باتجاهه لتنزلق عليه، ثم اضغط «قفز» لترتدّ إلى الأعلى',
         jet: 'نافورة الماء ترفعك إلى الأعلى… قف فوقها',
         climb: 'المدخنة الكبيرة: ارتدّ بين الجدارين حتى القمة',
-        shade: 'ظل الجبل لا يُهزم بالضرب! أشعل نقاطه الحجرية الأربع وأنت تتسلّق'
+        shade: 'ظل الجبل لا يُهزم بالضرب! أشعل نقاطه الحجرية الأربع وأنت تتسلّق',
+        mirage: 'احذر السراب! بعض الألواح تختفي ثم تعود… انتظر حتى تثبت ثم اقفز',
+        tablets: 'أضئ ألواح المعبد الأربعة لينفتح باب دنقلا القديم',
+        spring: 'بالات القطن ترفعك عاليًا… اضغط «قفز» مطوّلًا لحظة الهبوط عليها',
+        sluice: 'افتح بوابات الري الثلاث ليجري الماء في الترع',
+        wind: 'رياح كردفان! حين تهبّ ضدك انتظر هدوءها أو اجرِ بقوة',
+        tailwind: 'الريح خلفك هنا… قد تحملك فوق الفجوة',
+        fires: 'أشعل نيران أبراج المراقبة الأربعة لينفتح الطريق',
+        vine: 'الأغصان المتدلية تتأرجح… اقفز عليها في اللحظة المناسبة',
+        falls: 'شلالات جبل مرة: نافورة الماء ترفعك إلى الأعلى',
+        cart: 'عربات السكة الحديد تتحرك… قف عليها لتعبر',
+        steam: 'البخار يندفع ثم يهدأ… مُرّ حين يهدأ، أو اركبه ليرفعك',
+        valvesAt: 'افتح صمامات البخار الثلاثة لتتحرك القاطرة'
       },
       toast: {
         checkpoint: 'نقطة حفظ', token: 'رمز الخرطوم: قطرة ماء', star: 'نجمة الماء! +٥٠ خرزة',
@@ -56,10 +68,17 @@
         bubble: 'هواء!', beacon: 'أشعلت منارة {n} من ٤', beaconsAll: 'أُضيئت المنارات… انفتح درع السلطعون!',
         shell: 'الدرع مغلق! أشعل المنارات أولًا', crabHit: 'أصبت السلطعون! {n} من ٣', crabCalm: 'هدأ سلطعون المرجان… وعاد إلى البحر',
         tokenKs: 'رمز كسلا: جبال التاكا', gloves: 'قفازات الصخر! انزلق على الجدران واقفز منها',
-        rune: 'أضأت نقطة حجرية {n} من ٤', runesAll: 'تبدّد ظل الجبل… انفتح الطريق إلى القمة!'
+        rune: 'أضأت نقطة حجرية {n} من ٤', runesAll: 'تبدّد ظل الجبل… انفتح الطريق إلى القمة!',
+        tokenDg: 'رمز دنقلا: تمرة', tablet: 'أضأت لوحًا قديمًا {n} من ٤', tabletsAll: 'انقشع السراب… انفتح باب المعبد!',
+        tokenMd: 'رمز ود مدني: ورقة القطن', sluicesAll: 'جرى الماء في الترع… انفتحت البوابة!',
+        tokenEo: 'رمز الأبيض: صمغ عربي', fire: 'أشعلت برجًا {n} من ٤', firesAll: 'أضاءت الأبراج الصحراء… انفتح الطريق!',
+        tokenNy: 'رمز نيالا: ثمرة الدوم',
+        tokenAt: 'رمز عطبرة: ترس القاطرة', steamAll: 'انطلق البخار… تحركت القاطرة وانفتح الطريق!'
       },
-      lvl: { khartoum: 'الخرطوم — ملتقى النهرين', omdurman: 'أم درمان — سوق الحكايات', portsudan: 'بورتسودان — طريق البحر الأحمر', kassala: 'كسلا — صعود جبال التاكا' },
-      shard: { khartoum: 'استعدت شظية الانطلاقة من بلورة النيل', omdurman: 'استعدت شظية الصوت والذاكرة', portsudan: 'استعدت شظية المد والجزر', kassala: 'استعدت شظية الصمود' },
+      lvl: { khartoum: 'الخرطوم — ملتقى النهرين', omdurman: 'أم درمان — سوق الحكايات', portsudan: 'بورتسودان — طريق البحر الأحمر', kassala: 'كسلا — صعود جبال التاكا',
+        dongola: 'دنقلا — واحة النيل القديم', madani: 'ود مدني — حقول الجزيرة', elobeid: 'الأبيض — رياح كردفان', nyala: 'نيالا — غابات جبل مرة', atbara: 'عطبرة — مدينة الحديد والبخار' },
+      shard: { khartoum: 'استعدت شظية الانطلاقة من بلورة النيل', omdurman: 'استعدت شظية الصوت والذاكرة', portsudan: 'استعدت شظية المد والجزر', kassala: 'استعدت شظية الصمود',
+        dongola: 'استعدت شظية الحكمة القديمة', madani: 'استعدت شظية العطاء', elobeid: 'استعدت شظية الصبر', nyala: 'استعدت شظية الحياة', atbara: 'استعدت شظية العزيمة' },
       dash: 'اندفاع'
     },
     en: {
@@ -103,7 +122,19 @@
         wall: 'Jump at a wall while pressing toward it to slide, then press Jump to kick off upwards',
         jet: 'The water jet lifts you up… stand in it',
         climb: 'The great chimney: kick between the two walls up to the ridge',
-        shade: 'The Mountain Shade cannot be hit! Light its four stone runes as you climb'
+        shade: 'The Mountain Shade cannot be hit! Light its four stone runes as you climb',
+        mirage: 'Beware the mirage! Some slabs fade away and come back… wait until they are solid, then jump',
+        tablets: 'Light the four temple tablets to open the old gate of Dongola',
+        spring: 'Cotton bales bounce you high… hold Jump as you land on them',
+        sluice: 'Open the three irrigation sluices so the water runs in the canals',
+        wind: 'Kordofan winds! When a gust blows against you, wait for the lull or run hard',
+        tailwind: 'The wind is behind you here… it may carry you over the gap',
+        fires: 'Light the fires on the four watchtowers to open the way',
+        vine: 'Hanging vines swing… jump on at the right moment',
+        falls: 'The falls of Jebel Marra: the water spout lifts you up',
+        cart: 'Railway carts are moving… ride them across',
+        steam: 'Steam bursts and settles… pass when it is calm, or ride it up',
+        valvesAt: 'Open the three steam valves to get the engine moving'
       },
       toast: {
         checkpoint: 'Checkpoint', token: 'Khartoum symbol: water drop', star: 'Water star! +50 beads',
@@ -117,10 +148,17 @@
         bubble: 'Air!', beacon: 'Beacon {n} of 4 lit', beaconsAll: 'The beacons shine… the crab\'s shell is open!',
         shell: 'The shell is closed! Light the beacons first', crabHit: 'You hit the crab! {n} of 3', crabCalm: 'The Coral Crab is calm… and back to the sea',
         tokenKs: 'Kassala symbol: the Taka mountains', gloves: 'Rock Gloves! Slide on walls and jump off them',
-        rune: 'Stone rune {n} of 4 lit', runesAll: 'The Mountain Shade fades… the way to the summit is open!'
+        rune: 'Stone rune {n} of 4 lit', runesAll: 'The Mountain Shade fades… the way to the summit is open!',
+        tokenDg: 'Dongola symbol: a date', tablet: 'Ancient tablet {n} of 4 lit', tabletsAll: 'The mirage lifts… the temple gate opens!',
+        tokenMd: 'Wad Madani symbol: a cotton leaf', sluicesAll: 'Water runs in the canals… the gate opens!',
+        tokenEo: 'El Obeid symbol: gum arabic', fire: 'Watchtower {n} of 4 lit', firesAll: 'The towers light the desert… the way is open!',
+        tokenNy: 'Nyala symbol: a doum fruit',
+        tokenAt: 'Atbara symbol: an engine gear', steamAll: 'Full steam… the engine moves and the way is open!'
       },
-      lvl: { khartoum: 'Khartoum — Where Two Rivers Meet', omdurman: 'Omdurman — The Market of Tales', portsudan: 'Port Sudan — The Red Sea Road', kassala: 'Kassala — Climbing the Taka Mountains' },
-      shard: { khartoum: 'You recovered the Shard of Departure', omdurman: 'You recovered the Shard of Sound and Memory', portsudan: 'You recovered the Shard of the Tides', kassala: 'You recovered the Shard of Steadfastness' },
+      lvl: { khartoum: 'Khartoum — Where Two Rivers Meet', omdurman: 'Omdurman — The Market of Tales', portsudan: 'Port Sudan — The Red Sea Road', kassala: 'Kassala — Climbing the Taka Mountains',
+        dongola: 'Dongola — Oasis of the Ancient Nile', madani: 'Wad Madani — Fields of Gezira', elobeid: 'El Obeid — Winds of Kordofan', nyala: 'Nyala — Forests of Jebel Marra', atbara: 'Atbara — City of Iron and Steam' },
+      shard: { khartoum: 'You recovered the Shard of Departure', omdurman: 'You recovered the Shard of Sound and Memory', portsudan: 'You recovered the Shard of the Tides', kassala: 'You recovered the Shard of Steadfastness',
+        dongola: 'You recovered the Shard of Ancient Wisdom', madani: 'You recovered the Shard of Giving', elobeid: 'You recovered the Shard of Patience', nyala: 'You recovered the Shard of Life', atbara: 'You recovered the Shard of Resolve' },
       dash: 'Dash'
     }
   };

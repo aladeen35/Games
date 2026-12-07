@@ -374,5 +374,281 @@
     return done('kassala');
   }
 
-  window.LEVELS = { TILE, khartoum, omdurman, portsudan, kassala };
+  /* ===================== second wave (0.9): five cities, one new mechanic each ===================== */
+
+  /* Dongola — oasis of the ancient Nile: mirage slabs that fade in and out, and four temple tablets that open the gate. */
+  function dongola() {
+    const { GR, set, fill, ground, water, box, bead, beads, arc, e, done } = builder(210);
+    // A — the oasis bank
+    ground(0, 26);
+    e('start', 2, GR);
+    box(8, 7, 'bead'); set(9, 7, BRICK); box(10, 7, 'beads'); set(11, 7, BRICK);
+    beads(8, 11, 6);
+    e('bug', 14, GR); e('mist', 21, GR);
+    e('sign', 24, GR, { hint: 'mirage' });
+    // B — the first mirage crossing: mirage slabs between solid pillars
+    water(27, 41);
+    e('mirage', 28, 9, { w: 3, per: 4, ph: 0 });
+    fill(33, 34, 9, 13, STONE); beads(33, 34, 8);
+    e('mirage', 37, 9, { w: 3, per: 4, ph: 1.6 });
+    beads(28, 30, 8); beads(37, 39, 8);
+    // C — ruins of the old town
+    ground(42, 90);
+    e('check', 47, GR);
+    fill(52, 56, 7, 7, BRICK); box(53, 7, 'vest'); box(55, 7, 'beads');
+    e('bug', 51, GR); e('mist', 58, GR);
+    fill(60, 62, 8, 10, STONE); e('token', 61, 6.6); beads(60, 62, 7.4);
+    fill(66, 67, 9, 10, STONE);
+    // a mirage stair up to a hidden ledge
+    e('mirage', 69, 7, { w: 2, per: 3.6, ph: 0 });
+    e('mirage', 72, 5, { w: 2, per: 3.6, ph: 1.2 });
+    e('mirage', 75, 3, { w: 2, per: 3.6, ph: 2.4 });
+    fill(78, 82, 3, 3, BRIDGE); e('token', 81.5, 1.6, { hidden: true }); e('star', 79, 1.4);
+    beads(69, 70, 6); beads(72, 73, 4); beads(75, 76, 2);
+    e('bug', 74, GR); e('fly', 84, 7, { range: 3 }); e('mist', 88, GR);
+    // D — the Nile again: a felucca and a mirage over it
+    water(91, 104);
+    e('boat', 92, GR, { w: 3 });
+    e('mirage', 97, 7, { w: 2, per: 4.4, ph: 0.6 }); e('token', 98, 5.4);
+    arc(92, 12, 9.4, 1.6);
+    // E — the road to the temple
+    ground(105, 140);
+    e('check', 107, GR);
+    fill(112, 116, 7, 7, BRICK); box(114, 7, 'heart'); box(112, 7, 'compass');
+    e('mist', 118, GR); e('bug', 123, GR); e('bug', 130, GR);
+    fill(126, 127, 9, 10, STONE); fill(133, 135, 8, 10, STONE); beads(133, 135, 7);
+    e('sign', 138, GR, { hint: 'tablets' });
+    // F — the temple court: four tablets, one on a mirage-reached roof
+    ground(141, 209);
+    e('rune', 145, GR);
+    fill(150, 153, 8, 8, BRIDGE); e('rune', 151.5, 8);
+    e('mirage', 155, 6, { w: 2, per: 4, ph: 0.5 });
+    fill(158, 161, 4, 4, BRIDGE); e('rune', 159.5, 4);
+    fill(165, 168, 9, 10, STONE); e('rune', 166.5, 9);
+    beads(150, 153, 7); beads(158, 161, 3);
+    e('mist', 162, GR);
+    e('gate', 172, 3, { h: 8 });
+    // G — to the lighthouse
+    e('sign', 176, GR, { hint: 'light' });
+    e('shard', 181, 9.4);
+    beads(182, 185, 9.5);
+    e('lighthouse', 194, GR);
+    fill(208, 209, 0, 10, STONE);
+    return done('dongola');
+  }
+
+  /* Wad Madani — the fields of Gezira: cotton bales bounce you high, canals with boats, three irrigation sluices. */
+  function madani() {
+    const { GR, set, fill, ground, water, box, bead, beads, arc, e, done } = builder(196);
+    // A — the farm and the first cotton bale
+    ground(0, 24);
+    e('start', 2, GR);
+    e('sign', 5, GR, { hint: 'spring' });
+    e('spring', 9, GR);
+    fill(11, 15, 5, 5, BRIDGE); e('token', 13.5, 3.6); beads(11, 15, 4);
+    e('bug', 19, GR);
+    // B — the first canal: a bale on an island
+    water(25, 38);
+    e('boat', 26, GR, { w: 3 });
+    fill(31, 32, 10, 13, STONE); e('spring', 31.5, 10);
+    fill(30, 34, 5, 5, PALM); beads(30, 34, 4);
+    // C — cotton fields
+    ground(39, 75);
+    e('check', 41, GR);
+    fill(45, 49, 7, 7, BRICK); box(46, 7, 'beads'); box(48, 7, 'vest');
+    e('bug', 50, GR); e('fly', 56, 6.5, { range: 3 });
+    e('spring', 55, GR);
+    fill(52, 58, 5, 5, BRIDGE); e('token', 57.5, 3.6, { hidden: true }); beads(52, 56, 4);
+    e('mist', 62, GR); e('bug', 68, GR);
+    fill(64, 65, 9, 10, STONE);
+    e('sign', 72, GR, { hint: 'sluice' });
+    // D — the big canal with lily pads
+    water(76, 92);
+    e('boat', 77, GR, { w: 3 });
+    fill(80, 81, 9, 9, PALM); fill(86, 87, 9, 9, PALM);
+    e('token', 84, 6.4); beads(80, 81, 8); beads(86, 87, 8);
+    // E — the sluice fields: three sluices (one high up, reached by a bale)
+    ground(93, 195);
+    e('check', 95, GR);
+    e('valve', 100, GR);
+    e('mist', 104, GR);
+    e('spring', 107, GR);
+    fill(109, 113, 5, 5, BRIDGE); e('valve', 111.5, 5); e('star', 113, 3.4); beads(109, 112, 4);
+    e('bug', 116, GR); e('fly', 119, 7, { range: 2.5 });
+    fill(121, 124, 8, 10, STONE); e('valve', 122.5, 8);
+    box(128, 7, 'heart'); set(127, 7, BRICK); set(129, 7, BRICK);
+    e('gate', 134, 3, { h: 8 });
+    // F — to the lighthouse
+    e('sign', 138, GR, { hint: 'light' });
+    e('spring', 143, GR); arc(141, 6, 8, 3);
+    e('shard', 150, 9.4);
+    beads(151, 154, 9.5);
+    e('lighthouse', 162, GR);
+    fill(194, 195, 0, 10, STONE);
+    return done('madani');
+  }
+
+  /* El Obeid — the winds of Kordofan: gusts against you (wait for the lull), tailwinds over chasms,
+     and four watchtower fires that open the gate. A night level. */
+  function elobeid() {
+    const { GR, set, fill, ground, box, bead, beads, arc, e, done } = builder(200);
+    // A — the caravan road and the first headwind
+    ground(0, 28);
+    e('start', 2, GR);
+    e('sign', 6, GR, { hint: 'wind' });
+    e('wind', 10, GR, { x1: 26, y0: 4, vx: -240, per: 3.6 });
+    fill(15, 17, 7, 7, BRICK); box(16, 7, 'beads'); beads(15, 17, 6);
+    e('bug', 20, GR);
+    e('sign', 25.5, GR, { hint: 'tailwind' });
+    // B — a chasm crossed with the wind at your back
+    e('wind', 24, GR + 2, { x1: 38, y0: 3, vx: 300, per: 3, ph: 1 });
+    arc(28, 7, 9.5, 2.2);
+    // C — acacias and the watch post
+    ground(34, 80);
+    e('check', 37, GR);
+    fill(42, 44, 8, 8, PALM); beads(42, 44, 7); e('token', 43, 5.4);
+    fill(47, 48, 9, 10, STONE); fill(50, 51, 7, 10, STONE); e('token', 50.5, 5.6);
+    box(54, 7, 'vest'); set(53, 7, BRICK); set(55, 7, BRICK);
+    e('wind', 57, GR, { x1: 78, y0: 4, vx: -260, per: 4, ph: 2 });
+    fill(62, 63, 9, 10, STONE); fill(70, 71, 9, 10, STONE);   // shelters to wait behind
+    e('bug', 66, GR); e('mist', 75, GR);
+    // D — the dunes and a second tailwind chasm
+    ground(81, 90, 10); ground(91, 100, 8); ground(101, 110, 9);
+    e('fly', 95, 5, { range: 3 });
+    e('wind', 104, 10, { x1: 121, y0: 3, vx: 320, per: 3.2, ph: 0.5 });
+    arc(110, 7, 8.5, 2);
+    ground(116, 140);
+    e('check', 118, GR);
+    fill(120, 121, 8, 10, STONE); fill(123, 123, 6, 10, STONE);
+    fill(125, 129, 4, 4, BRIDGE); e('token', 128, 2.6, { hidden: true }); e('star', 126, 2.4); beads(125, 129, 3);
+    e('bug', 132, GR); e('mist', 137, GR);
+    e('sign', 139, GR, { hint: 'fires' });
+    // E — the four watchtowers (one stands in the wind)
+    ground(141, 199);
+    e('beacon', 145, GR);
+    fill(150, 153, 8, 8, BRIDGE); e('beacon', 151.5, 8); beads(150, 153, 7);
+    e('wind', 155, GR, { x1: 164, y0: 5, vx: -250, per: 3.4 });
+    e('beacon', 160, GR);
+    fill(165, 167, 8, 10, STONE); e('beacon', 166, 8);
+    e('bug', 157, GR);
+    e('gate', 172, 3, { h: 8 });
+    // F — to the lighthouse
+    e('sign', 175, GR, { hint: 'light' });
+    e('shard', 179, 9.4);
+    beads(180, 183, 9.5);
+    e('lighthouse', 187, GR);
+    fill(198, 199, 0, 10, STONE);
+    return done('elobeid');
+  }
+
+  /* Nyala — the forests of Jebel Marra: vine swings over the river, a water spout up a cliff,
+     crumbling ledges over the gorge, and the climb to the lighthouse. */
+  function nyala() {
+    const { GR, set, fill, ground, water, box, bead, beads, arc, e, done } = builder(204);
+    // A — the forest edge
+    ground(0, 22);
+    e('start', 2, GR);
+    fill(8, 12, 7, 7, BRICK); box(9, 7, 'beads'); box(11, 7, 'vest'); beads(8, 12, 6);
+    e('bug', 15, GR);
+    e('sign', 19, GR, { hint: 'vine' });
+    // B — the river: four vines and a rock in the middle
+    water(23, 53);
+    e('vine', 27, 0.4, { len: 7.5, amp: 0.32, w: 2, ph: 0 });
+    e('vine', 33.5, 0.4, { len: 7.3, amp: 0.36, w: 2, ph: 1.6 });
+    fill(38, 39, 8, 13, STONE); beads(38, 39, 7); e('token', 38.5, 5.4);
+    e('vine', 43.5, 0.4, { len: 7.5, amp: 0.34, w: 2, ph: 3.1 });
+    e('vine', 50, 0.4, { len: 7.4, amp: 0.32, w: 2, ph: 0.8 });
+    beads(26, 28, 6.8); beads(32, 34, 6.6); beads(42, 44, 6.7); beads(49, 51, 6.8);
+    e('fly', 46, 4.2, { range: 2.5 });
+    // C — the waterfall cliff: a spout lifts you up
+    ground(54, 69);
+    e('check', 56, GR);
+    e('mist', 60, GR);
+    e('sign', 64, GR, { hint: 'falls' });
+    e('jet', 67, 3, { x1: 68, y1: GR });
+    for (let i = 0; i < 3; i++) bead(67.5, 9 - i * 2.2);
+    ground(70, 95, 5);
+    e('falls', 69.5, 5, { y1: GR });
+    e('token', 75, 2.6);
+    e('rock', 80, 5); e('bug', 88, 5);
+    box(84, 1, 'heart'); set(83, 1, BRICK); set(85, 1, BRICK);
+    // D — crumbling ledges over the gorge
+    e('crumble', 96, 5, { w: 2 }); e('crumble', 99, 5, { w: 2 }); e('crumble', 102, 5, { w: 2 });
+    beads(96, 103, 3.6);
+    ground(105, 125, 5);
+    e('check', 107, 5);
+    fill(112, 114, 2, 2, BRIDGE); e('token', 113, 0.8, { hidden: true });
+    e('rock', 116, 5); e('mist', 122, 5);
+    // E — down to the lower forest and the second river
+    ground(126, 150);
+    fill(126, 127, 6, 10, STONE);
+    box(134, 7, 'compass'); set(133, 7, BRICK); set(135, 7, BRICK);
+    e('bug', 138, GR); e('rock', 145, GR);
+    water(151, 170);
+    e('vine', 154.5, 0.4, { len: 7.4, amp: 0.34, w: 2, ph: 0.4 });
+    e('vine', 161, 0.4, { len: 7.4, amp: 0.36, w: 2, ph: 2 });
+    e('vine', 167.5, 0.4, { len: 7.3, amp: 0.32, w: 2, ph: 3.4 });
+    e('star', 161, 4.6);
+    beads(153, 155, 6.8); beads(166, 168, 6.8);
+    // F — to the lighthouse
+    ground(171, 203);
+    e('sign', 174, GR, { hint: 'light' });
+    e('shard', 179, 9.4);
+    beads(180, 183, 9.5);
+    e('lighthouse', 189, GR);
+    fill(202, 203, 0, 10, STONE);
+    return done('nyala');
+  }
+
+  /* Atbara — the city of iron and steam: rail carts over pits, steam vents that puff and lift,
+     and three steam valves that get the engine moving and open the gate. */
+  function atbara() {
+    const { GR, set, fill, ground, box, bead, beads, arc, e, done } = builder(190);
+    // A — the station yard
+    ground(0, 24);
+    e('start', 2, GR);
+    fill(8, 12, 7, 7, BRICK); box(10, 7, 'beads'); box(8, 7, 'vest'); beads(8, 12, 6);
+    e('bug', 15, GR);
+    e('sign', 21, GR, { hint: 'cart' });
+    // B — the first cart over the pit
+    e('cart', 25, GR, { x0: 25, x1: 41, w: 3, v: 110 });
+    beads(27, 38, 9.6);
+    // C — the workshop and the steam vents
+    ground(41, 80);
+    e('check', 43, GR);
+    e('sign', 47, GR, { hint: 'steam' });
+    e('steam', 52, 3, { x1: 53, y1: GR, per: 2.6, on: 1.3 });
+    fill(54, 58, 4, 4, BRIDGE); e('token', 57, 2.6); e('star', 55, 2.4); beads(54, 56, 3);
+    e('mist', 61, GR); e('bug', 66, GR);
+    fill(68, 72, 7, 7, BRICK); box(70, 7, 'heart');
+    e('steam', 74, 4, { x1: 75, y1: GR, per: 2.2, on: 1, ph: 1 });
+    fill(77, 79, 6, 6, BRIDGE); beads(77, 79, 5); e('token', 78, 3.6);
+    // D — the double crossing: two carts and a pillar between them
+    e('cart', 81, GR, { x0: 81, x1: 91, w: 3, v: 120 });
+    fill(91, 92, 9, 13, STONE); e('token', 91.5, 6.6, { hidden: true });
+    e('cart', 93, GR, { x0: 93, x1: 101, w: 3, v: 100 });
+    beads(82, 89, 9.6); beads(94, 99, 9.6);
+    // E — the engine shed: three steam valves
+    ground(101, 125);
+    e('check', 103, GR);
+    e('sign', 106, GR, { hint: 'valvesAt' });
+    e('valve', 110, GR);
+    e('steam', 115, 3, { x1: 116, y1: GR, per: 2.6, on: 1.3, ph: 0.6 });
+    fill(117, 120, 5, 5, BRIDGE); e('valve', 118.5, 5); beads(117, 120, 4);
+    e('mist', 122, GR);
+    e('cart', 126, GR, { x0: 126, x1: 136, w: 3, v: 110 });
+    ground(136, 189);
+    e('valve', 139, GR);
+    e('bug', 142, GR);
+    e('gate', 146, 3, { h: 8 });
+    // F — to the lighthouse
+    e('sign', 149, GR, { hint: 'light' });
+    e('shard', 154, 9.4);
+    beads(155, 158, 9.5);
+    e('lighthouse', 166, GR);
+    fill(188, 189, 0, 10, STONE);
+    return done('atbara');
+  }
+
+  window.LEVELS = { TILE, khartoum, omdurman, portsudan, kassala, dongola, madani, elobeid, nyala, atbara };
 })();

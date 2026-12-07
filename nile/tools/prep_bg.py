@@ -30,8 +30,26 @@ CITIES = {
     'kassala': ('bg-04-kassala', 640, [((294, 488, 540, 642), 270, 0, 14, False, True),    # box row in the lake (left)
                                        ((1508, 488, 1752, 642), -310, 0, 14, False, True),  # box row (right)
                                        ((982, 421, 1050, 490), 54, 0, 5)]),                 # box on the rope bridge
+    # second wave of cities (0.9): box rows on the left and right, one box in the middle
+    'dongola': ('bg-05-dongola', 650, [((300, 480, 512, 620), 250, 0, 14),
+                                       ((1490, 480, 1700, 620), -280, 0, 14),
+                                       ((908, 420, 1092, 506), 200, 0, 10)]),
+    'madani': ('bg-06-madani', 676, [((270, 472, 500, 615), 250, 0, 14),
+                                     ((1490, 472, 1716, 615), -300, 0, 14),
+                                     ((910, 408, 1134, 512), 260, 0, 12)]),
+    'elobeid': ('bg-07-elobeid', 652, [((316, 500, 520, 606), 230, 0, 12),
+                                       ((1470, 500, 1676, 606), -240, 0, 12),
+                                       ((978, 466, 1048, 530), -64, 0, 6)]),
+    'nyala': ('bg-08-nyala', 628, [((326, 480, 524, 610), 230, 0, 14),
+                                   ((1500, 480, 1700, 610), -280, 0, 14),
+                                   ((912, 422, 1118, 510), 210, 0, 12)]),
+    'atbara': ('bg-09-atbara', 642, [((312, 518, 530, 612), 240, 0, 12),
+                                     ((1456, 518, 1680, 612), -250, 0, 12),
+                                     ((950, 464, 1122, 534), 230, 0, 10)]),
 }
+ONLY = __import__('sys').argv[1:]
 for city, (src, h, patches) in CITIES.items():
+    if ONLY and city not in ONLY: continue
     im = cv2.imread(f'img/src/v2/{src}.png')
     for box, dx, dy, f, *opt in patches: patch(im, box, dx, dy, f, *opt)
     im = im[:h]

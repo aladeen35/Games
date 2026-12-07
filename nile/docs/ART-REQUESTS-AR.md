@@ -91,3 +91,21 @@ LAYER D (front decoration): Wide strip of foreground plants for a 2D platformer:
 2) A round woven palm-leaf tray (Sudanese tabaq) seen from above, with bright red, green, yellow and navy triangle patterns in rings, thick dark rim, empty centre, pure white background, no text.
 3) A clay water jar lying on its side with its mouth facing right, warm terracotta colour, a white zigzag band painted around it, side view, pure white background, no text.
 ```
+
+## طلبات المدن الخمس الجديدة (الإصدار 0.9)
+دنقلا، ود مدني، الأبيض، نيالا، عطبرة. العناصر الآن مرسومة بالكود أو مستعارة من مدن أخرى. على خلفية بيضاء نقية، بنفس أسلوب البطل والفنك، مع مسافة بين العناصر:
+```
+1) Mechanics for a 2D side-view platformer, soft 3D cartoon style, warm light from the top left, each object separate, pure white background, no text:
+   a) a flat sandstone slab platform (3 tiles wide, about 3:1), with a faint golden heat shimmer, ancient Nubian carvings on its side;
+   b) a cotton bale tied with two brown ropes, fluffy white cotton bursting from the top, squarish (about 7:4);
+   c) a hanging jungle vine swing: two green leafy vines holding a small wooden seat plank, front view;
+   d) a small flat red railway cart with two iron wheels, side view, plus a short straight piece of rail track with wooden sleepers;
+   e) a wooden watchtower with a fire bowl on top, two versions: cold (empty bowl) and lit (bright orange flames);
+   f) a round iron steam vent set in the ground, two versions: closed, and puffing a tall column of white steam.
+2) City props, two versions each (off / on), side view, pure white background, no text:
+   a) an ancient Nubian temple tablet carved with a sun disc, grey stone (off) and glowing gold carvings (on);
+   b) an irrigation canal sluice gate with a hand wheel, closed (red wheel) and open (teal wheel, water flowing);
+   c) a brass locomotive steam valve with a small pressure gauge, closed (red) and open (green, little steam puff).
+3) Five cute, non-scary enemies for a kids' game, facing right, each in two poses (walking, and squashed flat), pure white background, no text:
+   a small sand scorpion with round eyes; a black field crow flying; a small desert hedgehog; a playful little forest monkey; a tiny brass steam robot with a chimney.
+```

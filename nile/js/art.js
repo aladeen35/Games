@@ -860,10 +860,13 @@
     return (iconCache[kind] = cv.toDataURL());
   }
   // hidden/visible city symbol: Khartoum = water drop, Omdurman = drum
+  const TOKSYM = { date: ['sym_4', 'rgba(255,220,150,'], leaf: ['sym_5', 'rgba(190,255,170,'], gum: ['sym_6', 'rgba(255,200,120,'],
+    fruit: ['sym_7', 'rgba(255,210,170,'], gear: ['sym_8', 'rgba(170,210,255,'] };
   function drawToken(c, x, y, t, kind, alpha) {
     c.save(); c.globalAlpha *= alpha == null ? 1 : alpha;
     if (kind === 'drum' && IMG.sym_1) { const b = Math.sin(t * 3) * 4; glow(c, x, y + b, 30, 'rgba(255,220,150,'); spr(c, 'sym_1', x, y + b + 24, 1); }
     else if (kind === 'taka' && IMG.sym_3) { const b = Math.sin(t * 3) * 4; glow(c, x, y + b, 30, 'rgba(190,255,210,'); spr(c, 'sym_3', x, y + b + 24, 1); }
+    else if (TOKSYM[kind] && IMG[TOKSYM[kind][0]]) { const b = Math.sin(t * 3) * 4; glow(c, x, y + b, 30, TOKSYM[kind][1]); spr(c, TOKSYM[kind][0], x, y + b + 24, 1); }
     else if (kind === 'shell' && IMG.sym_2) { const b = Math.sin(t * 3) * 4; glow(c, x, y + b, 30, 'rgba(255,200,190,'); spr(c, 'sym_2', x, y + b + 24, 1); }
     else drawDrop(c, x, y, t);
     c.restore();
@@ -871,6 +874,7 @@
   // a hanging fabric: anchor (ax, ay) on a beam, platform at (x, y) with width w
   const FABRIC = [['#D8483B', '#F2C230'], ['#2B3F8C', '#E2B33C'], ['#19A89F', '#FFF1D6'], ['#F08A24', '#2B3F8C']];
   function drawFabric(c, b, t) {
+    if (b.vine) return drawVine(c, b, t);
     const [col, band] = FABRIC[b.col % FABRIC.length];
     // beam with a lantern
     rr(c, b.ax - 40, b.ay - 8, 80, 12, 4); fs(c, '#8B5A2B', 2.2);
@@ -1148,6 +1152,90 @@
     c.strokeStyle = '#1C1222'; c.lineWidth = 4; c.beginPath(); c.moveTo(-14, 12); c.quadraticCurveTo(0, 4, 14, 12); c.stroke();
     c.restore();
   }
+  /* ---- second wave of cities (Dongola, Wad Madani, El Obeid, Nyala, Atbara): code-drawn until painted art arrives */
+  // Nyala: a jungle vine with leaves and a wooden seat
+  function drawVine(c, b, t) {
+    const mx = b.x + b.w / 2;
+    c.strokeStyle = '#3E6B22'; c.lineWidth = 5; c.lineCap = 'round';
+    for (const s of [-1, 1]) { c.beginPath(); c.moveTo(b.ax + s * 5, b.ay); c.quadraticCurveTo((b.ax + mx) / 2 + s * 8 + (b.dx || 0) * -3, (b.ay + b.y) / 2, mx + s * (b.w / 2 - 8), b.y + 2); c.stroke(); }
+    c.fillStyle = '#5FAE3A';
+    for (let k = 1; k < 7; k++) { const f = k / 7, x = b.ax + (mx - b.ax) * f, y = b.ay + (b.y - b.ay) * f; ell(c, x + (k % 2 ? 7 : -7), y, 7, 3.5, k % 2 ? 0.6 : -0.6); c.fill(); }
+    rr(c, b.ax - 22, b.ay - 8, 44, 10, 4); fs(c, '#6B4A2A', 2);
+    rr(c, b.x, b.y, b.w, 11, 4); fs(c, '#9A6A3A', 2.2);
+    c.fillStyle = '#C58C52'; c.fillRect(b.x + 5, b.y + 2, b.w - 10, 2.5);
+  }
+  // Dongola: a sandstone slab that is really a mirage (shimmers, then fades)
+  function drawMirage(c, b, t, im) {
+    if (b.a <= 0.02) { // a faint heat haze where it will reappear
+      c.save(); c.globalAlpha = 0.25; c.strokeStyle = '#FFE9C4'; c.lineWidth = 2;
+      for (let k = 0; k < 3; k++) { c.beginPath(); for (let x = 0; x <= b.w; x += 6) c[x ? 'lineTo' : 'moveTo'](b.x + x, b.y + 4 + k * 5 + Math.sin(t * 6 + x * 0.15 + k) * 2); c.stroke(); }
+      c.restore(); return;
+    }
+    c.save(); c.globalAlpha *= b.a * (b.warn ? 0.65 + Math.sin(t * 30) * 0.35 : 1);
+    for (let k = 0; k < b.w / T; k++) {
+      const wob = b.a < 1 ? Math.sin(t * 9 + k) * (1 - b.a) * 6 : 0;
+      if (im.up != null) c.drawImage(im, b.x + k * T + wob, b.y - im.up * T, T + 0.6, (im.up + im.down) * T);
+      else c.drawImage(im, b.x + k * T + wob, b.y, T + 0.6, T * 0.5);
+    }
+    c.globalCompositeOperation = 'lighter'; c.fillStyle = 'rgba(255,230,180,.18)'; c.fillRect(b.x, b.y - 4, b.w, 16);
+    c.restore();
+  }
+  // Wad Madani: a cotton bale tied with rope (squashes when bounced on)
+  function drawSpring(c, b, t) {
+    const x = b.x + b.w / 2, y = b.y + 40, sq = b.sq;
+    c.save(); c.translate(x, y); c.scale(1 + sq * 0.18, 1 - sq * 0.3);
+    rr(c, -34, -40, 68, 40, 10); fs(c, '#C9A46B', 2.6);
+    c.fillStyle = '#FFFFFF';
+    for (let k = 0; k < 7; k++) { circ(c, -26 + k * 8.7, -40 + Math.sin(k * 2.1) * 2, 8 + (k % 2) * 2); c.fill(); }
+    c.strokeStyle = INK; c.lineWidth = 2; for (let k = 0; k < 7; k++) { circ(c, -26 + k * 8.7, -40 + Math.sin(k * 2.1) * 2, 8 + (k % 2) * 2); c.stroke(); }
+    c.fillStyle = '#FFFFFF'; c.fillRect(-30, -42, 60, 8);
+    c.strokeStyle = '#7A4F2A'; c.lineWidth = 3; for (const k of [-16, 16]) { c.beginPath(); c.moveTo(k, -36); c.lineTo(k, 0); c.stroke(); }
+    c.restore();
+  }
+  // Atbara: a small rail cart (flat bed, iron wheels) on a rail
+  function drawCart(c, b, t) {
+    const y = b.y;
+    rr(c, b.x, y, b.w, 16, 4); fs(c, '#B0442E', 2.4);
+    c.fillStyle = '#E2B33C'; c.fillRect(b.x + 6, y + 6, b.w - 12, 3);
+    for (const fx of [0.22, 0.78]) { const wx = b.x + b.w * fx; circ(c, wx, y + 22, 9); fs(c, '#3B3F4A', 2.4); c.save(); c.translate(wx, y + 22); c.rotate(b.x / 9); c.strokeStyle = '#C9CED8'; c.lineWidth = 2; c.beginPath(); c.moveTo(-6, 0); c.lineTo(6, 0); c.moveTo(0, -6); c.lineTo(0, 6); c.stroke(); c.restore(); }
+  }
+  function drawRail(c, x0, x1, y) {
+    c.fillStyle = '#6B4A2A'; for (let x = x0; x < x1; x += 22) c.fillRect(x, y + 30, 12, 6);
+    c.fillStyle = '#4A505C'; c.fillRect(x0, y + 28, x1 - x0, 4);
+  }
+  // El Obeid: sand streaks show the wind (thicker while a gust blows)
+  function drawWind(c, w, t) {
+    if (w.k < 0.05) return;
+    c.save(); c.strokeStyle = 'rgba(255,236,200,' + (0.55 * w.k) + ')'; c.lineWidth = 2.5; c.lineCap = 'round';
+    const d = Math.sign(w.vx), W = w.x1 - w.x0, H = w.y1 - w.y0;
+    for (let k = 0; k < 14; k++) {
+      const fx = ((k * 0.137 + t * 0.9 * d * (0.6 + (k % 3) * 0.2)) % 1 + 1) % 1, x = w.x0 + fx * W, y = w.y0 + ((k * 0.61) % 1) * H;
+      c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x - d * 20, y - 4, x - d * 46, y + Math.sin(t * 4 + k) * 3); c.stroke();
+    }
+    c.restore();
+  }
+  // El Obeid: a signal fire on a wooden watchtower (unlit: a cold bowl)
+  function drawFireTower(c, x, y, t, on) {
+    c.strokeStyle = '#6B4A2A'; c.lineWidth = 5;
+    c.beginPath(); c.moveTo(x - 18, y); c.lineTo(x - 10, y - 70); c.moveTo(x + 18, y); c.lineTo(x + 10, y - 70);
+    c.moveTo(x - 16, y - 20); c.lineTo(x + 14, y - 46); c.moveTo(x + 16, y - 20); c.lineTo(x - 14, y - 46); c.stroke();
+    rr(c, -20 + x, y - 80, 40, 12, 4); fs(c, '#8B5A2B', 2.2);
+    if (on) {
+      glowDisc(c, x, y - 96, 44 + Math.sin(t * 9) * 4, 'rgba(255,170,60,');
+      for (let k = 0; k < 3; k++) { const h = 22 + Math.sin(t * 11 + k * 2) * 6; c.beginPath(); c.moveTo(x - 12 + k * 12 - 7, y - 82); c.quadraticCurveTo(x - 12 + k * 12, y - 82 - h * 1.4, x - 12 + k * 12 + 7, y - 82); c.closePath(); c.fillStyle = k === 1 ? '#FFE07A' : '#FF8A2A'; c.fill(); }
+    } else {
+      c.fillStyle = '#4A3B30'; ell(c, x, y - 84, 14, 5); c.fill();
+      const k = (t * 1.1) % 1; c.save(); c.globalAlpha = 0.8 * (1 - k); c.strokeStyle = '#FFD08A'; c.lineWidth = 3; circ(c, x, y - 90, 12 + k * 22); c.stroke(); c.restore();
+    }
+  }
+  // Atbara: a steam vent (a puffing column while on, a wisp while off)
+  function drawSteam(c, j, t) {
+    const w = j.x1 - j.x0, cx = j.x0 + w / 2;
+    rr(c, cx - 16, j.bot - 10, 32, 12, 3); fs(c, '#4A505C', 2.2);
+    if (!j.live) { c.fillStyle = 'rgba(255,255,255,.45)'; for (let k = 0; k < 2; k++) { ell(c, cx + Math.sin(t * 3 + k) * 4, j.bot - 18 - k * 14 - ((t * 20) % 14), 6 + k * 2, 5); c.fill(); } return; }
+    c.fillStyle = 'rgba(255,255,255,.72)';
+    for (let k = 0; k < 9; k++) { const f = ((k / 9 + t * 1.6) % 1), y = j.bot - 10 - f * (j.bot - j.top), r = 10 + f * 16; ell(c, cx + Math.sin(t * 5 + k) * 6, y, r, r * 0.8); c.fill(); }
+  }
   // a column of water shooting upwards (x0..x1, from bot up to top)
   function drawJet(c, x0, x1, top, bot, t) {
     const w = x1 - x0;
@@ -1168,6 +1256,6 @@
     c.fillStyle = 'rgba(255,255,255,.8)'; for (let k = 0; k < 3; k++) { circ(c, x - 12 + k * 12, bot - 4 - Math.abs(Math.sin(t * 6 + k)) * 6, 7); c.fill(); }
   }
 
-  window.ART = { drawRock, drawRune, drawShade, drawJet, drawFalls, drawBeacon, drawBubble, drawVent, drawJelly, drawUrchin, drawSpout, drawCrab, drawSea, drawSeaGrass, setCity, drawPower, powerIcon, drawToken, drawFabric, drawDrum, drawDrummer, drawNote, IMG, loadSprites, spr, drawBuddy, T, INK, C, rr, circ, ell, fs, drawHero, drawMist, drawBug, drawGuardian, drawBead, drawDrop, drawWaterStar, drawShard, drawHeart,
+  window.ART = { drawVine, drawMirage, drawSpring, drawCart, drawRail, drawWind, drawFireTower, drawSteam, drawRock, drawRune, drawShade, drawJet, drawFalls, drawBeacon, drawBubble, drawVent, drawJelly, drawUrchin, drawSpout, drawCrab, drawSea, drawSeaGrass, setCity, drawPower, powerIcon, drawToken, drawFabric, drawDrum, drawDrummer, drawNote, IMG, loadSprites, spr, drawBuddy, T, INK, C, rr, circ, ell, fs, drawHero, drawMist, drawBug, drawGuardian, drawBead, drawDrop, drawWaterStar, drawShard, drawHeart,
     buildTiles, tileCache, TIMG, drawBoat, drawCheckpoint, drawSign, drawValve, drawGate, drawLighthouse, buildBackground, palm };
 })();

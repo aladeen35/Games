@@ -78,6 +78,16 @@ SETS = {
                   'palm': 'portsudan_plat', 'brick': 'omdurman_block', 'bridge': 'suakin_plat'},
     'kassala': {'top': 'kassala_top', 'fill': 'kassala_fill', 'stone': 'kassala_block', 'box': 'kassala_box',
                 'palm': 'dongola_plat', 'brick': 'omdurman_block', 'bridge': 'kassala_plat'},
+    'dongola': {'top': 'dongola_top', 'fill': 'dongola_fill', 'stone': 'dongola_block', 'box': 'dongola_box',
+                'palm': 'dongola_plat', 'brick': 'omdurman_block', 'bridge': 'suakin_plat'},
+    'madani': {'top': 'madani_top', 'fill': 'madani_fill', 'stone': 'madani_block', 'box': 'madani_box',
+               'palm': 'madani_plat', 'brick': 'omdurman_block', 'bridge': 'omdurman_plat'},
+    'elobeid': {'top': 'elobeid_top', 'fill': 'elobeid_fill', 'stone': 'elobeid_block', 'box': 'elobeid_box',
+                'palm': 'elobeid_plat', 'brick': 'omdurman_block', 'bridge': 'omdurman_plat'},
+    'nyala': {'top': 'nyala_top', 'fill': 'nyala_fill', 'stone': 'nyala_block', 'box': 'nyala_box',
+              'palm': 'nyala_plat', 'brick': 'omdurman_block', 'bridge': 'kassala_plat'},
+    'atbara': {'top': 'atbara_top', 'fill': 'atbara_fill', 'stone': 'atbara_block', 'box': 'atbara_box',
+               'palm': 'omdurman_plat', 'brick': 'omdurman_block', 'bridge': 'atbara_plat'},
 }
 for city, pick in SETS.items():
     os.makedirs(f'{tout}/{city}'); tmeta[city] = {}
