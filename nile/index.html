@@ -72,14 +72,18 @@
 
 <!-- Map -->
 <section id="scrMap" class="screen hidden">
-  <div class="map-head">
-    <button class="btn small" id="btnMapBack" data-i18n="back"></button>
-    <h2 data-i18n="map"></h2>
-    <div id="mapShards" class="hud-pill"></div>
+  <div id="mapScroll"><div id="mapWorld"></div></div>
+  <div class="map-title"><h2 data-i18n="map"></h2></div>
+  <button class="btn small map-back" id="btnMapBack" data-i18n="back"></button>
+  <div id="mapShards" class="hud-pill map-shards"></div>
+  <button class="map-arrow prev" id="mapPrev" aria-label="prev"></button>
+  <button class="map-arrow next" id="mapNext" aria-label="next"></button>
+  <div class="map-legend">
+    <span><img src="img/ui/node_done.png" alt=""><b data-i18n="lgDone"></b></span>
+    <span><img src="img/ui/node_open.png" alt=""><b data-i18n="lgOpen"></b></span>
+    <span><img src="img/ui/node_locked.png" alt=""><b data-i18n="lgLocked"></b></span>
+    <span><img src="img/sprites/arch.png" alt=""><b data-i18n="races"></b></span>
   </div>
-  <div id="mapPath"></div>
-  <div id="raceBar"></div>
-  <p class="map-note" data-i18n="mapNote"></p>
 </section>
 
 <!-- Pause -->

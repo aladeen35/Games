@@ -4,7 +4,7 @@
     ar: {
       title: 'مغامرة النيل', subtitle: 'درب السودان', by: 'البشرى للتكنولوجيا', start: 'ابدأ المغامرة', beadsGame: 'لعبة خرزات النيل',
       rotate: 'أدِر الهاتف للوضع الأفقي', skip: 'تخطٍّ', next: 'التالي', back: 'رجوع',
-      map: 'خريطة السودان السحرية', mapNote: 'اجمع الشظايا التسع عشرة لتعيد للنيل نوره',
+      map: 'خريطة السودان السحرية', lgDone: 'مكتملة', lgOpen: 'العب الآن', lgLocked: 'مقفلة', mapNote: 'اجمع الشظايا التسع عشرة لتعيد للنيل نوره',
       paused: 'استراحة', resume: 'متابعة', restart: 'إعادة المرحلة', toMap: 'الخريطة',
       done: 'أُضيئت المنارة!', raceDone: 'وصلت خط النهاية!', races: 'تحديات السرعة', raceAfter: 'بعد {c}', best: 'الأفضل',
       starsRule: 'نجمة للوصول، ونجمة للرموز الثلاثة، ونجمة للكنز السري',
@@ -126,7 +126,7 @@
     en: {
       title: 'Nile Adventure', subtitle: 'The Sudan Trail', by: 'Al-Bushra Technology', start: 'Start the adventure', beadsGame: 'Play Nile Beads',
       rotate: 'Rotate your phone to landscape', skip: 'Skip', next: 'Next', back: 'Back',
-      map: 'The magic map of Sudan', mapNote: 'Collect all nineteen shards to bring back the light of the Nile',
+      map: 'The magic map of Sudan', lgDone: 'Cleared', lgOpen: 'Play now', lgLocked: 'Locked', mapNote: 'Collect all nineteen shards to bring back the light of the Nile',
       paused: 'Paused', resume: 'Resume', restart: 'Restart level', toMap: 'Map',
       done: 'The lighthouse shines!', raceDone: 'You reached the finish!', races: 'Time challenges', raceAfter: 'after {c}', best: 'Best',
       starsRule: 'A star for finishing, one for the three tokens, one for the secret treasure',

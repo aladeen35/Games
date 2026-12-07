@@ -186,3 +186,9 @@ LAYER D (front decoration): Wide strip of foreground plants for a 2D platformer:
 34) Three medals (gold, silver, bronze) with ribbons in Sudanese colours (red, white, black, green).
 35) A start/finish arch for time-challenge stages: two decorated wooden posts with a checkered cloth banner and small flags across the top.
 ```
+
+## الخريطة الجديدة (الإصدار 1.5) — بانتظار الرسم
+خريطة على ورق قديم تتحرك أفقيًا مثل الصورة المرجعية التي أرسلها المالك. الكود جاهز: الطريق الذهبي بالأسهم المتحركة، وأزرار المدن (مكتملة/العب الآن/مقفلة)، والأسماء والنجوم، وبوابات السباق على الطريق، والعنوان ودليل الرموز والأسهم. المطلوب ٢٠ عنصرًا (ورقة `ART-NEEDED-1.5.png` والوصف في `PROMPTS-1.5.md`):
+1. خلفية من ٤ أجزاء متصلة (٢٠٠٠×١١٢٥ لكل جزء)، المنتصف فاتح وفارغ، بلا طريق ولا مدن ولا كتابة → `map_bg`.
+2. ١٩ مجسّمًا مصغّرًا للمدن، مربع ٦٠٠×٦٠٠ على خلفية بيضاء → `map_<city>`.
+حتى تصل الرسومات تظهر صورة دائرية من خلفية كل مدينة مكانها. لا يُبنى الـ APK قبل وصولها.

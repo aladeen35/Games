@@ -1771,35 +1771,84 @@
   function showStory() { SND.track('music-map'); SND.music(true); state = 'story'; storyI = 0; $('storyText').textContent = I18N.t('story')[0]; show('scrStory'); }
   function nextStory() { storyI++; const s = I18N.t('story'); if (storyI >= s.length) { save.seenStory = true; persist(); openMap(); } else $('storyText').textContent = s[storyI]; }
 
+  // the map: a wide parchment world that scrolls sideways; a golden road links the cities, with the races on it
   function buildMap() {
-    const box = $('mapPath'); const names = I18N.t('cities');
-    const pts = names.map((_, i) => ({ x: 5 + i * (90 / (names.length - 1)), y: 52 + (i % 2 ? -20 : 20) + Math.sin(i * 0.7) * 7 }));
-    let d = `M ${pts[0].x} ${pts[0].y}`;
-    for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i]; d += ` Q ${(a.x + b.x) / 2} ${a.y + (i % 2 ? -14 : 14)} ${b.x} ${b.y}`; }
-    let html = `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="${d}" fill="none" stroke="#1E88C8" stroke-width="3.2" stroke-linecap="round" vector-effect="non-scaling-stroke" style="stroke-width:14px;opacity:.35"/><path d="${d}" fill="none" stroke="#2B1A12" stroke-width="3" stroke-dasharray="2 2" vector-effect="non-scaling-stroke"/></svg>`;
-    names.forEach((n, i) => {
-      const id = ORDER[i];
-      const open = id && (i === 0 || save.cleared[ORDER[i - 1]]);
-      const cls = open ? (save.cleared[id] ? 'open cleared' : 'open') : 'locked';
-      const st = save.cleared[id] ? (save.best[id] && save.best[id].stars) || 1 : 0;
+    const scroll = $('mapScroll'), world = $('mapWorld'), names = I18N.t('cities'), R = LEVELS.RACES;
+    const vw = scroll.clientWidth || innerWidth, vh = scroll.clientHeight || innerHeight;
+    const H = vh, bgI = ART.IMG.map_bg; // with the painted background the world takes the picture's proportions
+    const W = bgI ? Math.max(vw * 3, H * bgI.width / bgI.height) : Math.max(vw * 4, ORDER.length * Math.max(200, vh * 0.62));
+    // nodes zigzag between an upper and a lower lane; each city's picture sits on the open side
+    const pts = ORDER.map((_, i) => ({ x: vw * 0.12 + i * (W - vw * 0.4) / (ORDER.length - 1), y: H * (i % 2 ? 0.36 : 0.66) + Math.sin(i * 1.3) * H * 0.05 }));
+    const seg = (a, b) => { const mx = (a.x + b.x) / 2; return ` C ${mx} ${a.y} ${mx} ${b.y} ${b.x} ${b.y}`; };
+    let reach = 0; while (reach < ORDER.length - 1 && save.cleared[ORDER[reach]]) reach++;
+    let dDone = `M ${pts[0].x} ${pts[0].y}`, dAll = dDone;
+    for (let i = 1; i < pts.length; i++) { const c = seg(pts[i - 1], pts[i]); dAll += c; if (i <= reach) dDone += c; }
+    const tail = ` L ${pts[pts.length - 1].x + vw * 0.12} ${pts[pts.length - 1].y}`; dAll += tail; if (save.cleared[ORDER[ORDER.length - 1]]) dDone += tail;
+    // a river and a few dunes painted under the road (until the illustrated background arrives)
+    let river = `M ${-20} ${H * 0.9}`;
+    for (let k = 1; k <= 8; k++) river += ` S ${W * (k - 0.5) / 8} ${H * (k % 2 ? 0.98 : 0.8)} ${W * k / 8} ${H * (k % 2 ? 0.86 : 0.93)}`;
+    let dunes = '';
+    for (let k = 0; k < 26; k++) { const x = (k * 0.618 % 1) * W, y = H * (0.18 + (k * 0.37 % 1) * 0.6); dunes += `<ellipse cx="${x}" cy="${y}" rx="${40 + (k % 5) * 14}" ry="${10 + (k % 3) * 4}" fill="#D9B477" opacity=".35"/>`; }
+    const chev = ' ›'.repeat(Math.ceil(W / 9));
+    let html = `<svg class="map-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+      <defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7A0"/><stop offset=".5" stop-color="#E6B748"/><stop offset="1" stop-color="#B98A2A"/></linearGradient></defs>
+      ${dunes}
+      <path d="${river}" fill="none" stroke="#5FB4E0" stroke-width="${H * 0.09}" stroke-linecap="round" opacity=".55"/>
+      <path d="${river}" fill="none" stroke="#9AD7F2" stroke-width="${H * 0.03}" stroke-linecap="round" opacity=".55"/>
+      <path d="${dAll}" fill="none" stroke="#B89766" stroke-width="22" stroke-linecap="round" opacity=".45"/>
+      <path d="${dAll}" fill="none" stroke="#F4E3BF" stroke-width="14" stroke-linecap="round" stroke-dasharray="2 14" opacity=".9"/>
+      <path d="${dDone}" fill="none" stroke="#7A5A1C" stroke-width="26" stroke-linecap="round" opacity=".35" transform="translate(0 3)"/>
+      <path d="${dDone}" fill="none" stroke="url(#rg)" stroke-width="22" stroke-linecap="round"/>
+      <path id="roadDone" d="${dDone}" fill="none" stroke="#FFF3C4" stroke-width="3" stroke-linecap="round" opacity=".7" transform="translate(0 -6)"/>
+      <text class="chev" dy="7"><textPath href="#roadDone">${chev}<animate attributeName="startOffset" from="0" to="18" dur="1.2s" repeatCount="indefinite"/></textPath></text>
+    </svg>`;
+    ORDER.forEach((id, i) => {
+      const open = i === 0 || save.cleared[ORDER[i - 1]], done = !!save.cleared[id];
+      const cls = done ? 'open cleared' : open ? 'open current' : 'locked', up = i % 2 === 1;
+      const st = done ? (save.best[id] && save.best[id].stars) || 1 : 0;
       const rate = st ? `<i class="rate">${[0, 1, 2].map(k => `<img src="img/sprites/rate_${k < st ? 'on' : 'off'}.png" alt="">`).join('')}</i>` : '';
-      html += `<div class="city ${cls}${i % 2 ? ' up' : ''}" data-i="${i}" style="left:${pts[i].x}%;top:${pts[i].y}%"><div class="dot">${open ? '▶' : I18N.num(i + 1)}</div><span>${n}</span>${rate}</div>`;
+      const pic = ART.IMG['map_' + id] ? `<img class="vig" src="img/sprites/map_${id}.png" alt="">` : `<i class="vig ph" style="background-image:url(img/bg/${id}.jpg)"></i>`;
+      html += `<div class="mcity ${cls}${up ? ' up' : ''}" data-i="${i}" style="left:${pts[i].x}px;top:${pts[i].y}px">${pic}<div class="dot"></div><span>${names[i]}</span>${rate}</div>`;
     });
-    box.innerHTML = html;
-    box.querySelectorAll('.city.open').forEach(el => el.addEventListener('click', () => play(ORDER[+el.dataset.i])));
-    const R = LEVELS.RACES; let rb = `<b class="race-title">${I18N.t('races')}</b>`;
     Object.keys(R).forEach((rid, j) => {
+      const i = ORDER.indexOf(R[rid].after), a = pts[i], b = pts[Math.min(i + 1, pts.length - 1)];
+      // the race gate stands on the road half way to the next city (after the last city: at the end of the road)
+      const x = i === pts.length - 1 ? a.x + vw * 0.12 : (a.x + b.x) / 2, y = i === pts.length - 1 ? a.y : (a.y + b.y) / 2;
       const open = !!save.cleared[R[rid].after], r = (save.race || {})[rid];
-      const medal = r && r.medal && r.medal !== 'none' ? `<img src="img/sprites/medal_${r.medal}.png" alt="">` : '';
-      rb += `<button class="race-btn${open ? '' : ' locked'}" data-r="${rid}"><img class="arch" src="img/sprites/arch.png" alt=""><span>${open ? I18N.num(j + 1) : '🔒'}</span>${medal}<small>${open ? (r ? fmtTime(r.t) : '') : I18N.t('raceAfter').replace('{c}', names[ORDER.indexOf(R[rid].after)])}</small></button>`;
+      const medal = r && r.medal && r.medal !== 'none' ? `<img class="md" src="img/sprites/medal_${r.medal}.png" alt="">` : '';
+      html += `<button class="mrace${open ? '' : ' locked'}" data-r="${rid}" style="left:${x}px;top:${y}px"><img class="arch" src="img/sprites/arch.png" alt=""><b>${open ? I18N.num(j + 1) : ''}</b>${medal}<small>${open ? (r ? fmtTime(r.t) : I18N.t('races')) : I18N.t('raceAfter').replace('{c}', names[i])}</small></button>`;
     });
-    $('raceBar').innerHTML = rb;
-    $('raceBar').querySelectorAll('.race-btn:not(.locked)').forEach(el => el.addEventListener('click', () => play(el.dataset.r)));
+    world.style.width = W + 'px'; world.style.height = H + 'px'; world.classList.toggle('has-bg', !!ART.IMG.map_bg);
+    world.innerHTML = html;
+    world.querySelectorAll('.mcity.open').forEach(el => el.addEventListener('click', () => { if (!mapDrag.moved) play(ORDER[+el.dataset.i]); }));
+    world.querySelectorAll('.mrace:not(.locked)').forEach(el => el.addEventListener('click', () => { if (!mapDrag.moved) play(el.dataset.r); }));
+    // centre the city to play next
+    mapFocus = Math.max(0, pts[reach].x - vw / 2);
     $('mapShards').innerHTML = `<span class="ico ico-shard"></span><b>${I18N.num(ORDER.filter(id => save.cleared[id]).length)}/${I18N.num(ORDER.length)}</b>`;
+  }
+  // drag the map sideways with a finger or the mouse (the page itself blocks native touch scrolling)
+  let mapFocus = 0;
+  const mapDrag = { on: false, x: 0, s: 0, moved: false, v: 0, lt: 0 };
+  {
+    const sc = $('mapScroll');
+    sc.addEventListener('pointerdown', e => { mapDrag.on = true; mapDrag.moved = false; mapDrag.x = e.clientX; mapDrag.s = sc.scrollLeft; mapDrag.v = 0; mapDrag.lt = performance.now(); });
+    addEventListener('pointermove', e => {
+      if (!mapDrag.on) return;
+      const dx = e.clientX - mapDrag.x; if (Math.abs(dx) > 8) mapDrag.moved = true;
+      const now = performance.now(), prev = sc.scrollLeft; sc.scrollLeft = mapDrag.s - dx;
+      mapDrag.v = (sc.scrollLeft - prev) / Math.max(1, now - mapDrag.lt) * 16; mapDrag.lt = now;
+    });
+    addEventListener('pointerup', () => {
+      if (!mapDrag.on) return; mapDrag.on = false;
+      const glide = () => { if (mapDrag.on || Math.abs(mapDrag.v) < 0.5) return; sc.scrollLeft += mapDrag.v; mapDrag.v *= 0.93; requestAnimationFrame(glide); };
+      glide();
+    });
+    const page = d => sc.scrollTo({ left: sc.scrollLeft + d * sc.clientWidth * 0.7, behavior: 'smooth' });
+    $('mapPrev').onclick = () => page(-1); $('mapNext').onclick = () => page(1);
   }
   const ORDER = ['khartoum', 'omdurman', 'portsudan', 'kassala', 'dongola', 'madani', 'elobeid', 'nyala', 'atbara', 'suakin', 'meroe', 'fasher', 'kosti', 'sennar',
     'halfa', 'karima', 'gedaref', 'damazin', 'kadugli'];
-  function openMap() { state = 'map'; buildMap(); show('scrMap'); SND.track('music-map'); SND.music(true); }
+  function openMap() { state = 'map'; show('scrMap'); buildMap(); $('mapScroll').scrollLeft = mapFocus; SND.track('music-map'); SND.music(true); }
 
   function play(id) {
     SND.unlock();
