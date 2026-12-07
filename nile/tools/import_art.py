@@ -36,6 +36,13 @@ GROUPS = {
     'stela': ('stela_off', 66), 'ram': ('ram_off', 62), 'silo': ('silo_off', 88),
     'babycroc': ('babycroc', 34), 'jerboa': ('jerboa', 46), 'weaver': ('weaver', 40), 'warthog': ('warthog', 42), 'hyrax': ('hyrax', 38),
     'raft': ('raft', 20),
+    # batch 6 (1.4): five bosses (attack / dizzy / calm), a second enemy per city (flying + squashed)
+    'baboon': ('baboon_calm', 122), 'bscarab': ('bscarab_calm', 92), 'croc': ('croc_calm', 98), 'hog': ('hog_calm', 120),
+    'mking': ('mking_calm', 165),
+    'hoopoe': ('hoopoe', 44), 'bee': ('bee', 40), 'lovebird': ('lovebird', 42), 'pigeon': ('pigeon', 42), 'gull': ('gull', 42),
+    'falcon': ('falcon', 46), 'sparrow': ('sparrow', 38), 'egret': ('egret', 48), 'bat': ('bat', 36), 'hornbill': ('hornbill', 46),
+    'eagle': ('eagle', 50), 'gerbil': ('gerbil', 34),
+    'medal': ('medal_gold', 64), 'rate': ('rate_on', 40),
 }
 SINGLE = {'bead': 26, 'drop': 44, 'star': 54, 'shard': 70, 'heart': 32, 'sign': 56, 'gate': 384, 'boat': 96,
           'jar': 52, 'chest': 40, 'flag': 96, 'drum': 50,
@@ -46,10 +53,12 @@ SINGLE = {'bead': 26, 'drop': 44, 'star': 54, 'shard': 70, 'heart': 32, 'sign': 
           # batch 4: also drawn stretched to their size in art.js
           'coral': 170, 'quick': 26, 'barrel': 40, 'barrels': 78, 'lift': 190, 'wheel': 300, 'seat': 64,
           # batch 5: drawn stretched to their size in art.js
-          'pushblock': 48, 'belt': 18, 'belt_end': 26, 'belt_leg': 30, 'zip_handle': 44, 'zip_post': 100, 'fallrock': 42}
+          'pushblock': 48, 'belt': 18, 'belt_end': 26, 'belt_leg': 30, 'zip_handle': 44, 'zip_post': 100, 'fallrock': 42,
+          # batch 6
+          'mango': 24, 'sandball': 64, 'chest_open': 58, 'crackblock': 48, 'arch': 190}
 # poses drawn in another sheet at another scale: their own world height (matched by turban width)
 EXTRA = {'hero_swim': 63, 'hero_tread': 88, 'hero_wall': 80}
-CENTER = {'jelly', 'mask', 'gloves', 'shade', 'crow', 'crow_flat', 'pelican', 'pelican_flat', 'barrel', 'wheel', 'weaver', 'weaver_flat', 'fallrock', 'belt_end'} | {f'wind_{i}' for i in range(6)}  # drawn around their centre, not standing on the ground
+CENTER = {'jelly', 'mask', 'gloves', 'shade', 'crow', 'crow_flat', 'pelican', 'pelican_flat', 'barrel', 'wheel', 'weaver', 'weaver_flat', 'fallrock', 'belt_end', 'mango', 'sandball', 'mking_atk', 'mking_hit', 'mking_calm'} | {f'{b}{s}' for b in ('hoopoe', 'bee', 'lovebird', 'pigeon', 'gull', 'falcon', 'sparrow', 'egret', 'bat', 'hornbill', 'eagle') for s in ('', '_flat')} | {f'wind_{i}' for i in range(6)}  # drawn around their centre, not standing on the ground
 def group_of(n):
     for g in GROUPS:
         if n == g or n.startswith(g + '_'): return g
@@ -57,7 +66,7 @@ def group_of(n):
 
 out = 'img/sprites'
 shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
-pieces = {os.path.splitext(os.path.basename(f))[0]: f for d in ('sprites', 'props', 'props3', 'props4', 'props5') for f in glob.glob(f'{SRC}/{d}/*.png') if '_preview' not in f}
+pieces = {os.path.splitext(os.path.basename(f))[0]: f for d in ('sprites', 'props', 'props3', 'props4', 'props5', 'props6') for f in glob.glob(f'{SRC}/{d}/*.png') if '_preview' not in f}
 ims = {n: load(f) for n, f in pieces.items()}
 meta = {}
 for n, im in sorted(ims.items()):

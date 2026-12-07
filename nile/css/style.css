@@ -165,3 +165,27 @@ html[dir=ltr] .sp-bar i { transform-origin: left; }
 @media (prefers-reduced-motion: reduce) { .title-logo { animation: none; } }
 #scrTitle .title-card { gap: 1.6vh; }
 #scrTitle .title-card .row { flex-wrap: nowrap; }
+
+/* 1.4: star rating, treasure chest, time challenges */
+.done-stars { display: flex; justify-content: center; gap: 6px; min-height: 0; }
+.done-stars img { width: clamp(34px, 10vh, 56px); animation: starPop .5s cubic-bezier(.3,1.6,.5,1) both; }
+.done-stars img.medal { width: auto; height: clamp(56px, 18vh, 96px); }
+@keyframes starPop { from { transform: scale(0) rotate(-40deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.done-rule { margin: 2px 0 0; font-size: clamp(11px, 3vh, 14px); opacity: .7; }
+#scrDone .race-only { display: none; }
+#scrDone.race .race-only { display: flex; }
+#scrDone.race .lvl-only { display: none; }
+.best-lbl { font-size: .8em; opacity: .75; }
+.ico-chest { background: url(../img/sprites/chest.png) center / contain no-repeat !important; border: 0 !important; border-radius: 0 !important; }
+.city .rate { display: flex; gap: 0; margin-top: -2px; }
+.city .rate img { width: clamp(11px, 3.4vh, 17px); }
+.city.up .rate { order: -1; margin: 0 0 -2px; }
+#raceBar { display: flex; align-items: center; justify-content: center; gap: clamp(6px, 2vw, 16px); padding: 0 8px 4px; flex-wrap: nowrap; }
+.race-title { font-size: clamp(12px, 3.4vh, 16px); color: var(--ink); background: rgba(255,246,226,.88); padding: 2px 10px; border-radius: 10px; }
+.race-btn { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; min-width: 64px; min-height: 48px; padding: 0 4px 2px; border: 0; background: none; font: inherit; color: var(--ink); cursor: pointer; }
+.race-btn .arch { height: clamp(30px, 10vh, 54px); width: auto; }
+.race-btn span { position: absolute; top: 38%; font-weight: 800; font-size: clamp(12px, 3.6vh, 18px); color: #fff; text-shadow: 0 1px 2px #000; }
+.race-btn > img:not(.arch) { position: absolute; top: -2px; inset-inline-end: -12px; height: clamp(20px, 6vh, 32px); }
+.race-btn small { font-size: clamp(9px, 2.6vh, 12px); font-weight: 700; background: rgba(255,246,226,.88); border-radius: 7px; padding: 0 5px; white-space: nowrap; }
+.race-btn.locked { filter: grayscale(1); opacity: .65; cursor: default; }
+.race-clock img { height: 22px; margin-inline-start: 4px; }

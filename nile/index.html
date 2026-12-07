@@ -26,6 +26,7 @@
     <div class="hud-pill"><span class="ico ico-drop" id="tokIco"></span><b id="tokens">0/3</b></div>
     <div class="hud-pill"><span class="ico ico-life"></span><b id="lives">3</b></div>
     <div class="hud-pill forms hidden" id="forms"></div>
+    <div class="hud-pill race-clock hidden" id="raceClock"></div>
   </div>
   <button id="btnPause" class="round-btn" aria-label="pause"><span class="pause-ico"></span></button>
 </div>
@@ -77,6 +78,7 @@
     <div id="mapShards" class="hud-pill"></div>
   </div>
   <div id="mapPath"></div>
+  <div id="raceBar"></div>
   <p class="map-note" data-i18n="mapNote"></p>
 </section>
 
@@ -97,14 +99,17 @@
 <!-- Level complete -->
 <section id="scrDone" class="screen dim hidden">
   <div class="panel">
-    <h2 data-i18n="done"></h2>
+    <h2 id="doneTitle"></h2>
+    <div class="done-stars" id="doneStars"></div>
     <p class="shard-line" id="shardLine"></p>
     <div class="stats">
       <div><span class="ico ico-bead"></span><b id="stBeads"></b></div>
-      <div><span class="ico ico-drop" id="stTokIco"></span><b id="stTokens"></b></div>
-      <div><span class="ico ico-star"></span><b id="stStar"></b></div>
+      <div class="lvl-only"><span class="ico ico-drop" id="stTokIco"></span><b id="stTokens"></b></div>
+      <div class="lvl-only"><span class="ico ico-star" id="stStarIco"></span><b id="stStar"></b></div>
       <div><span class="ico ico-clock"></span><b id="stTime"></b></div>
+      <div class="race-only"><span class="best-lbl" data-i18n="best"></span><b id="stBest"></b></div>
     </div>
+    <p class="done-rule" id="doneRule"></p>
     <button class="btn primary" id="btnDoneMap" data-i18n="toMap"></button>
     <button class="btn" id="btnDoneAgain" data-i18n="again"></button>
   </div>

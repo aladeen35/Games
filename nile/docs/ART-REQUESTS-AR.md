@@ -161,8 +161,8 @@ LAYER D (front decoration): Wide strip of foreground plants for a 2D platformer:
    Ed Damazin (grey dam concrete-stone with green grass), Kadugli (mountain granite and red earth).
 ```
 
-## طلبات تطوير المراحل (الإصدار 1.4) — بانتظار الرسم
-الزعماء (البابون، الجعران العملاق، التمساح الكبير، الخنزير البري الضخم، ملك الضباب)، وعدو ثانٍ لكل مدينة، والغرف السرية، ومراحل التحدي، ونجوم التقييم. ورقة الطلب المصوّرة: `ART-NEEDED-1.4.png` (٣٥ عنصرًا). لن يُبنى الـ APK حتى تصل هذه الرسومات.
+## طلبات تطوير المراحل (الإصدار 1.4) — ✅ وصلت ودُمجت في 1.4
+الزعماء (البابون، الجعران العملاق، التمساح الكبير، الخنزير البري الضخم، ملك الضباب)، وعدو ثانٍ لكل مدينة، والغرف السرية، ومراحل التحدي، ونجوم التقييم. ورقة الطلب المصوّرة: `ART-NEEDED-1.4.png` (٣٥ عنصرًا). وصلت العناصر الـ٣٥ كلها (`img/src/v6/`) ودُمجت.
 ```
 ## 1) Bosses: each in three poses (attacking / dizzy / calm and friendly). Bosses are about 3x the size of normal enemies.
 1–3) A big friendly baboon chief (Nyala, Jebel Marra): (1) hanging by one arm from a jungle vine and throwing a mango; (2) sitting dizzy with little stars circling its head; (3) calm, smiling, eating a banana with flowers around.

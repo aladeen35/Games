@@ -544,7 +544,7 @@
   /* Nyala — the forests of Jebel Marra: vine swings over the river, a water spout up a cliff,
      crumbling ledges over the gorge, and the climb to the lighthouse. */
   function nyala() {
-    const { GR, set, fill, ground, water, box, bead, beads, arc, e, done } = builder(204);
+    const { GR, set, fill, ground, water, box, bead, beads, arc, e, done } = builder(234);
     // A — the forest edge
     ground(0, 22);
     e('start', 2, GR);
@@ -592,11 +592,15 @@
     beads(153, 155, 6.8); beads(166, 168, 6.8);
     // F — to the lighthouse
     ground(171, 203);
-    e('sign', 174, GR, { hint: 'light' });
-    e('shard', 179, 9.4);
-    beads(180, 183, 9.5);
-    e('lighthouse', 189, GR);
-    fill(202, 203, 0, 10, STONE);
+    // F — the boss arena: baboon guards the shard (1.4)
+    ground(204, 233);
+    e('boss', 192, GR, { kind: 'baboon', x0: 174, x1: 199 });
+    e('check', 175, GR);
+    // G — to the lighthouse
+    e('sign', 201, GR, { hint: 'light' });
+    e('shard', 205, 9.4); beads(206, 209, 9.5);
+    e('lighthouse', 214, GR);
+    fill(232, 233, 0, 10, STONE);
     return done('nyala');
   }
 
@@ -700,7 +704,7 @@
 
   /* Meroe — the land of the pyramids: patches of quicksand (keep moving, keep jumping); four pyramid tablets open the gate. */
   function meroe() {
-    const { GR, set, fill, ground, box, bead, beads, arc, e, done } = builder(184);
+    const { GR, set, fill, ground, box, bead, beads, arc, e, done } = builder(215);
     // A — the desert road and a small patch of quicksand
     ground(0, 30);
     e('start', 2, GR);
@@ -737,10 +741,15 @@
     e('mist', 145, GR);
     box(147, 7, 'compass'); set(146, 7, BRICK); set(148, 7, BRICK); e('token', 147, 4.6, { hidden: true });
     e('gate', 152, 3, { h: 8 });
-    e('sign', 155, GR, { hint: 'light' });
-    e('shard', 159, 9.4); beads(160, 163, 9.5);
-    e('lighthouse', 168, GR);
-    fill(182, 183, 0, 10, STONE);
+    // F — the boss arena: bscarab guards the shard (1.4)
+    ground(184, 214);
+    e('boss', 173, GR, { kind: 'bscarab', x0: 155, x1: 180 });
+    e('check', 156, GR);
+    // G — to the lighthouse
+    e('sign', 182, GR, { hint: 'light' });
+    e('shard', 186, 9.4); beads(187, 190, 9.5);
+    e('lighthouse', 195, GR);
+    fill(213, 214, 0, 10, STONE);
     return done('meroe');
   }
 
@@ -881,7 +890,7 @@
   /* Wadi Halfa — Lake Nubia: reed rafts float on the lake but sink under your weight; hop on before they go under.
      Three half-sunken stelae of old Halfa open the gate. */
   function halfa() {
-    const { GR, set, fill, ground, water, box, bead, beads, arc, e, done } = builder(186);
+    const { GR, set, fill, ground, water, box, bead, beads, arc, e, done } = builder(211);
     // A — the shore
     ground(0, 22);
     e('start', 2, GR);
@@ -912,10 +921,16 @@
     e('mist', 139, GR);
     box(143, 7, 'compass'); set(142, 7, BRICK); set(144, 7, BRICK); e('token', 140, 4.6, { hidden: true });
     e('gate', 148, 3, { h: 8 });
-    e('sign', 151, GR, { hint: 'light' });
-    e('shard', 155, 9.4); beads(156, 159, 9.5);
-    e('lighthouse', 164, GR);
-    fill(184, 185, 0, 10, STONE);
+    // F — the boss arena: croc guards the shard (1.4)
+    ground(186, 210);
+    fill(159, 166, GR, 13, E); water(159, 166);
+    e('boss', 163, GR, { kind: 'croc', x0: 151, x1: 176, pool: [159, 166] });
+    e('check', 152, GR);
+    // G — to the lighthouse
+    e('sign', 178, GR, { hint: 'light' });
+    e('shard', 182, 9.4); beads(183, 186, 9.5);
+    e('lighthouse', 191, GR);
+    fill(209, 210, 0, 10, STONE);
     return done('halfa');
   }
 
@@ -1004,7 +1019,7 @@
   /* Ed Damazin — the Blue Nile gorge: climb the towers and jump onto the zip-lines; you slide down to the far
      side (Jump lets go). Three dam gates open the way. */
   function damazin() {
-    const { GR, set, fill, ground, water, box, bead, beads, arc, e, done } = builder(186);
+    const { GR, set, fill, ground, water, box, bead, beads, arc, e, done } = builder(212);
     // A — the forest edge and the first tower
     ground(0, 30);
     e('start', 2, GR);
@@ -1037,17 +1052,22 @@
     e('fly', 140, 6.5, { range: 3 });
     box(144, 7, 'compass'); set(143, 7, BRICK); set(145, 7, BRICK); e('token', 141, 4.6, { hidden: true });
     e('gate', 149, 3, { h: 8 });
-    e('sign', 152, GR, { hint: 'light' });
-    e('shard', 156, 9.4); beads(157, 160, 9.5);
-    e('lighthouse', 165, GR);
-    fill(184, 185, 0, 10, STONE);
+    // F — the boss arena: hog guards the shard (1.4)
+    ground(186, 211);
+    e('boss', 170, GR, { kind: 'hog', x0: 152, x1: 177 });
+    e('check', 153, GR);
+    // G — to the lighthouse
+    e('sign', 179, GR, { hint: 'light' });
+    e('shard', 183, 9.4); beads(184, 187, 9.5);
+    e('lighthouse', 192, GR);
+    fill(210, 211, 0, 10, STONE);
     return done('damazin');
   }
 
   /* Kadugli — the Nuba mountains: rocks fall from the cliffs where a shadow appears on the ground; keep moving
      or shelter under a ledge. Four signal fires open the gate. */
   function kadugli() {
-    const { GR, set, fill, ground, water, box, bead, beads, arc, e, done } = builder(186);
+    const { GR, set, fill, ground, water, box, bead, beads, arc, e, done } = builder(212);
     // A — the village
     ground(0, 60);
     e('start', 2, GR);
@@ -1078,13 +1098,199 @@
     e('mist', 138, GR);
     box(142, 7, 'compass'); set(141, 7, BRICK); set(143, 7, BRICK); e('token', 139, 4.6, { hidden: true });
     e('gate', 147, 3, { h: 8 });
-    e('sign', 150, GR, { hint: 'light' });
-    e('shard', 154, 9.4); beads(155, 158, 9.5);
-    e('lighthouse', 163, GR);
-    fill(184, 185, 0, 10, STONE);
+    // F — the boss arena: mking guards the shard (1.4)
+    ground(186, 211);
+    e('boss', 169, GR, { kind: 'mking', x0: 150, x1: 177 });
+    e('check', 151, GR);
+    // G — to the lighthouse
+    e('sign', 179, GR, { hint: 'light' });
+    e('shard', 183, 9.4); beads(184, 187, 9.5);
+    e('lighthouse', 192, GR);
+    fill(210, 211, 0, 10, STONE);
     return done('kadugli');
   }
 
-  window.LEVELS = { TILE, khartoum, omdurman, portsudan, kassala, dongola, madani, elobeid, nyala, atbara, suakin, meroe, fasher, kosti, sennar,
+  /* 1.4: after a level is built by hand, enrich() adds
+     - a secret treasure room in every city after Khartoum: a cracked wall to break with the scarf's dash,
+       or (every other city after Kassala) a high pillar to reach by climbing a shaft with the gloves;
+     - from Dongola on, more creatures (the city's walker and its flier) and more beads, so the later
+       cities are at least as full as the first ones.
+     Everything goes on flat open ground, away from other objects, before the gate. */
+  const CRACK = 12;
+  TILE.CRACK = CRACK;
+  const ORDER = ['khartoum', 'omdurman', 'portsudan', 'kassala', 'dongola', 'madani', 'elobeid', 'nyala', 'atbara', 'suakin', 'meroe', 'fasher', 'kosti', 'sennar',
+    'halfa', 'karima', 'gedaref', 'damazin', 'kadugli'];
+  // hand-made third steps: each city's mechanic once more, now mixed with danger (n = width in tiles)
+  const DEPTH = {
+    dongola: { n: 21, f: ({ GR, fill, water, e, bead }) => { // mirages that vanish once you stand on them
+      water(2, 18);
+      [[3, 9], [7, 8], [11, 9], [15, 8]].forEach(([x, y]) => { e('mirage', x, y, { w: 2, vanish: true }); bead(x + 0.5, y - 1.2); bead(x + 1.5, y - 1.2); });
+      e('sign', 0.5, GR, { hint: 'vanish' });
+    } },
+    madani: { n: 24, f: ({ GR, fill, water, e, bead }) => { // a chain of bales over the water
+      water(2, 21);
+      for (const x of [4, 11, 18]) { fill(x, x + 1, 10, 13, 2); e('spring', x + 0.5, 10); for (let k = 0; k < 4; k++) bead(x + 2 + k * 1.3, 5 - Math.sin((k + 0.5) / 4 * Math.PI) * 2); }
+    } },
+    elobeid: { n: 19, f: ({ GR, water, e, bead }) => { // a headwind while jumping over pits
+      e('wind', 0, GR, { x1: 18, y0: 4, vx: -230, per: 3.4 });
+      for (const x of [4, 9, 14]) { water(x, x + 1); bead(x + 0.5, 8.5); bead(x + 1, 8); bead(x + 1.5, 8.5); }
+      e('bug', 7, GR); e('bug', 12, GR);
+    } },
+    kosti: { n: 20, f: ({ water, e, bead }) => { // three lifts, the middle one against the others
+      water(2, 16);
+      e('lift', 4, 10, { y1: 5, per: 4.4, ph: 0, w: 2 }); e('lift', 8, 10, { y1: 5, per: 4.4, ph: 2.2, w: 2 }); e('lift', 12, 10, { y1: 5, per: 4.4, ph: 0, w: 2 });
+      for (let k = 0; k < 5; k++) bead(6 + k * 2, 3.2);
+      e('fly', 10, 2.6, { range: 2 });
+    } },
+    sennar: { n: 18, f: ({ water, e, bead }) => { // the third, bigger wheel with beads inside its ring
+      water(3, 14);
+      e('wheel', 8.5, 6.5, { r: 4, n: 5, sp: 0.42 });
+      for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; bead(9 + Math.cos(a) * 2, 6.5 + Math.sin(a) * 2); }
+    } },
+    karima: { n: 24, f: ({ GR, fill, e, bead }) => { // push a block to the foot of each tall wall to climb it
+      e('push', 3, GR - 1); fill(8, 9, GR - 5, GR - 1, 2); bead(8.5, GR - 6.5); bead(9.5, GR - 6.5);
+      e('bug', 12, GR);
+      e('push', 15, GR - 1); fill(20, 21, GR - 5, GR - 1, 2); bead(20.5, GR - 6.5); bead(21.5, GR - 6.5);
+    } },
+    damazin: { n: 41, f: ({ GR, fill, water, e, bead }) => { // three lines in a row over the river, two small pillars between
+      fill(2, 3, 8, 13, 1); fill(4, 5, 5, 13, 1); fill(6, 8, 3, 13, 1);
+      fill(17, 19, 8, 13, 2); fill(27, 29, 10, 13, 2);
+      water(9, 36);
+      e('zip', 8, 1.4, { x1: 16, y1: 5.2 }); e('zip', 18, 6.2, { x1: 26, y1: 8.0 }); e('zip', 28, 8.6, { x1: 36, y1: 9.6 });
+      for (let k = 0; k < 4; k++) { bead(10 + k * 1.6, 3.6 + k * 0.6); bead(20 + k * 1.6, 8 + k * 0.3); bead(30 + k * 1.6, 10.2); }
+    } },
+    kadugli: { n: 24, f: ({ GR, fill, e, bead }) => { // a rockfall over broken ground with steps
+      e('rockfall', 1, 0, { x1: 22, per: 1.05 });
+      fill(5, 6, GR - 1, GR - 1, 2); fill(11, 12, GR - 2, GR - 1, 2); fill(17, 18, GR - 1, GR - 1, 2);
+      e('bug', 9, GR); e('mist', 15, GR);
+      for (let k = 0; k < 6; k++) bead(3 + k * 3.4, GR - 3.4);
+    } },
+  };
+  // insert n empty columns of flat ground at column x0 (everything from x0 on moves right)
+  function widen(L, x0, n) {
+    const { W, H, GR } = L, W2 = W + n, g2 = new Uint8Array(W2 * H), boxes = {};
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) g2[(x < x0 ? x : x + n) + y * W2] = L.g[x + y * W];
+    // the new strip copies the ground of the column on its left (only plain ground, not walls or boxes)
+    for (let x = x0; x < x0 + n; x++) for (let y = 0; y < H; y++) g2[x + y * W2] = L.g[x0 - 1 + y * W] === 1 ? 1 : 0;
+    for (const k of Object.keys(L.boxes)) { const x = k % W, y = Math.floor(k / W); boxes[(x < x0 ? x : x + n) + y * W2] = L.boxes[k]; }
+    const sh = v => v >= x0 ? v + n : v;
+    for (const e of L.ents) {
+      const ox = e.x; e.x = sh(e.x);
+      if (e.x1 != null) e.x1 = e.t === 'zip' || ox >= x0 ? sh(e.x1) : e.x1;
+      if (e.x0 != null) e.x0 = sh(e.x0);
+      if (e.pool) e.pool = e.pool.map(sh);
+    }
+    L.W = W2; L.g = g2; L.boxes = boxes;
+  }
+  function enrich(L) {
+    const idx = ORDER.indexOf(L.name);
+    if (idx < 1) return L;
+    const top = x => { for (let y = 0; y < L.H; y++) if (L.g[x + y * L.W] === 1) return y; return L.GR; };
+    let GR = L.GR;
+    const put = (t, x, y, o) => L.ents.push(Object.assign({ t, x, y }, o || {}));
+    const checks = L.ents.filter(e => e.t === 'check').map(e => e.x).sort((a, b) => a - b);
+    // --- a stretch with the secret treasure room, right after the first checkpoint
+    const climb = idx > 3 && idx % 2 === 0 && top(Math.floor(checks[0]) + 1) >= 9, A = Math.floor(checks[0]) + 2, N = 16;
+    widen(L, A, N); GR = top(A);
+    const set = (x, y, v) => { L.g[x + y * L.W] = v; };
+    const s = A + 5;
+    if (climb) { // a shaft between two hanging pillars; the treasure waits on top of the wide one
+      for (let y = GR - 7; y < GR - 2; y++) { set(s, y, 2); set(s + 3, y, 2); set(s + 4, y, 2); set(s + 5, y, 2); } // overhangs: walk under, wall-jump up the shaft
+      put('sign', A + 2, GR, { hint: 'treasureUp' }); put('chest', s + 4, GR - 7); put('bead', s + 1.5, GR - 3); put('bead', s + 1.5, GR - 5.5);
+    } else { // a stone mound with a hollow room; its front wall is cracked
+      for (let x = s; x <= s + 6; x++) for (let y = GR - 3; y < GR; y++) set(x, y, 2);
+      for (let x = s + 1; x <= s + 5; x++) for (let y = GR - 2; y < GR; y++) set(x, y, 0);
+      set(s, GR - 2, CRACK); set(s, GR - 1, CRACK);
+      put('sign', A + 2, GR, { hint: 'crack' }); put('chest', s + 4, GR); put('bead', s + 2, GR - 1.5); put('bead', s + 3, GR - 1.5);
+      put('bead', s + 2, GR - 4); put('bead', s + 4, GR - 4);
+    }
+    put('bead', A + N - 3, GR - 1.5); put('bead', A + N - 2, GR - 1.5);
+    L.secretRoom = { x: s, climb };
+    if (idx < 4) return L;
+    // --- the third step of the city's own mechanic, a challenge segment after the second checkpoint
+    const B0 = Math.floor(L.ents.filter(e => e.t === 'check').map(e => e.x).sort((a, b) => a - b)[1] || checks[0] + N) + 2;
+    const D = DEPTH[L.name];
+    if (D) {
+      widen(L, B0, D.n); GR = top(B0);
+      L.depthAt = B0;
+      const fill = (x0, x1, y0, y1, v) => { for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) set(B0 + x, y, v); };
+      const water = (x0, x1) => { for (let x = x0; x <= x1; x++) for (let y = GR; y < L.H; y++) if (L.g[B0 + x + y * L.W] !== 2) set(B0 + x, y, 8); };
+      const e = (t, x, y, o) => put(t, B0 + x, y, o && o.x1 != null ? Object.assign({}, o, { x1: B0 + o.x1 }) : o);
+      const bead = (x, y) => put('bead', B0 + x, y);
+      for (let x = 0; x < D.n; x++) for (let y = 0; y < L.H; y++) set(B0 + x, y, y >= GR ? 1 : 0);
+      D.f({ GR, fill, water, e, bead });
+    }
+    // --- the later cities: an open field after the second checkpoint with more creatures and beads
+    const count = t => L.ents.filter(e => e.t === t).length;
+    const walkers = count('bug') + count('mist') + count('rock'), fliers = count('fly'), beadsN = count('bead');
+    const addW = Math.max(1, 6 + Math.floor((idx - 4) / 5) - walkers), addF = Math.max(1, 3 - fliers);
+    const B = B0 + (D ? D.n : 0), M = 8 + addW * 4;
+    widen(L, B, M); GR = top(B);
+    for (let i = 0; i < addW; i++) {
+      const x = B + 5 + i * 4; put('bug', x, GR);
+      if (i % 2) { set(x - 1, GR - 4, 3); set(x, GR - 4, 4); L.boxes[x + (GR - 4) * L.W] = 'beads'; set(x + 1, GR - 4, 3); }
+      else { put('bead', x - 0.5, GR - 2.5); put('bead', x + 0.5, GR - 2.5); }
+    }
+    for (let i = 0; i < addF; i++) put('fly', B + 4 + (i + 0.5) * (M - 6) / addF, GR - 4.6, { range: 2 });
+    const more = Math.max(0, 44 + Math.floor(idx / 2) - beadsN - addW * 2);
+    for (let k = 0; k < Math.min(more, M - 4); k++) put('bead', B + 2 + k, GR - 6.2 - Math.sin(k / (M - 4) * Math.PI * 2) * 0.6);
+    return L;
+  }
+  // time challenges: short races over the mechanics learned so far, unlocked after every five cities
+  function race1() {
+    const { GR, fill, ground, water, box, beads, arc, e, done } = builder(132);
+    ground(0, 14); e('start', 2, GR); arc(6, 8, 9.5, 1.5);
+    water(15, 24); e('boat', 16, GR, { w: 3 }); arc(16, 8, 8, 1);
+    ground(25, 40); fill(33, 33, 9, 10, 2); e('bug', 30, GR); e('mist', 37, GR); beads(26, 31, 9.4); beads(34, 39, 7.6);
+    water(41, 52); e('mirage', 43, 9, { w: 2, per: 3.6 }); e('mirage', 47, 8, { w: 2, per: 3.6, ph: 1.2 }); e('mirage', 50, 9, { w: 2, per: 3.6, ph: 2.4 });
+    ground(53, 59); e('check', 55, GR);
+    water(60, 70); e('crumble', 61, 8, { w: 2 }); e('crumble', 64, 7, { w: 2 }); e('crumble', 67, 8, { w: 2 }); beads(61, 68, 5.6);
+    ground(71, 95); e('bug', 76, GR); e('fly', 80, 7, { range: 2.5 }); e('bug', 86, GR); fill(89, 92, 7, 7, 3); box(90, 7, 'beads'); arc(74, 10, 9.4, 2);
+    water(96, 104); e('boat', 97, GR, { w: 3 });
+    ground(105, 131); arc(108, 10, 9.4, 2); e('finish', 122, GR);
+    const L = done('race1'); L.look = 'dongola'; return L;
+  }
+  function race2() {
+    const { GR, fill, ground, water, beads, arc, e, done } = builder(132);
+    ground(0, 16); e('start', 2, GR); arc(6, 9, 9.5, 1.5);
+    water(17, 32); fill(20, 21, 10, 13, 2); e('spring', 20.5, 10); fill(27, 28, 10, 13, 2); e('spring', 27.5, 10); arc(21, 7, 6, 3);
+    ground(33, 58); e('wind', 34, GR, { x1: 57, y0: 4, vx: 300, per: 3 }); water(44, 45); water(52, 53); e('bug', 40, GR); e('bug', 49, GR); beads(36, 56, 8.6);
+    e('check', 60, GR); ground(59, 64);
+    water(65, 80); e('boat', 66, GR, { w: 3 }); e('fly', 73, 7, { range: 3 });
+    ground(81, 131); e('wind', 82, GR, { x1: 100, y0: 4, vx: -220, per: 3.4 }); e('bug', 90, GR); e('mist', 96, GR); e('bug', 104, GR); e('fly', 108, 7, { range: 2.5 });
+    arc(84, 12, 9.4, 1.5); arc(102, 12, 9.4, 2); e('finish', 124, GR);
+    const L = done('race2'); L.look = 'suakin'; return L;
+  }
+  function race3() {
+    const { GR, fill, ground, water, box, beads, arc, e, done } = builder(132);
+    ground(0, 14); e('start', 2, GR); arc(5, 9, 9.5, 1.5);
+    water(15, 28); e('lift', 17, 10, { y1: 5, per: 4.4, w: 2 }); e('lift', 21, 10, { y1: 5, per: 4.4, ph: 2.2, w: 2 }); e('lift', 25, 10, { y1: 5, per: 4.4, w: 2 }); beads(17, 26, 3.6);
+    ground(29, 48); e('bug', 34, GR); e('mist', 42, GR); fill(37, 40, 7, 7, 3); box(38, 7, 'beads'); beads(30, 47, 9.4);
+    ground(49, 55); e('check', 50, GR);
+    water(56, 68); e('wheel', 62, 6.5, { r: 3.4, n: 4, sp: 0.5 }); arc(57, 11, 5, 1.5);
+    ground(69, 92); e('fly', 78, 7, { range: 3 }); e('bug', 84, GR); e('bug', 89, GR); arc(70, 20, 9.4, 1.5);
+    water(93, 103); e('boat', 94, GR, { w: 3 });
+    ground(104, 131); arc(106, 12, 9.4, 2); e('finish', 124, GR);
+    const L = done('race3'); L.look = 'halfa'; return L;
+  }
+  function race4() {
+    const { GR, ground, water, beads, arc, e, done } = builder(132);
+    ground(0, 12); e('start', 2, GR); arc(4, 8, 9.5, 1.5);
+    ground(13, 14, 8); ground(15, 18, 5); water(19, 40); e('zip', 17, 3.4, { x1: 41, y1: 8.6 }); arc(20, 18, 7.4, 0);
+    ground(41, 60); e('rockfall', 42, 0, { x1: 58, per: 1.2 }); e('bug', 50, GR); beads(44, 58, 9.4);
+    ground(61, 66); e('check', 62, GR);
+    water(67, 88); e('belt', 68, 9, { w: 5, v: 150 }); e('belt', 75, 9, { w: 5, v: -130 }); e('belt', 82, 9, { w: 5, v: 160 }); beads(68, 86, 7.6);
+    ground(89, 131); e('mist', 96, GR); e('fly', 100, 7, { range: 3 }); e('bug', 104, GR); e('bug', 110, GR); arc(92, 22, 9.4, 1.5); e('finish', 124, GR);
+    const L = done('race4'); L.look = 'kadugli'; return L;
+  }
+  // medal times in seconds [gold, silver, bronze]; the race opens after this city
+  const RACES = { race1: { after: 'dongola', medals: [34, 46, 64] }, race2: { after: 'suakin', medals: [34, 46, 64] },
+    race3: { after: 'halfa', medals: [36, 50, 70] }, race4: { after: 'kadugli', medals: [36, 50, 70] } };
+  const RACE_FN = { race1, race2, race3, race4 };
+  const BUILT = { khartoum, omdurman, portsudan, kassala, dongola, madani, elobeid, nyala, atbara, suakin, meroe, fasher, kosti, sennar,
     halfa, karima, gedaref, damazin, kadugli };
+  window.LEVELS = { TILE };
+  for (const k of Object.keys(BUILT)) window.LEVELS[k] = () => enrich(BUILT[k]());
+  for (const k of Object.keys(RACE_FN)) window.LEVELS[k] = () => Object.assign(RACE_FN[k](), { race: RACES[k] });
+  window.LEVELS.RACES = RACES; window.LEVELS.ORDER = ORDER;
 })();

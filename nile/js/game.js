@@ -89,8 +89,8 @@
     if (y < 0) return L.E;
     return G.g[x + y * lvl.W];
   }
-  const GATE = 10, PUSH = 11;
-  const solid = v => v === L.GROUND || v === L.STONE || v === L.BRICK || v === L.BOX || v === L.USED || v === GATE || v === PUSH;
+  const GATE = 10, PUSH = 11, CRACK = 12;
+  const solid = v => v === L.GROUND || v === L.STONE || v === L.BRICK || v === L.BOX || v === L.USED || v === GATE || v === PUSH || v === CRACK;
   const oneWay = v => v === L.PALM || v === L.BRIDGE;
   // per-city look and feel
   const CITY = {
@@ -130,14 +130,15 @@
   function startLevel(id) {
     levelId = id || levelId;
     lvl = LEVELS[levelId]();
-    ART.setCity(levelId, scale); SND.key(CITY[levelId].key); SND.tempo(1); SND.track('music-' + (REGION[levelId] || 'center'));
+    const look = lvl.look || levelId;
+    ART.setCity(look, scale); SND.key(CITY[look].key); SND.tempo(1); SND.track('music-' + (REGION[look] || 'center'));
     G = {
-      level: levelId, city: CITY[levelId], powers: [], drums: [], drummer: null, compass: false, dashHintShown: false,
+      level: levelId, look, race: lvl.race || null, finish: null, raceWon: false, city: CITY[look], powers: [], drums: [], drummer: null, compass: false, dashHintShown: false,
       jets: [], falls: [], runes: [], runesOn: 0, shade: null, winds: [], quicks: [], rollers: [], logs: [], wheels: [], tide: null,
       beacons: [], beaconsOn: 0, pushes: [], zips: [], rockfalls: [], rocks: [], vents: [], bubbles: [], currents: [], spouts: [], crab: null, air: 1, shellToastT: 0,
       g: new Uint8Array(lvl.g), boxes: Object.assign({}, lvl.boxes), multi: {},
-      beads: [], tokens: [], stars: [], hearts: [], enemies: [], fliers: [], boats: [], checks: [], signs: [], valves: [],
-      guardian: null, gate: null, shard: null, light: null, secret: null, nileSplit: 1e9,
+      beads: [], tokens: [], stars: [], hearts: [], chests: [], chestGot: false, enemies: [], fliers: [], boats: [], checks: [], signs: [], valves: [],
+      guardian: null, boss: null, gate: null, shard: null, light: null, secret: null, nileSplit: 1e9,
       parts: [], bumps: {}, fog: 1, secretAlpha: 1, secretFound: false,
       beadCount: 0, tokenCount: 0, starGot: false, lifeAt: 100, lives: 3, heartsMax: 3,
       clock: 0, won: false, winT: 0, valvesOn: 0, gateOpen: 0, gateOpening: false,
@@ -162,7 +163,7 @@
         // Atbara: a steam vent puffs on and off (on for `on` s every `per` s)
         case 'steam': G.jets.push({ x0: x, x1: (e.x1 + 1) * T, top: y, bot: e.y1 * T, steam: true, per: e.per || 2.4, on: e.on || 1.2, ph: e.ph || 0 }); break;
         // Dongola: a mirage slab that fades in and out; solid only while it is there
-        case 'mirage': G.boats.push({ kind: 'mirage', x: x, y: y, w: (e.w || 2) * T, dx: 0, dy: 0, per: e.per || 4, ph: e.ph || 0, a: 1, solid: true }); break;
+        case 'mirage': G.boats.push({ kind: 'mirage', x: x, y: y, w: (e.w || 2) * T, dx: 0, dy: 0, per: e.per || 4, ph: e.ph || 0, a: 1, solid: true, vanish: !!e.vanish, t: 0 }); break;
         // Wad Madani: a cotton bale that bounces you high
         case 'spring': G.boats.push({ kind: 'spring', x: x + T / 2 - 34, y: y - 40, w: 68, dx: 0, dy: 0, sq: 0 }); break;
         // El Obeid: a gusty wind over an area; vx > 0 blows forward, < 0 against you
@@ -235,11 +236,15 @@
           break;
         case 'shard': G.shard = { x: x + T / 2, y: y + T / 2, got: false, fly: 0 }; break;
         case 'lighthouse': G.light = { x: x, y: y, lit: false }; break;
+        case 'boss': G.boss = makeBoss(e, x + T / 2, y); break;
+        case 'finish': G.finish = { x: x + T / 2, y: y }; break;
+        case 'chest': G.chests.push({ x: x + T / 2, y: y, open: false, t: 0 }); break;
         case 'secret': G.secret = { x: x, y: y, w: e.w * T / T, h: e.h }; break;
         case 'nileSplit': G.nileSplit = x; break;
         case 'buddy': G.buddy = { x: x, y: y, free: false, dir: 1, hop: 0, vy: 0, oy: 0 }; break;
       }
     }
+    if (G.boss && G.shard) G.shard.lock = true;
     G.respawn = Object.assign({}, G.spawn);
     G.p = newPlayer(G.spawn.x, G.spawn.y);
     G.camX = 0;
@@ -275,7 +280,7 @@
     for (let i = 0; i < G.heartsMax; i++) h += `<span class="heart${i < G.p.hearts ? '' : ' empty'}"></span>`;
     $('hearts').innerHTML = h;
     $('beads').textContent = I18N.num(G.beadCount);
-    $('tokens').textContent = I18N.num(G.tokenCount) + '/' + I18N.num(3);
+    $('tokens').textContent = I18N.num(G.tokenCount) + '/' + I18N.num(3); $('tokens').parentElement.classList.toggle('hidden', !!G.race);
     $('lives').textContent = I18N.num(Math.max(0, G.lives));
     $('tokIco').style.setProperty('background-image', `url(${G.city.icon})`, 'important');
     // the hero's current forms
@@ -287,6 +292,20 @@
     if (G.p.rhythm > 0) f += `<img src="${ART.powerIcon('rhythm')}" alt=""><b class="t">${I18N.num(Math.ceil(G.p.rhythm))}</b>`;
     if (G.compass) f += `<img src="${ART.powerIcon('compass')}" alt="">`;
     $('forms').innerHTML = f; $('forms').classList.toggle('hidden', !f);
+  }
+  let clockCache = '';
+  function updateClock() {
+    const el = $('raceClock');
+    if (!G || !G.race) { if (clockCache !== 'x') { el.classList.add('hidden'); clockCache = 'x'; } return; }
+    const t = G.raceWon ? G.raceTime : G.clock, txt = fmtTime(t, true);
+    if (txt === clockCache) return;
+    clockCache = txt; el.classList.remove('hidden');
+    const m = G.race.medals, k = t <= m[0] ? 'gold' : t <= m[1] ? 'silver' : t <= m[2] ? 'bronze' : 'none';
+    el.innerHTML = `<span class="ico ico-clock"></span><b>${txt}</b>` + (k !== 'none' ? `<img src="img/sprites/medal_${k}.png" alt="">` : '');
+  }
+  function fmtTime(t, tenths) {
+    const s = Math.floor(t), m = Math.floor(s / 60);
+    return I18N.num(m) + ':' + I18N.num(String(s % 60).padStart(2, '0')) + (tenths ? '.' + I18N.num(Math.floor((t % 1) * 10)) : '');
   }
   function showPads() {
     document.querySelector('.pad-dash').classList.toggle('hidden', !save.abilities.dash);
@@ -343,6 +362,11 @@
     const cyc = (per, off) => ((t + (off || 0)) % per) / per;
     const ahead = () => { const dx = (G.p.x + P.w / 2 - e.x) * e.dir; return dx > 0 && dx < 300 && Math.abs(G.p.y + P.h - e.y) < 70; };
     switch (k) {
+      case 'gerbil': { // quick little hops in bursts, then sits up and sniffs
+        const f = cyc(1.8);
+        if (f < 0.5) { e.hop = Math.abs(Math.sin(t * 15)) * 7; e.lean = 0.06; return 1.8; }
+        e.sy = 1.05 + Math.sin(t * 20) * 0.02; return 0;
+      }
       case 'jerboa': case 'frog': case 'monkey': { // hop in arcs, travelling only while in the air
         const per = k === 'jerboa' ? 0.8 : k === 'frog' ? 1 : 0.62, air = k === 'frog' ? 0.5 : 0.6, h = k === 'jerboa' ? 30 : k === 'frog' ? 22 : 16;
         const f = cyc(per);
@@ -390,6 +414,219 @@
     }
   }
 
+  /* ============================================================ bosses (1.4)
+     A boss guards the shard after the gate. It attacks, then is dizzy for a moment: stomp it
+     while it is dizzy. After `need` stomps it turns calm and friendly, and the shard appears.
+     While the fight is on, mist walls keep the hero inside the arena. */
+  const BOSS = {
+    baboon: { need: 3, w: 74, h: 100 },
+    bscarab: { need: 3, w: 100, h: 78 },
+    croc: { need: 3, w: 176, h: 64 },
+    hog: { need: 3, w: 110, h: 92 },
+    mking: { need: 4, w: 132, h: 120 }
+  };
+  function makeBoss(e, x, y) {
+    return { kind: e.kind, d: BOSS[e.kind], x, y, gy: y, x0: e.x0 * T, x1: e.x1 * T, pool: e.pool ? [e.pool[0] * T, (e.pool[1] + 1) * T] : null,
+      hits: 0, st: 'wait', t: 0, dir: -1, flash: 0, started: false, calm: false, proj: [], n: 0, vx: 0, vy: 0, rot: 0, sit: 0, wall: 0 };
+  }
+  function bossStomp(b, dt, bx0, by0, bw, bh, canStomp, harmless) {
+    const p = G.p;
+    if (!(p.x + P.w > bx0 + 6 && p.x < bx0 + bw - 6 && p.y + P.h > by0 + 6 && p.y < by0 + bh)) return;
+    const prevBot = p.y + P.h - p.vy * dt;
+    if (p.vy > 0 && prevBot <= by0 + 24) {
+      p.vy = -P.stompVHold; p.y = by0 - P.h; p.jumpHeld = inp('jump'); p.onGround = false;
+      if (canStomp) bossHit(b); else { SND.play('bump'); b.flash = 0.12; }
+    } else if (!canStomp && !harmless) hurt(b.x);
+  }
+  function bossHit(b) {
+    b.hits++; b.flash = 0.35; G.shake = 0.35; SND.play('stomp'); sparkle(b.x, b.y - b.d.h, 16, '#FFE58A');
+    if (b.hits >= b.d.need) {
+      b.calm = true; b.st = 'calm'; b.t = 0; b.proj = []; b.y = b.gy;
+      SND.play('win'); toast('calm_' + b.kind); G.shake = 0.6;
+      for (const e of G.enemies) if (e.alive && Math.abs(e.x - b.x) < 900) killEnemy(e);
+      if (G.shard) { G.shard.lock = false; sparkle(G.shard.x, G.shard.y, 30, '#9FFFF5'); }
+      if (b.kind === 'mking') G.fog = Math.max(0, G.fog - 0.5);
+    } else { toast('bossHit', b.d.need - b.hits); b.st = 'recover'; b.t = 0.7; }
+  }
+  function updateBoss(b, dt, pcx) {
+    const p = G.p, SY = lvl.GR * T;
+    b.flash = Math.max(0, b.flash - dt);
+    for (const q of b.proj) q.t += dt;
+    if (b.calm) { b.t += dt; return; }
+    if (!b.started) {
+      if (pcx > b.x0 + 2.5 * T && pcx < b.x1) { b.started = true; b.st = 'intro'; b.t = 1.2; toast('boss_' + b.kind); SND.play('drum'); G.shake = 0.3; }
+      else return;
+    }
+    // the hero respawned outside the arena: wait there until they come back
+    if (pcx < b.x0 - T || pcx > b.x1 + T) { b.started = false; b.proj = []; b.st = 'wait'; b.y = b.gy; return; }
+    // mist walls
+    if (p.x < b.x0 + 2) { p.x = b.x0 + 2; p.vx = Math.max(0, p.vx); }
+    if (p.x + P.w > b.x1 - 2) { p.x = b.x1 - 2 - P.w; p.vx = Math.min(0, p.vx); }
+    b.wall = Math.min(1, b.wall + dt * 2);
+    b.t -= dt;
+    const L0 = b.x0 + 70, L1 = b.x1 - 70;
+    const face = () => { b.dir = Math.sign(pcx - b.x) || b.dir; };
+    const D = b.d;
+    if (b.kind === 'baboon') {
+      // swings along the top of the arena throwing mangoes, then drops down to rest
+      const hang = SY - 175;
+      if (b.st === 'intro' || b.st === 'swing') {
+        if (b.st === 'intro' && b.t > 0) { b.y += (hang - b.y) * Math.min(1, dt * 4); return; }
+        if (b.st === 'intro') { b.st = 'swing'; b.n = 0; b.t = 1.1; }
+        b.y += (hang - b.y) * Math.min(1, dt * 4);
+        b.x += b.dir * (110 + b.hits * 30) * dt; if (b.x < L0) b.dir = 1; if (b.x > L1) b.dir = -1;
+        if (b.t <= 0) {
+          const tx = pcx + p.vx * 0.5, fl = 1.0, vx = (tx - b.x) / fl, vy = (SY - 20 - (b.y - 60)) / fl - 0.5 * 1500 * fl;
+          b.proj.push({ k: 'mango', x: b.x, y: b.y - 60, vx, vy, g: 1500, t: 0, r: 14 }); SND.play('shoot');
+          b.n++; b.t = Math.max(0.7, 1.15 - b.hits * 0.15);
+          if (b.n >= 3) { b.st = 'drop'; b.vy = 0; }
+        }
+      } else if (b.st === 'drop') {
+        b.vy += 1800 * dt; b.y += b.vy * dt;
+        if (b.y >= SY) { b.y = SY; b.st = 'dizzy'; b.t = 2.4; G.shake = 0.3; dust(b.x, SY, 8); SND.play('thud'); }
+      } else if (b.st === 'dizzy') { if (b.t <= 0) { b.st = 'swing'; b.n = 0; b.t = 1; } }
+      else if (b.st === 'recover') { b.y += (hang - b.y) * Math.min(1, dt * 3); if (b.t <= 0) { b.st = 'swing'; b.n = 0; b.t = 0.8; } }
+      const top = b.y - D.h;
+      bossStomp(b, dt, b.x - D.w / 2, top, D.w, D.h, b.st === 'dizzy', b.st === 'recover');
+    } else if (b.kind === 'bscarab') {
+      // pushes a big sand ball at the hero; the ball breaks on the wall and the scarab tumbles over
+      if (b.st === 'intro') { face(); if (b.t <= 0) { b.st = 'push'; } return; }
+      if (b.st === 'push') {
+        const v = 150 + b.hits * 45; b.x += b.dir * v * dt; b.rot += b.dir * v * dt / 34;
+        const bx = b.x + b.dir * 66;
+        if (bx < b.x0 + 34 || bx > b.x1 - 34) {
+          b.st = 'dizzy'; b.t = 2.3; G.shake = 0.4; SND.play('brick');
+          for (let i = 0; i < 14; i++) part({ x: bx, y: SY - 34, vx: (Math.random() - 0.5) * 420, vy: -150 - Math.random() * 300, g: 1500, life: 0.8, size: 8, color: '#D9B37A', kind: 'frag', rot: Math.random() * 6 });
+        }
+        // the ball rolls into the hero
+        const p2x = p.x + P.w / 2, p2y = p.y + P.h / 2;
+        if (Math.hypot(p2x - bx, p2y - (SY - 31)) < 30 + 18) hurt(bx);
+      } else if (b.st === 'dizzy') { if (b.t <= 0) { b.st = 'turn'; b.t = 0.9; } }
+      else if (b.st === 'recover') { if (b.t <= 0) { b.st = 'turn'; b.t = 0.6; } }
+      else if (b.st === 'turn') { face(); if (b.t <= 0) b.st = 'push'; }
+      bossStomp(b, dt, b.x - D.w / 2, b.y - D.h, D.w, D.h, b.st === 'dizzy', b.st !== 'push');
+    } else if (b.kind === 'croc') {
+      // swims in the pool under the hero, leaps at them on the shore and lands dizzy on the sand
+      const P0 = b.pool[0] + 70, P1 = b.pool[1] - 70;
+      if (b.st === 'intro') { b.y = SY + 10; b.x = (P0 + P1) / 2; if (b.t <= 0) { b.st = 'swim'; b.t = 1.6; } return; }
+      if (b.st === 'swim') {
+        b.y = SY + 10; face();
+        const tx = Math.max(P0, Math.min(P1, pcx)); b.x += Math.sign(tx - b.x) * Math.min(Math.abs(tx - b.x), (140 + b.hits * 40) * dt);
+        if (b.t <= 0) {
+          const land = Math.max(b.x0 + 90, Math.min(b.x1 - 90, pcx));
+          const onShore = land < b.pool[0] - 40 || land > b.pool[1] + 40;
+          const to = onShore ? land : (pcx < (b.pool[0] + b.pool[1]) / 2 ? b.pool[0] - 110 : b.pool[1] + 110);
+          const fl = 1.05; b.vx = (to - b.x) / fl; b.vy = -0.5 * 1500 * fl; b.dir = Math.sign(b.vx) || b.dir;
+          b.st = 'leap'; splash(b.x, SY + 4); SND.play('splash');
+        }
+      } else if (b.st === 'leap') {
+        b.vy += 1500 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+        if (b.vy > 0 && b.y >= SY && (b.x < b.pool[0] - 20 || b.x > b.pool[1] + 20)) { b.y = SY; b.st = 'dizzy'; b.t = 2.4; G.shake = 0.35; dust(b.x, SY, 8); SND.play('thud'); }
+        else if (b.vy > 0 && b.y >= SY + 10) { b.y = SY + 10; b.st = 'swim'; b.t = 1.4; splash(b.x, SY + 4); }
+      } else if (b.st === 'dizzy' || b.st === 'recover') {
+        if (b.t <= 0) { // slide back into the pool
+          const to = (b.pool[0] + b.pool[1]) / 2, fl = 0.8; b.vx = (to - b.x) / fl; b.vy = -0.5 * 1500 * fl * 0.6; b.st = 'leap'; b.dir = Math.sign(b.vx) || b.dir;
+        }
+      }
+      const h = b.st === 'swim' ? 26 : D.h;
+      bossStomp(b, dt, b.x - D.w / 2, b.y - h, D.w, h, b.st === 'dizzy', b.st === 'recover');
+    } else if (b.kind === 'hog') {
+      // paws the ground, charges across the arena and crashes into the mist wall
+      if (b.st === 'intro') { face(); if (b.t <= 0) { b.st = 'paw'; b.t = 1; } return; }
+      if (b.st === 'paw') { face(); if (Math.random() < dt * 10) dust(b.x - b.dir * 30, SY, 1, -b.dir); if (b.t <= 0) { b.st = 'charge'; SND.play('dash'); } }
+      else if (b.st === 'charge') {
+        b.x += b.dir * (360 + b.hits * 60) * dt; if (Math.random() < dt * 20) dust(b.x - b.dir * 40, SY, 1, -b.dir);
+        if (b.x < b.x0 + 60 || b.x > b.x1 - 60) { b.x = Math.max(b.x0 + 60, Math.min(b.x1 - 60, b.x)); b.st = 'dizzy'; b.t = 2.3; G.shake = 0.5; SND.play('thud'); sparkle(b.x + b.dir * 40, SY - 60, 10); }
+      } else if (b.st === 'dizzy' || b.st === 'recover') { if (b.t <= 0) { b.st = 'paw'; b.t = Math.max(0.5, 1 - b.hits * 0.2); } }
+      bossStomp(b, dt, b.x - D.w / 2, b.y - D.h, D.w, D.h, b.st === 'dizzy', b.st === 'recover' || b.st === 'paw');
+    } else if (b.kind === 'mking') {
+      // floats high throwing boulders (a shadow shows where), calls mist imps, then sinks low, tired
+      const high = SY - 230, low = SY - 4;
+      if (b.st === 'intro') { b.y += (high - b.y) * Math.min(1, dt * 2); if (b.t <= 0) { b.st = 'float'; b.n = 0; b.t = 1.4; } return; }
+      if (b.st === 'float') {
+        b.y += (high + Math.sin(G.clock * 1.6) * 16 - b.y) * Math.min(1, dt * 3);
+        b.x += b.dir * (90 + b.hits * 25) * dt; if (b.x < L0 + 40) b.dir = 1; if (b.x > L1 - 40) b.dir = -1;
+        if (b.t <= 0) {
+          b.n++; b.t = Math.max(0.8, 1.5 - b.hits * 0.18);
+          if (b.n % 4 === 0 && G.enemies.filter(e => e.alive && e.kind === 'mist').length < 3) {
+            G.enemies.push({ kind: 'mist', x: b.x, y: SY, vx: 60, dir: Math.sign(pcx - b.x) || 1, alive: true, sq: 0, die: 0, w: 36, h: 34, ph: 0 }); SND.play('bubble');
+          } else { b.proj.push({ k: 'rock', x: Math.max(b.x0 + 40, Math.min(b.x1 - 40, pcx + p.vx * 0.4)), y: b.y - 140, vx: 0, vy: 0, g: 0, t: 0, r: 20, wait: 0.7 }); b.lift = 0.6; }
+          if (b.n >= 7) { b.st = 'sink'; }
+        }
+        b.lift = Math.max(0, (b.lift || 0) - dt);
+      } else if (b.st === 'sink') { b.y += (low - b.y) * Math.min(1, dt * 3); if (Math.abs(b.y - low) < 6) { b.st = 'dizzy'; b.t = 2.6; SND.play('thud'); } }
+      else if (b.st === 'dizzy' || b.st === 'recover') { if (b.t <= 0) { b.st = 'float'; b.n = 0; b.t = 1; } }
+      const top = b.y - (b.st === 'dizzy' || b.st === 'recover' ? D.h * 0.7 : D.h);
+      bossStomp(b, dt, b.x - D.w / 2, top, D.w, b.y - top, b.st === 'dizzy', b.st === 'recover' || b.st === 'sink');
+    }
+    // projectiles: mangoes fly in an arc and splat; boulders wait (shadow), then fall
+    for (const q of b.proj) {
+      if (q.wait > 0) { q.wait -= dt; if (q.wait <= 0) q.vy = 200; continue; }
+      q.vy += (q.g || 2200) * dt; q.x += q.vx * dt; q.y += q.vy * dt;
+      if (Math.hypot(p.x + P.w / 2 - q.x, p.y + P.h / 2 - q.y) < q.r + 18) { hurt(q.x); q.dead = true; }
+      if (q.y >= SY - q.r * 0.6) {
+        q.dead = true;
+        if (q.k === 'rock') { G.shake = 0.25; SND.play('thud'); for (let i = 0; i < 6; i++) part({ x: q.x, y: SY - 10, vx: (Math.random() - 0.5) * 300, vy: -200 - Math.random() * 200, g: 1600, life: 0.6, size: 7, color: '#8E8379', kind: 'frag', rot: Math.random() * 6 }); }
+        else for (let i = 0; i < 6; i++) part({ x: q.x, y: SY - 6, vx: (Math.random() - 0.5) * 240, vy: -120 - Math.random() * 150, g: 1400, life: 0.5, size: 6, color: '#FFB02E', kind: 'dot' });
+      }
+    }
+    b.proj = b.proj.filter(q => !q.dead);
+  }
+  function drawBoss(b, time) {
+    const SY = lvl.GR * T, I = ART.IMG;
+    // mist walls while the fight is on
+    if (b.started && !b.calm && b.wall > 0) {
+      for (const wx of [b.x0, b.x1]) {
+        const g = ctx.createLinearGradient(wx - 40, 0, wx + 40, 0);
+        g.addColorStop(0, 'rgba(210,216,228,0)'); g.addColorStop(0.5, `rgba(210,216,228,${0.75 * b.wall})`); g.addColorStop(1, 'rgba(210,216,228,0)');
+        ctx.fillStyle = g; ctx.fillRect(wx - 40, SY - 9 * T, 80, 9 * T);
+      }
+    }
+    for (const q of b.proj) {
+      if (q.k === 'rock') {
+        if (q.wait > 0 || q.vy > 0) { ctx.save(); ctx.globalAlpha = 0.35; ctx.fillStyle = '#2A1B10'; ART.ell(ctx, q.x, SY - 2, 26 * (q.wait > 0 ? 1 - q.wait * 0.5 : 1), 6); ctx.fill(); ctx.restore(); }
+        if (q.wait <= 0) ART.spr(ctx, 'fallrock', q.x, q.y + 20, 1.1, false, q.t * 4);
+      } else ART.spr(ctx, 'mango', q.x, q.y, 1, q.vx < 0, q.t * 9);
+    }
+    const k = b.kind, flip = b.dir < 0, st = b.st;
+    if (b.flash > 0) ctx.filter = 'brightness(1.7)';
+    let n, y = b.y, rot = 0, sx = 1, sy = 1;
+    const dizzy = st === 'dizzy' || st === 'recover';
+    if (k === 'baboon') n = b.calm ? 'baboon_calm' : dizzy ? 'baboon_dizzy' : st === 'drop' ? 'baboon_dizzy' : 'baboon_atk';
+    else if (k === 'bscarab') n = b.calm ? 'bscarab_calm' : dizzy ? 'bscarab_dizzy' : 'bscarab_atk';
+    else if (k === 'croc') n = b.calm ? 'croc_calm' : dizzy ? 'croc_dizzy' : st === 'leap' ? 'croc_leap' : 'croc_swim';
+    else if (k === 'hog') n = b.calm ? 'hog_calm' : dizzy ? 'hog_dizzy' : 'hog_charge';
+    else n = b.calm ? 'mking_calm' : (dizzy || st === 'sink' || b.flash > 0) ? 'mking_hit' : 'mking_atk';
+    if (b.calm) y += Math.sin(time * 2) * (k === 'mking' ? 8 : 0) - (k === 'mking' ? 140 : 0);
+    if (k === 'baboon' && !b.calm && !dizzy && st !== 'drop') rot = Math.sin(time * 3) * 0.06;
+    if (k === 'hog' && st === 'paw') { sy = 1 + Math.sin(time * 18) * 0.03; }
+    if (k === 'hog' && st === 'charge') y -= Math.abs(Math.sin(time * 18)) * 5;
+    if (k === 'croc' && st === 'swim') { y += Math.sin(time * 3) * 3; }
+    if (k === 'croc' && st === 'leap') rot = Math.atan2(b.vy, Math.abs(b.vx) + 1) * 0.5 * (flip ? -1 : 1);
+    if (dizzy) rot = Math.sin(time * 6) * 0.05;
+    if (k === 'mking' && !b.calm && b.lift > 0) sy = 1 + b.lift * 0.08;
+    ART.spr(ctx, n, b.x, y, 1, flip, rot, sx, sy);
+    // the scarab's ball turns in front of it (drawn over the ball in the picture)
+    if (k === 'bscarab' && !b.calm && !dizzy && I.sandball) ART.spr(ctx, 'sandball', b.x + b.dir * 47, b.y - 31, 0.97, false, b.rot);
+    ctx.filter = 'none';
+  }
+  // boss name and a pip for each stomp still needed, at the top of the screen
+  function drawBossBar(b) {
+    if (!b.started || b.calm) return;
+    const W = cv.width, s = Math.min(scale, 1.6), n = b.d.need, w = 330 * s, h = 38 * s, x = (W - w) / 2, y = cv.height - h - 14 * s;
+    ctx.fillStyle = 'rgba(19,41,75,.85)'; ART.rr(ctx, x, y, w, h, h / 2); ctx.fill();
+    ctx.strokeStyle = '#C9A24B'; ctx.lineWidth = 2.5 * s; ctx.stroke();
+    ctx.fillStyle = '#FFE7A8'; ctx.font = `bold ${18 * s}px Baloo, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    const pipsW = n * 22 * s;
+    ctx.fillText(I18N.t('boss.' + b.kind), W / 2 - pipsW / 2 - 4 * s, y + h / 2 + 1);
+    const tw = ctx.measureText(I18N.t('boss.' + b.kind)).width;
+    for (let i = 0; i < n; i++) {
+      ART.circ(ctx, W / 2 - pipsW / 2 + tw / 2 + 14 * s + i * 22 * s, y + h / 2, 7.5 * s);
+      ctx.fillStyle = i < n - b.hits ? '#FF6B5A' : 'rgba(255,255,255,.3)'; ctx.fill();
+    }
+  }
+
+
   function hurt(fromX) {
     const p = G.p;
     if (p.inv > 0 || G.won || p.rhythm > 0) return;
@@ -428,14 +665,22 @@
     G.fade = 0.6; updateHud();
   }
 
+  // a cracked stone shatters when the hero dashes into it
+  function crack(tx, ty) {
+    if (tileAt(tx, ty) !== CRACK) return;
+    G.g[tx + ty * lvl.W] = L.E; SND.play('brick'); G.shake = 0.2;
+    for (let i = 0; i < 6; i++) part({ x: tx * T + 8 + (i % 3) * 16, y: ty * T + (i < 3 ? 12 : 34), vx: (Math.random() - 0.3) * 320 * G.p.dir, vy: -300 - Math.random() * 260, g: 1800, life: 1.1, size: 11, color: '#A89A86', kind: 'frag', rot: Math.random() * 6 });
+  }
   function moveX(p, dx) {
     p.x += dx;
     const top = Math.floor((p.y + 1) / T), bot = Math.floor((p.y + P.h - 1) / T);
     if (dx > 0) {
       const tx = Math.floor((p.x + P.w) / T);
-      for (let ty = top; ty <= bot; ty++) if (solid(tileAt(tx, ty))) { p.x = tx * T - P.w - 0.01; p.vx = 0; break; }
+      if (p === G.p && p.dashT > 0) for (let ty = top; ty <= bot; ty++) crack(tx, ty);
+      for (let ty = top; ty <= bot; ty++) if (solid(tileAt(tx, ty))) { if (p === G.p && tileAt(tx, ty) === CRACK && !G.crackToast) { G.crackToast = true; toast('crackHint'); } p.x = tx * T - P.w - 0.01; p.vx = 0; break; }
     } else if (dx < 0) {
       const tx = Math.floor(p.x / T);
+      if (p === G.p && p.dashT > 0) for (let ty = top; ty <= bot; ty++) crack(tx, ty);
       for (let ty = top; ty <= bot; ty++) if (solid(tileAt(tx, ty))) { p.x = (tx + 1) * T + 0.01; p.vx = 0; break; }
     }
     if (p.x > lvl.W * T - P.w) p.x = lvl.W * T - P.w;
@@ -501,6 +746,14 @@
       const nx = Math.min(b.x1, Math.max(b.x0, b.x + b.vx * dt));
       b.dx = nx - b.x; b.x = nx;
       if (b.x <= b.x0 || b.x >= b.x1) { b.vx *= -1; b.wait = 1.3; }
+    } else if (b.kind === 'mirage' && b.vanish) {
+      // stays until stepped on, then shimmers away and comes back a little later
+      b.dx = 0; b.dy = 0;
+      if (b.t > 0) b.t += dt;
+      b.a = b.t <= 0 ? 1 : b.t < 0.5 ? 1 : b.t < 0.75 ? 1 - (b.t - 0.5) / 0.25 : b.t < 2.6 ? 0 : Math.min(1, (b.t - 2.6) / 0.3);
+      b.warn = b.t > 0 && b.t < 0.5;
+      if (b.t > 2.9) b.t = 0;
+      b.solid = b.a > 0.6;
     } else if (b.kind === 'mirage') {
       // visible ~60% of the cycle, then shimmers away; a short warning flicker before it goes
       const k = ((G.clock + b.ph) % b.per) / b.per;
@@ -709,6 +962,7 @@
     if (p.zip) p.onGround = false;
     if (p.onGround) { p.coyote = P.coyote; p.jumpHeld = false; p.airDash = true; }
     if (p.boat && p.boat.kind === 'crumble' && !p.boat.t) { p.boat.t = 0.001; SND.play('thud'); }
+    if (p.boat && p.boat.vanish && !p.boat.t) p.boat.t = 0.001;
     // Meroe quicksand: standing in it pulls you down (faster when still); jumping gets you out
     let inQuick = false;
     if (p.onGround && !p.boat) { const fx = p.x + P.w / 2; for (const q of G.quicks) if (fx > q.x0 && fx < q.x1 && Math.abs(p.y + P.h - q.y) < 4) inQuick = true; }
@@ -794,6 +1048,10 @@
       if (w.kind === 'gloves') { save.abilities.wall = true; persist(); toast('gloves'); }
       updateHud(true);
     }
+    for (const c of G.chests) if (!c.open && Math.abs(c.x - (p.x + P.w / 2)) < 34 && Math.abs(c.y - (p.y + P.h)) < 40) {
+      c.open = true; G.chestGot = true; SND.play('power'); sparkle(c.x, c.y - 24, 26, '#FFD36B'); toast('chest');
+      for (let i = 0; i < 15; i++) setTimeout(() => { if (G.chests.includes(c)) popBead(c.x + (Math.random() - 0.5) * 30, c.y - 20); }, i * 60);
+    }
     for (const s of G.stars) if (!s.got && near(s.x, s.y, 18)) { s.got = true; G.starGot = true; addBeads(50); SND.play('token'); sparkle(s.x, s.y, 24); toast('star'); }
     for (const h of G.hearts) {
       if (h.got) continue;
@@ -804,7 +1062,7 @@
         sparkle(h.x, h.y, 12, '#FF8A80');
       }
     }
-    if (G.shard && !G.shard.got && near(G.shard.x, G.shard.y, 22)) { G.shard.got = true; p.hasShard = true; SND.play('power'); sparkle(G.shard.x, G.shard.y, 20, '#9FFFF5'); }
+    if (G.shard && !G.shard.got && !G.shard.lock && near(G.shard.x, G.shard.y, 22)) { G.shard.got = true; p.hasShard = true; SND.play('power'); sparkle(G.shard.x, G.shard.y, 20, '#9FFFF5'); }
 
     // checkpoints
     for (const c of G.checks) if (!c.on && pcx > c.x - 10) { c.on = true; G.respawn = { x: c.x, y: c.y }; SND.play('check'); toast('checkpoint'); sparkle(c.x, c.y - 96, 12); }
@@ -904,7 +1162,17 @@
       else if (e.kind === 'jelly') { e.y = e.y0 + Math.sin(e.ph * 1.3) * e.range; }
       else if (e.kind === 'fly') {
         const fk = ART.skinOf().fly;
-        if (fk === 'pelican') { // slow glide with long swoops
+        if (fk === 'bee') { // buzzes in a zigzag
+          e.x = e.x0 + Math.sin(e.ph * 1.1) * e.range + Math.sin(e.ph * 7) * 10; e.dir = Math.cos(e.ph * 1.1) >= 0 ? 1 : -1;
+          e.y = e.y0 + Math.sin(e.ph * 9) * 8; e.tilt = Math.sin(e.ph * 9) * 0.12;
+        } else if (fk === 'bat') { // flutters unevenly
+          const u = e.ph * 1.0 + Math.sin(e.ph * 3.1) * 0.5;
+          e.x = e.x0 + Math.sin(u) * e.range; e.dir = Math.cos(u) >= 0 ? 1 : -1;
+          e.y = e.y0 + Math.sin(e.ph * 4.3) * 16 + Math.sin(e.ph * 11) * 4; e.tilt = Math.sin(e.ph * 14) * 0.15;
+        } else if (fk === 'hoopoe' || fk === 'falcon') { // dips and climbs in waves
+          e.x = e.x0 + Math.sin(e.ph * 0.9) * e.range; e.dir = Math.cos(e.ph * 0.9) >= 0 ? 1 : -1;
+          e.y = e.y0 + Math.abs(Math.sin(e.ph * 2.2)) * 26 - 10; e.tilt = Math.cos(e.ph * 2.2) * Math.sign(Math.sin(e.ph * 2.2)) * 0.18;
+        } else if (fk === 'pelican' || fk === 'egret' || fk === 'eagle' || fk === 'gull') { // slow glide with long swoops
           e.x = e.x0 + Math.sin(e.ph * 0.6) * e.range; e.dir = Math.cos(e.ph * 0.6) >= 0 ? 1 : -1;
           e.y = e.y0 + Math.sin(e.ph * 1.2) * 22; e.tilt = Math.cos(e.ph * 1.2) * 0.16;
         } else if (fk === 'weaver') { // quick flutter in short darts
@@ -1082,6 +1350,19 @@
       } else { dm.leave += dt; dm.y -= dt * 30 * Math.min(1, dm.leave); G.drums.forEach(d => { d.lit = false; }); }
     }
 
+    // ---- the boss of the level (1.4)
+    if (G.boss) updateBoss(G.boss, dt, pcx);
+
+    // ---- race finish line
+    if (G.finish && !G.raceWon && pcx > G.finish.x) {
+      G.raceWon = true; G.raceTime = G.clock; G.winT = 0; p.inv = 99; SND.play('win'); SND.music(false);
+      sparkle(G.finish.x, G.finish.y - 160, 40, '#FFF2B0');
+    }
+    if (G.raceWon) {
+      G.winT += dt;
+      if (Math.random() < dt * 3) firework(G.finish.x + (Math.random() - 0.5) * 500, G.finish.y - 260 - Math.random() * 120);
+      if (G.winT > 2.6 && state === 'play') raceDone();
+    }
     // ---- lighthouse / win
     if (G.light && !G.won && p.hasShard && pcx > G.light.x - 300) { G.won = true; G.winT = 0; SND.music(false); }
     if (G.won) {
@@ -1142,7 +1423,7 @@
     const camY = G.camY + (G.shake > 0 ? (Math.random() - 0.5) * 10 * G.shake : 0);
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    const bgi = ART.IMG['bg_' + G.level];
+    const bgi = ART.IMG['bg_' + G.look];
     if (bgi) { // painted city backdrop, mirrored every other repeat so the seams match
       const g = ctx.createLinearGradient(0, 0, 0, H * 0.3); g.addColorStop(0, G.city.sky[0]); g.addColorStop(1, G.city.sky[1]);
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -1203,6 +1484,7 @@
       else if (v === L.USED) img = tc.used;
       else if (v === L.PALM) img = tc.palm;
       else if (v === L.BRIDGE) img = tc.bridge;
+      else if (v === CRACK) { ART.spr(ctx, 'crackblock', px + T / 2, py + T, 1) || ctx.drawImage(tc.stone, px, py, T + 0.6, T + 0.6); continue; }
       else if (v === L.FAKE) { ctx.globalAlpha = G.secretAlpha; ctx.drawImage(tc.stone, px - 0.3, py, T + 0.6, T + 0.6); ctx.globalAlpha = 1; continue; }
       const b = G.bumps[x + y * lvl.W];
       const off = b ? -Math.sin((0.2 - b) / 0.2 * Math.PI) * 12 : 0;
@@ -1269,8 +1551,13 @@
       ART.drawToken(ctx, k.x, k.y, time, G.city.token, a);
     }
     for (const s of G.stars) if (!s.got && vis(s.x)) ART.drawWaterStar(ctx, s.x, s.y, time);
+    for (const c of G.chests) if (vis(c.x)) {
+      if (!c.open) { ctx.save(); ctx.globalAlpha = 0.35 + Math.sin(time * 3) * 0.15; ctx.fillStyle = '#FFE08A'; ctx.beginPath(); ctx.ellipse(c.x, c.y - 18, 34, 24, 0, 0, 6.283); ctx.fill(); ctx.restore(); }
+      ART.spr(ctx, c.open ? 'chest_open' : 'chest', c.x, c.y + 1, 1);
+    }
+    if (G.finish && vis(G.finish.x)) ART.spr(ctx, 'arch', G.finish.x, G.finish.y + 4, 1);
     for (const h of G.hearts) if (!h.got && vis(h.x)) ART.drawHeart(ctx, h.x, h.y, time);
-    if (G.shard && !G.shard.got) ART.drawShard(ctx, G.shard.x, G.shard.y + Math.sin(time * 2) * 6, time, 0.8);
+    if (G.shard && !G.shard.got && !G.shard.lock) ART.drawShard(ctx, G.shard.x, G.shard.y + Math.sin(time * 2) * 6, time, 0.8);
 
     // enemies + guardian
     for (const e of G.enemies) {
@@ -1288,6 +1575,7 @@
     if (G.crab && vis(G.crab.x, 300) && G.crab.leave < 3) { ctx.globalAlpha = Math.max(0, 1 - G.crab.leave / 3); ART.drawCrab(ctx, G.crab.x, G.crab.y, time, G.crab.dir, G.crab); ctx.globalAlpha = 1; }
     for (const b of G.bubbles) if (vis(b.x)) ART.drawBubble(ctx, b.x, b.y, b.r, time);
     if (G.shade && (G.shade.active || G.shade.dead) && G.shade.fade > 0) ART.drawShade(ctx, G.shade.x, G.shade.y, time, G.shade.size, G.shade.flash > 0, G.shade.fade);
+    if (G.boss && vis(G.boss.x, 600)) drawBoss(G.boss, time);
     if (G.guardian && vis(G.guardian.x, 300)) ART.drawGuardian(ctx, G.guardian.x, G.guardian.y, time, G.guardian.dir, G.guardian.calm, G.guardian.flash > 0);
 
     // companion
@@ -1389,6 +1677,7 @@
       ctx.globalCompositeOperation = 'source-over';
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (G.boss) drawBossBar(G.boss);
     if (G.fade > 0) { ctx.fillStyle = `rgba(13,26,48,${Math.min(1, G.fade)})`; ctx.fillRect(0, 0, W, H); }
   }
 
@@ -1492,10 +1781,20 @@
       const id = ORDER[i];
       const open = id && (i === 0 || save.cleared[ORDER[i - 1]]);
       const cls = open ? (save.cleared[id] ? 'open cleared' : 'open') : 'locked';
-      html += `<div class="city ${cls}${i % 2 ? ' up' : ''}" data-i="${i}" style="left:${pts[i].x}%;top:${pts[i].y}%"><div class="dot">${open ? '▶' : I18N.num(i + 1)}</div><span>${n}</span></div>`;
+      const st = save.cleared[id] ? (save.best[id] && save.best[id].stars) || 1 : 0;
+      const rate = st ? `<i class="rate">${[0, 1, 2].map(k => `<img src="img/sprites/rate_${k < st ? 'on' : 'off'}.png" alt="">`).join('')}</i>` : '';
+      html += `<div class="city ${cls}${i % 2 ? ' up' : ''}" data-i="${i}" style="left:${pts[i].x}%;top:${pts[i].y}%"><div class="dot">${open ? '▶' : I18N.num(i + 1)}</div><span>${n}</span>${rate}</div>`;
     });
     box.innerHTML = html;
     box.querySelectorAll('.city.open').forEach(el => el.addEventListener('click', () => play(ORDER[+el.dataset.i])));
+    const R = LEVELS.RACES; let rb = `<b class="race-title">${I18N.t('races')}</b>`;
+    Object.keys(R).forEach((rid, j) => {
+      const open = !!save.cleared[R[rid].after], r = (save.race || {})[rid];
+      const medal = r && r.medal && r.medal !== 'none' ? `<img src="img/sprites/medal_${r.medal}.png" alt="">` : '';
+      rb += `<button class="race-btn${open ? '' : ' locked'}" data-r="${rid}"><img class="arch" src="img/sprites/arch.png" alt=""><span>${open ? I18N.num(j + 1) : '🔒'}</span>${medal}<small>${open ? (r ? fmtTime(r.t) : '') : I18N.t('raceAfter').replace('{c}', names[ORDER.indexOf(R[rid].after)])}</small></button>`;
+    });
+    $('raceBar').innerHTML = rb;
+    $('raceBar').querySelectorAll('.race-btn:not(.locked)').forEach(el => el.addEventListener('click', () => play(el.dataset.r)));
     $('mapShards').innerHTML = `<span class="ico ico-shard"></span><b>${I18N.num(ORDER.filter(id => save.cleared[id]).length)}/${I18N.num(ORDER.length)}</b>`;
   }
   const ORDER = ['khartoum', 'omdurman', 'portsudan', 'kassala', 'dongola', 'madani', 'elobeid', 'nyala', 'atbara', 'suakin', 'meroe', 'fasher', 'kosti', 'sennar',
@@ -1512,14 +1811,42 @@
   function levelDone() {
     state = 'done';
     const id = G.level, b = save.best[id] || {};
-    save.best[id] = { beads: Math.max(b.beads || 0, G.beadCount), tokens: Math.max(b.tokens || 0, G.tokenCount), star: b.star || G.starGot, time: Math.min(b.time || 1e9, G.clock) };
+    const third = G.chests.length ? G.chestGot : G.starGot;
+    const stars = 1 + (G.tokenCount >= 3 ? 1 : 0) + (third ? 1 : 0);
+    save.best[id] = { beads: Math.max(b.beads || 0, G.beadCount), tokens: Math.max(b.tokens || 0, G.tokenCount), star: b.star || G.starGot, time: Math.min(b.time || 1e9, G.clock), stars: Math.max(b.stars || 0, stars) };
+    doneMode(false);
+    $('doneTitle').textContent = I18N.t('done');
+    $('doneStars').innerHTML = [0, 1, 2].map(i => `<img src="img/sprites/rate_${i < stars ? 'on' : 'off'}.png" style="animation-delay:${0.25 + i * 0.3}s" alt="">`).join('');
+    $('doneRule').textContent = I18N.t('starsRule');
     save.cleared[id] = true; persist();
     $('shardLine').textContent = I18N.t('shard.' + id);
     $('stBeads').textContent = I18N.num(G.beadCount);
     $('stTokens').textContent = I18N.num(G.tokenCount) + '/' + I18N.num(3);
     $('stTokIco').style.setProperty('background-image', `url(${G.city.icon})`, 'important');
-    $('stStar').textContent = G.starGot ? '✔' : '—';
+    $('stStar').textContent = third ? '✔' : '—';
+    $('stStarIco').className = 'ico ' + (G.chests.length ? 'ico-chest' : 'ico-star');
     const s = Math.round(G.clock); $('stTime').textContent = I18N.num(Math.floor(s / 60)) + ':' + I18N.num(String(s % 60).padStart(2, '0'));
+    show('scrDone');
+  }
+  function doneMode(race) {
+    $('scrDone').classList.toggle('race', race);
+  }
+  function raceDone() {
+    state = 'done';
+    const id = G.level, t = G.raceTime, m = G.race.medals;
+    const k = t <= m[0] ? 'gold' : t <= m[1] ? 'silver' : t <= m[2] ? 'bronze' : 'none';
+    save.race = save.race || {};
+    const prev = save.race[id] || {}, rank = { gold: 3, silver: 2, bronze: 1, none: 0 };
+    save.race[id] = { t: Math.min(prev.t || 1e9, t), medal: rank[k] >= rank[prev.medal || 'none'] ? k : prev.medal };
+    persist();
+    doneMode(true);
+    $('doneTitle').textContent = I18N.t('raceDone');
+    $('doneStars').innerHTML = k !== 'none' ? `<img class="medal" src="img/sprites/medal_${k}.png" alt="">` : '';
+    $('shardLine').textContent = I18N.t('medal.' + k);
+    $('doneRule').textContent = I18N.t('medalRule').replace('{g}', fmtTime(m[0])).replace('{s}', fmtTime(m[1])).replace('{b}', fmtTime(m[2]));
+    $('stBeads').textContent = I18N.num(G.beadCount);
+    $('stTime').textContent = fmtTime(t, true);
+    $('stBest').textContent = fmtTime(save.race[id].t, true);
     show('scrDone');
   }
   function gameOver() { state = 'over'; SND.music(false); SND.play('over'); show('scrOver'); }
@@ -1560,6 +1887,7 @@
       for (const b of G.boats) { b.x = Math.min(b.x1, Math.max(b.x0, b.x + b.vx / 60)); if (b.x <= b.x0 || b.x >= b.x1) b.vx *= -1; }
     }
     if (G) drawScene(dt);
+    if (state === 'play') updateClock();
     requestAnimationFrame(frame);
   }
 

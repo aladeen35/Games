@@ -248,9 +248,9 @@
   /* --------------------------------------------------------------- enemies */
   function drawMist(c, x, y, t, dir, squash, flying, tilt) {
     if (flying && skin.fly && IMG[skin.fly]) { // a city's own flier: crow flaps, pelican glides, weaver flutters
-      const fk = skin.fly, flap = fk === 'pelican' ? Math.sin(t * 2.2) * 0.03 : Math.sin(t * (fk === 'weaver' ? 22 : 9));
+      const fk = skin.fly, glide = ['pelican', 'egret', 'eagle', 'gull'].includes(fk), flap = glide ? Math.sin(t * 2.2) * 0.03 : Math.sin(t * (fk === 'weaver' || fk === 'bee' || fk === 'sparrow' ? 22 : fk === 'bat' ? 14 : 9));
       if (squash) spr(c, fk + '_flat', x, y - 10, 1, dir < 0);
-      else spr(c, fk, x, y - 22 + Math.sin(t * 5) * (fk === 'pelican' ? 1 : 4), 1, dir < 0, (tilt || 0) * (dir < 0 ? -1 : 1) + Math.sin(t * 7) * 0.05, 1 - Math.abs(flap) * 0.05, 1 + flap * 0.07);
+      else spr(c, fk, x, y - 22 + Math.sin(t * 5) * (glide ? 1 : 4), 1, dir < 0, (tilt || 0) * (dir < 0 ? -1 : 1) + Math.sin(t * 7) * 0.05, 1 - Math.abs(flap) * 0.05, 1 + flap * 0.07);
       return;
     }
     if (IMG.mist) {
@@ -549,14 +549,15 @@
   }
   // painted pieces that replace the shared ones in a city (enemies, switches)
   const SKINS = {
-    dongola: { bug: 'scorpion', rune: 'tablet' }, madani: { fly: 'crow', valve: 'sluice' },
-    elobeid: { bug: 'hedgehog' }, nyala: { bug: 'monkey' }, atbara: { bug: 'robot', valve: 'svalve' },
+    // 1.4 (batch 6): every city from Dongola on also has its own flier (and Gedaref a ground gerbil)
+    dongola: { bug: 'scorpion', rune: 'tablet', fly: 'hoopoe' }, madani: { fly: 'crow', valve: 'sluice' },
+    elobeid: { bug: 'hedgehog', fly: 'bee' }, nyala: { bug: 'monkey', fly: 'lovebird' }, atbara: { bug: 'robot', valve: 'svalve', fly: 'pigeon' },
     // 1.0 cities (batch 4): each has its own creature; Suakin rings bells
-    suakin: { bug: 'seacrab', rune: 'bell' }, meroe: { bug: 'scarab', rune: 'tablet' }, fasher: { bug: 'lizard' },
+    suakin: { bug: 'seacrab', rune: 'bell', fly: 'gull' }, meroe: { bug: 'scarab', rune: 'tablet', fly: 'falcon' }, fasher: { bug: 'lizard', fly: 'sparrow' },
     kosti: { fly: 'pelican', valve: 'sluice' }, sennar: { bug: 'frog', rune: 'tablet', fly: 'crow' },
     // 1.1 cities (batch 5)
-    halfa: { bug: 'babycroc', rune: 'stela' }, karima: { bug: 'jerboa', rune: 'ram' }, gedaref: { fly: 'weaver', valve: 'silo' },
-    damazin: { bug: 'warthog', valve: 'sluice' }, kadugli: { bug: 'hyrax' }
+    halfa: { bug: 'babycroc', rune: 'stela', fly: 'egret' }, karima: { bug: 'jerboa', rune: 'ram', fly: 'bat' }, gedaref: { bug: 'gerbil', fly: 'weaver', valve: 'silo' },
+    damazin: { bug: 'warthog', valve: 'sluice', fly: 'hornbill' }, kadugli: { bug: 'hyrax', fly: 'eagle' }
   };
   let skin = {};
   function setCity(name, scale) { city = name; skin = SKINS[name] || {}; buildTiles(scale); }

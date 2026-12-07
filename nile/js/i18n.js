@@ -6,7 +6,10 @@
       rotate: 'أدِر الهاتف للوضع الأفقي', skip: 'تخطٍّ', next: 'التالي', back: 'رجوع',
       map: 'خريطة السودان السحرية', mapNote: 'اجمع الشظايا التسع عشرة لتعيد للنيل نوره',
       paused: 'استراحة', resume: 'متابعة', restart: 'إعادة المرحلة', toMap: 'الخريطة',
-      done: 'أُضيئت المنارة!', shardGot: 'استعدت شظية الانطلاقة من بلورة النيل',
+      done: 'أُضيئت المنارة!', raceDone: 'وصلت خط النهاية!', races: 'تحديات السرعة', raceAfter: 'بعد {c}', best: 'الأفضل',
+      starsRule: 'نجمة للوصول، ونجمة للرموز الثلاثة، ونجمة للكنز السري',
+      medalRule: 'الذهبية {g} · الفضية {s} · البرونزية {b}',
+      medal: { gold: 'ميدالية ذهبية! أنت أسرع من الريح', silver: 'ميدالية فضية! اقتربت من الذهب', bronze: 'ميدالية برونزية! حاول مرة أخرى لتسرع أكثر', none: 'أنهيت السباق… أسرع قليلًا لتنال ميدالية' }, shardGot: 'استعدت شظية الانطلاقة من بلورة النيل',
       again: 'العب مجددًا', over: 'انتهت المحاولات', overMsg: 'لا بأس، النور لا يستسلم!',
       run: 'جري', jump: 'قفز', langBtn: 'English', soundOn: 'الصوت: يعمل', soundOff: 'الصوت: مغلق',
       locked: 'قريبًا', play: 'العب',
@@ -19,6 +22,7 @@
       cities: ['الخرطوم', 'أم درمان', 'بورتسودان', 'كسلا', 'دنقلا', 'ود مدني', 'الأبيض', 'نيالا', 'عطبرة', 'سواكن', 'مروي', 'الفاشر', 'كوستي', 'سنار', 'وادي حلفا', 'كريمة', 'القضارف', 'الدمازين', 'كادقلي'],
       lvlName: 'الخرطوم — ملتقى النهرين',
       hints: {
+        vanish: 'هذا السراب يختفي بعد أن تقف عليه… لا تتوقف!', crack: 'الحجر المتشقق يخفي كنزًا… اندفع نحوه بالوشاح', treasureUp: 'هناك كنز في الأعلى… تسلّق الجدار بالقفازين',
         move: 'استخدم الأسهم للحركة، وزر «قفز» للقفز',
         buddy: 'فنك صغير حبسه الضباب… المسه لتحرّره',
         high: 'اضغط «قفز» مطوّلًا لقفزة أعلى',
@@ -75,6 +79,12 @@
         signals: 'أشعل نيران الإشارة الأربع لينفتح الطريق'
       },
       toast: {
+        boss_baboon: 'زعيم البابون يحرس الشظية! اقفز فوقه حين يسقط', boss_bscarab: 'الجعران العملاق! اقفز فوق الكرة وانتظر أن ينقلب',
+        boss_croc: 'التمساح الكبير في البركة! ابقَ على الشاطئ ودُس عليه حين يدوخ', boss_hog: 'الخنزير البري الضخم! اقفز فوقه حين يندفع',
+        boss_mking: 'ملك الضباب! تجنّب الصخور ودُس عليه حين يتعب ويهبط',
+        calm_baboon: 'هدأ زعيم البابون… وأعاد الشظية', calm_bscarab: 'هدأ الجعران العملاق… وأشرقت الشمس على ظهره', calm_croc: 'هدأ التمساح الكبير… وزهرة اللوتس على رأسه',
+        calm_hog: 'هدأ الخنزير البري… وجلس بين الزهور', calm_mking: 'هدأ ملك الضباب! صار غيمة بيضاء تمطر على السودان',
+        bossHit: 'أحسنت! بقي {n}', chest: 'صندوق الكنز! +١٥ خرزة', crackHint: 'اندفع بالوشاح لتكسر الحجر المتشقق',
         checkpoint: 'نقطة حفظ', token: 'رمز الخرطوم: قطرة ماء', star: 'نجمة الماء! +٥٠ خرزة',
         life: 'حياة إضافية!', heart: 'قلب إضافي', valve: 'فتحت صمامًا', valvesAll: 'عاد الماء إلى مجراه… هدأ الحارس!',
         secret: 'وجدت ممرًا سريًا!', fall: 'أوه! الماء عميق', buddy: 'حرّرت الفنك! سيجمع معك خرزات إضافية',
@@ -102,6 +112,7 @@
         tokenDm: 'رمز الدمازين: حبة ذهب', gatesDm: 'انفتحت بوابات الخزان… انفتح الطريق!',
         tokenKd: 'رمز كادقلي: قرعة منقوشة', firesKd: 'اشتعلت نيران الجبال… انفتح الطريق!'
       },
+      boss: { baboon: 'زعيم البابون', bscarab: 'الجعران العملاق', croc: 'التمساح الكبير', hog: 'الخنزير البري الضخم', mking: 'ملك الضباب' },
       lvl: { khartoum: 'الخرطوم — ملتقى النهرين', omdurman: 'أم درمان — سوق الحكايات', portsudan: 'بورتسودان — طريق البحر الأحمر', kassala: 'كسلا — صعود جبال التاكا',
         dongola: 'دنقلا — واحة النيل القديم', madani: 'ود مدني — حقول الجزيرة', elobeid: 'الأبيض — رياح كردفان', nyala: 'نيالا — غابات جبل مرة', atbara: 'عطبرة — مدينة الحديد والبخار',
         suakin: 'سواكن — جزيرة المرجان', meroe: 'مروي — أرض الأهرامات', fasher: 'الفاشر — قلعة السلطان', kosti: 'كوستي — معدية النيل الأبيض', sennar: 'سنار — ساقية الخزان',
@@ -117,7 +128,10 @@
       rotate: 'Rotate your phone to landscape', skip: 'Skip', next: 'Next', back: 'Back',
       map: 'The magic map of Sudan', mapNote: 'Collect all nineteen shards to bring back the light of the Nile',
       paused: 'Paused', resume: 'Resume', restart: 'Restart level', toMap: 'Map',
-      done: 'The lighthouse shines!', shardGot: 'You recovered the Shard of Departure',
+      done: 'The lighthouse shines!', raceDone: 'You reached the finish!', races: 'Time challenges', raceAfter: 'after {c}', best: 'Best',
+      starsRule: 'A star for finishing, one for the three tokens, one for the secret treasure',
+      medalRule: 'Gold {g} · Silver {s} · Bronze {b}',
+      medal: { gold: 'Gold medal! Faster than the wind', silver: 'Silver medal! So close to gold', bronze: 'Bronze medal! Try again to go faster', none: 'You finished… go a little faster for a medal' }, shardGot: 'You recovered the Shard of Departure',
       again: 'Play again', over: 'Out of tries', overMsg: 'No worries, Al-Nour never gives up!',
       run: 'Run', jump: 'Jump', langBtn: 'العربية', soundOn: 'Sound: on', soundOff: 'Sound: off',
       locked: 'Soon', play: 'Play',
@@ -130,6 +144,7 @@
       cities: ['Khartoum', 'Omdurman', 'Port Sudan', 'Kassala', 'Dongola', 'Wad Madani', 'El Obeid', 'Nyala', 'Atbara', 'Suakin', 'Meroe', 'El Fasher', 'Kosti', 'Sennar', 'Wadi Halfa', 'Karima', 'Gedaref', 'Ed Damazin', 'Kadugli'],
       lvlName: 'Khartoum — Where Two Rivers Meet',
       hints: {
+        vanish: 'This mirage fades once you stand on it… keep moving!', crack: 'The cracked stone hides a treasure… dash into it with the scarf', treasureUp: 'A treasure up high… climb the wall with the gloves',
         move: 'Use the arrows to move and Jump to jump',
         buddy: 'A little fennec is trapped in the mist… touch it to free it',
         high: 'Hold Jump longer for a higher jump',
@@ -186,6 +201,12 @@
         signals: 'Light the four signal fires to open the way'
       },
       toast: {
+        boss_baboon: 'The Baboon Chief guards the shard! Stomp it when it drops down', boss_bscarab: 'The Giant Scarab! Jump the ball and wait for it to tumble',
+        boss_croc: 'The Big Crocodile is in the pool! Stay on the shore and stomp it when it is dizzy', boss_hog: 'The Huge Warthog! Jump over it when it charges',
+        boss_mking: 'The Mist King! Dodge the boulders and stomp him when he sinks, tired',
+        calm_baboon: 'The Baboon Chief is calm… and gives back the shard', calm_bscarab: 'The Giant Scarab is calm… the sun shines on its back', calm_croc: 'The Big Crocodile is calm… with a lotus on its head',
+        calm_hog: 'The Huge Warthog is calm… sitting among flowers', calm_mking: 'The Mist King is calm! A white cloud raining on Sudan',
+        bossHit: 'Well done! {n} to go', chest: 'Treasure chest! +15 beads', crackHint: 'Dash with the scarf to break the cracked stone',
         checkpoint: 'Checkpoint', token: 'Khartoum symbol: water drop', star: 'Water star! +50 beads',
         life: 'Extra life!', heart: 'Extra heart', valve: 'Valve opened', valvesAll: 'The river flows again… the guardian is calm!',
         secret: 'You found a secret passage!', fall: 'Oops! The water is deep', buddy: 'You freed the fennec! It collects bonus beads with you',
@@ -213,6 +234,7 @@
         tokenDm: 'Ed Damazin symbol: a gold nugget', gatesDm: 'The dam gates are open… the way is open!',
         tokenKd: 'Kadugli symbol: a painted calabash', firesKd: 'The mountain fires are lit… the way is open!'
       },
+      boss: { baboon: 'Baboon Chief', bscarab: 'Giant Scarab', croc: 'Big Crocodile', hog: 'Huge Warthog', mking: 'The Mist King' },
       lvl: { khartoum: 'Khartoum — Where Two Rivers Meet', omdurman: 'Omdurman — The Market of Tales', portsudan: 'Port Sudan — The Red Sea Road', kassala: 'Kassala — Climbing the Taka Mountains',
         dongola: 'Dongola — Oasis of the Ancient Nile', madani: 'Wad Madani — Fields of Gezira', elobeid: 'El Obeid — Winds of Kordofan', nyala: 'Nyala — Forests of Jebel Marra', atbara: 'Atbara — City of Iron and Steam',
         suakin: 'Suakin — The Coral Island', meroe: 'Meroe — Land of the Pyramids', fasher: 'El Fasher — The Sultan\'s Fort', kosti: 'Kosti — The White Nile Ferry', sennar: 'Sennar — The Dam\'s Water Wheel',
