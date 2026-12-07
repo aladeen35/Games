@@ -110,7 +110,7 @@ LAYER D (front decoration): Wide strip of foreground plants for a 2D platformer:
    a small sand scorpion with round eyes; a black field crow flying; a small desert hedgehog; a playful little forest monkey; a tiny brass steam robot with a chimney.
 ```
 
-## طلبات المدن الخمس الجديدة (الإصدار 1.0) — بانتظار الرسم
+## طلبات المدن الخمس الجديدة (الإصدار 1.0) — ✅ وصلت في 1.0.1
 سواكن، مروي، الفاشر، كوستي، سنار. ورقة الطلب المصوّرة: `ART-NEEDED-1.0.png`. على خلفية بيضاء نقية، بنفس أسلوب البطل والفنك، مع مسافة بين العناصر:
 ```
 1) Mechanics for a 2D side-view platformer, soft 3D cartoon style, warm light from the top left, each object separate, pure white background, no text:

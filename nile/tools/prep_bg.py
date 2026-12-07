@@ -50,6 +50,12 @@ CITIES = {
     'suakin': ('bg-10-suakin', 664, [((296, 476, 562, 584), 0, 84, 14),
                                      ((1466, 476, 1716, 584), 0, 84, 14),
                                      ((968, 430, 1044, 506), 64, 0, 6)]),
+    # batch 4 (scaled from the 1400 px pages): only El Fasher has gameplay boxes painted in its water
+    'meroe': ('bg-11-meroe', 650, []),
+    'fasher': ('bg-12-fasher', 650, [((430, 489, 640, 648), 220, 0, 12, False, True),
+                                     ((1483, 489, 1694, 648), 214, 0, 12, False, True)]),
+    'kosti': ('bg-13-kosti', 650, []),
+    'sennar': ('bg-14-sennar', 650, []),
 }
 ONLY = __import__('sys').argv[1:]
 for city, (src, h, patches) in CITIES.items():

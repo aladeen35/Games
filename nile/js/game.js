@@ -106,10 +106,10 @@
     atbara: { sky: ['#E3835A', '#E8946B'], key: 6, token: 'gear', tokenToast: 'tokenAt', icon: 'img/sprites/sym_8.png', all: 'steamAll' },
     // third wave (1.0)
     suakin: { sky: ['#12235B', '#1C2E68'], key: 8, token: 'door', tokenToast: 'tokenSk', icon: 'img/sprites/sym_9.png', all: 'bellsAll', prog: 'bell' },
-    meroe: { sky: ['#FC834D', '#FD9262'], key: 1, token: 'pyr', tokenToast: 'tokenMr', icon: 'img/sprites/sym_3.png', all: 'pyramidsAll' },
-    fasher: { sky: ['#ACB69D', '#B7C0A8'], key: 11, token: 'dome', tokenToast: 'tokenFs', icon: 'img/sprites/sym_6.png', all: 'firesAll' },
-    kosti: { sky: ['#69A0C4', '#78AACB'], key: 2, token: 'fish', tokenToast: 'tokenKo', icon: 'img/sprites/sym_2.png', all: 'sluicesKo' },
-    sennar: { sky: ['#53B0FE', '#62B8FE'], key: 5, token: 'grain', tokenToast: 'tokenSn', icon: 'img/sprites/sym_5.png', all: 'damAll' }
+    meroe: { sky: ['#EE8B68', '#F19A7A'], key: 1, token: 'pyr', tokenToast: 'tokenMr', icon: 'img/sprites/sym_pyr.png', all: 'pyramidsAll' },
+    fasher: { sky: ['#EF916F', '#F2A083'], key: 11, token: 'dome', tokenToast: 'tokenFs', icon: 'img/sprites/sym_dome.png', all: 'firesAll' },
+    kosti: { sky: ['#EF9167', '#F2A07A'], key: 2, token: 'fish', tokenToast: 'tokenKo', icon: 'img/sprites/sym_fish.png', all: 'sluicesKo' },
+    sennar: { sky: ['#F08E5F', '#F39D73'], key: 5, token: 'grain', tokenToast: 'tokenSn', icon: 'img/sprites/sym_grain.png', all: 'damAll' }
   };
   const SURF = 384; // screen height of the ground line when the camera rests (same framing in every level)
   let levelId = 'khartoum';

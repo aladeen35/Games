@@ -538,9 +538,9 @@
   const SKINS = {
     dongola: { bug: 'scorpion', rune: 'tablet' }, madani: { fly: 'crow', valve: 'sluice' },
     elobeid: { bug: 'hedgehog' }, nyala: { bug: 'monkey' }, atbara: { bug: 'robot', valve: 'svalve' },
-    // 1.0 cities borrow pieces until their own are painted
-    suakin: { bug: 'scorpion' }, meroe: { bug: 'scorpion', rune: 'tablet' }, fasher: { bug: 'hedgehog' },
-    kosti: { fly: 'crow', valve: 'sluice' }, sennar: { bug: 'monkey', rune: 'tablet', fly: 'crow' }
+    // 1.0 cities (batch 4): each has its own creature; Suakin rings bells
+    suakin: { bug: 'seacrab', rune: 'bell' }, meroe: { bug: 'scarab', rune: 'tablet' }, fasher: { bug: 'lizard' },
+    kosti: { fly: 'pelican', valve: 'sluice' }, sennar: { bug: 'frog', rune: 'tablet', fly: 'crow' }
   };
   let skin = {};
   function setCity(name, scale) { city = name; skin = SKINS[name] || {}; buildTiles(scale); }
@@ -878,9 +878,9 @@
   // hidden/visible city symbol: Khartoum = water drop, Omdurman = drum
   const TOKSYM = { date: ['sym_4', 'rgba(255,220,150,'], leaf: ['sym_5', 'rgba(190,255,170,'], gum: ['sym_6', 'rgba(255,200,120,'],
     fruit: ['sym_7', 'rgba(255,210,170,'], gear: ['sym_8', 'rgba(170,210,255,'],
-    // 1.0 cities: Suakin has its door; the others borrow a symbol until theirs are painted
-    door: ['sym_9', 'rgba(200,220,255,'], pyr: ['sym_3', 'rgba(255,200,150,'], dome: ['sym_6', 'rgba(255,230,170,'],
-    fish: ['sym_2', 'rgba(170,220,255,'], grain: ['sym_5', 'rgba(230,255,170,'] };
+    // 1.0 cities (batch 4)
+    door: ['sym_9', 'rgba(200,220,255,'], pyr: ['sym_pyr', 'rgba(255,200,150,'], dome: ['sym_dome', 'rgba(255,230,170,'],
+    fish: ['sym_fish', 'rgba(170,220,255,'], grain: ['sym_grain', 'rgba(230,255,170,'] };
   function drawToken(c, x, y, t, kind, alpha) {
     c.save(); c.globalAlpha *= alpha == null ? 1 : alpha;
     if (kind === 'drum' && IMG.sym_1) { const b = Math.sin(t * 3) * 4; glow(c, x, y + b, 30, 'rgba(255,220,150,'); spr(c, 'sym_1', x, y + b + 24, 1); }
@@ -1331,6 +1331,14 @@
   }
   // Suakin: a coral stone standing in the sea (a pillar down to the seabed)
   function drawTideStone(c, b, im, gr) {
+    const P = IMG.coral;
+    if (P) { // the painted pillar: its capital on the stone's top, the lower courses repeated down to the seabed
+      const w = b.w * 1.04, s = w / P.width, h = P.height * s, top = b.y - h * 0.05, x = b.x + (b.w - w) / 2;
+      c.drawImage(P, x, top, w, h);
+      const sy = P.height * 0.6, sh = P.height * 0.4 - 2, dh = sh * s;
+      for (let y = top + h - 2; y < gr + 60; y += dh - 2) c.drawImage(P, 0, sy, P.width, sh, x, y, w, dh);
+      return;
+    }
     c.fillStyle = '#B98F6A'; c.fillRect(b.x + 6, b.y + 10, b.w - 12, gr + 60 - b.y);
     c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(b.x + b.w - 16, b.y + 10, 10, gr + 60 - b.y);
     tiles(c, im, b.x, b.y, b.w);
@@ -1352,6 +1360,12 @@
   }
   // Meroe: quicksand — a darker rippling sand surface lying on the ground (drawn over the hero's feet)
   function drawQuick(c, x0, x1, y, t) {
+    if (IMG.quick) { // the painted patch, breathing slightly so it looks alive
+      const Q = IMG.quick, h = 30 + Math.sin(t * 2) * 1.5, nat = h * Q.width / Q.height;
+      const n = Math.max(1, Math.round((x1 - x0 + 20) / (nat * 0.85))), sw = (x1 - x0 + 20) / n; // overlapping copies blend at the blobby ends
+      for (let k = 0; k < n; k++) c.drawImage(Q, x0 - 10 + k * sw - sw * 0.09, y - h * 0.62, sw * 1.18, h);
+      return;
+    }
     c.save();
     c.beginPath(); c.moveTo(x0, y + 10);
     for (let x = x0; x <= x1; x += 10) c.lineTo(x, y - 10 + Math.sin(x * 0.05 + t * 2) * 2.5);
@@ -1363,6 +1377,7 @@
   }
   // El Fasher: a rolling wooden barrel with iron bands, and the pile it comes from
   function drawBarrel(c, x, y, rot) {
+    if (IMG.barrel) { spr(c, 'barrel', x, y - 20, 1, false, rot); return; }
     c.save(); c.translate(x, y - 20); c.rotate(rot);
     circ(c, 0, 0, 20); fs(c, '#A86B33', 2.6);
     c.strokeStyle = '#5A5F6B'; c.lineWidth = 4; circ(c, 0, 0, 13); c.stroke();
@@ -1371,11 +1386,20 @@
     c.restore();
   }
   function drawBarrelPile(c, x, y) {
+    if (spr(c, 'barrels', x, y + 4, 1)) return;
     for (const [dx, dy] of [[-22, 0], [22, 0], [0, -36]]) { c.save(); c.translate(x + dx, y + dy - 20); circ(c, 0, 0, 20); fs(c, '#94602E', 2.6); c.strokeStyle = '#5A5F6B'; c.lineWidth = 3; circ(c, 0, 0, 12); c.stroke(); c.restore(); }
   }
   // Kosti: a ferry platform hanging from two ropes up to a pulley beam
   function drawLift(c, b, im) {
-    const top = Math.min(b.y0, b.y1) - 3 * T;
+    const top = Math.min(b.y0, b.y1) - 3 * T, L = IMG.lift;
+    if (L) { // painted pieces (fractions of the picture): beam 0-0.115, ropes 0.12-0.74, platform 0.74-1 with its deck at 0.855
+      const s = b.w / (L.width * 0.855), w = L.width * s, x = b.x - L.width * 0.075 * s, H = L.height;
+      const beamH = H * 0.115 * s, platY = b.y - H * (0.855 - 0.74) * s;
+      c.drawImage(L, 0, H * 0.12, L.width, H * 0.62, x, top - 10 + beamH - 2, w, Math.max(4, platY - (top - 10 + beamH) + 4));
+      c.drawImage(L, 0, 0, L.width, H * 0.115, x, top - 10, w, beamH);
+      c.drawImage(L, 0, H * 0.74, L.width, H * 0.26, x, platY, w, H * 0.26 * s);
+      return;
+    }
     c.strokeStyle = '#6B4A2A'; c.lineWidth = 3;
     for (const fx of [0.12, 0.88]) { c.beginPath(); c.moveTo(b.x + b.w * fx, top); c.lineTo(b.x + b.w * fx, b.y + 2); c.stroke(); }
     rr(c, b.x - 8, top - 10, b.w + 16, 12, 4); fs(c, '#8B5A2B', 2.2);
@@ -1385,6 +1409,11 @@
   // Sennar: a big wooden water wheel; its seats hang level as it turns
   function drawWheel(c, W, clock) {
     const a0 = clock * W.sp;
+    if (IMG.wheel) { // the painted wheel (rim at 98% of the picture), then the post in front of it
+      const m = window.SPRITE_META.wheel; spr(c, 'wheel', W.x, W.y, 2 * W.r / 0.98 / (m.h * m.k), false, a0);
+      rr(c, W.x - 9, W.y + 18, 18, W.r + 2.4 * T, 5); fs(c, '#9A5F2C', 2.4);
+      rr(c, W.x - 11, W.y + 26, 22, 9, 3); fs(c, '#5A5F6B', 2); return;
+    }
     c.save(); c.translate(W.x, W.y);
     c.strokeStyle = '#6B4A2A'; c.lineWidth = 10; circ(c, 0, 0, W.r); c.stroke();
     c.strokeStyle = '#9A6A3A'; c.lineWidth = 5; circ(c, 0, 0, W.r); c.stroke();
@@ -1395,6 +1424,13 @@
     rr(c, W.x - 8, W.y + 10, 16, W.r + 2.4 * T, 4); fs(c, '#7A522C', 2.2); // the post holding the axle
   }
   function drawWheelSeat(c, b, im) {
+    const S = IMG.seat;
+    if (S) { // the plank and its leaves (the painted rope triangle is redrawn short, to the rim)
+      const s = b.w / S.width, sy = S.height * 0.56, deck = S.height * 0.66;
+      c.strokeStyle = '#B07A3A'; c.lineWidth = 3; c.beginPath();
+      c.moveTo(b.x + 6, b.y + 2); c.lineTo(b.x + b.w / 2, b.y - 16); c.lineTo(b.x + b.w - 6, b.y + 2); c.stroke();
+      c.drawImage(S, 0, sy, S.width, S.height - sy, b.x, b.y - (deck - sy) * s, b.w, (S.height - sy) * s); return;
+    }
     c.strokeStyle = '#6B4A2A'; c.lineWidth = 3; c.beginPath(); c.moveTo(b.x + b.w / 2, b.y - 14); c.lineTo(b.x + b.w / 2, b.y); c.stroke();
     tiles(c, im, b.x, b.y, b.w);
   }

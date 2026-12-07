@@ -29,16 +29,21 @@ GROUPS = {
     'tower': ('tower_off', 118), 'vent': ('vent_off', 34), 'wind': ('wind_0', 56), 'tablet': ('tablet_off', 64),
     'sluice': ('sluice_off', 84), 'svalve': ('svalve_off', 62), 'scorpion': ('scorpion', 42), 'crow': ('crow', 44),
     'hedgehog': ('hedgehog', 40), 'monkey': ('monkey', 48), 'robot': ('robot', 50),
+    # batch 4 (1.0 cities): Suakin bell, one enemy per city
+    'bell': ('bell_off', 66), 'seacrab': ('seacrab', 40), 'scarab': ('scarab', 36), 'lizard': ('lizard', 30),
+    'pelican': ('pelican', 48), 'frog': ('frog', 40),
 }
 SINGLE = {'bead': 26, 'drop': 44, 'star': 54, 'shard': 70, 'heart': 32, 'sign': 56, 'gate': 384, 'boat': 96,
           'jar': 52, 'chest': 40, 'flag': 96, 'drum': 50,
           # batch 2 (Port Sudan / Kassala creatures and icons)
           'jelly': 58, 'urchin': 46, 'mask': 50, 'gloves': 44, 'shade': 136,
           # batch 3: drawn stretched to their platform width in art.js (height only sets the resolution)
-          'mirage': 56, 'bale': 50, 'vine': 240, 'cart': 64, 'rail': 22}
+          'mirage': 56, 'bale': 50, 'vine': 240, 'cart': 64, 'rail': 22,
+          # batch 4: also drawn stretched to their size in art.js
+          'coral': 170, 'quick': 26, 'barrel': 40, 'barrels': 78, 'lift': 190, 'wheel': 300, 'seat': 64}
 # poses drawn in another sheet at another scale: their own world height (matched by turban width)
 EXTRA = {'hero_swim': 63, 'hero_tread': 88, 'hero_wall': 80}
-CENTER = {'jelly', 'mask', 'gloves', 'shade', 'crow', 'crow_flat'} | {f'wind_{i}' for i in range(6)}  # drawn around their centre, not standing on the ground
+CENTER = {'jelly', 'mask', 'gloves', 'shade', 'crow', 'crow_flat', 'pelican', 'pelican_flat', 'barrel', 'wheel'} | {f'wind_{i}' for i in range(6)}  # drawn around their centre, not standing on the ground
 def group_of(n):
     for g in GROUPS:
         if n == g or n.startswith(g + '_'): return g
@@ -46,7 +51,7 @@ def group_of(n):
 
 out = 'img/sprites'
 shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
-pieces = {os.path.splitext(os.path.basename(f))[0]: f for d in ('sprites', 'props', 'props3') for f in glob.glob(f'{SRC}/{d}/*.png') if '_preview' not in f}
+pieces = {os.path.splitext(os.path.basename(f))[0]: f for d in ('sprites', 'props', 'props3', 'props4') for f in glob.glob(f'{SRC}/{d}/*.png') if '_preview' not in f}
 ims = {n: load(f) for n, f in pieces.items()}
 meta = {}
 for n, im in sorted(ims.items()):
@@ -96,17 +101,11 @@ SETS = {
               'palm': 'nyala_plat', 'brick': 'omdurman_block', 'bridge': 'kassala_plat'},
     'atbara': {'top': 'atbara_top', 'fill': 'atbara_fill', 'stone': 'atbara_block', 'box': 'atbara_box',
                'palm': 'omdurman_plat', 'brick': 'omdurman_block', 'bridge': 'atbara_plat'},
-    # third wave (1.0): Suakin has its own set; the other four borrow until their tiles are painted
+    # third wave (1.0): each city has its own set (batch 4)
     'suakin': {'top': 'suakin_top', 'fill': 'suakin_fill', 'stone': 'suakin_block', 'box': 'suakin_box',
                'palm': 'portsudan_plat', 'brick': 'omdurman_block', 'bridge': 'suakin_plat'},
-    'meroe': {'top': 'dongola_top', 'fill': 'dongola_fill', 'stone': 'dongola_block', 'box': 'dongola_box',
-              'palm': 'dongola_plat', 'brick': 'omdurman_block', 'bridge': 'omdurman_plat'},
-    'fasher': {'top': 'elobeid_top', 'fill': 'elobeid_fill', 'stone': 'kassala_block', 'box': 'elobeid_box',
-               'palm': 'nyala_plat', 'brick': 'omdurman_block', 'bridge': 'omdurman_plat'},
-    'kosti': {'top': 'madani_top', 'fill': 'madani_fill', 'stone': 'khartoum_block', 'box': 'madani_box',
-              'palm': 'madani_plat', 'brick': 'omdurman_block', 'bridge': 'kassala_plat'},
-    'sennar': {'top': 'khartoum_top', 'fill': 'khartoum_fill', 'stone': 'atbara_block', 'box': 'khartoum_box',
-               'palm': 'khartoum_plat', 'brick': 'omdurman_block', 'bridge': 'atbara_plat'},
+    **{c: {'top': c + '_top', 'fill': c + '_fill', 'stone': c + '_block', 'box': c + '_box',
+           'palm': c + '_plat', 'brick': 'omdurman_block', 'bridge': c + '_plat'} for c in ('meroe', 'fasher', 'kosti', 'sennar')},
 }
 for city, pick in SETS.items():
     os.makedirs(f'{tout}/{city}'); tmeta[city] = {}
