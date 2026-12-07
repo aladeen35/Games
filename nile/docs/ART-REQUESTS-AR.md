@@ -92,7 +92,7 @@ LAYER D (front decoration): Wide strip of foreground plants for a 2D platformer:
 3) A clay water jar lying on its side with its mouth facing right, warm terracotta colour, a white zigzag band painted around it, side view, pure white background, no text.
 ```
 
-## طلبات المدن الخمس الجديدة (الإصدار 0.9)
+## طلبات المدن الخمس الجديدة (الإصدار 0.9) — ✅ وصلت في 0.9.1
 دنقلا، ود مدني، الأبيض، نيالا، عطبرة. العناصر الآن مرسومة بالكود أو مستعارة من مدن أخرى. على خلفية بيضاء نقية، بنفس أسلوب البطل والفنك، مع مسافة بين العناصر:
 ```
 1) Mechanics for a 2D side-view platformer, soft 3D cartoon style, warm light from the top left, each object separate, pure white background, no text:

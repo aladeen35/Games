@@ -25,14 +25,20 @@ GROUPS = {
     'hero': ('hero_idle', 84), 'buddy': ('buddy_idle', 46), 'mist': ('mist', 48), 'bug': ('bug', 38),
     'guardian': ('guardian', 108), 'check': ('check_off', 112), 'valve': ('valve_off', 56), 'light': ('light_off', 330),
     'crab': ('crab', 104), 'rock': ('rock', 46), 'rune': ('rune_off', 60),
+    # batch 3 (0.9 cities): props with two states, wind gusts, one enemy per city (walking + squashed)
+    'tower': ('tower_off', 118), 'vent': ('vent_off', 34), 'wind': ('wind_0', 56), 'tablet': ('tablet_off', 64),
+    'sluice': ('sluice_off', 84), 'svalve': ('svalve_off', 62), 'scorpion': ('scorpion', 42), 'crow': ('crow', 44),
+    'hedgehog': ('hedgehog', 40), 'monkey': ('monkey', 48), 'robot': ('robot', 50),
 }
 SINGLE = {'bead': 26, 'drop': 44, 'star': 54, 'shard': 70, 'heart': 32, 'sign': 56, 'gate': 384, 'boat': 96,
           'jar': 52, 'chest': 40, 'flag': 96, 'drum': 50,
           # batch 2 (Port Sudan / Kassala creatures and icons)
-          'jelly': 58, 'urchin': 46, 'mask': 50, 'gloves': 44, 'shade': 136}
+          'jelly': 58, 'urchin': 46, 'mask': 50, 'gloves': 44, 'shade': 136,
+          # batch 3: drawn stretched to their platform width in art.js (height only sets the resolution)
+          'mirage': 56, 'bale': 50, 'vine': 240, 'cart': 64, 'rail': 22}
 # poses drawn in another sheet at another scale: their own world height (matched by turban width)
 EXTRA = {'hero_swim': 63, 'hero_tread': 88, 'hero_wall': 80}
-CENTER = {'jelly', 'mask', 'gloves', 'shade'}  # drawn around their centre, not standing on the ground
+CENTER = {'jelly', 'mask', 'gloves', 'shade', 'crow', 'crow_flat'} | {f'wind_{i}' for i in range(6)}  # drawn around their centre, not standing on the ground
 def group_of(n):
     for g in GROUPS:
         if n == g or n.startswith(g + '_'): return g
@@ -40,7 +46,7 @@ def group_of(n):
 
 out = 'img/sprites'
 shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
-pieces = {os.path.splitext(os.path.basename(f))[0]: f for d in ('sprites', 'props') for f in glob.glob(f'{SRC}/{d}/*.png') if '_preview' not in f}
+pieces = {os.path.splitext(os.path.basename(f))[0]: f for d in ('sprites', 'props', 'props3') for f in glob.glob(f'{SRC}/{d}/*.png') if '_preview' not in f}
 ims = {n: load(f) for n, f in pieces.items()}
 meta = {}
 for n, im in sorted(ims.items()):
@@ -64,6 +70,8 @@ for n, im in sorted(ims.items()):
     if n == 'boat':  # the deck (widest row of the hull) is where the player stands
         rows = (a > 128).sum(1); ay = float(np.argmax(rows[a.shape[0] // 2:]) + a.shape[0] // 2) / a.shape[0]
     meta[n] = {'w': o.width, 'h': o.height, 'ax': round(ax, 3), 'ay': round(ay, 3), 'k': round(1 / RES, 4)}
+    if n in ('mirage', 'cart'):  # standing surface: first row that is mostly solid (wisps / rim above it)
+        rows = (a > 128).sum(1); meta[n]['deck'] = round(float(np.argmax(rows > 0.75 * rows.max())) / a.shape[0], 3)
 
 # ---- tiles (one set per city)
 TS = 128

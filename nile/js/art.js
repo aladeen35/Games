@@ -247,6 +247,11 @@
 
   /* --------------------------------------------------------------- enemies */
   function drawMist(c, x, y, t, dir, squash, flying) {
+    if (flying && skin.fly && IMG[skin.fly]) { // a city's own flier (the crow), bobbing, wings tilting
+      if (squash) spr(c, skin.fly + '_flat', x, y - 10, 1, dir < 0);
+      else spr(c, skin.fly, x, y - 22 + Math.sin(t * 5) * 4, 1, dir < 0, Math.sin(t * 7) * 0.08);
+      return;
+    }
     if (IMG.mist) {
       const b = flying ? Math.sin(t * 5) * 3 : -Math.abs(Math.sin(t * 6)) * 5;
       const land = flying ? 0 : Math.max(0, Math.cos(t * 12)) * 0.06;
@@ -287,7 +292,8 @@
   }
 
   function drawBug(c, x, y, t, dir, squash) {
-    if (IMG.bug) { if (squash) spr(c, 'bug_flat', x, y, 1, dir < 0); else spr(c, 'bug', x, y, 1, dir < 0, Math.sin(t * 18) * 0.04); return; }
+    const bn = skin.bug && IMG[skin.bug] ? skin.bug : 'bug';
+    if (IMG[bn]) { if (squash) spr(c, bn + '_flat', x, y, 1, dir < 0); else spr(c, bn, x, y - Math.abs(Math.sin(t * 9)) * (bn === 'bug' ? 0 : 2), 1, dir < 0, Math.sin(t * 18) * 0.04); return; }
     c.save(); c.translate(x, y); c.scale(dir, 1 - (squash || 0) * 0.6);
     const k = Math.sin(t * 18);
     c.strokeStyle = INK; c.lineWidth = 2.6; c.lineCap = 'round';
@@ -528,7 +534,13 @@
       cv.up = 0; cv.down = 1; tileCache.used = cv;
     }
   }
-  function setCity(name, scale) { city = name; buildTiles(scale); }
+  // painted pieces that replace the shared ones in a city (enemies, switches)
+  const SKINS = {
+    dongola: { bug: 'scorpion', rune: 'tablet' }, madani: { fly: 'crow', valve: 'sluice' },
+    elobeid: { bug: 'hedgehog' }, nyala: { bug: 'monkey' }, atbara: { bug: 'robot', valve: 'svalve' }
+  };
+  let skin = {};
+  function setCity(name, scale) { city = name; skin = SKINS[name] || {}; buildTiles(scale); }
 
   /* -------------------------------------------------------------- objects */
   function drawBoat(c, x, y, w, t) {
@@ -572,7 +584,8 @@
     c.restore();
   }
   function drawValve(c, x, y, t, on, prog) {
-    if (IMG.valve_on) { spr(c, on ? 'valve_on' : 'valve_off', x, y + 2); return; }
+    const vn = skin.valve && IMG[skin.valve + '_off'] ? skin.valve : 'valve';
+    if (IMG[vn + '_on']) { spr(c, vn + (on ? '_on' : '_off'), x, y + 2); return; }
     c.save(); c.translate(x, y);
     rr(c, -16, -18, 32, 18, 4); fs(c, '#7D8590', 2.4);
     c.strokeStyle = INK; c.lineWidth = 6; c.beginPath(); c.moveTo(0, -18); c.lineTo(0, -34); c.stroke();
@@ -1106,7 +1119,8 @@
       if (on) glowDisc(c, 0, -30, 50 + Math.sin(t * 4) * 4, 'rgba(255,214,90,');
       else { const k = (t * 1.1) % 1; c.save(); c.globalAlpha = 0.8 * (1 - k); c.strokeStyle = '#9FF0FF'; c.lineWidth = 3; circ(c, 0, -30, 16 + k * 26); c.stroke(); c.restore(); }
       c.restore();
-      spr(c, on ? 'rune_on' : 'rune_off', x, y + 1);
+      const rn = skin.rune && IMG[skin.rune + '_off'] ? skin.rune : 'rune';
+      spr(c, rn + (on ? '_on' : '_off'), x, y + 1);
       return;
     }
     c.save(); c.translate(x, y);
@@ -1154,7 +1168,23 @@
   }
   /* ---- second wave of cities (Dongola, Wad Madani, El Obeid, Nyala, Atbara): code-drawn until painted art arrives */
   // Nyala: a jungle vine with leaves and a wooden seat
+  // a painted piece stretched to width w, its standing surface (meta.deck) on row y
+  function deckSprite(c, name, x, y, w, sy) {
+    const im = IMG[name], m = window.SPRITE_META[name], h = w * m.h / m.w;
+    c.save(); c.translate(x, y); c.scale(1, sy || 1); c.drawImage(im, 0, -(m.deck || 0) * h, w, h); c.restore();
+  }
   function drawVine(c, b, t) {
+    if (IMG.vine) { // the painted swing hangs from its bar; the seat plank sits on the platform row
+      const mx = b.x + b.w / 2, L = Math.hypot(mx - b.ax, b.y - b.ay), ang = Math.atan2(mx - b.ax, b.y - b.ay);
+      const im = IMG.vine, W = b.w + 16, k = W / im.width, top = im.height * 0.12, seat = im.height * 0.14;
+      const th = top * k, sh = seat * k, sy = L - sh * 0.3; // the plank's top edge lands on the platform row
+      c.save(); c.translate(b.ax, b.ay); c.rotate(-ang);
+      c.drawImage(im, 0, 0, im.width, top, -W / 2, -th * 0.5, W, th);                                   // bar: not stretched
+      c.drawImage(im, 0, top, im.width, im.height - top - seat, -W / 2, th * 0.5, W, sy - th * 0.5);   // ropes: stretched
+      c.drawImage(im, 0, im.height - seat, im.width, seat, -W / 2, sy, W, sh);                        // seat: not stretched
+      c.restore();
+      return;
+    }
     const mx = b.x + b.w / 2;
     c.strokeStyle = '#3E6B22'; c.lineWidth = 5; c.lineCap = 'round';
     for (const s of [-1, 1]) { c.beginPath(); c.moveTo(b.ax + s * 5, b.ay); c.quadraticCurveTo((b.ax + mx) / 2 + s * 8 + (b.dx || 0) * -3, (b.ay + b.y) / 2, mx + s * (b.w / 2 - 8), b.y + 2); c.stroke(); }
@@ -1166,6 +1196,12 @@
   }
   // Dongola: a sandstone slab that is really a mirage (shimmers, then fades)
   function drawMirage(c, b, t, im) {
+    if (IMG.mirage && b.a > 0.02) { // painted slab: fades out with a heat wobble, flickers before it goes
+      c.save(); c.globalAlpha *= b.a * (b.warn ? 0.65 + Math.sin(t * 30) * 0.35 : 1);
+      const wob = b.a < 1 ? Math.sin(t * 9) * (1 - b.a) * 6 : 0;
+      deckSprite(c, 'mirage', b.x - 4 + wob, b.y, b.w + 8);
+      c.restore(); return;
+    }
     if (b.a <= 0.02) { // a faint heat haze where it will reappear
       c.save(); c.globalAlpha = 0.25; c.strokeStyle = '#FFE9C4'; c.lineWidth = 2;
       for (let k = 0; k < 3; k++) { c.beginPath(); for (let x = 0; x <= b.w; x += 6) c[x ? 'lineTo' : 'moveTo'](b.x + x, b.y + 4 + k * 5 + Math.sin(t * 6 + x * 0.15 + k) * 2); c.stroke(); }
@@ -1182,6 +1218,7 @@
   }
   // Wad Madani: a cotton bale tied with rope (squashes when bounced on)
   function drawSpring(c, b, t) {
+    if (IMG.bale) { spr(c, 'bale', b.x + b.w / 2, b.y + 42, b.w / (window.SPRITE_META.bale.w * window.SPRITE_META.bale.k) * 1.06, false, 0, 1 + b.sq * 0.18, 1 - b.sq * 0.3); return; }
     const x = b.x + b.w / 2, y = b.y + 40, sq = b.sq;
     c.save(); c.translate(x, y); c.scale(1 + sq * 0.18, 1 - sq * 0.3);
     rr(c, -34, -40, 68, 40, 10); fs(c, '#C9A46B', 2.6);
@@ -1194,18 +1231,35 @@
   }
   // Atbara: a small rail cart (flat bed, iron wheels) on a rail
   function drawCart(c, b, t) {
+    if (IMG.cart) { deckSprite(c, 'cart', b.x - 6, b.y, b.w + 12); return; }
     const y = b.y;
     rr(c, b.x, y, b.w, 16, 4); fs(c, '#B0442E', 2.4);
     c.fillStyle = '#E2B33C'; c.fillRect(b.x + 6, y + 6, b.w - 12, 3);
     for (const fx of [0.22, 0.78]) { const wx = b.x + b.w * fx; circ(c, wx, y + 22, 9); fs(c, '#3B3F4A', 2.4); c.save(); c.translate(wx, y + 22); c.rotate(b.x / 9); c.strokeStyle = '#C9CED8'; c.lineWidth = 2; c.beginPath(); c.moveTo(-6, 0); c.lineTo(6, 0); c.moveTo(0, -6); c.lineTo(0, 6); c.stroke(); c.restore(); }
   }
   function drawRail(c, x0, x1, y) {
+    if (IMG.rail && IMG.cart) { // the track sits under the cart's wheels
+      const m = window.SPRITE_META.rail, cm = window.SPRITE_META.cart, w = m.w * m.k, h = m.h * m.k;
+      const ch = (T * 3 + 12) * cm.h / cm.w, ry = y + ch * (1 - (cm.deck || 0)) - h * 0.55;
+      for (let x = x0 - 6; x < x1 + 6; x += w - 2) c.drawImage(IMG.rail, x, ry, w, h);
+      return;
+    }
     c.fillStyle = '#6B4A2A'; for (let x = x0; x < x1; x += 22) c.fillRect(x, y + 30, 12, 6);
     c.fillStyle = '#4A505C'; c.fillRect(x0, y + 28, x1 - x0, 4);
   }
   // El Obeid: sand streaks show the wind (thicker while a gust blows)
   function drawWind(c, w, t) {
     if (w.k < 0.05) return;
+    if (IMG.wind_0) { // painted sand gusts drifting with the wind
+      const d = Math.sign(w.vx), W = w.x1 - w.x0, H = w.y1 - w.y0;
+      c.save(); c.globalAlpha = 0.75 * w.k;
+      for (let k = 0; k < 7; k++) {
+        const fx = ((k * 0.149 + t * 0.35 * d * (0.7 + (k % 3) * 0.2)) % 1 + 1) % 1;
+        const x = w.x0 + fx * W, y = w.y0 + 30 + ((k * 0.61) % 1) * (H - 60);
+        spr(c, 'wind_' + (k % 6), x, y + Math.sin(t * 3 + k) * 6, 0.85, d < 0);
+      }
+      c.restore(); return;
+    }
     c.save(); c.strokeStyle = 'rgba(255,236,200,' + (0.55 * w.k) + ')'; c.lineWidth = 2.5; c.lineCap = 'round';
     const d = Math.sign(w.vx), W = w.x1 - w.x0, H = w.y1 - w.y0;
     for (let k = 0; k < 14; k++) {
@@ -1216,6 +1270,12 @@
   }
   // El Obeid: a signal fire on a wooden watchtower (unlit: a cold bowl)
   function drawFireTower(c, x, y, t, on) {
+    if (IMG.tower_off) {
+      if (on) glowDisc(c, x, y - 128, 54 + Math.sin(t * 9) * 5, 'rgba(255,170,60,');
+      else { const k = (t * 1.1) % 1; c.save(); c.globalAlpha = 0.8 * (1 - k); c.strokeStyle = '#FFD08A'; c.lineWidth = 3; circ(c, x, y - 112, 14 + k * 24); c.stroke(); c.restore(); }
+      spr(c, on ? 'tower_on' : 'tower_off', x, y + 2, 1, false, 0, 1, on ? 1 + Math.sin(t * 11) * 0.01 : 1);
+      return;
+    }
     c.strokeStyle = '#6B4A2A'; c.lineWidth = 5;
     c.beginPath(); c.moveTo(x - 18, y); c.lineTo(x - 10, y - 70); c.moveTo(x + 18, y); c.lineTo(x + 10, y - 70);
     c.moveTo(x - 16, y - 20); c.lineTo(x + 14, y - 46); c.moveTo(x + 16, y - 20); c.lineTo(x - 14, y - 46); c.stroke();
@@ -1231,7 +1291,7 @@
   // Atbara: a steam vent (a puffing column while on, a wisp while off)
   function drawSteam(c, j, t) {
     const w = j.x1 - j.x0, cx = j.x0 + w / 2;
-    rr(c, cx - 16, j.bot - 10, 32, 12, 3); fs(c, '#4A505C', 2.2);
+    if (IMG.vent_off) spr(c, 'vent_off', cx, j.bot + 6); else { rr(c, cx - 16, j.bot - 10, 32, 12, 3); fs(c, '#4A505C', 2.2); }
     if (!j.live) { c.fillStyle = 'rgba(255,255,255,.45)'; for (let k = 0; k < 2; k++) { ell(c, cx + Math.sin(t * 3 + k) * 4, j.bot - 18 - k * 14 - ((t * 20) % 14), 6 + k * 2, 5); c.fill(); } return; }
     c.fillStyle = 'rgba(255,255,255,.72)';
     for (let k = 0; k < 9; k++) { const f = ((k / 9 + t * 1.6) % 1), y = j.bot - 10 - f * (j.bot - j.top), r = 10 + f * 16; ell(c, cx + Math.sin(t * 5 + k) * 6, y, r, r * 0.8); c.fill(); }
