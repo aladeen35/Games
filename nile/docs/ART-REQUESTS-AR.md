@@ -131,3 +131,32 @@ LAYER D (front decoration): Wide strip of foreground plants for a 2D platformer:
 5) Ground tiles in FRONT orthographic view, each a perfect seamless square, one row per city (ground top, ground fill, solid block, floating platform, decorated box):
    Meroe (red-brown sandstone), El Fasher (dark clay and volcanic stone), Kosti (wet river mud and planks), Sennar (green fields and canal stone).
 ```
+
+## طلبات المدن الخمس الجديدة (الإصدار 1.1) — بانتظار الرسم
+وادي حلفا، كريمة، القضارف، الدمازين، كادقلي. ورقة الطلب المصوّرة: `ART-NEEDED-1.1.png` (٣١ عنصرًا). على خلفية بيضاء نقية، بنفس أسلوب البطل والفنك، مع مسافة بين العناصر. لن يُبنى الـ APK حتى تصل هذه الرسومات.
+```
+1) Mechanics for a 2D side-view platformer, soft 3D cartoon style, warm light from the top left, each object separate, pure white background, no text:
+   a) a floating raft of bundled papyrus/reeds tied with rope, side view, wide (about 4:1), two versions: dry and floating high, and wet, darker and half sunk;
+   b) a perfectly square carved sandstone block (front view) with a small ram-head relief, Napatan temple style, it must tile as one square;
+   c) a conveyor belt: one seamless horizontal segment of dark rubber belt with yellow chevrons (repeatable left-right), one round metal end roller seen from the side, and one short iron support leg;
+   d) a zip-line pulley: a small metal pulley wheel with a red wooden T-handle hanging below it; and separately a wooden post with a metal ring at the top (where the rope is tied);
+   e) a round grey granite boulder with soft edges and a few cracks (falls from the mountain).
+2) Gate switches, each in two states (off / on), same style as the existing glowing tablets, pure white background:
+   a) an old Nubian stone stela half buried in sand: dull carvings / carvings glowing gold;
+   b) a crouching stone ram statue on a small plinth (Jebel Barkal temple avenue): grey / glowing with bright eyes;
+   c) a small grain silo with an iron lever in front of it: lever up / lever down with the silo lit and a few grains flying.
+3) City symbols, each inside a soft glowing circle, same style as the existing symbols, pure white background:
+   a) a white felucca sail (Wadi Halfa); b) Jebel Barkal, the flat-topped mountain with its rock pinnacle (Karima);
+   c) an open sesame pod with seeds (Gedaref); d) a shiny raw gold nugget (Ed Damazin); e) a painted round calabash gourd with Nuba patterns (Kadugli).
+4) Five cute, non-scary enemies for a kids' game, facing right, each in two poses (walking, and squashed flat), pure white background, no text:
+   a baby Nile crocodile; a desert jerboa with a long tufted tail; a small weaver bird flying; a small friendly warthog; a rock hyrax.
+5) Ultra-wide 3:1 side-view 2D platformer backgrounds, stylized 3D cartoon, depth haze, horizontally tileable, no characters, no text, ground/water band at the bottom:
+   Wadi Halfa (Lake Nubia, colourful painted Nubian houses with decorated doors, feluccas, rocky hills);
+   Karima (Jebel Barkal, the Nuri pyramids, palms, the Nile);
+   Gedaref (wide sorghum and sesame fields, grain silos, far hills);
+   Ed Damazin (the Roseires dam, the Blue Nile, dense green forest);
+   Kadugli (the Nuba mountains, round huts with thatched roofs, baobab trees).
+6) Ground tiles in FRONT orthographic view, each a perfect seamless square, one row per city (ground top, ground fill, solid block, floating platform, decorated box):
+   Wadi Halfa (light Nubian stone and painted mud), Karima (red sandstone temple blocks), Gedaref (black cotton soil and silo planks),
+   Ed Damazin (grey dam concrete-stone with green grass), Kadugli (mountain granite and red earth).
+```

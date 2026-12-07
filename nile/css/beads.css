@@ -8,8 +8,8 @@ canvas#board { position: fixed; inset: 0; width: 100vw; height: 100vh; display: 
 .life.off { filter: grayscale(1); opacity: .35; }
 .title-card .story { margin: 0; max-width: min(620px, 80vw); font-size: clamp(13px, 3.8vh, 18px); line-height: 1.5; }
 #scrMenu { background: radial-gradient(ellipse at 50% 120%, rgba(255,210,120,.35), transparent 60%); }
-#scrLevels { background: linear-gradient(#F7E2B5, #E8C383); justify-content: flex-start; }
-#lvlGrid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; width: min(980px, 96vw); margin: auto; }
+#scrLevels { background: linear-gradient(#F7E2B5, #E8C383); justify-content: flex-start; overflow-y: auto; }
+#lvlGrid { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 8px; width: min(1060px, 97vw); margin: auto; }
 .lvl { font: inherit; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 8px 4px; border-radius: 18px; border: 3px solid var(--ink);
   background: radial-gradient(circle at 50% 30%, #FFF6E4, #F3D9A4); box-shadow: 0 4px 0 var(--ink); cursor: pointer; color: var(--navy); min-height: 44px; }
 .lvl b { font-size: clamp(20px, 7vh, 34px); line-height: 1.1; }

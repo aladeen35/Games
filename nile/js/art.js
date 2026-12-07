@@ -525,8 +525,11 @@
 
   // restyled image tiles replace the drawn ones; up/down = how far the image reaches above / below the tile (in tiles)
   let city = 'khartoum';
+  // cities whose painted set has not arrived yet borrow a neighbour's tiles and backdrop (development only: no APK ships with these)
+  const BORROW = { halfa: 'dongola', karima: 'meroe', gedaref: 'madani', damazin: 'sennar', kadugli: 'nyala' };
+  const artCity = n => ((window.TILE_META || {})[n] ? n : BORROW[n] || n);
   function useImageTiles() {
-    const TM = (window.TILE_META || {})[city] || {}, TI = TIMG[city] || {};
+    const ac = artCity(city), TM = (window.TILE_META || {})[ac] || {}, TI = TIMG[ac] || {};
     for (const k in TM) if (TI[k]) { const im = TI[k]; im.up = TM[k].up; im.down = TM[k].down; tileCache[k] = im; }
     if (TI.box) {
       const cv = document.createElement('canvas'); cv.width = TI.box.width; cv.height = TI.box.height;
@@ -540,7 +543,10 @@
     elobeid: { bug: 'hedgehog' }, nyala: { bug: 'monkey' }, atbara: { bug: 'robot', valve: 'svalve' },
     // 1.0 cities (batch 4): each has its own creature; Suakin rings bells
     suakin: { bug: 'seacrab', rune: 'bell' }, meroe: { bug: 'scarab', rune: 'tablet' }, fasher: { bug: 'lizard' },
-    kosti: { fly: 'pelican', valve: 'sluice' }, sennar: { bug: 'frog', rune: 'tablet', fly: 'crow' }
+    kosti: { fly: 'pelican', valve: 'sluice' }, sennar: { bug: 'frog', rune: 'tablet', fly: 'crow' },
+    // 1.1 cities (batch 5): until their painted pieces arrive, missing names fall back to the shared ones
+    halfa: { bug: 'babycroc', rune: 'stela' }, karima: { bug: 'jerboa', rune: 'ram' }, gedaref: { fly: 'weaver', valve: 'silo' },
+    damazin: { bug: 'warthog', valve: 'sluice' }, kadugli: { bug: 'hyrax' }
   };
   let skin = {};
   function setCity(name, scale) { city = name; skin = SKINS[name] || {}; buildTiles(scale); }
@@ -880,7 +886,10 @@
     fruit: ['sym_7', 'rgba(255,210,170,'], gear: ['sym_8', 'rgba(170,210,255,'],
     // 1.0 cities (batch 4)
     door: ['sym_9', 'rgba(200,220,255,'], pyr: ['sym_pyr', 'rgba(255,200,150,'], dome: ['sym_dome', 'rgba(255,230,170,'],
-    fish: ['sym_fish', 'rgba(170,220,255,'], grain: ['sym_grain', 'rgba(230,255,170,'] };
+    fish: ['sym_fish', 'rgba(170,220,255,'], grain: ['sym_grain', 'rgba(230,255,170,'],
+    // 1.1 cities (batch 5)
+    sail: ['sym_sail', 'rgba(200,230,255,'], barkal: ['sym_barkal', 'rgba(255,205,160,'], sesame: ['sym_sesame', 'rgba(255,240,180,'],
+    gold: ['sym_gold', 'rgba(255,225,120,'], calabash: ['sym_calabash', 'rgba(255,200,150,'] };
   function drawToken(c, x, y, t, kind, alpha) {
     c.save(); c.globalAlpha *= alpha == null ? 1 : alpha;
     if (kind === 'drum' && IMG.sym_1) { const b = Math.sin(t * 3) * 4; glow(c, x, y + b, 30, 'rgba(255,220,150,'); spr(c, 'sym_1', x, y + b + 24, 1); }
@@ -1435,6 +1444,81 @@
     tiles(c, im, b.x, b.y, b.w);
   }
 
-  window.ART = { drawTideStone, drawTide, drawQuick, drawBarrel, drawBarrelPile, drawLift, drawWheel, drawWheelSeat, drawVine, drawMirage, drawSpring, drawCart, drawRail, drawWind, drawFireTower, drawSteam, drawRock, drawRune, drawShade, drawJet, drawFalls, drawBeacon, drawBubble, drawVent, drawJelly, drawUrchin, drawSpout, drawCrab, drawSea, drawSeaGrass, setCity, drawPower, powerIcon, drawToken, drawFabric, drawDrum, drawDrummer, drawNote, IMG, loadSprites, spr, drawBuddy, T, INK, C, rr, circ, ell, fs, drawHero, drawMist, drawBug, drawGuardian, drawBead, drawDrop, drawWaterStar, drawShard, drawHeart,
-    buildTiles, tileCache, TIMG, drawBoat, drawCheckpoint, drawSign, drawValve, drawGate, drawLighthouse, buildBackground, palm };
+  /* ---- 1.1 mechanics (code-drawn until batch 5 arrives; each checks for its painted piece first) */
+  // Wadi Halfa: a reed raft; it rides lower in the water as it sinks
+  function drawRaft(c, b, t, gr) {
+    if (IMG.raft) { const m = window.SPRITE_META.raft; spr(c, 'raft', b.x + b.w / 2, b.y + 14, (b.w + 12) / (m.w * m.k)); }
+    else {
+      const n = 6, rh = 9;
+      for (let k = 0; k < n; k++) { rr(c, b.x - 4 + k * 0.6, b.y + 2 + k * 0.2, b.w + 8, rh, rh / 2); fs(c, k % 2 ? '#C9B061' : '#D8C273', 1.6); }
+      c.strokeStyle = '#7A5A2A'; c.lineWidth = 3;
+      for (const f of [0.18, 0.5, 0.82]) { c.beginPath(); c.moveTo(b.x + b.w * f, b.y + 1); c.lineTo(b.x + b.w * f, b.y + 13); c.stroke(); }
+    }
+    if (b.d > 2) { // ripples round a sinking raft
+      c.strokeStyle = 'rgba(255,255,255,' + Math.min(0.8, b.d / 20) + ')'; c.lineWidth = 2;
+      const k = (t * 1.6) % 1; ell(c, b.x + b.w / 2, gr + 2, b.w * (0.6 + k * 0.4), 5 + k * 4); c.stroke();
+    }
+  }
+  // Karima: a carved stone block that can be pushed
+  function drawPushBlock(c, x, y, wet) {
+    if (IMG.pushblock) { c.drawImage(IMG.pushblock, x - 1, y - 1, T + 2, T + 2); }
+    else {
+      rr(c, x + 1, y + 1, T - 2, T - 2, 5); fs(c, '#D9A66B', 2.4);
+      rr(c, x + 7, y + 7, T - 14, T - 14, 3); c.strokeStyle = '#9A6A3A'; c.lineWidth = 2; c.stroke();
+      c.fillStyle = '#9A6A3A'; // a small carved ram's horn spiral
+      c.beginPath(); c.arc(x + T / 2, y + T / 2, 8, 0, Math.PI * 1.6); c.lineWidth = 3; c.stroke();
+      c.fillStyle = 'rgba(255,255,255,.25)'; c.fillRect(x + 4, y + 4, T - 8, 4);
+    }
+    if (wet) { c.fillStyle = 'rgba(60,140,210,.35)'; c.fillRect(x, y + T * 0.55, T, T * 0.45); }
+  }
+  // Gedaref: a conveyor belt; the chevrons slide with its speed
+  function drawBelt(c, b) {
+    const h = 18, y = b.y, x = b.x, w = b.w;
+    if (IMG.belt) { // the painted segment repeated, the painted roller at both ends
+      const im = IMG.belt, sw = h * 3 * im.width / im.height * (1 / 3), off = ((b.ph % sw) + sw) % sw;
+      c.save(); c.beginPath(); c.rect(x, y - 4, w, h + 12); c.clip();
+      for (let px = x - sw + off; px < x + w; px += sw) c.drawImage(im, px, y - 4, sw + 0.5, h + 10);
+      c.restore();
+      if (IMG.belt_end) { const r = h + 10; for (const ex of [x, x + w]) { c.save(); c.translate(ex, y + h / 2); c.rotate(b.ph / 12); c.drawImage(IMG.belt_end, -r / 2, -r / 2, r, r); c.restore(); } }
+      return;
+    }
+    // legs
+    c.fillStyle = '#5A5F6B'; for (const f of [0.15, 0.85]) c.fillRect(x + w * f - 4, y + h, 8, 26);
+    rr(c, x - 6, y, w + 12, h, h / 2); fs(c, '#3E3A36', 2.4);
+    c.save(); rr(c, x - 4, y + 2, w + 8, h - 4, (h - 4) / 2); c.clip();
+    const sp = 24, off = ((b.ph % sp) + sp) % sp, d = Math.sign(b.v) || 1;
+    c.strokeStyle = '#F2C94C'; c.lineWidth = 3;
+    for (let px = x - sp + off; px < x + w + sp; px += sp) { c.beginPath(); c.moveTo(px - d * 5, y + 4); c.lineTo(px + d * 3, y + h / 2); c.lineTo(px - d * 5, y + h - 4); c.stroke(); }
+    c.restore();
+    for (const ex of [x - 2, x + w + 2]) { circ(c, ex, y + h / 2, h / 2 - 1); fs(c, '#9AA3AE', 2); c.save(); c.translate(ex, y + h / 2); c.rotate(b.ph / 9); c.strokeStyle = INK; c.lineWidth = 2; c.beginPath(); c.moveTo(-5, 0); c.lineTo(5, 0); c.stroke(); c.restore(); }
+  }
+  // Ed Damazin: the zip-line with a post at each end; the pulley rides above the hero's hands
+  function drawZip(c, z, hx) {
+    for (const [px, py] of [[z.x0, z.y0], [z.x1, z.y1]]) {
+      rr(c, px - 6, py - 14, 12, 36, 4); fs(c, '#8B5A2B', 2.2);
+      circ(c, px, py - 8, 6); fs(c, '#C9CED8', 2);
+    }
+    c.strokeStyle = INK; c.lineWidth = 4.5; c.beginPath(); c.moveTo(z.x0, z.y0 - 8); c.lineTo(z.x1, z.y1 - 8); c.stroke();
+    c.strokeStyle = '#B9A58A'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(z.x0, z.y0 - 8); c.lineTo(z.x1, z.y1 - 8); c.stroke();
+    const x = hx != null ? hx : z.x0 + 34, y = z.y0 + (x - z.x0) / (z.x1 - z.x0) * (z.y1 - z.y0) - 8;
+    if (IMG.zip_handle) { const m = window.SPRITE_META.zip_handle; spr(c, 'zip_handle', x, y + 30, 40 / (m.w * m.k)); return; }
+    circ(c, x, y, 7); fs(c, '#E9B949', 2.2);
+    c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.moveTo(x, y + 6); c.lineTo(x, y + 18); c.stroke();
+    rr(c, x - 16, y + 16, 32, 7, 3.5); fs(c, '#D2463C', 2);
+  }
+  // Kadugli: a falling rock and the shadow that warns where it lands
+  function drawFallRock(c, r, t) {
+    const k = r.warn > 0 ? 1 - r.warn / 0.9 : 1;
+    c.fillStyle = 'rgba(30,20,10,' + (0.15 + 0.3 * k) + ')'; ell(c, r.x, r.gy + 2, 10 + 16 * k, 4 + 3 * k); c.fill();
+    if (r.warn > 0) { if (Math.sin(t * 22) > 0) { c.strokeStyle = 'rgba(255,90,60,.8)'; c.lineWidth = 2.5; ell(c, r.x, r.gy + 2, 28, 8); c.stroke(); } return; }
+    if (IMG.fallrock) { const m = window.SPRITE_META.fallrock; spr(c, 'fallrock', r.x, r.y, 40 / (m.w * m.k), false, r.rot); return; }
+    c.save(); c.translate(r.x, r.y - 18); c.rotate(r.rot);
+    c.beginPath(); c.moveTo(-18, -4); c.lineTo(-9, -17); c.lineTo(8, -16); c.lineTo(18, -2); c.lineTo(12, 14); c.lineTo(-8, 16); c.closePath();
+    fs(c, '#8C7B6B', 2.6);
+    c.fillStyle = 'rgba(255,255,255,.22)'; c.beginPath(); c.moveTo(-9, -13); c.lineTo(5, -12); c.lineTo(-2, -4); c.closePath(); c.fill();
+    c.restore();
+  }
+
+  window.ART = { drawRaft, drawPushBlock, drawBelt, drawZip, drawFallRock, drawTideStone, drawTide, drawQuick, drawBarrel, drawBarrelPile, drawLift, drawWheel, drawWheelSeat, drawVine, drawMirage, drawSpring, drawCart, drawRail, drawWind, drawFireTower, drawSteam, drawRock, drawRune, drawShade, drawJet, drawFalls, drawBeacon, drawBubble, drawVent, drawJelly, drawUrchin, drawSpout, drawCrab, drawSea, drawSeaGrass, setCity, drawPower, powerIcon, drawToken, drawFabric, drawDrum, drawDrummer, drawNote, IMG, loadSprites, spr, drawBuddy, T, INK, C, rr, circ, ell, fs, drawHero, drawMist, drawBug, drawGuardian, drawBead, drawDrop, drawWaterStar, drawShard, drawHeart,
+    buildTiles, tileCache, TIMG, artCity, drawBoat, drawCheckpoint, drawSign, drawValve, drawGate, drawLighthouse, buildBackground, palm };
 })();

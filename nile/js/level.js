@@ -878,5 +878,213 @@
     return done('sennar');
   }
 
-  window.LEVELS = { TILE, khartoum, omdurman, portsudan, kassala, dongola, madani, elobeid, nyala, atbara, suakin, meroe, fasher, kosti, sennar };
+  /* Wadi Halfa — Lake Nubia: reed rafts float on the lake but sink under your weight; hop on before they go under.
+     Three half-sunken stelae of old Halfa open the gate. */
+  function halfa() {
+    const { GR, set, fill, ground, water, box, bead, beads, arc, e, done } = builder(186);
+    // A — the shore
+    ground(0, 22);
+    e('start', 2, GR);
+    fill(7, 11, 7, 7, BRICK); box(8, 7, 'beads'); box(10, 7, 'vest'); beads(7, 11, 6);
+    e('bug', 14, GR);
+    e('sign', 19, GR, { hint: 'raft' });
+    // B — the first rafts across the lake
+    water(23, 52);
+    for (const x of [24, 29, 34, 39, 44, 49]) e('raft', x, GR, { w: 2 });
+    arc(26, 3, 9.6, 1.4); arc(31, 3, 9.6, 1.4); arc(36, 3, 9.6, 1.4); e('token', 41.5, 7.6); arc(46, 3, 9.6, 1.4);
+    // C — the drowned village: the first two stelae
+    ground(53, 95);
+    e('check', 55, GR);
+    e('sign', 57, GR, { hint: 'stelae' });
+    e('rune', 61, GR);
+    fill(65, 69, 8, 8, BRIDGE); e('rune', 67, 8); beads(65, 69, 7);
+    e('bug', 72, GR); e('fly', 77, 6.5, { range: 3 }); e('mist', 84, GR);
+    fill(79, 83, 7, 7, BRICK); box(81, 7, 'heart');
+    fill(88, 89, 9, 10, STONE); e('token', 88.5, 7.6);
+    // D — the open lake: rafts that sink faster
+    water(96, 125);
+    for (const x of [97, 102, 107, 112, 117, 122]) e('raft', x, GR, { w: 2, sink: 36 });
+    e('star', 110, 6.4); beads(102, 103, 9.6); beads(117, 118, 9.6);
+    // E — the new town: the last stela and the gate
+    ground(126, 185);
+    e('check', 128, GR);
+    e('rune', 134, GR);
+    e('mist', 139, GR);
+    box(143, 7, 'compass'); set(142, 7, BRICK); set(144, 7, BRICK); e('token', 140, 4.6, { hidden: true });
+    e('gate', 148, 3, { h: 8 });
+    e('sign', 151, GR, { hint: 'light' });
+    e('shard', 155, 9.4); beads(156, 159, 9.5);
+    e('lighthouse', 164, GR);
+    fill(184, 185, 0, 10, STONE);
+    return done('halfa');
+  }
+
+  /* Karima — Jebel Barkal: carved stone blocks can be pushed (walk into them); push one to the foot of a
+     high wall to climb it, or into a pit to climb out. Four ram statues open the gate. */
+  function karima() {
+    const { GR, set, fill, ground, water, box, bead, beads, arc, e, done } = builder(186);
+    // A — the palm road
+    ground(0, 40);
+    e('start', 2, GR);
+    fill(6, 10, 7, 7, BRICK); box(7, 7, 'beads'); box(9, 7, 'vest'); beads(6, 10, 6);
+    e('sign', 13, GR, { hint: 'push' });
+    e('bug', 18, GR);
+    // B — the first high wall: push the block to its foot
+    e('push', 31, GR - 1);
+    beads(26, 29, 10);
+    ground(41, 62, 6);
+    e('token', 50, 4.6); beads(44, 48, 5); e('fly', 56, 3.5, { range: 2.5 });
+    // C — down to the temple court: the first two rams
+    ground(63, 90);
+    e('check', 65, GR);
+    e('sign', 67, GR, { hint: 'rams' });
+    e('rune', 71, GR);
+    fill(75, 79, 8, 8, BRIDGE); e('rune', 77, 8); beads(75, 79, 7);
+    e('bug', 82, GR); e('mist', 87, GR);
+    // D — up the steps to the mountain foot, then the sunken court (a block inside to climb out)
+    ground(91, 93, 8); ground(94, 102, 6);
+    ground(103, 109); e('push', 105, GR - 1); e('rune', 107, GR); e('token', 104, 8.6);
+    ground(110, 124, 6);
+    e('star', 117, 3.4); beads(112, 115, 5);
+    // E — the gate of the temple
+    ground(125, 185);
+    e('check', 127, GR);
+    e('rune', 133, GR);
+    e('mist', 138, GR); e('bug', 141, GR);
+    box(145, 7, 'compass'); set(144, 7, BRICK); set(146, 7, BRICK); e('token', 137, 4.6, { hidden: true });
+    e('gate', 150, 3, { h: 8 });
+    e('sign', 153, GR, { hint: 'light' });
+    e('shard', 157, 9.4); beads(158, 161, 9.5);
+    e('lighthouse', 166, GR);
+    fill(184, 185, 0, 10, STONE);
+    return done('karima');
+  }
+
+  /* Gedaref — the grain belt: conveyor belts carry you along (with you, or against you: run!);
+     three silo levers open the gate. */
+  function gedaref() {
+    const { GR, set, fill, ground, water, box, bead, beads, arc, e, done } = builder(186);
+    // A — the field road
+    ground(0, 22);
+    e('start', 2, GR);
+    fill(7, 11, 7, 7, BRICK); box(8, 7, 'beads'); box(10, 7, 'vest'); beads(7, 11, 6);
+    e('bug', 14, GR);
+    e('sign', 19, GR, { hint: 'belt' });
+    // B — belts over the irrigation pond: with you, against you, with you, against you
+    water(23, 52);
+    e('belt', 24, 9, { w: 5, v: 130 }); e('belt', 31, 9, { w: 5, v: -140 }); e('belt', 38, 9, { w: 5, v: 160 }); e('belt', 45, 9, { w: 5, v: -130 });
+    beads(24, 28, 8); beads(38, 42, 8); e('token', 33.5, 6.6);
+    // C — the silo yard: the first two levers
+    ground(53, 95);
+    e('check', 55, GR);
+    e('sign', 57, GR, { hint: 'silos' });
+    e('valve', 61, GR);
+    fill(65, 69, 8, 8, BRIDGE); e('valve', 67, 8); beads(65, 69, 7);
+    e('bug', 72, GR); e('fly', 77, 6.5, { range: 3 }); e('mist', 85, GR);
+    fill(79, 83, 7, 7, BRICK); box(81, 7, 'heart');
+    fill(89, 90, 9, 10, STONE); e('token', 89.5, 7.6);
+    // D — the long fast belts over the canal
+    water(96, 125);
+    e('belt', 97, 9, { w: 8, v: 210 }); e('belt', 107, 8, { w: 6, v: -170 }); e('belt', 115, 9, { w: 8, v: 190 });
+    e('star', 110, 5.4); beads(98, 103, 8); beads(116, 121, 8);
+    // E — the grain market
+    ground(126, 185);
+    e('check', 128, GR);
+    e('valve', 134, GR);
+    e('mist', 139, GR);
+    box(143, 7, 'compass'); set(142, 7, BRICK); set(144, 7, BRICK); e('token', 140, 4.6, { hidden: true });
+    e('gate', 148, 3, { h: 8 });
+    e('sign', 151, GR, { hint: 'light' });
+    e('shard', 155, 9.4); beads(156, 159, 9.5);
+    e('lighthouse', 164, GR);
+    fill(184, 185, 0, 10, STONE);
+    return done('gedaref');
+  }
+
+  /* Ed Damazin — the Blue Nile gorge: climb the towers and jump onto the zip-lines; you slide down to the far
+     side (Jump lets go). Three dam gates open the way. */
+  function damazin() {
+    const { GR, set, fill, ground, water, box, bead, beads, arc, e, done } = builder(186);
+    // A — the forest edge and the first tower
+    ground(0, 30);
+    e('start', 2, GR);
+    fill(6, 10, 7, 7, BRICK); box(7, 7, 'beads'); box(9, 7, 'vest'); beads(6, 10, 6);
+    e('bug', 13, GR);
+    e('sign', 17, GR, { hint: 'zip' });
+    ground(23, 25, 8); ground(26, 30, 5);
+    // B — the first zip-line over the gorge
+    water(31, 60);
+    e('zip', 28, 3.4, { x1: 63, y1: 8.6 });
+    e('token', 45, 6.0); arc(35, 6, 5.8, 0); arc(50, 6, 7.4, 0);
+    // C — the riverside: the first two gates
+    ground(61, 89);
+    e('check', 65, GR);
+    e('sign', 67, GR, { hint: 'gates' });
+    e('valve', 71, GR);
+    fill(75, 79, 8, 8, BRIDGE); e('valve', 77, 8); beads(75, 79, 7);
+    e('bug', 82, GR); e('mist', 86, GR);
+    // D — the tall tower, a long line down, a pillar half way with a short line of its own
+    ground(90, 91, 8); ground(92, 93, 5); ground(94, 97, 3);
+    water(98, 125);
+    e('zip', 96, 1.4, { x1: 109, y1: 5.2 });
+    fill(110, 112, 8, 13, STONE); e('star', 111, 6.4);
+    e('zip', 111, 6.2, { x1: 128, y1: 9.2 });
+    e('token', 103, 4.0);
+    // E — the dam crest
+    ground(126, 185);
+    e('check', 131, GR);
+    e('valve', 136, GR);
+    e('fly', 140, 6.5, { range: 3 });
+    box(144, 7, 'compass'); set(143, 7, BRICK); set(145, 7, BRICK); e('token', 141, 4.6, { hidden: true });
+    e('gate', 149, 3, { h: 8 });
+    e('sign', 152, GR, { hint: 'light' });
+    e('shard', 156, 9.4); beads(157, 160, 9.5);
+    e('lighthouse', 165, GR);
+    fill(184, 185, 0, 10, STONE);
+    return done('damazin');
+  }
+
+  /* Kadugli — the Nuba mountains: rocks fall from the cliffs where a shadow appears on the ground; keep moving
+     or shelter under a ledge. Four signal fires open the gate. */
+  function kadugli() {
+    const { GR, set, fill, ground, water, box, bead, beads, arc, e, done } = builder(186);
+    // A — the village
+    ground(0, 60);
+    e('start', 2, GR);
+    fill(6, 10, 7, 7, BRICK); box(7, 7, 'beads'); box(9, 7, 'vest'); beads(6, 10, 6);
+    e('bug', 13, GR);
+    e('sign', 17, GR, { hint: 'rocks' });
+    // B — the first rockfall slope, with ledges to shelter under
+    e('rockfall', 22, 0, { x1: 58, per: 1.5 });
+    fill(30, 32, 8, 8, STONE); fill(44, 46, 8, 8, STONE);
+    ground(37, 40, 10); beads(22, 28, 10); beads(48, 55, 10); e('token', 38.5, 7.6);
+    e('bug', 52, GR);
+    // C — the terraces: the first two fires
+    ground(61, 92);
+    e('check', 63, GR);
+    e('sign', 65, GR, { hint: 'signals' });
+    e('beacon', 69, GR);
+    fill(73, 77, 8, 8, BRIDGE); e('beacon', 75, 8); beads(73, 77, 7);
+    e('mist', 81, GR); e('fly', 85, 6.5, { range: 3 });
+    fill(88, 89, 9, 10, STONE); e('token', 88.5, 7.6);
+    // D — up the mountain under falling rocks
+    ground(93, 98, 9); ground(99, 105, 7); ground(106, 114, 5); ground(115, 124, 8);
+    e('rockfall', 93, 0, { x1: 124, per: 1.15 });
+    e('beacon', 110, 5); e('star', 120, 5.4); fill(101, 103, 4, 4, STONE);
+    // E — the plain beyond
+    ground(125, 185);
+    e('check', 127, GR);
+    e('beacon', 133, GR);
+    e('mist', 138, GR);
+    box(142, 7, 'compass'); set(141, 7, BRICK); set(143, 7, BRICK); e('token', 139, 4.6, { hidden: true });
+    e('gate', 147, 3, { h: 8 });
+    e('sign', 150, GR, { hint: 'light' });
+    e('shard', 154, 9.4); beads(155, 158, 9.5);
+    e('lighthouse', 163, GR);
+    fill(184, 185, 0, 10, STONE);
+    return done('kadugli');
+  }
+
+  window.LEVELS = { TILE, khartoum, omdurman, portsudan, kassala, dongola, madani, elobeid, nyala, atbara, suakin, meroe, fasher, kosti, sennar,
+    halfa, karima, gedaref, damazin, kadugli };
 })();

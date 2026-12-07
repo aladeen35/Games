@@ -20,8 +20,8 @@
       soundOn: 'الصوت: يعمل', soundOff: 'الصوت: مغلق', rotate: 'أدِر الهاتف للوضع الأفقي',
       combo: 'سلسلة ×{n}!', gap: 'سدّ الفجوة +{n}', clear: 'مسحت العقد! +{n}',
       p_slow: 'تمهّل الضباب', p_back: 'العقد يتراجع', p_blast: 'انفجار!', p_aim: 'عين الصقر',
-      shapes: ['الدوّامة', 'الثعبان', 'الفناء', 'الصفوف', 'الأمواج', 'الهلال', 'الكثبان'],
-      places: ['الخرطوم', 'أم درمان', 'بورتسودان', 'كسلا', 'دنقلا', 'ود مدني', 'الأبيض', 'نيالا', 'عطبرة', 'سواكن', 'مروي', 'الفاشر', 'كوستي', 'سنار']
+      shapes: ['الدوّامة', 'الثعبان', 'الفناء', 'الصفوف', 'الأمواج', 'الهلال', 'الكثبان', 'الدرج'],
+      places: ['الخرطوم', 'أم درمان', 'بورتسودان', 'كسلا', 'دنقلا', 'ود مدني', 'الأبيض', 'نيالا', 'عطبرة', 'سواكن', 'مروي', 'الفاشر', 'كوستي', 'سنار', 'وادي حلفا', 'كريمة', 'القضارف', 'الدمازين', 'كادقلي']
     },
     en: {
       title: 'Nile Beads', subtitle: 'The Mist Necklace', play: 'Play', levels: 'Levels', back: 'Back', toNile: 'Nile Adventure',
@@ -33,8 +33,8 @@
       soundOn: 'Sound: on', soundOff: 'Sound: off', rotate: 'Rotate your phone to landscape',
       combo: 'Chain ×{n}!', gap: 'Gap bonus +{n}', clear: 'Necklace cleared! +{n}',
       p_slow: 'Mist slows down', p_back: 'Necklace pulls back', p_blast: 'Blast!', p_aim: 'Falcon eye',
-      shapes: ['Whirl', 'Snake', 'Courtyard', 'Rows', 'Waves', 'Crescent', 'Dunes'],
-      places: ['Khartoum', 'Omdurman', 'Port Sudan', 'Kassala', 'Dongola', 'Wad Madani', 'El Obeid', 'Nyala', 'Atbara', 'Suakin', 'Meroe', 'El Fasher', 'Kosti', 'Sennar']
+      shapes: ['Whirl', 'Snake', 'Courtyard', 'Rows', 'Waves', 'Crescent', 'Dunes', 'Stairs'],
+      places: ['Khartoum', 'Omdurman', 'Port Sudan', 'Kassala', 'Dongola', 'Wad Madani', 'El Obeid', 'Nyala', 'Atbara', 'Suakin', 'Meroe', 'El Fasher', 'Kosti', 'Sennar', 'Wadi Halfa', 'Karima', 'Gedaref', 'Ed Damazin', 'Kadugli']
     }
   };
   let lang = localStorage.getItem('nile.lang') || 'ar';
@@ -60,7 +60,7 @@
   /* ----------------------------------------------------------------- levels */
   // shape: 0 whirl (spiral), 1 snake (three rows), 2 courtyard (squarish spiral), 3 rows (shooter at the bottom),
   // 4 waves (columns up and down, shooter at the bottom), 5 crescent (two nested arcs around the shooter),
-  // 6 dunes (three rows of tall sand dunes, shooter at the bottom)
+  // 6 dunes (three rows of tall sand dunes, shooter at the bottom), 7 stairs (down to the right, then down to the left; shooter between)
   const LEVELS = [
     { shape: 0, cols: 4, n: 55, v: 36 }, { shape: 1, cols: 4, n: 65, v: 38 }, { shape: 2, cols: 4, n: 75, v: 40 },
     { shape: 3, cols: 5, n: 75, v: 40 }, { shape: 0, cols: 5, n: 85, v: 43, turns: 1.9 }, { shape: 1, cols: 5, n: 95, v: 45 },
@@ -71,10 +71,13 @@
     { shape: 4, cols: 6, n: 100, v: 47 }, { shape: 5, cols: 6, n: 130, v: 56 },
     // third wave (1.0): one level per new city
     { shape: 6, cols: 5, n: 95, v: 47 }, { shape: 2, cols: 6, n: 120, v: 52 }, { shape: 5, cols: 6, n: 125, v: 54 },
-    { shape: 6, cols: 6, n: 120, v: 52 }, { shape: 4, cols: 6, n: 120, v: 52 }
+    { shape: 6, cols: 6, n: 120, v: 52 }, { shape: 4, cols: 6, n: 120, v: 52 },
+    // fourth wave (1.1): one level per new city
+    { shape: 7, cols: 5, n: 100, v: 48 }, { shape: 1, cols: 6, n: 125, v: 54 }, { shape: 7, cols: 6, n: 120, v: 53 },
+    { shape: 0, cols: 6, n: 135, v: 56, turns: 2.3 }, { shape: 3, cols: 6, n: 140, v: 57 }
   ];
   const CITIES = ['khartoum', 'omdurman', 'portsudan', 'kassala', 'dongola', 'madani', 'elobeid', 'nyala', 'atbara',
-    'suakin', 'meroe', 'fasher', 'kosti', 'sennar'];
+    'suakin', 'meroe', 'fasher', 'kosti', 'sennar', 'halfa', 'karima', 'gedaref', 'damazin', 'kadugli'];
   // the first twelve levels cycle the first four cities; each later level has a city of its own
   const cityOf = i => i < 12 ? i % 4 : 4 + (i - 12) % (CITIES.length - 4);
 
@@ -131,6 +134,26 @@
       const turn = (x, y0, y1, side) => { const r = (y1 - y0) / 2, cy = (y0 + y1) / 2; for (let i = 1; i < 34; i++) { const a = -Math.PI / 2 + i / 34 * Math.PI; pts.push([x + side * Math.cos(a) * Math.min(r, 80), cy + Math.sin(a) * r]); } };
       row(rows[0], 40, xr, 0); turn(xr, rows[0], rows[1], 1); row(rows[1], xr, xl, 1.2); turn(xl, rows[1], rows[2], -1); row(rows[2], xl, 470, 0.4);
       shooter = { x: 760, y: 636 };
+    } else if (L.shape === 7) {
+      // two staircases with rounded steps: down to the right across the top, a U-turn, then down to the left
+      const stairs = (xa, ya, xb, yb, n) => {
+        const run = (xb - xa) / n, rise = (yb - ya) / n, r = Math.min(18, Math.abs(run) / 3, Math.abs(rise) / 2), sx = Math.sign(run), sy = Math.sign(rise);
+        let x = xa, y = ya;
+        for (let k = 0; k < n; k++) {
+          const xe = x + run;
+          for (let px = x; sx > 0 ? px < xe - sx * r : px > xe - sx * r; px += sx * 8) pts.push([px, y]);
+          for (let i = 0; i <= 6; i++) { const a = i / 6 * Math.PI / 2; pts.push([xe - sx * r + sx * Math.sin(a) * r, y + sy * (1 - Math.cos(a)) * r]); }
+          const ye = y + rise;
+          for (let py = y + sy * r; py < ye - r; py += 8) pts.push([xe, py]);
+          for (let i = 0; i <= 6; i++) { const a = i / 6 * Math.PI / 2; pts.push([xe + sx * (1 - Math.cos(a)) * r, ye - r + Math.sin(a) * r]); }
+          x = xe; y = ye;
+        }
+      };
+      stairs(40, 110, 1140, 340, 6);
+      const ty = 340, by = 480;
+      for (let i = 1; i < 34; i++) { const a = -Math.PI / 2 + i / 34 * Math.PI; pts.push([1150 + Math.cos(a) * 70, (ty + by) / 2 + Math.sin(a) * (by - ty) / 2]); }
+      stairs(1150, by, 210, 640, 5);
+      shooter = { x: 640, y: 400 };
     } else {
       // four rows from the top down; the shooter stands at the bottom centre
       const rows = [140, 244, 348, 452], xl = 140, xr = 1140;
@@ -368,7 +391,8 @@
   // painted beads, tray and jar (fall back to the code-drawn ones until they load)
   const ART = {};
   [...COLS.map(C => 'bead_' + C.img), 'tabaq', 'jar'].forEach(n => { const im = new Image(); im.onload = () => { ART[n] = im; if (G) { buildBeads(); if (n === 'jar') buildBoard(); } }; im.src = 'img/beads/' + n + '.png'; });
-  CITIES.forEach(n => { const im = new Image(); im.onload = () => { if (G && G.city === n) buildBoard(); }; im.src = 'img/bg/' + n + '.jpg'; IMG['bg_' + n] = im; });
+  CITIES.forEach(n => { const im = new Image(); im.onload = () => { if (G && G.city === n) buildBoard(); }; im.src = 'img/bg/' + n + '.jpg'; IMG['bg_' + n] = im;
+    im.onerror = () => { im.onerror = null; im.src = 'img/bg/' + ({ halfa: 'dongola', karima: 'meroe', gedaref: 'madani', damazin: 'sennar', kadugli: 'nyala' }[n] || 'khartoum') + '.jpg'; }; }); // borrowed until batch 5 arrives
   const INK = '#2B1A12';
 
   // pre-rendered bead layers (sphere, motif, gloss) at the current pixel scale
