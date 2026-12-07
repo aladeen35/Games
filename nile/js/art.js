@@ -246,10 +246,11 @@
   }
 
   /* --------------------------------------------------------------- enemies */
-  function drawMist(c, x, y, t, dir, squash, flying) {
-    if (flying && skin.fly && IMG[skin.fly]) { // a city's own flier (the crow), bobbing, wings tilting
-      if (squash) spr(c, skin.fly + '_flat', x, y - 10, 1, dir < 0);
-      else spr(c, skin.fly, x, y - 22 + Math.sin(t * 5) * 4, 1, dir < 0, Math.sin(t * 7) * 0.08);
+  function drawMist(c, x, y, t, dir, squash, flying, tilt) {
+    if (flying && skin.fly && IMG[skin.fly]) { // a city's own flier: crow flaps, pelican glides, weaver flutters
+      const fk = skin.fly, flap = fk === 'pelican' ? Math.sin(t * 2.2) * 0.03 : Math.sin(t * (fk === 'weaver' ? 22 : 9));
+      if (squash) spr(c, fk + '_flat', x, y - 10, 1, dir < 0);
+      else spr(c, fk, x, y - 22 + Math.sin(t * 5) * (fk === 'pelican' ? 1 : 4), 1, dir < 0, (tilt || 0) * (dir < 0 ? -1 : 1) + Math.sin(t * 7) * 0.05, 1 - Math.abs(flap) * 0.05, 1 + flap * 0.07);
       return;
     }
     if (IMG.mist) {
@@ -291,9 +292,21 @@
     c.restore();
   }
 
-  function drawBug(c, x, y, t, dir, squash) {
+  function drawBug(c, x, y, t, dir, squash, pose) {
     const bn = skin.bug && IMG[skin.bug] ? skin.bug : 'bug';
-    if (IMG[bn]) { if (squash) spr(c, bn + '_flat', x, y, 1, dir < 0); else spr(c, bn, x, y - Math.abs(Math.sin(t * 9)) * (bn === 'bug' ? 0 : 2), 1, dir < 0, Math.sin(t * 18) * 0.04); return; }
+    if (IMG[bn]) {
+      if (squash) { spr(c, bn + '_flat', x, y, 1, dir < 0); return; }
+      if (!pose) { spr(c, bn, x, y - Math.abs(Math.sin(t * 9)) * (bn === 'bug' ? 0 : 2), 1, dir < 0, Math.sin(t * 18) * 0.04); return; }
+      const f = pose.look ? -dir : dir;
+      if (pose.hop > 6) { c.save(); c.globalAlpha *= 0.22; c.fillStyle = '#3A2A18'; ell(c, x, y + pose.hop, 16 - pose.hop * 0.2, 4); c.fill(); c.restore(); }
+      if (pose.roll) { // curled up and rolling about its centre
+        const m = window.SPRITE_META[bn], hh = m.h * m.ay * m.k * 0.42;
+        c.save(); c.translate(x, y - hh); c.rotate(pose.roll); spr(c, bn, 0, hh, 0.9, f < 0, 0, 1, 0.82); c.restore();
+        return;
+      }
+      spr(c, bn, x, y, 1, f < 0, pose.lean * f, pose.sx, pose.sy);
+      return;
+    }
     c.save(); c.translate(x, y); c.scale(dir, 1 - (squash || 0) * 0.6);
     const k = Math.sin(t * 18);
     c.strokeStyle = INK; c.lineWidth = 2.6; c.lineCap = 'round';
@@ -681,7 +694,16 @@
       else if (state === 'air') n = 'buddy_jump';
       else if (state === 'run') n = 'buddy_run' + (1 + Math.floor(t * 12) % 4);
       else if (state === 'happy') n = 'buddy_happy';
-      spr(c, n, x, y + (trapped ? 8 : 2), 1, dir < 0, 0, 1, trapped ? 1 + Math.sin(t * 3) * 0.02 : 1);
+      let oy = trapped ? 8 : 2, sy = trapped ? 1 + Math.sin(t * 3) * 0.02 : 1, sx = 1, rot = 0, flip = dir < 0;
+      if (n === 'buddy_idle') { // breathes, glances back now and then, and does a little hop
+        const f = t % 5.2;
+        sy = 1 + Math.sin(t * 3.2) * 0.025;
+        if (f > 2.4 && f < 3.3) flip = !flip;
+        if (f > 4.6) { const a = (f - 4.6) / 0.6; oy -= Math.sin(a * Math.PI) * 12; sy *= 1 + Math.sin(a * Math.PI) * 0.06; }
+      } else if (n === 'buddy_happy') { // bounces with joy
+        const a = (t * 1.8) % 1; oy -= Math.sin(a * Math.PI) * 16; sx = 1 - Math.sin(a * Math.PI) * 0.04; rot = Math.sin(t * 5.6) * 0.08;
+      } else if (state === 'run') rot = (dir < 0 ? -1 : 1) * 0.05;
+      spr(c, n, x, y + oy, 1, flip, rot, sx, sy);
       return;
     }
     if (trapped) {
@@ -1528,6 +1550,6 @@
     c.restore();
   }
 
-  window.ART = { drawRaft, drawPushBlock, drawBelt, drawZip, drawFallRock, drawTideStone, drawTide, drawQuick, drawBarrel, drawBarrelPile, drawLift, drawWheel, drawWheelSeat, drawVine, drawMirage, drawSpring, drawCart, drawRail, drawWind, drawFireTower, drawSteam, drawRock, drawRune, drawShade, drawJet, drawFalls, drawBeacon, drawBubble, drawVent, drawJelly, drawUrchin, drawSpout, drawCrab, drawSea, drawSeaGrass, setCity, drawPower, powerIcon, drawToken, drawFabric, drawDrum, drawDrummer, drawNote, IMG, loadSprites, spr, drawBuddy, T, INK, C, rr, circ, ell, fs, drawHero, drawMist, drawBug, drawGuardian, drawBead, drawDrop, drawWaterStar, drawShard, drawHeart,
+  window.ART = { skinOf: () => skin, drawRaft, drawPushBlock, drawBelt, drawZip, drawFallRock, drawTideStone, drawTide, drawQuick, drawBarrel, drawBarrelPile, drawLift, drawWheel, drawWheelSeat, drawVine, drawMirage, drawSpring, drawCart, drawRail, drawWind, drawFireTower, drawSteam, drawRock, drawRune, drawShade, drawJet, drawFalls, drawBeacon, drawBubble, drawVent, drawJelly, drawUrchin, drawSpout, drawCrab, drawSea, drawSeaGrass, setCity, drawPower, powerIcon, drawToken, drawFabric, drawDrum, drawDrummer, drawNote, IMG, loadSprites, spr, drawBuddy, T, INK, C, rr, circ, ell, fs, drawHero, drawMist, drawBug, drawGuardian, drawBead, drawDrop, drawWaterStar, drawShard, drawHeart,
     buildTiles, tileCache, TIMG, drawBoat, drawCheckpoint, drawSign, drawValve, drawGate, drawLighthouse, buildBackground, palm };
 })();

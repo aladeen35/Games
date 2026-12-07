@@ -328,6 +328,61 @@
     for (let i = 0; i < 8; i++) part({ x: e.x + (Math.random() - 0.5) * 30, y: e.y - 16, vx: (Math.random() - 0.5) * 140, vy: -Math.random() * 120, life: 0.6, size: 8 + Math.random() * 6, color: 'rgba(210,216,226,.9)', kind: 'puff' });
   }
 
+  /* Each city's ground creature has its own gait: sets the drawing pose (hop, lean, roll, stretch)
+     and returns a speed multiplier that keeps the average pace close to the plain walk. */
+  function gait(e, dt) {
+    const k = ART.skinOf().bug || 'bug', t = e.ph;
+    e.hop = 0; e.lean = 0; e.roll = 0; e.sx = 1; e.sy = 1; e.look = 0;
+    const cyc = (per, off) => ((t + (off || 0)) % per) / per;
+    const ahead = () => { const dx = (G.p.x + P.w / 2 - e.x) * e.dir; return dx > 0 && dx < 300 && Math.abs(G.p.y + P.h - e.y) < 70; };
+    switch (k) {
+      case 'jerboa': case 'frog': case 'monkey': { // hop in arcs, travelling only while in the air
+        const per = k === 'jerboa' ? 0.8 : k === 'frog' ? 1 : 0.62, air = k === 'frog' ? 0.5 : 0.6, h = k === 'jerboa' ? 30 : k === 'frog' ? 22 : 16;
+        const f = cyc(per);
+        if (f < air) { e.landed = false; const a = f / air; e.hop = Math.sin(a * Math.PI) * h; e.lean = (a - 0.5) * 0.5; e.sy = 1.08; e.sx = 0.94; return 1.1 / air; }
+        const l = (f - air) / (1 - air); e.sy = 1 - Math.sin(l * Math.PI) * 0.16; e.sx = 1 + Math.sin(l * Math.PI) * 0.12;
+        if (!e.landed) { e.landed = true; dust(e.x, e.y, 2); }
+        return 0;
+      }
+      case 'hedgehog': { // walks, then curls into a ball and rolls fast
+        const f = cyc(5);
+        if (f > 0.66) { e.ang = (e.ang || 0) + e.dir * e.vx * 2.3 * dt / 13; e.roll = e.ang || 0.001; return 2.3; }
+        e.ang = 0; e.lean = Math.sin(t * 9) * 0.04; return 0.75;
+      }
+      case 'lizard': { // darts, freezes and bobs its head
+        const f = cyc(1.5);
+        if (f < 0.28) { e.lean = 0.06; e.sx = 1.06; return 2.6; }
+        e.sy = 1 + Math.max(0, Math.sin(t * 14)) * 0.05; return 0;
+      }
+      case 'hyrax': { // scurries, stops and looks back over its shoulder
+        const f = cyc(2.2);
+        if (f < 0.55) { e.hop = Math.abs(Math.sin(t * 16)) * 3; e.lean = 0.05; return 1.6; }
+        if (f > 0.68 && f < 0.88) e.look = 1;
+        e.sy = 1 + Math.sin(t * 5) * 0.02; return 0;
+      }
+      case 'warthog': { // trots; charges when the hero is in front of it
+        if (ahead()) { e.hop = Math.abs(Math.sin(t * 20)) * 4; e.lean = 0.12; if (Math.random() < dt * 14) dust(e.x - e.dir * 18, e.y, 1, -e.dir); return 2.3; }
+        e.hop = Math.abs(Math.sin(t * 10)) * 3; return 0.85;
+      }
+      case 'babycroc': { // waddles side to side; snaps its jaw at the hero
+        e.lean = Math.sin(t * 7) * 0.07;
+        if (ahead()) { e.sx = 1 + Math.abs(Math.sin(t * 14)) * 0.1; return 1.35; }
+        return 0.8;
+      }
+      case 'robot': { // stiff mechanical steps
+        const on = Math.sin(t * 7) > 0; e.lean = on ? 0.04 : -0.03; e.hop = on ? 2 : 0; return on ? 1.7 : 0.2;
+      }
+      case 'scorpion': { // crawls, then stops and rears up
+        const f = cyc(3.2);
+        if (f > 0.78) { e.sy = 1.1; e.lean = -0.08 + Math.sin(t * 18) * 0.03; return 0; }
+        e.lean = Math.sin(t * 6) * 0.03; return 1.25;
+      }
+      case 'seacrab': e.lean = Math.sin(t * 22) * 0.07; e.hop = Math.abs(Math.sin(t * 22)) * 2; return 1.15;
+      case 'scarab': e.lean = Math.sin(t * 5) * 0.09; return 0.75;
+      default: e.hop = 0; return 1;
+    }
+  }
+
   function hurt(fromX) {
     const p = G.p;
     if (p.inv > 0 || G.won || p.rhythm > 0) return;
@@ -841,18 +896,28 @@
       if (e.kind === 'urchin') { /* sits still on the seabed */ }
       else if (e.kind === 'jelly') { e.y = e.y0 + Math.sin(e.ph * 1.3) * e.range; }
       else if (e.kind === 'fly') {
-        e.x = e.x0 + Math.sin(e.ph * 0.9) * e.range; e.dir = Math.cos(e.ph * 0.9) >= 0 ? 1 : -1;
-        e.y = e.y0 + Math.sin(e.ph * 3) * 10;
+        const fk = ART.skinOf().fly;
+        if (fk === 'pelican') { // slow glide with long swoops
+          e.x = e.x0 + Math.sin(e.ph * 0.6) * e.range; e.dir = Math.cos(e.ph * 0.6) >= 0 ? 1 : -1;
+          e.y = e.y0 + Math.sin(e.ph * 1.2) * 22; e.tilt = Math.cos(e.ph * 1.2) * 0.16;
+        } else if (fk === 'weaver') { // quick flutter in short darts
+          const u = e.ph * 0.9 + Math.sin(e.ph * 2.4) * 0.35;
+          e.x = e.x0 + Math.sin(u) * e.range; e.dir = Math.cos(u) >= 0 ? 1 : -1;
+          e.y = e.y0 + Math.sin(e.ph * 6) * 7 + Math.sin(e.ph * 1.7) * 8; e.tilt = Math.sin(e.ph * 12) * 0.1;
+        } else {
+          e.x = e.x0 + Math.sin(e.ph * 0.9) * e.range; e.dir = Math.cos(e.ph * 0.9) >= 0 ? 1 : -1;
+          e.y = e.y0 + Math.sin(e.ph * 3) * 10; e.tilt = 0;
+        }
       } else {
-        const nx = e.x + e.dir * e.vx * dt;
+        const nx = e.x + e.dir * e.vx * (e.kind === 'bug' ? gait(e, dt) : 1) * dt;
         const front = nx + e.dir * e.w / 2;
         const wall = solid(tileAt(Math.floor(front / T), Math.floor((e.y - 4) / T)));
         const floor = solidUnder(front, e.y + 4);
         if (wall || !floor) e.dir *= -1; else e.x = nx;
       }
-      // contact with player
-      const ex0 = e.x - e.w / 2, ey0 = e.y - e.h;
-      if (p.x + P.w > ex0 + 3 && p.x < ex0 + e.w - 3 && p.y + P.h > ey0 && p.y < e.y) {
+      // contact with player (hoppers carry their hitbox up with them)
+      const ex0 = e.x - e.w / 2, eyb = e.y - (e.hop || 0), ey0 = eyb - e.h;
+      if (p.x + P.w > ex0 + 3 && p.x < ex0 + e.w - 3 && p.y + P.h > ey0 && p.y < eyb) {
         const prevBot = p.y + P.h - p.vy * dt;
         if (p.rhythm > 0 || p.dashT > 0 && e.kind !== 'bug' && e.kind !== 'urchin' && e.kind !== 'rock') { killEnemy(e, true); addBeads(1); }
         else if (e.kind === 'rock' && e.hp > 1 && p.vy > 0 && prevBot <= ey0 + 14) { // the first stomp only cracks the stone
@@ -1205,11 +1270,11 @@
       if (!vis(e.x)) continue;
       if (!e.alive) { ctx.globalAlpha = Math.max(0, e.die / 0.45); }
       const sq = e.alive ? 0 : 1;
-      if (e.kind === 'bug') ART.drawBug(ctx, e.x, e.y, e.ph, e.dir, sq);
+      if (e.kind === 'bug') ART.drawBug(ctx, e.x, e.y - (e.alive ? e.hop || 0 : 0), e.ph, e.dir, sq, e.alive ? e : null);
       else if (e.kind === 'jelly') ART.drawJelly(ctx, e.x, e.y, e.ph, sq);
       else if (e.kind === 'urchin') ART.drawUrchin(ctx, e.x, e.y, e.ph);
       else if (e.kind === 'rock') ART.drawRock(ctx, e.x, e.y, e.ph, e.dir, e.hp, sq, e.flash > 0);
-      else ART.drawMist(ctx, e.x, e.y, e.ph, e.dir, sq, e.kind === 'fly');
+      else ART.drawMist(ctx, e.x, e.y, e.ph, e.dir, sq, e.kind === 'fly', e.tilt);
       ctx.globalAlpha = 1;
     }
     if (G.drummer && vis(G.drummer.x, 300) && G.drummer.leave < 6) ART.drawDrummer(ctx, G.drummer.x, G.drummer.y, time, G.drummer.dir, G.drummer.calm, G.drummer.flash > 0);
