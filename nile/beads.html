@@ -33,6 +33,7 @@
       <button class="btn primary" id="btnPlay" data-t="play"></button>
       <button class="btn" id="btnLevels" data-t="levels"></button>
     </div>
+    <button class="btn small" id="btnPowers" data-t="powers"></button>
     <div class="row">
       <button class="btn small" id="btnToNile" data-t="toNile"></button>
       <button class="btn small" id="btnLang"></button>
@@ -56,6 +57,7 @@
     <h2 data-t="paused"></h2>
     <button class="btn primary" id="btnResume" data-t="resume"></button>
     <button class="btn" id="btnRestart" data-t="restart"></button>
+    <button class="btn" id="btnPowers2" data-t="powers"></button>
     <button class="btn" id="btnMenu" data-t="menu"></button>
   </div>
 </section>
@@ -81,6 +83,15 @@
     <p id="loseMsg"></p>
     <button class="btn primary" id="btnRetry"></button>
     <button class="btn" id="btnLoseMenu" data-t="menu"></button>
+  </div>
+</section>
+
+<section id="scrPowers" class="screen dim hidden">
+  <div class="panel pow-panel">
+    <h2 data-t="powers"></h2>
+    <p class="pow-note" data-t="powersNote"></p>
+    <div id="powList"></div>
+    <button class="btn primary" id="btnPowClose" data-t="close"></button>
   </div>
 </section>
 

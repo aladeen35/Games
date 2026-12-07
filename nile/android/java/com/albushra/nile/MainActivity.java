@@ -54,7 +54,7 @@ public class MainActivity extends Activity {
         s.setBuiltInZoomControls(false);
         s.setTextZoom(100);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        web.setBackgroundColor(0xFF13294B);
+        web.setBackgroundColor(0xFFFFE9B8);
         web.setWebViewClient(new AssetClient());
         setContentView(web);
         hideBars();

@@ -8,6 +8,14 @@
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<!-- splash: shown at once while the game loads, then fades into the title -->
+<div id="splash" role="img" aria-label="مغامرة النيل">
+  <div class="sp-sun"></div>
+  <img class="sp-logo" src="img/brand/logo.webp" alt="">
+  <div class="sp-bar"><i></i></div>
+  <div class="sp-by" data-i18n="by">البشرى للتكنولوجيا</div>
+  <div class="sp-water"><i></i><i></i></div>
+</div>
 <canvas id="game"></canvas>
 
 <!-- HUD -->
@@ -36,8 +44,9 @@
 
 <!-- Title -->
 <section id="scrTitle" class="screen">
+  <img class="title-logo" src="img/brand/logo.webp" alt="">
   <div class="title-card">
-    <h1 data-i18n="title"></h1>
+    <h1 class="sr-only" data-i18n="title"></h1>
     <h2 data-i18n="subtitle"></h2>
     <button class="btn primary" id="btnStart" data-i18n="start"></button>
     <button class="btn" id="btnBeads" data-i18n="beadsGame"></button>

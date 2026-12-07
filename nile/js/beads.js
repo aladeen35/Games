@@ -20,6 +20,9 @@
       soundOn: 'الصوت: يعمل', soundOff: 'الصوت: مغلق', rotate: 'أدِر الهاتف للوضع الأفقي',
       combo: 'سلسلة ×{n}!', gap: 'سدّ الفجوة +{n}', clear: 'مسحت العقد! +{n}',
       p_slow: 'تمهّل الضباب', p_back: 'العقد يتراجع', p_blast: 'انفجار!', p_aim: 'عين الصقر',
+      powers: 'خرزات القوة', powersNote: 'أصِب خرزة القوة ضمن ثلاث خرزات متشابهة لتنال قوّتها', close: 'إغلاق',
+      pn_slow: 'الساعة الرملية', pd_slow: 'يبطئ العقد ست ثوانٍ', pn_back: 'السهم الراجع', pd_back: 'يعيد العقد كله إلى الخلف نحو الجرّة',
+      pn_blast: 'النجمة المتفجرة', pd_blast: 'تفجّر كل الخرز القريب منها', pn_aim: 'عين الصقر', pd_aim: 'خط تصويب طويل يتوقف عند الخرزة التي ستصيبها، اثنتي عشرة ثانية',
       shapes: ['الدوّامة', 'الثعبان', 'الفناء', 'الصفوف', 'الأمواج', 'الهلال', 'الكثبان', 'الدرج'],
       places: ['الخرطوم', 'أم درمان', 'بورتسودان', 'كسلا', 'دنقلا', 'ود مدني', 'الأبيض', 'نيالا', 'عطبرة', 'سواكن', 'مروي', 'الفاشر', 'كوستي', 'سنار', 'وادي حلفا', 'كريمة', 'القضارف', 'الدمازين', 'كادقلي']
     },
@@ -33,6 +36,9 @@
       soundOn: 'Sound: on', soundOff: 'Sound: off', rotate: 'Rotate your phone to landscape',
       combo: 'Chain ×{n}!', gap: 'Gap bonus +{n}', clear: 'Necklace cleared! +{n}',
       p_slow: 'Mist slows down', p_back: 'Necklace pulls back', p_blast: 'Blast!', p_aim: 'Falcon eye',
+      powers: 'Power beads', powersNote: 'Pop a power bead in a match of three to get its power', close: 'Close',
+      pn_slow: 'Hourglass', pd_slow: 'Slows the necklace for six seconds', pn_back: 'Back arrow', pd_back: 'Rolls the whole necklace back toward the jar',
+      pn_blast: 'Blast star', pd_blast: 'Breaks every bead close to it', pn_aim: 'Falcon eye', pd_aim: 'A long aiming line that stops at the bead you will hit, for twelve seconds',
       shapes: ['Whirl', 'Snake', 'Courtyard', 'Rows', 'Waves', 'Crescent', 'Dunes', 'Stairs'],
       places: ['Khartoum', 'Omdurman', 'Port Sudan', 'Kassala', 'Dongola', 'Wad Madani', 'El Obeid', 'Nyala', 'Atbara', 'Suakin', 'Meroe', 'El Fasher', 'Kosti', 'Sennar', 'Wadi Halfa', 'Karima', 'Gedaref', 'Ed Damazin', 'Kadugli']
     }
@@ -78,8 +84,8 @@
   ];
   const CITIES = ['khartoum', 'omdurman', 'portsudan', 'kassala', 'dongola', 'madani', 'elobeid', 'nyala', 'atbara',
     'suakin', 'meroe', 'fasher', 'kosti', 'sennar', 'halfa', 'karima', 'gedaref', 'damazin', 'kadugli'];
-  // the first twelve levels cycle the first four cities; each later level has a city of its own
-  const cityOf = i => i < 12 ? i % 4 : 4 + (i - 12) % (CITIES.length - 4);
+  // each level is played over the adventure backdrop of one city, in map order (then around again)
+  const cityOf = i => i % CITIES.length;
 
   // path generators return points in board space; the shooter position comes with them
   function buildPath(L) {
@@ -191,7 +197,7 @@
     G = {
       li: i, L, path, beads: [], toSpawn: L.n, total: L.n, cols: L.cols, score: 0, lives: G && G.li === i ? G.lives : 3,
       shots: [], parts: [], texts: [], cool: 0, cur: 0, next: 0, aim: -Math.PI / 2, aiming: false,
-      rush: true, slow: 0, back: 0, aimT: 0, lost: false, lostT: 0, won: false, wonT: 0, danger: 0, lastCol: -1, runLen: 0,
+      rush: true, slow: 0, back: 0, aimT: 0, vel: 520, jarQ: [], seen: {}, lost: false, lostT: 0, won: false, wonT: 0, danger: 0, lastCol: -1, runLen: 0,
       city: CITIES[cityOf(i)], clock: 0, warnT: 0
     };
     G.cur = pickCol(true); G.next = pickCol(true);
@@ -223,22 +229,28 @@
     const B = G.beads, path = G.path;
     // spawn from the jar
     while (G.toSpawn > 0 && !G.lost && (!B.length || B[0].s >= 0)) {
-      B.unshift(newBead(chainCol(), B.length ? B[0].s - D : -D * 0.2)); G.toSpawn--;
+      const s0 = B.length ? B[0].s - D : -D * 0.2, q = G.jarQ.shift(); // beads pulled back into the jar come out again first
+      B.unshift(q ? Object.assign(q, { s: s0, g: 1, pulled: false, ins: false, from: null }) : newBead(chainCol(), s0)); G.toSpawn--;
     }
     // groups: indexes where a gap starts
     const head = B.length ? B[B.length - 1].s : 0;
     if (G.rush && head > path.len * 0.26) G.rush = false;
-    let speed = G.rush ? 520 : G.L.v * (G.slow > 0 ? 0.35 : 1);
+    let target = G.rush ? 520 : G.L.v * (G.slow > 0 ? 0.35 : 1);
     // slower near the start, a touch faster near the end keeps tension
-    if (!G.rush) speed *= 0.85 + 0.3 * Math.min(1, head / path.len);
-    if (G.back > 0) speed = -150;
-    if (G.lost) speed = 900;
+    if (!G.rush) target *= 0.85 + 0.3 * Math.min(1, head / path.len);
+    // Pull-back: the whole necklace rolls backwards, clearly faster than it ever moves forward
+    if (G.back > 0) target = -Math.max(300, G.L.v * 5);
+    // the chain eases into speed changes (no jumps), except the rush at the start and the final swallow
+    G.vel = G.rush ? target : G.vel + (target - G.vel) * Math.min(1, dt * (G.back > 0 ? 8 : 3));
+    let speed = G.lost ? 900 : G.vel;
     G.slow -= dt; G.back -= dt; G.aimT -= dt;
 
     // rear group moves; front groups are pulled back when their ends match
     let end = Math.min(1, B.length); while (end < B.length && B[end].s - B[end - 1].s <= gapOf(B[end - 1], B[end]) + 1) end++;
-    if (G.lost) for (const b of B) b.s += speed * dt; else for (let i = 0; i < end; i++) B[i].s += speed * dt;
-    if (G.back > 0 && B.length && B[0].s < -D) for (let i = 0; i < end; i++) B[i].s += (-D - B[0].s);
+    const rolling = G.lost || speed < 0; // backwards: every group rolls back together
+    if (rolling) for (const b of B) b.s += speed * dt; else for (let i = 0; i < end; i++) B[i].s += speed * dt;
+    // beads that roll back into the jar wait there and come out again later
+    while (speed < 0 && B.length > 1 && B[0].s < -D * 0.7) { G.jarQ.unshift(B.shift()); G.toSpawn++; }
     for (let i = end; i < B.length; i++) {
       // i starts a detached group; find its end
       let j = i + 1; while (j < B.length && B[j].s - B[j - 1].s <= gapOf(B[j - 1], B[j]) + 1) j++;
@@ -248,6 +260,8 @@
       }
       i = j - 1;
     }
+    // the first time a power bead rolls out in this level, say what it does
+    for (const b of B) if (b.power && b.s > 40 && !G.seen[b.power]) { G.seen[b.power] = true; if (!save.seenPow || !save.seenPow[b.power]) { save.seenPow = Object.assign(save.seenPow || {}, { [b.power]: 1 }); persist(); toastText(t('pn_' + b.power) + ': ' + t('pd_' + b.power), 2600); } break; }
     // keep beads apart (pushes the ones ahead) and grow inserted beads
     for (let i = 0; i < B.length; i++) {
       const b = B[i];
@@ -391,8 +405,7 @@
   // painted beads, tray and jar (fall back to the code-drawn ones until they load)
   const ART = {};
   [...COLS.map(C => 'bead_' + C.img), 'tabaq', 'jar'].forEach(n => { const im = new Image(); im.onload = () => { ART[n] = im; if (G) { buildBeads(); if (n === 'jar') buildBoard(); } }; im.src = 'img/beads/' + n + '.png'; });
-  CITIES.forEach(n => { const im = new Image(); im.onload = () => { if (G && G.city === n) buildBoard(); }; im.src = 'img/bg/' + n + '.jpg'; IMG['bg_' + n] = im;
-    im.onerror = () => { im.onerror = null; im.src = 'img/bg/' + ({ halfa: 'dongola', karima: 'meroe', gedaref: 'madani', damazin: 'sennar', kadugli: 'nyala' }[n] || 'khartoum') + '.jpg'; }; }); // borrowed until batch 5 arrives
+  CITIES.forEach(n => { const im = new Image(); im.onload = () => { if (G && G.city === n) buildBoard(); }; im.src = 'img/bg/' + n + '.jpg'; IMG['bg_' + n] = im; });
   const INK = '#2B1A12';
 
   // pre-rendered bead layers (sphere, motif, gloss) at the current pixel scale
@@ -458,7 +471,7 @@
       const bg = IMG['bg_' + G.city];
       if (bg && bg.complete && bg.naturalWidth) { const s = Math.max(W / bg.width, H / bg.height); c.drawImage(bg, (W - bg.width * s) / 2, (H - bg.height * s) / 2, bg.width * s, bg.height * s); }
       else { c.fillStyle = '#E8C383'; c.fillRect(0, 0, W, H); }
-      c.fillStyle = 'rgba(244,222,176,.62)'; c.fillRect(0, 0, W, H);
+      c.fillStyle = 'rgba(244,222,176,.22)'; c.fillRect(0, 0, W, H);
       const vg = c.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, W * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(60,30,10,.35)');
       c.fillStyle = vg; c.fillRect(0, 0, W, H);
       c.setTransform(scale, 0, 0, scale, offX, offY);
@@ -493,21 +506,42 @@
     });
   }
 
+  // power beads: one colour and one simple icon each, drawn in code so they stay crisp at any size
+  const POWCOL = { slow: '#6FD3FF', back: '#8EE36B', blast: '#FF8A3D', aim: '#FFE07A' };
+  function powerIcon(c, kind, x, y, r) {
+    c.save(); c.translate(x, y); c.strokeStyle = c.fillStyle = INK; c.lineWidth = r * 0.2; c.lineCap = c.lineJoin = 'round';
+    if (kind === 'slow') { // hourglass
+      c.beginPath(); c.moveTo(-r * .55, -r * .7); c.lineTo(r * .55, -r * .7); c.lineTo(-r * .55, r * .7); c.lineTo(r * .55, r * .7); c.closePath(); c.stroke();
+      c.beginPath(); c.moveTo(-r * .3, r * .55); c.lineTo(r * .3, r * .55); c.lineTo(0, r * .15); c.closePath(); c.fill();
+    } else if (kind === 'back') { // arrow curling back
+      c.beginPath(); c.arc(0, r * .1, r * .55, -Math.PI * .95, Math.PI * .55); c.stroke();
+      c.beginPath(); c.moveTo(-r * .85, -r * .35); c.lineTo(-r * .55, r * .2); c.lineTo(-r * .1, -r * .2); c.closePath(); c.fill();
+    } else if (kind === 'blast') { // burst star
+      c.beginPath(); for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283 - Math.PI / 2, rr = k % 2 ? r * .35 : r * .8; c[k ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr); } c.closePath(); c.fill();
+    } else { // falcon eye: crosshair
+      c.beginPath(); c.arc(0, 0, r * .5, 0, 6.283); c.stroke();
+      c.beginPath(); c.moveTo(0, -r * .85); c.lineTo(0, -r * .25); c.moveTo(0, r * .85); c.lineTo(0, r * .25); c.moveTo(-r * .85, 0); c.lineTo(-r * .25, 0); c.moveTo(r * .85, 0); c.lineTo(r * .25, 0); c.stroke();
+    }
+    c.restore();
+  }
+  function powerBadge(c, kind, x, y, r) {
+    c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fillStyle = POWCOL[kind]; c.fill(); c.lineWidth = r * 0.22; c.strokeStyle = INK; c.stroke();
+    powerIcon(c, kind, x, y, r * 0.78);
+  }
   function drawBead(c, x, y, ci, roll, power, alpha) {
     const s = D + 4 / scale;
     if (alpha != null) c.globalAlpha = alpha;
     if (symImg[ci]) {
       c.drawImage(beadImg[ci], x - s / 2, y - s / 2, s, s);
       c.save(); c.translate(x, y); c.rotate(roll); c.drawImage(symImg[ci], -s / 2, -s / 2, s, s); c.restore();
-    } else { // the painted bead rolls as one piece (a slight wobble keeps the motif readable)
-      c.save(); c.translate(x, y); c.rotate(Math.sin(roll * 0.5) * 0.5); c.drawImage(beadImg[ci], -s / 2, -s / 2, s, s); c.restore();
+    } else { // the painted bead rolls along the channel; the shine stays put so it reads as a ball
+      c.save(); c.translate(x, y); c.rotate(roll); c.drawImage(beadImg[ci], -s / 2, -s / 2, s, s); c.restore();
       c.drawImage(gloss, x - s / 2, y - s / 2, s, s);
     }
-    if (power) { // a golden ring and a small badge
-      c.beginPath(); c.arc(x, y, R + 2 + Math.sin(time * 6) * 1.5, 0, 6.283); c.lineWidth = 3; c.strokeStyle = '#FFE07A'; c.stroke();
-      c.fillStyle = INK; c.beginPath(); c.arc(x + 12, y - 12, 8, 0, 6.283); c.fill();
-      c.fillStyle = '#FFE07A'; c.font = 'bold 11px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText({ slow: '⌛', back: '↶', blast: '✸', aim: '◎' }[power], x + 12, y - 11);
+    if (power) { // a pulsing ring in the power's colour and a clear badge with its icon
+      const pc = POWCOL[power];
+      c.beginPath(); c.arc(x, y, R + 2 + Math.sin(time * 6) * 1.5, 0, 6.283); c.lineWidth = 3.5; c.strokeStyle = pc; c.stroke();
+      powerBadge(c, power, x + 13, y - 13, 11);
     }
     c.globalAlpha = 1;
   }
@@ -627,8 +661,8 @@
     $('hLives').innerHTML = l;
   }
   let toastT = null;
-  function toastText(s) { const el = $('toast'); el.textContent = s; el.classList.remove('hidden'); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; clearTimeout(toastT); toastT = setTimeout(() => el.classList.add('hidden'), 1500); }
-  const SCREENS = ['scrMenu', 'scrLevels', 'scrPause', 'scrWin', 'scrLose'];
+  function toastText(s, ms) { const el = $('toast'); el.textContent = s; el.classList.remove('hidden'); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; clearTimeout(toastT); toastT = setTimeout(() => el.classList.add('hidden'), ms || 1500); }
+  const SCREENS = ['scrMenu', 'scrLevels', 'scrPause', 'scrWin', 'scrLose', 'scrPowers'];
   function show(id) { SCREENS.forEach(s => $(s).classList.toggle('hidden', s !== id)); $('hud').classList.toggle('hidden', !(id == null || id === 'scrPause')); }
   function levelGrid() {
     let h = '';
@@ -685,9 +719,29 @@
   $('btnWinMenu').onclick = () => { levelGrid(); state = 'levels'; show('scrLevels'); };
   $('btnRetry').onclick = () => { if (G.lives <= 0) G.lives = 3; retry(); };
   $('btnLoseMenu').onclick = () => { state = 'menu'; show('scrMenu'); };
+  // the power-bead guide: each icon drawn on its own little canvas, name and what it does
+  let powersFrom = 'menu';
+  function openPowers() {
+    powersFrom = state === 'pause' ? 'pause' : 'menu';
+    const list = $('powList'); list.innerHTML = '';
+    for (const k of ['slow', 'back', 'blast', 'aim']) {
+      const row = document.createElement('div'); row.className = 'pow';
+      const cvs = document.createElement('canvas'); cvs.width = cvs.height = 96; const c = cvs.getContext('2d');
+      if (beadImg[1]) { c.drawImage(beadImg[1], 8, 8, 80, 80); c.drawImage(gloss, 8, 8, 80, 80); }
+      c.beginPath(); c.arc(48, 48, 42, 0, 6.283); c.lineWidth = 5; c.strokeStyle = POWCOL[k]; c.stroke();
+      powerBadge(c, k, 66, 28, 20);
+      row.appendChild(cvs);
+      const tx = document.createElement('div'); tx.innerHTML = `<b>${t('pn_' + k)}</b><span>${t('pd_' + k)}</span>`; row.appendChild(tx);
+      list.appendChild(row);
+    }
+    state = 'powers'; show('scrPowers');
+  }
+  $('btnPowers').onclick = openPowers; $('btnPowers2').onclick = openPowers;
+  $('btnPowClose').onclick = () => { if (powersFrom === 'pause') { state = 'pause'; show('scrPause'); } else { state = 'menu'; show('scrMenu'); } };
   window.__androidBack = () => {
     if (state === 'play') { pause(); return 'ok'; }
     if (state === 'pause') { resume(); return 'ok'; }
+    if (state === 'powers') { $('btnPowClose').onclick(); return 'ok'; }
     if (state !== 'menu') { state = 'menu'; show('scrMenu'); return 'ok'; }
     location.href = 'index.html'; return 'ok';
   };

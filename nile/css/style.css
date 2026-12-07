@@ -132,3 +132,36 @@ canvas#game { position: fixed; inset: 0; width: 100vw; height: 100vh; display: b
 .forms { gap: 4px; padding: 2px 8px; }
 .forms img { width: 26px; height: 26px; display: block; }
 .forms .t { font-size: .8em; min-width: 1.2em; text-align: center; }
+
+/* ---------- splash (logo concept 3) ---------- */
+#splash { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; overflow: hidden;
+  background: linear-gradient(#FFD889 0%, #FFE9B8 45%, #FFF4DC 70%); transition: opacity .6s ease; }
+#splash.out { opacity: 0; pointer-events: none; }
+.sp-sun { position: absolute; left: 50%; top: 38%; width: 120vh; height: 120vh; transform: translate(-50%, -50%); border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,.85) 0%, rgba(255,236,170,.55) 30%, rgba(255,214,120,0) 62%); animation: sp-glow 3s ease-in-out infinite alternate; }
+.sp-logo { position: relative; height: min(62vh, 56vw); width: auto; filter: drop-shadow(0 8px 12px rgba(120,70,10,.35)); animation: sp-pop .9s cubic-bezier(.2,1.6,.4,1) both, sp-float 3s ease-in-out .9s infinite; }
+.sp-bar { position: relative; width: min(46vw, 320px); height: 12px; border-radius: 8px; background: rgba(43,26,18,.15); border: 2px solid rgba(43,26,18,.5); overflow: hidden; animation: sp-in .5s .5s both; }
+.sp-bar i { position: absolute; inset: 0; transform-origin: right; transform: scaleX(0); background: linear-gradient(90deg, #1E88C8, #5EC8F2); animation: sp-load 2.2s .4s ease-out forwards; }
+html[dir=ltr] .sp-bar i { transform-origin: left; }
+#splash.ready .sp-bar i { animation: none; transform: scaleX(1); transition: transform .3s; }
+.sp-by { position: relative; font-size: clamp(13px, 3.6vh, 18px); font-weight: 700; color: var(--gold-d); animation: sp-in .5s .7s both; }
+.sp-water { position: absolute; left: 0; right: 0; bottom: 0; height: 13vh; overflow: hidden; }
+.sp-water i { position: absolute; left: 0; bottom: 0; width: 200%; height: 100%; background: radial-gradient(ellipse 60px 22px at 60px 0, transparent 96%, #2A9BD8 100%) 0 0 / 120px 100% repeat-x;
+  animation: sp-wave 4s linear infinite; }
+.sp-water i + i { bottom: -4vh; opacity: .7; filter: brightness(.85); animation-duration: 6s; animation-direction: reverse; }
+@keyframes sp-pop { from { transform: scale(.4) translateY(20vh); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes sp-float { 50% { transform: translateY(-1.4vh); } }
+@keyframes sp-glow { to { transform: translate(-50%, -50%) scale(1.08); } }
+@keyframes sp-in { from { opacity: 0; transform: translateY(10px); } }
+@keyframes sp-load { to { transform: scaleX(.92); } }
+@keyframes sp-wave { to { transform: translateX(-120px); } }
+@media (prefers-reduced-motion: reduce) { #splash *, #splash *::before { animation: none !important; } .sp-bar i { transform: scaleX(1); } }
+
+/* title: the logo beside the menu card (landscape phones are short) */
+.sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#scrTitle { flex-direction: row; gap: 3vw; }
+.title-logo { height: min(70vh, 44vw); width: auto; filter: drop-shadow(0 8px 10px rgba(30,20,10,.4)); animation: sp-float 3.4s ease-in-out infinite; }
+.title-card h2 { margin-top: 0; }
+@media (prefers-reduced-motion: reduce) { .title-logo { animation: none; } }
+#scrTitle .title-card { gap: 1.6vh; }
+#scrTitle .title-card .row { flex-wrap: nowrap; }

@@ -132,8 +132,8 @@ LAYER D (front decoration): Wide strip of foreground plants for a 2D platformer:
    Meroe (red-brown sandstone), El Fasher (dark clay and volcanic stone), Kosti (wet river mud and planks), Sennar (green fields and canal stone).
 ```
 
-## طلبات المدن الخمس الجديدة (الإصدار 1.1) — بانتظار الرسم
-وادي حلفا، كريمة، القضارف، الدمازين، كادقلي. ورقة الطلب المصوّرة: `ART-NEEDED-1.1.png` (٣١ عنصرًا). على خلفية بيضاء نقية، بنفس أسلوب البطل والفنك، مع مسافة بين العناصر. لن يُبنى الـ APK حتى تصل هذه الرسومات.
+## طلبات المدن الخمس الجديدة (الإصدار 1.1) — ✅ وصلت في 1.1
+وادي حلفا، كريمة، القضارف، الدمازين، كادقلي. ورقة الطلب المصوّرة: `ART-NEEDED-1.1.png` (٣١ عنصرًا). على خلفية بيضاء نقية، بنفس أسلوب البطل والفنك، مع مسافة بين العناصر. وصلت الرسومات ودُمجت في الإصدار 1.1.
 ```
 1) Mechanics for a 2D side-view platformer, soft 3D cartoon style, warm light from the top left, each object separate, pure white background, no text:
    a) a floating raft of bundled papyrus/reeds tied with rope, side view, wide (about 4:1), two versions: dry and floating high, and wet, darker and half sunk;

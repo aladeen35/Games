@@ -111,11 +111,11 @@
     kosti: { sky: ['#EF9167', '#F2A07A'], key: 2, token: 'fish', tokenToast: 'tokenKo', icon: 'img/sprites/sym_fish.png', all: 'sluicesKo' },
     sennar: { sky: ['#F08E5F', '#F39D73'], key: 5, token: 'grain', tokenToast: 'tokenSn', icon: 'img/sprites/sym_grain.png', all: 'damAll' },
     // fourth wave (1.1)
-    halfa: { sky: ['#5FA8E6', '#6DB3EC'], key: 7, token: 'sail', tokenToast: 'tokenHf', icon: 'img/sprites/sym_sail.png', all: 'stelaeAll', prog: 'stela' },
-    karima: { sky: ['#EE9468', '#F1A37C'], key: 1, token: 'barkal', tokenToast: 'tokenKr', icon: 'img/sprites/sym_barkal.png', all: 'ramsAll', prog: 'ram' },
-    gedaref: { sky: ['#6FAEE0', '#7DB8E6'], key: 4, token: 'sesame', tokenToast: 'tokenGd', icon: 'img/sprites/sym_sesame.png', all: 'silosAll' },
-    damazin: { sky: ['#78B4D8', '#86BDDE'], key: 9, token: 'gold', tokenToast: 'tokenDm', icon: 'img/sprites/sym_gold.png', all: 'gatesDm' },
-    kadugli: { sky: ['#E9946E', '#EDA383'], key: 11, token: 'calabash', tokenToast: 'tokenKd', icon: 'img/sprites/sym_calabash.png', all: 'firesKd' }
+    halfa: { sky: ['#FBA256', '#FCAE68'], key: 7, token: 'sail', tokenToast: 'tokenHf', icon: 'img/sprites/sym_sail.png', all: 'stelaeAll', prog: 'stela' },
+    karima: { sky: ['#FA9158', '#FB9E6A'], key: 1, token: 'barkal', tokenToast: 'tokenKr', icon: 'img/sprites/sym_barkal.png', all: 'ramsAll', prog: 'ram' },
+    gedaref: { sky: ['#FA9F54', '#FBAB66'], key: 4, token: 'sesame', tokenToast: 'tokenGd', icon: 'img/sprites/sym_sesame.png', all: 'silosAll' },
+    damazin: { sky: ['#F9A24C', '#FAAE5E'], key: 9, token: 'gold', tokenToast: 'tokenDm', icon: 'img/sprites/sym_gold.png', all: 'gatesDm' },
+    kadugli: { sky: ['#FB964D', '#FCA25F'], key: 11, token: 'calabash', tokenToast: 'tokenKd', icon: 'img/sprites/sym_calabash.png', all: 'firesKd' }
   };
   const SURF = 384; // screen height of the ground line when the camera rests (same framing in every level)
   let levelId = 'khartoum';
@@ -1070,7 +1070,7 @@
     const camY = G.camY + (G.shake > 0 ? (Math.random() - 0.5) * 10 * G.shake : 0);
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    const bgi = ART.IMG['bg_' + ART.artCity(G.level)];
+    const bgi = ART.IMG['bg_' + G.level];
     if (bgi) { // painted city backdrop, mirrored every other repeat so the seams match
       const g = ctx.createLinearGradient(0, 0, 0, H * 0.3); g.addColorStop(0, G.city.sky[0]); g.addColorStop(1, G.city.sky[1]);
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -1491,8 +1491,15 @@
     requestAnimationFrame(frame);
   }
 
-  // boot
-  ART.loadSprites('img/sprites/').then(() => resize());
+  // boot: the splash stays at least ~2.6 s (and until the art is loaded); a tap skips it once ready
+  const splashEl = $('splash'), splashT0 = performance.now();
+  let splashReady = false;
+  function hideSplash() { if (!splashEl || splashEl.classList.contains('out')) return; splashEl.classList.add('out'); setTimeout(() => splashEl.remove(), 700); }
+  if (splashEl) splashEl.addEventListener('pointerdown', () => { if (splashReady) hideSplash(); });
+  ART.loadSprites('img/sprites/').then(() => {
+    resize(); splashReady = true; if (splashEl) splashEl.classList.add('ready');
+    setTimeout(hideSplash, Math.max(300, 2600 - (performance.now() - splashT0)));
+  });
   I18N.set(I18N.lang);
   refreshToggles();
   resize();

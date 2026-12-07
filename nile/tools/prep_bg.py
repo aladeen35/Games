@@ -56,6 +56,17 @@ CITIES = {
                                      ((1483, 489, 1694, 648), 214, 0, 12, False, True)]),
     'kosti': ('bg-13-kosti', 650, []),
     'sennar': ('bg-14-sennar', 650, []),
+    # batch 5 (1.1): pages scaled to 1916 px and the white label strip above the sky cut off (y < 124)
+    'halfa': ('bg-15-halfa', 474, []),
+    'karima': ('bg-16-karima', 506, [((290 - G, 414 - G, 466 + G, 476 + G), -260, 0, 12),
+                                     ((910 - G, 391 - G, 1073 + G, 446 + G), -200, 0, 12),
+                                     ((1450 - G, 416 - G, 1628 + G, 476 + G), -220, 0, 12)]),
+    'gedaref': ('bg-17-gedaref', 470, [((305 - G, 368 - G, 491 + G, 430 + G), 240, 0, 12),
+                                       ((1443 - G, 369 - G, 1626 + G, 431 + G), -560, 0, 12)]),
+    'damazin': ('bg-18-damazin', 490, []),
+    'kadugli': ('bg-19-kadugli', 500, [((320 - G, 380 - G, 491 + G, 438 + G), 230, 0, 12),
+                                       ((912 - G, 338 - G, 1033 + G, 390 + G), -180, 0, 10),
+                                       ((1480 - G, 382 - G, 1646 + G, 438 + G), -260, 0, 12)]),
 }
 ONLY = __import__('sys').argv[1:]
 for city, (src, h, patches) in CITIES.items():

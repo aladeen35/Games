@@ -525,11 +525,8 @@
 
   // restyled image tiles replace the drawn ones; up/down = how far the image reaches above / below the tile (in tiles)
   let city = 'khartoum';
-  // cities whose painted set has not arrived yet borrow a neighbour's tiles and backdrop (development only: no APK ships with these)
-  const BORROW = { halfa: 'dongola', karima: 'meroe', gedaref: 'madani', damazin: 'sennar', kadugli: 'nyala' };
-  const artCity = n => ((window.TILE_META || {})[n] ? n : BORROW[n] || n);
   function useImageTiles() {
-    const ac = artCity(city), TM = (window.TILE_META || {})[ac] || {}, TI = TIMG[ac] || {};
+    const TM = (window.TILE_META || {})[city] || {}, TI = TIMG[city] || {};
     for (const k in TM) if (TI[k]) { const im = TI[k]; im.up = TM[k].up; im.down = TM[k].down; tileCache[k] = im; }
     if (TI.box) {
       const cv = document.createElement('canvas'); cv.width = TI.box.width; cv.height = TI.box.height;
@@ -544,7 +541,7 @@
     // 1.0 cities (batch 4): each has its own creature; Suakin rings bells
     suakin: { bug: 'seacrab', rune: 'bell' }, meroe: { bug: 'scarab', rune: 'tablet' }, fasher: { bug: 'lizard' },
     kosti: { fly: 'pelican', valve: 'sluice' }, sennar: { bug: 'frog', rune: 'tablet', fly: 'crow' },
-    // 1.1 cities (batch 5): until their painted pieces arrive, missing names fall back to the shared ones
+    // 1.1 cities (batch 5)
     halfa: { bug: 'babycroc', rune: 'stela' }, karima: { bug: 'jerboa', rune: 'ram' }, gedaref: { fly: 'weaver', valve: 'silo' },
     damazin: { bug: 'warthog', valve: 'sluice' }, kadugli: { bug: 'hyrax' }
   };
@@ -1447,8 +1444,13 @@
   /* ---- 1.1 mechanics (code-drawn until batch 5 arrives; each checks for its painted piece first) */
   // Wadi Halfa: a reed raft; it rides lower in the water as it sinks
   function drawRaft(c, b, t, gr) {
-    if (IMG.raft) { const m = window.SPRITE_META.raft; spr(c, 'raft', b.x + b.w / 2, b.y + 14, (b.w + 12) / (m.w * m.k)); }
-    else {
+    if (IMG.raft) { // dry raft fading into the soaked one as it sinks
+      const k = Math.min(1, b.d / 14), w = b.w + 14;
+      for (const [n, a] of [['raft', 1 - k], ['raft_wet', k]]) {
+        const im = IMG[n]; if (!im || a <= 0.01) continue;
+        c.save(); c.globalAlpha *= a; c.drawImage(im, b.x - 7, b.y - 5, w, w * im.height / im.width); c.restore();
+      }
+    } else {
       const n = 6, rh = 9;
       for (let k = 0; k < n; k++) { rr(c, b.x - 4 + k * 0.6, b.y + 2 + k * 0.2, b.w + 8, rh, rh / 2); fs(c, k % 2 ? '#C9B061' : '#D8C273', 1.6); }
       c.strokeStyle = '#7A5A2A'; c.lineWidth = 3;
@@ -1474,12 +1476,18 @@
   // Gedaref: a conveyor belt; the chevrons slide with its speed
   function drawBelt(c, b) {
     const h = 18, y = b.y, x = b.x, w = b.w;
-    if (IMG.belt) { // the painted segment repeated, the painted roller at both ends
-      const im = IMG.belt, sw = h * 3 * im.width / im.height * (1 / 3), off = ((b.ph % sw) + sw) % sw;
-      c.save(); c.beginPath(); c.rect(x, y - 4, w, h + 12); c.clip();
-      for (let px = x - sw + off; px < x + w; px += sw) c.drawImage(im, px, y - 4, sw + 0.5, h + 10);
+    if (IMG.belt) { // painted belt: two end caps, the middle tiled one chevron at a time and slid with the speed
+      const im = IMG.belt, hd = 22, sc = hd / im.height, cap = 36 / 325 * im.width, per = 41.8 / 325 * im.width;
+      const cw = cap * sc, tw = per * sc, legs = IMG.belt_leg;
+      if (legs) { const lw = 30 * legs.width / legs.height; for (const f of [0.15, 0.85]) c.drawImage(legs, x + w * f - lw / 2, y + hd - 6, lw, 30); }
+      c.save(); c.translate(x + w / 2, 0); if (b.v < 0) c.scale(-1, 1); c.translate(-w / 2 - 6, 0);
+      const W = w + 12, off = (Math.abs(b.ph) % tw);
+      c.save(); c.beginPath(); c.rect(cw - 0.5, y - 2, W - 2 * cw + 1, hd); c.clip();
+      for (let px = cw - tw + off; px < W - cw; px += tw) c.drawImage(im, cap, 0, per, im.height, px, y - 2, tw + 0.6, hd);
       c.restore();
-      if (IMG.belt_end) { const r = h + 10; for (const ex of [x, x + w]) { c.save(); c.translate(ex, y + h / 2); c.rotate(b.ph / 12); c.drawImage(IMG.belt_end, -r / 2, -r / 2, r, r); c.restore(); } }
+      c.drawImage(im, 0, 0, cap, im.height, 0, y - 2, cw, hd);
+      c.drawImage(im, im.width - cap, 0, cap, im.height, W - cw, y - 2, cw, hd);
+      c.restore();
       return;
     }
     // legs
@@ -1495,13 +1503,14 @@
   // Ed Damazin: the zip-line with a post at each end; the pulley rides above the hero's hands
   function drawZip(c, z, hx) {
     for (const [px, py] of [[z.x0, z.y0], [z.x1, z.y1]]) {
+      if (IMG.zip_post) { const P = IMG.zip_post, h = 70, w = h * P.width / P.height; c.drawImage(P, px - w * 0.62, py - 8 - h * 0.12, w, h); continue; }
       rr(c, px - 6, py - 14, 12, 36, 4); fs(c, '#8B5A2B', 2.2);
       circ(c, px, py - 8, 6); fs(c, '#C9CED8', 2);
     }
     c.strokeStyle = INK; c.lineWidth = 4.5; c.beginPath(); c.moveTo(z.x0, z.y0 - 8); c.lineTo(z.x1, z.y1 - 8); c.stroke();
     c.strokeStyle = '#B9A58A'; c.lineWidth = 2.2; c.beginPath(); c.moveTo(z.x0, z.y0 - 8); c.lineTo(z.x1, z.y1 - 8); c.stroke();
     const x = hx != null ? hx : z.x0 + 34, y = z.y0 + (x - z.x0) / (z.x1 - z.x0) * (z.y1 - z.y0) - 8;
-    if (IMG.zip_handle) { const m = window.SPRITE_META.zip_handle; spr(c, 'zip_handle', x, y + 30, 40 / (m.w * m.k)); return; }
+    if (IMG.zip_handle) { const H = IMG.zip_handle, h = 38, w = h * H.width / H.height; c.drawImage(H, x - w / 2, y - h * 0.22, w, h); return; }
     circ(c, x, y, 7); fs(c, '#E9B949', 2.2);
     c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.moveTo(x, y + 6); c.lineTo(x, y + 18); c.stroke();
     rr(c, x - 16, y + 16, 32, 7, 3.5); fs(c, '#D2463C', 2);
@@ -1511,7 +1520,7 @@
     const k = r.warn > 0 ? 1 - r.warn / 0.9 : 1;
     c.fillStyle = 'rgba(30,20,10,' + (0.15 + 0.3 * k) + ')'; ell(c, r.x, r.gy + 2, 10 + 16 * k, 4 + 3 * k); c.fill();
     if (r.warn > 0) { if (Math.sin(t * 22) > 0) { c.strokeStyle = 'rgba(255,90,60,.8)'; c.lineWidth = 2.5; ell(c, r.x, r.gy + 2, 28, 8); c.stroke(); } return; }
-    if (IMG.fallrock) { const m = window.SPRITE_META.fallrock; spr(c, 'fallrock', r.x, r.y, 40 / (m.w * m.k), false, r.rot); return; }
+    if (IMG.fallrock) { const m = window.SPRITE_META.fallrock; spr(c, 'fallrock', r.x, r.y - 18, 40 / (m.w * m.k), false, r.rot); return; }
     c.save(); c.translate(r.x, r.y - 18); c.rotate(r.rot);
     c.beginPath(); c.moveTo(-18, -4); c.lineTo(-9, -17); c.lineTo(8, -16); c.lineTo(18, -2); c.lineTo(12, 14); c.lineTo(-8, 16); c.closePath();
     fs(c, '#8C7B6B', 2.6);
@@ -1520,5 +1529,5 @@
   }
 
   window.ART = { drawRaft, drawPushBlock, drawBelt, drawZip, drawFallRock, drawTideStone, drawTide, drawQuick, drawBarrel, drawBarrelPile, drawLift, drawWheel, drawWheelSeat, drawVine, drawMirage, drawSpring, drawCart, drawRail, drawWind, drawFireTower, drawSteam, drawRock, drawRune, drawShade, drawJet, drawFalls, drawBeacon, drawBubble, drawVent, drawJelly, drawUrchin, drawSpout, drawCrab, drawSea, drawSeaGrass, setCity, drawPower, powerIcon, drawToken, drawFabric, drawDrum, drawDrummer, drawNote, IMG, loadSprites, spr, drawBuddy, T, INK, C, rr, circ, ell, fs, drawHero, drawMist, drawBug, drawGuardian, drawBead, drawDrop, drawWaterStar, drawShard, drawHeart,
-    buildTiles, tileCache, TIMG, artCity, drawBoat, drawCheckpoint, drawSign, drawValve, drawGate, drawLighthouse, buildBackground, palm };
+    buildTiles, tileCache, TIMG, drawBoat, drawCheckpoint, drawSign, drawValve, drawGate, drawLighthouse, buildBackground, palm };
 })();
