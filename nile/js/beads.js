@@ -295,6 +295,9 @@
     // lose / win
     const headS = B.length ? B[B.length - 1].s : 0;
     G.danger = Math.max(0, Math.min(1, (headS / path.len - 0.72) / 0.22));
+    // tense music once the chain head is past ~79% of the track (about 20% from losing), calm again below 72%
+    if (G.danger > 0.3) G.tenseOn = true; else if (G.danger <= 0) G.tenseOn = false;
+    SND.tension(G.tenseOn && !G.lost ? 1 : 0);
     if (G.danger > 0.3 && !G.lost) { G.warnT -= dt; if (G.warnT <= 0) { G.warnT = 1.1 - G.danger * 0.6; SND.play('thud'); } }
     if (!G.lost && headS >= path.len) { G.lost = true; SND.play('over'); SND.music(false); }
     if (G.lost) {
@@ -674,7 +677,7 @@
     $('lvlGrid').innerHTML = h;
     $('lvlGrid').querySelectorAll('.lvl:not(.locked)').forEach(b => b.onclick = () => play(+b.dataset.i));
   }
-  function play(i) { SND.unlock(); G = null; startLevel(i); state = 'play'; show(null); SND.key([0, 2, 5, 7][i % 4]); SND.tempo(1); SND.music(true); }
+  function play(i) { SND.unlock(); G = null; startLevel(i); state = 'play'; show(null); SND.key([0, 2, 5, 7][i % 4]); SND.tempo(1); SND.track('beads-calm', 'beads-tense'); SND.tension(0); SND.music(true); }
   function pause() { if (state !== 'play') return; state = 'pause'; show('scrPause'); SND.music(false); }
   function resume() { state = 'play'; show(null); SND.music(true); }
   function onWin() {

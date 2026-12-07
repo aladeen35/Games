@@ -1,0 +1,6 @@
+Nile Adventure music, 9 loop-ready tracks (60 s each, mp3 128 kbps).
+Made with Suno (Free plan, v6-mini) using Cover on the melody file, instrumental.
+License: Suno Free plan = non-commercial use only. Private use is fine. For a commercial release, regenerate on a paid plan.
+Loops: last 2 s crossfaded into the start, so repeat the file with no gap.
+Files are recordings of Suno playback (Suno's own downloads could not be fetched), not original Suno files.
+beads-tense was generated from beads-calm.

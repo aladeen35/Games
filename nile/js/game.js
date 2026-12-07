@@ -118,12 +118,19 @@
     kadugli: { sky: ['#FB964D', '#FCA25F'], key: 11, token: 'calabash', tokenToast: 'tokenKd', icon: 'img/sprites/sym_calabash.png', all: 'firesKd' }
   };
   const SURF = 384; // screen height of the ground line when the camera rests (same framing in every level)
+  // regional music: the same theme played in each region's own style (audio/music-*.ogg)
+  const REGION = {
+    dongola: 'north', halfa: 'north', karima: 'north', meroe: 'north', atbara: 'north',
+    portsudan: 'east', suakin: 'east', kassala: 'east', gedaref: 'east',
+    khartoum: 'center', omdurman: 'center', madani: 'center', sennar: 'center', kosti: 'center',
+    elobeid: 'west', nyala: 'west', fasher: 'west', damazin: 'bluenile', kadugli: 'nuba'
+  };
   let levelId = 'khartoum';
 
   function startLevel(id) {
     levelId = id || levelId;
     lvl = LEVELS[levelId]();
-    ART.setCity(levelId, scale); SND.key(CITY[levelId].key); SND.tempo(1);
+    ART.setCity(levelId, scale); SND.key(CITY[levelId].key); SND.tempo(1); SND.track('music-' + (REGION[levelId] || 'center'));
     G = {
       level: levelId, city: CITY[levelId], powers: [], drums: [], drummer: null, compass: false, dashHintShown: false,
       jets: [], falls: [], runes: [], runesOn: 0, shade: null, winds: [], quicks: [], rollers: [], logs: [], wheels: [], tide: null,
@@ -1469,10 +1476,10 @@
     ['btnSound', 'btnSound2'].forEach(id => $(id).textContent = I18N.t(SND.enabled ? 'soundOn' : 'soundOff'));
   }
   function toggleLang() { I18N.toggle(); refreshToggles(); updateHud(true); buildMap(); if (G) G.hintKey = '#'; }
-  function toggleSound() { SND.toggle(); refreshToggles(); if (SND.enabled && (state === 'play')) SND.music(true); }
+  function toggleSound() { SND.toggle(); refreshToggles(); if (SND.enabled && ['play', 'map', 'story'].includes(state)) SND.music(true); }
 
   let storyI = 0;
-  function showStory() { state = 'story'; storyI = 0; $('storyText').textContent = I18N.t('story')[0]; show('scrStory'); }
+  function showStory() { SND.track('music-map'); SND.music(true); state = 'story'; storyI = 0; $('storyText').textContent = I18N.t('story')[0]; show('scrStory'); }
   function nextStory() { storyI++; const s = I18N.t('story'); if (storyI >= s.length) { save.seenStory = true; persist(); openMap(); } else $('storyText').textContent = s[storyI]; }
 
   function buildMap() {
@@ -1493,7 +1500,7 @@
   }
   const ORDER = ['khartoum', 'omdurman', 'portsudan', 'kassala', 'dongola', 'madani', 'elobeid', 'nyala', 'atbara', 'suakin', 'meroe', 'fasher', 'kosti', 'sennar',
     'halfa', 'karima', 'gedaref', 'damazin', 'kadugli'];
-  function openMap() { state = 'map'; buildMap(); show('scrMap'); SND.music(false); }
+  function openMap() { state = 'map'; buildMap(); show('scrMap'); SND.track('music-map'); SND.music(true); }
 
   function play(id) {
     SND.unlock();

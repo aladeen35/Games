@@ -1,4 +1,5 @@
-/* Synthesized sound effects and a small pentatonic music loop (no audio files). */
+/* Synthesized sound effects; music from looping audio files (audio/*.ogg) with a synthesized
+   pentatonic loop as the fallback when a file cannot be loaded. */
 (function () {
   let ac = null, master = null, musicGain = null, sfxGain = null;
   let enabled = localStorage.getItem('nile.sound') !== 'off';
@@ -97,17 +98,86 @@
     }
   }
 
+  /* File music: one track, or a calm/tense pair played in sync and crossfaded. Only the
+     current track's buffers are kept in memory. */
+  const buffers = {}, loading = {};
+  let names = null, tense = 0, rate = 1, playing = null, offset = 0, gen = 0, fileGain = null;
+  function load(n) {
+    if (buffers[n]) return Promise.resolve(buffers[n]);
+    if (!loading[n]) loading[n] = fetch('audio/' + n + '.ogg')
+      .then(r => { if (!r.ok) throw new Error(n); return r.arrayBuffer(); })
+      .then(a => new Promise((res, rej) => ac.decodeAudioData(a, res, rej)))
+      .then(b => { buffers[n] = b; delete loading[n]; return b; })
+      .catch(e => { delete loading[n]; throw e; });
+    return loading[n];
+  }
+  function stopFile(fade) {
+    if (!playing) return;
+    const pl = playing; playing = null;
+    offset = (offset + (ac.currentTime - pl.t0) * rate) % pl.dur;
+    const t = ac.currentTime;
+    pl.g.gain.setTargetAtTime(0, t, fade ? 0.12 : 0.01);
+    pl.src.forEach(s => { try { s.stop(t + (fade ? 0.5 : 0.05)); } catch (e) {} });
+  }
+  function startFile() {
+    const my = ++gen, want = names;
+    Promise.all(want.map(load)).then(bufs => {
+      if (my !== gen || !musicOn || names !== want) return;
+      stopFile(false);
+      const g = ac.createGain(); g.gain.value = 0.0001; g.connect(fileGain);
+      const t0 = ac.currentTime + 0.05, dur = bufs[0].duration;
+      const src = bufs.map((b, i) => {
+        const s = ac.createBufferSource(); s.buffer = b; s.loop = true; s.playbackRate.value = rate;
+        const sg = ac.createGain(); sg.gain.value = bufs.length > 1 ? (i ? tense : 1 - tense) : 1;
+        s.connect(sg); sg.connect(g); s.start(t0, offset % b.duration); s.sg = sg; return s;
+      });
+      g.gain.setTargetAtTime(1, t0, 0.15);
+      playing = { src, g, t0, dur };
+    }).catch(() => { if (my === gen && musicOn && names === want) { names = null; synth(true); } });
+  }
+  function synth(on) {
+    if (on && !musicTimer) { nextTime = ac.currentTime + 0.1; musicTimer = setInterval(schedule, 80); }
+    if (!on && musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+  }
+
   const Audio = {
     unlock() { ensure(); },
     play(name) { if (!enabled || !ensure()) return; try { SFX[name] && SFX[name](); } catch (e) {} },
+    /** Pick the music: a file name under audio/ (no extension), optionally a second "tense" file. */
+    track(a, b) {
+      const n = b ? [a, b] : [a];
+      if (names && names.join() === n.join()) return;
+      const was = musicOn;
+      if (ac) { stopFile(true); synth(false); }
+      offset = 0; names = n; tense = 0;
+      for (const k in buffers) if (n.indexOf(k) < 0) delete buffers[k];
+      if (was && ac) Audio.music(true);
+    },
+    /** Crossfade towards the tense track (0..1) of a pair. */
+    tension(k) {
+      if (k === tense) return; tense = k;
+      if (playing && playing.src.length > 1) {
+        const t = ac.currentTime;
+        playing.src[0].sg.gain.setTargetAtTime(1 - k, t, 0.5); playing.src[1].sg.gain.setTargetAtTime(k, t, 0.5);
+      }
+    },
     music(on) {
       musicOn = on;
       if (!ensure()) return;
-      if (on && !musicTimer) { nextTime = ac.currentTime + 0.1; musicTimer = setInterval(schedule, 80); }
-      if (!on && musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+      if (!fileGain) { fileGain = ac.createGain(); fileGain.gain.value = 0.42; fileGain.connect(master); }
+      if (names) { synth(false); if (on && !playing) startFile(); if (!on) { gen++; stopFile(true); } return; }
+      synth(on);
     },
-    tempo(k) { STEP = STEP0 / (k || 1); },
+    tempo(k) {
+      STEP = STEP0 / (k || 1);
+      const r = k > 1 ? 1.12 : 1; // file music speeds up a little during the rhythm power
+      if (r !== rate) {
+        if (playing) { offset = (offset + (ac.currentTime - playing.t0) * rate) % playing.dur; playing.t0 = ac.currentTime; playing.src.forEach(s => s.playbackRate.setValueAtTime(r, ac.currentTime)); }
+        rate = r;
+      }
+    },
     key(semis) { ROOT = 293.66 * Math.pow(2, (semis || 0) / 12); },
+    state() { return { track: names && names.join('+'), file: !!playing, synth: !!musicTimer, tense, rate }; },
     get enabled() { return enabled; },
     toggle() {
       enabled = !enabled;

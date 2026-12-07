@@ -93,6 +93,8 @@ public class MainActivity extends Activity {
         if (l.endsWith(".png")) return "image/png";
         if (l.endsWith(".jpg") || l.endsWith(".jpeg")) return "image/jpeg";
         if (l.endsWith(".woff2")) return "font/woff2";
+        if (l.endsWith(".webp")) return "image/webp";
+        if (l.endsWith(".ogg")) return "audio/ogg";
         return "application/octet-stream";
     }
 
