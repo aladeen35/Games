@@ -24,7 +24,7 @@
       pn_slow: 'الساعة الرملية', pd_slow: 'يبطئ العقد ست ثوانٍ', pn_back: 'السهم الراجع', pd_back: 'يعيد العقد كله إلى الخلف نحو الجرّة',
       pn_blast: 'النجمة المتفجرة', pd_blast: 'تفجّر كل الخرز القريب منها', pn_aim: 'عين الصقر', pd_aim: 'خط تصويب طويل يتوقف عند الخرزة التي ستصيبها، اثنتي عشرة ثانية',
       shapes: ['الدوّامة', 'الثعبان', 'الفناء', 'الصفوف', 'الأمواج', 'الهلال', 'الكثبان', 'الدرج'],
-      places: ['الخرطوم', 'أم درمان', 'بورتسودان', 'كسلا', 'دنقلا', 'ود مدني', 'الأبيض', 'نيالا', 'عطبرة', 'سواكن', 'مروي', 'الفاشر', 'كوستي', 'سنار', 'وادي حلفا', 'كريمة', 'القضارف', 'الدمازين', 'كادقلي']
+      places: ['الخرطوم', 'أم درمان', 'بورتسودان', 'كسلا', 'دنقلا', 'ود مدني', 'الأبيض', 'نيالا', 'عطبرة', 'سواكن', 'مروي', 'الفاشر', 'كوستي', 'سنار', 'وادي حلفا', 'كريمة', 'القضارف', 'الدمازين', 'كادقلي', 'كرمة', 'النقعة', 'الدندر', 'سنقنيب', 'أركويت']
     },
     en: {
       title: 'Nile Beads', subtitle: 'The Mist Necklace', play: 'Play', levels: 'Levels', back: 'Back', toNile: 'Nile Adventure',
@@ -40,7 +40,7 @@
       pn_slow: 'Hourglass', pd_slow: 'Slows the necklace for six seconds', pn_back: 'Back arrow', pd_back: 'Rolls the whole necklace back toward the jar',
       pn_blast: 'Blast star', pd_blast: 'Breaks every bead close to it', pn_aim: 'Falcon eye', pd_aim: 'A long aiming line that stops at the bead you will hit, for twelve seconds',
       shapes: ['Whirl', 'Snake', 'Courtyard', 'Rows', 'Waves', 'Crescent', 'Dunes', 'Stairs'],
-      places: ['Khartoum', 'Omdurman', 'Port Sudan', 'Kassala', 'Dongola', 'Wad Madani', 'El Obeid', 'Nyala', 'Atbara', 'Suakin', 'Meroe', 'El Fasher', 'Kosti', 'Sennar', 'Wadi Halfa', 'Karima', 'Gedaref', 'Ed Damazin', 'Kadugli']
+      places: ['Khartoum', 'Omdurman', 'Port Sudan', 'Kassala', 'Dongola', 'Wad Madani', 'El Obeid', 'Nyala', 'Atbara', 'Suakin', 'Meroe', 'El Fasher', 'Kosti', 'Sennar', 'Wadi Halfa', 'Karima', 'Gedaref', 'Ed Damazin', 'Kadugli', 'Kerma', 'Naqa', 'Dinder', 'Sanganeb', 'Erkowit']
     }
   };
   let lang = localStorage.getItem('nile.lang') || 'ar';
@@ -80,10 +80,13 @@
     { shape: 6, cols: 6, n: 120, v: 52 }, { shape: 4, cols: 6, n: 120, v: 52 },
     // fourth wave (1.1): one level per new city
     { shape: 7, cols: 5, n: 100, v: 48 }, { shape: 1, cols: 6, n: 125, v: 54 }, { shape: 7, cols: 6, n: 120, v: 53 },
-    { shape: 0, cols: 6, n: 135, v: 56, turns: 2.3 }, { shape: 3, cols: 6, n: 140, v: 57 }
+    { shape: 0, cols: 6, n: 135, v: 56, turns: 2.3 }, { shape: 3, cols: 6, n: 140, v: 57 },
+    // fifth wave (1.6): one level per new city
+    { shape: 6, cols: 6, n: 130, v: 55 }, { shape: 1, cols: 6, n: 140, v: 57 }, { shape: 5, cols: 6, n: 140, v: 57 },
+    { shape: 2, cols: 6, n: 145, v: 58 }, { shape: 7, cols: 6, n: 150, v: 59 }
   ];
   const CITIES = ['khartoum', 'omdurman', 'portsudan', 'kassala', 'dongola', 'madani', 'elobeid', 'nyala', 'atbara',
-    'suakin', 'meroe', 'fasher', 'kosti', 'sennar', 'halfa', 'karima', 'gedaref', 'damazin', 'kadugli'];
+    'suakin', 'meroe', 'fasher', 'kosti', 'sennar', 'halfa', 'karima', 'gedaref', 'damazin', 'kadugli', 'kerma', 'naqa', 'dinder', 'sanganeb', 'erkowit'];
   // each level is played over the adventure backdrop of one city, in map order (then around again)
   const cityOf = i => i % CITIES.length;
 

@@ -43,6 +43,13 @@ GROUPS = {
     'falcon': ('falcon', 46), 'sparrow': ('sparrow', 38), 'egret': ('egret', 48), 'bat': ('bat', 36), 'hornbill': ('hornbill', 46),
     'eagle': ('eagle', 50), 'gerbil': ('gerbil', 34),
     'medal': ('medal_gold', 64), 'rate': ('rate_on', 40),
+    # batch 8 (1.6, cities 20-24): gate switches, ground creatures, fliers / swimmers, mechanics, two bosses
+    'brazier': ('brazier_off', 58), 'sunpost': ('sunpost_off', 70), 'lamppost': ('lamppost_off', 84), 'buoy': ('buoy_off', 70), 'cairn': ('cairn_off', 72),
+    'snake': ('snake', 36), 'cub': ('cub', 42), 'fowl': ('fowl', 42), 'puffer': ('puffer', 38), 'ibex': ('ibex', 46),
+    'kite': ('kite', 46), 'lark': ('lark', 38), 'crane': ('crane', 50), 'shark': ('shark', 40), 'owl': ('owl', 42),
+    'plate': ('plate_off', 18), 'lionhead': ('lionhead_off', 92), 'hippo': ('hippo_up', 70), 'giraffe': ('giraffe_up', 230),
+    'clam': ('clam_open', 56), 'cloud': ('cloud', 46),
+    'hking': ('hking_calm', 118), 'haboob': ('haboob_calm', 160),
 }
 SINGLE = {'bead': 26, 'drop': 44, 'star': 54, 'shard': 70, 'heart': 32, 'sign': 56, 'gate': 384, 'boat': 96,
           'jar': 52, 'chest': 40, 'flag': 96, 'drum': 50,
@@ -55,10 +62,12 @@ SINGLE = {'bead': 26, 'drop': 44, 'star': 54, 'shard': 70, 'heart': 32, 'sign': 
           # batch 5: drawn stretched to their size in art.js
           'pushblock': 48, 'belt': 18, 'belt_end': 26, 'belt_leg': 30, 'zip_handle': 44, 'zip_post': 100, 'fallrock': 42,
           # batch 6
-          'mango': 24, 'sandball': 64, 'chest_open': 58, 'crackblock': 48, 'arch': 190}
+          'mango': 24, 'sandball': 64, 'chest_open': 58, 'crackblock': 48, 'arch': 190,
+          # batch 8: drawn stretched to their size in art.js
+          'crusher': 96, 'manta': 44, 'plank': 34, 'ropepost': 100}
 # poses drawn in another sheet at another scale: their own world height (matched by turban width)
 EXTRA = {'hero_swim': 63, 'hero_tread': 88, 'hero_wall': 80}
-CENTER = {'jelly', 'mask', 'gloves', 'shade', 'crow', 'crow_flat', 'pelican', 'pelican_flat', 'barrel', 'wheel', 'weaver', 'weaver_flat', 'fallrock', 'belt_end', 'mango', 'sandball', 'mking_atk', 'mking_hit', 'mking_calm'} | {f'{b}{s}' for b in ('hoopoe', 'bee', 'lovebird', 'pigeon', 'gull', 'falcon', 'sparrow', 'egret', 'bat', 'hornbill', 'eagle') for s in ('', '_flat')} | {f'wind_{i}' for i in range(6)}  # drawn around their centre, not standing on the ground
+CENTER = {'jelly', 'mask', 'gloves', 'shade', 'crow', 'crow_flat', 'pelican', 'pelican_flat', 'barrel', 'wheel', 'weaver', 'weaver_flat', 'fallrock', 'belt_end', 'mango', 'sandball', 'mking_atk', 'mking_hit', 'mking_calm', 'lionhead_off', 'lionhead_on', 'manta', 'cloud', 'cloud_fade', 'haboob_atk', 'haboob_hit', 'haboob_calm'} | {f'{b}{s}' for b in ('hoopoe', 'bee', 'lovebird', 'pigeon', 'gull', 'falcon', 'sparrow', 'egret', 'bat', 'hornbill', 'eagle', 'kite', 'lark', 'crane', 'shark', 'owl', 'puffer') for s in ('', '_flat')} | {f'wind_{i}' for i in range(6)}  # drawn around their centre, not standing on the ground
 def group_of(n):
     for g in GROUPS:
         if n == g or n.startswith(g + '_'): return g
@@ -66,7 +75,7 @@ def group_of(n):
 
 out = 'img/sprites'
 shutil.rmtree(out, ignore_errors=True); os.makedirs(out)
-pieces = {os.path.splitext(os.path.basename(f))[0]: f for d in ('sprites', 'props', 'props3', 'props4', 'props5', 'props6') for f in glob.glob(f'{SRC}/{d}/*.png') if '_preview' not in f}
+pieces = {os.path.splitext(os.path.basename(f))[0]: f for d in ('sprites', 'props', 'props3', 'props4', 'props5', 'props6', 'props7') for f in glob.glob(f'{SRC}/{d}/*.png') if '_preview' not in f}
 ims = {n: load(f) for n, f in pieces.items()}
 meta = {}
 for n, im in sorted(ims.items()):
@@ -121,7 +130,8 @@ SETS = {
                'palm': 'portsudan_plat', 'brick': 'omdurman_block', 'bridge': 'suakin_plat'},
     **{c: {'top': c + '_top', 'fill': c + '_fill', 'stone': c + '_block', 'box': c + '_box',
            'palm': c + '_plat', 'brick': 'omdurman_block', 'bridge': c + '_plat'} for c in ('meroe', 'fasher', 'kosti', 'sennar',
-                                                                                    'halfa', 'karima', 'gedaref', 'damazin', 'kadugli')},
+                                                                                    'halfa', 'karima', 'gedaref', 'damazin', 'kadugli',
+                                                                                    'kerma', 'naqa', 'dinder', 'sanganeb', 'erkowit')},
 }
 for city, pick in SETS.items():
     os.makedirs(f'{tout}/{city}'); tmeta[city] = {}

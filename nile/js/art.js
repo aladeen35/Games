@@ -246,9 +246,9 @@
   }
 
   /* --------------------------------------------------------------- enemies */
-  function drawMist(c, x, y, t, dir, squash, flying, tilt) {
-    if (flying && skin.fly && IMG[skin.fly]) { // a city's own flier: crow flaps, pelican glides, weaver flutters
-      const fk = skin.fly, glide = ['pelican', 'egret', 'eagle', 'gull'].includes(fk), flap = glide ? Math.sin(t * 2.2) * 0.03 : Math.sin(t * (fk === 'weaver' || fk === 'bee' || fk === 'sparrow' ? 22 : fk === 'bat' ? 14 : 9));
+  function drawMist(c, x, y, t, dir, squash, flying, tilt, own) {
+    if (flying && (own || skin.fly) && IMG[own || skin.fly]) { // a city's own flier: crow flaps, pelican glides, weaver flutters
+      const fk = own || skin.fly, glide = ['pelican', 'egret', 'eagle', 'gull', 'crane', 'kite', 'shark'].includes(fk), flap = glide ? Math.sin(t * 2.2) * 0.03 : Math.sin(t * (fk === 'weaver' || fk === 'bee' || fk === 'sparrow' ? 22 : fk === 'bat' ? 14 : 9));
       if (squash) spr(c, fk + '_flat', x, y - 10, 1, dir < 0);
       else spr(c, fk, x, y - 22 + Math.sin(t * 5) * (glide ? 1 : 4), 1, dir < 0, (tilt || 0) * (dir < 0 ? -1 : 1) + Math.sin(t * 7) * 0.05, 1 - Math.abs(flap) * 0.05, 1 + flap * 0.07);
       return;
@@ -557,7 +557,11 @@
     kosti: { fly: 'pelican', valve: 'sluice' }, sennar: { bug: 'frog', rune: 'tablet', fly: 'crow' },
     // 1.1 cities (batch 5)
     halfa: { bug: 'babycroc', rune: 'stela', fly: 'egret' }, karima: { bug: 'jerboa', rune: 'ram', fly: 'bat' }, gedaref: { bug: 'gerbil', fly: 'weaver', valve: 'silo' },
-    damazin: { bug: 'warthog', valve: 'sluice', fly: 'hornbill' }, kadugli: { bug: 'hyrax', fly: 'eagle' }
+    damazin: { bug: 'warthog', valve: 'sluice', fly: 'hornbill' }, kadugli: { bug: 'hyrax', fly: 'eagle' },
+    // 1.6 cities (batch 8)
+    kerma: { bug: 'snake', fly: 'kite', rune: 'brazier' }, naqa: { bug: 'cub', fly: 'lark', rune: 'sunpost' },
+    dinder: { bug: 'fowl', fly: 'crane', rune: 'lamppost' }, sanganeb: { bug: 'seacrab', fly: 'gull', rune: 'buoy', jelly: 'puffer' },
+    erkowit: { bug: 'ibex', fly: 'owl', rune: 'cairn' }
   };
   let skin = {};
   function setCity(name, scale) { city = name; skin = SKINS[name] || {}; buildTiles(scale); }
@@ -909,7 +913,10 @@
     fish: ['sym_fish', 'rgba(170,220,255,'], grain: ['sym_grain', 'rgba(230,255,170,'],
     // 1.1 cities (batch 5)
     sail: ['sym_sail', 'rgba(200,230,255,'], barkal: ['sym_barkal', 'rgba(255,205,160,'], sesame: ['sym_sesame', 'rgba(255,240,180,'],
-    gold: ['sym_gold', 'rgba(255,225,120,'], calabash: ['sym_calabash', 'rgba(255,200,150,'] };
+    gold: ['sym_gold', 'rgba(255,225,120,'], calabash: ['sym_calabash', 'rgba(255,200,150,'],
+    // 1.6 cities (batch 8)
+    beaker: ['sym_beaker', 'rgba(255,210,150,'], lion: ['sym_lion', 'rgba(255,225,150,'], feather: ['sym_feather', 'rgba(210,255,190,'],
+    pearl: ['sym_pearl', 'rgba(220,235,255,'], jabana: ['sym_jabana', 'rgba(255,215,170,'] };
   function drawToken(c, x, y, t, kind, alpha) {
     c.save(); c.globalAlpha *= alpha == null ? 1 : alpha;
     if (kind === 'drum' && IMG.sym_1) { const b = Math.sin(t * 3) * 4; glow(c, x, y + b, 30, 'rgba(255,220,150,'); spr(c, 'sym_1', x, y + b + 24, 1); }
@@ -1001,7 +1008,12 @@
     c.strokeStyle = INK; c.lineWidth = 2; ell(c, x, y - 8, 9, 5); c.fillStyle = '#3B2E40'; c.fill(); c.stroke();
     for (let k = 0; k < 3; k++) { const bt = (t * 1.6 + k / 3) % 1; c.globalAlpha = 0.8 * (1 - bt); drawBubble(c, x + Math.sin(bt * 10 + k) * 4, y - 14 - bt * 30, 3 + k, t); c.globalAlpha = 1; }
   }
-  function drawJelly(c, x, y, t, sq) {
+  function drawJelly(c, x, y, t, sq, puff) {
+    if (skin.jelly && IMG[skin.jelly]) { // Sanganeb puffer: swims about, puffs up into a spiky ball now and then
+      const n = puff || sq ? skin.jelly + '_flat' : skin.jelly, d = Math.cos(t * 0.9) >= 0 ? 1 : -1;
+      spr(c, n, x, y - 14 + Math.sin(t * 2) * 2, 1, d < 0, Math.sin(t * 1.6) * 0.05, 1, 1 - sq * 0.4);
+      return;
+    }
     if (IMG.jelly) { // painted jelly: a slow pulse, squashed when stomped
       const p = Math.sin(t * 4) * 0.06;
       spr(c, 'jelly', x, y - 6 + Math.sin(t * 2) * 2, 1, false, Math.sin(t * 1.6) * 0.06, 1 + p, 1 - p - sq * 0.4);
@@ -1551,6 +1563,70 @@
     c.restore();
   }
 
-  window.ART = { skinOf: () => skin, drawRaft, drawPushBlock, drawBelt, drawZip, drawFallRock, drawTideStone, drawTide, drawQuick, drawBarrel, drawBarrelPile, drawLift, drawWheel, drawWheelSeat, drawVine, drawMirage, drawSpring, drawCart, drawRail, drawWind, drawFireTower, drawSteam, drawRock, drawRune, drawShade, drawJet, drawFalls, drawBeacon, drawBubble, drawVent, drawJelly, drawUrchin, drawSpout, drawCrab, drawSea, drawSeaGrass, setCity, drawPower, powerIcon, drawToken, drawFabric, drawDrum, drawDrummer, drawNote, IMG, loadSprites, spr, drawBuddy, T, INK, C, rr, circ, ell, fs, drawHero, drawMist, drawBug, drawGuardian, drawBead, drawDrop, drawWaterStar, drawShard, drawHeart,
+
+  /* ------------------------------------------------- 1.6 cities (batch 8) */
+  // Kerma: a carved stone block on two chains; it shakes, slams down and slowly winds back up
+  function drawCrusher(c, b, t) {
+    const sx = b.st === 'shake' ? Math.sin(t * 70) * 2 : 0, cx = b.x + b.w / 2 + sx;
+    c.save(); c.strokeStyle = '#5A4A3A'; c.lineWidth = 4; c.setLineDash([7, 5]);
+    for (const dx of [-24, 24]) { c.beginPath(); c.moveTo(cx + dx, b.top); c.lineTo(cx + dx, b.y - 70); c.stroke(); }
+    c.restore();
+    if (!spr(c, 'crusher', cx, b.y + b.h, b.w / 64)) { rr(c, b.x, b.y, b.w, b.h, 6); fs(c, '#C8A060', 2.6); }
+    if (b.st === 'down' && b.t > 0.6) { c.save(); c.globalAlpha = 0.5; c.fillStyle = '#E8D0A0'; ell(c, cx, b.y + b.h, 56, 7); c.fill(); c.restore(); }
+  }
+  function drawPlate(c, p, t) {
+    if (p.on) { c.save(); c.globalAlpha = 0.35 + Math.sin(t * 6) * 0.12; c.fillStyle = '#FFD86B'; ell(c, p.x, p.y - 6, 40, 12); c.fill(); c.restore(); }
+    if (!spr(c, p.on ? 'plate_on' : 'plate_off', p.x, p.y + 6, 1.1)) { rr(c, p.x - 22, p.y - 6, 44, 8, 3); fs(c, p.on ? '#FFD86B' : '#A08860', 2); }
+  }
+  // Naqa: the stone lion on its wall; the mouth glows while it breathes out sand
+  function drawLionHead(c, w, t) {
+    const h = w.head, on = w.k > 0.3;
+    spr(c, on ? 'lionhead_on' : 'lionhead_off', h.x, h.y + (on ? Math.sin(t * 20) * 1 : 0), 0.82, h.dir < 0);
+  }
+  // Dinder: a hippo in the river; its back is a platform while it is up, it yawns before it sinks
+  function drawHippo(c, b, t) {
+    const n = b.st === 'up' ? 'hippo_up' : b.st === 'yawn' ? 'hippo_yawn' : 'hippo_sink';
+    if (b.st === 'gone') {
+      c.save(); c.globalAlpha = 0.6; c.fillStyle = '#E6F7FF';
+      for (let k = 0; k < 3; k++) { circ(c, b.x + b.w * (0.3 + k * 0.2), b.gy - 4 - ((t * 30 + k * 9) % 18), 3); c.fill(); }
+      c.restore(); return;
+    }
+    spr(c, n, b.x + b.w / 2, b.gy + 14 + (b.st === 'sink' ? b.k * 10 : 0), b.w / 92, b.dir < 0);
+  }
+  // Dinder: the giraffe bends down to graze (step on its head), then lifts you up high
+  function drawGiraffe(c, b, t) {
+    const up = b.k > 0.5;
+    spr(c, up ? 'giraffe_up' : 'giraffe_down', b.gx, b.gy + 2, 1, false, 0, 1, up ? 0.94 + b.k * 0.06 : 1);
+  }
+  // Sanganeb: a giant clam on the seabed that opens and shuts; open = it springs you up
+  function drawClam(c, b, t) {
+    const n = b.open ? 'clam_open' : 'clam_shut';
+    if (b.open) { c.save(); c.globalAlpha = 0.3 + Math.sin(t * 5) * 0.1; c.fillStyle = '#FFF1F8'; circ(c, b.x + b.w / 2, b.y - 8, 22); c.fill(); c.restore(); }
+    spr(c, n, b.x + b.w / 2, b.y + 40, 0.95, false, 0, 1 + b.sq * 0.1, 1 - b.sq * 0.15);
+  }
+  function drawManta(c, b, t) { spr(c, 'manta', b.x + b.w / 2, b.y + 8 + Math.sin(t * 3) * 2, b.w / 104, b.vx < 0, Math.sin(t * 2) * 0.04, 1, 1 + Math.sin(t * 5) * 0.06); }
+  // Erkowit: a rope bridge of hanging planks between two posts; worn ones drop after a moment
+  function drawRopeBridge(c, r, planks, t) {
+    c.save(); c.strokeStyle = '#B8864A'; c.lineWidth = 3;
+    for (const off of [-30, -4]) {
+      c.beginPath(); c.moveTo(r.x0, r.y + off);
+      for (const b of planks) if (!b.falling) c.lineTo(b.x + b.w / 2, b.y + off + 2);
+      c.lineTo(r.x1, r.y + off); c.stroke();
+    }
+    c.restore();
+    spr(c, 'ropepost', r.x0 - 10, r.y + 6, 0.62); spr(c, 'ropepost', r.x1 + 10, r.y + 6, 0.62, true);
+  }
+  function drawPlank(c, b, t) {
+    const sx = b.t > 0 && !b.falling ? Math.sin(t * 60) * 2 : 0;
+    spr(c, 'plank', b.x + b.w / 2 + sx, b.y + 18, b.w / 50, false, b.falling ? b.vy * 0.0006 : 0);
+    if (b.loose && !b.falling) { c.save(); c.strokeStyle = 'rgba(60,30,10,.7)'; c.lineWidth = 2; c.beginPath(); c.moveTo(b.x + b.w * 0.4 + sx, b.y + 3); c.lineTo(b.x + b.w * 0.55 + sx, b.y + 9); c.stroke(); c.restore(); }
+  }
+  function drawCloud(c, b, t) {
+    if (b.a <= 0.02) { c.save(); c.globalAlpha = 0.25; spr(c, 'cloud_fade', b.x + b.w / 2, b.y + 10, b.w / 105 * 0.7); c.restore(); return; }
+    c.save(); c.globalAlpha *= b.a * (b.warn ? 0.7 + Math.sin(t * 30) * 0.3 : 1);
+    spr(c, b.a < 1 ? 'cloud_fade' : 'cloud', b.x + b.w / 2, b.y + 14 + Math.sin(t * 2 + b.x) * 2, b.w / 100);
+    c.restore();
+  }
+  window.ART = { drawCrusher, drawPlate, drawLionHead, drawHippo, drawGiraffe, drawClam, drawManta, drawRopeBridge, drawPlank, drawCloud, skinOf: () => skin, drawRaft, drawPushBlock, drawBelt, drawZip, drawFallRock, drawTideStone, drawTide, drawQuick, drawBarrel, drawBarrelPile, drawLift, drawWheel, drawWheelSeat, drawVine, drawMirage, drawSpring, drawCart, drawRail, drawWind, drawFireTower, drawSteam, drawRock, drawRune, drawShade, drawJet, drawFalls, drawBeacon, drawBubble, drawVent, drawJelly, drawUrchin, drawSpout, drawCrab, drawSea, drawSeaGrass, setCity, drawPower, powerIcon, drawToken, drawFabric, drawDrum, drawDrummer, drawNote, IMG, loadSprites, spr, drawBuddy, T, INK, C, rr, circ, ell, fs, drawHero, drawMist, drawBug, drawGuardian, drawBead, drawDrop, drawWaterStar, drawShard, drawHeart,
     buildTiles, tileCache, TIMG, drawBoat, drawCheckpoint, drawSign, drawValve, drawGate, drawLighthouse, buildBackground, palm };
 })();

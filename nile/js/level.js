@@ -1110,6 +1110,273 @@
     return done('kadugli');
   }
 
+
+  /* ---------------------------------------------------------------- fifth wave (1.6) */
+  /* Kerma — the old capital and its great mud-brick temple: carved stone blocks hang on chains and slam down;
+     a pressure plate holds them up for a moment. Four braziers open the gate. */
+  function kerma() {
+    const { GR, set, fill, ground, water, box, bead, beads, arc, e, done } = builder(214);
+    // A — the temple forecourt
+    ground(0, 62);
+    e('start', 2, GR);
+    fill(6, 10, 7, 7, BRICK); box(7, 7, 'beads'); box(9, 7, 'vest'); beads(6, 10, 6);
+    e('bug', 13, GR);
+    e('sign', 16, GR, { hint: 'crusher' });
+    // B — the first blocks: pass under while they are up, or ride one up to a ledge
+    e('crusher', 20, 6, { per: 2.0 });
+    fill(24, 25, 9, 10, STONE); beads(24, 25, 8);
+    e('crusher', 28, 6, { per: 2.0, ph: 1.0 });
+    fill(31, 33, 4, 4, BRIDGE); e('token', 32, 2.8); beads(31, 33, 3);
+    e('sign', 35, GR, { hint: 'plate' });
+    e('plate', 38, GR);
+    e('crusher', 41, 6, { per: 1.4 }); e('crusher', 43, 6, { per: 1.4, ph: 0.7 }); e('crusher', 45, 6, { per: 1.4, ph: 0.35 });
+    beads(41, 46, 10);
+    e('rune', 50, GR);
+    e('bug', 55, GR); e('fly', 58, 6.5, { range: 3 });
+    // C — the temple court: two braziers
+    water(63, 65); arc(62, 5, 9.5, 2);
+    ground(66, 95);
+    e('check', 68, GR);
+    e('sign', 70, GR, { hint: 'braziers' });
+    e('rune', 73, GR);
+    fill(77, 81, 8, 8, BRIDGE); e('rune', 79, 8); beads(77, 81, 7);
+    e('bug', 84, GR); e('mist', 88, GR);
+    fill(91, 92, 9, 10, STONE); e('token', 91.5, 7.6);
+    // D — the hall of blocks: a plate half way through
+    ground(96, 126);
+    e('crusher', 98, 6, { per: 1.6 }); e('crusher', 101, 6, { per: 1.6, ph: 0.8 }); e('crusher', 104, 6, { per: 1.6, ph: 0.4 });
+    e('plate', 107, GR);
+    e('crusher', 109, 6, { per: 1.2 }); e('crusher', 111, 6, { per: 1.2, ph: 0.6 }); e('crusher', 113, 6, { per: 1.2, ph: 0.3 }); e('crusher', 115, 6, { per: 1.2, ph: 0.9 });
+    e('star', 112, 4.2); beads(98, 106, 9.6); beads(109, 116, 9.6);
+    e('rune', 121, GR);
+    // E — the outer wall
+    ground(127, 213);
+    e('check', 129, GR);
+    e('fly', 134, 6.5, { range: 3 }); e('bug', 138, GR);
+    box(142, 7, 'compass'); set(141, 7, BRICK); set(143, 7, BRICK); e('token', 139, 4.6, { hidden: true });
+    e('gate', 148, 3, { h: 8 });
+    // F — the last blocks before the lighthouse
+    e('crusher', 156, 6, { per: 1.8 }); e('crusher', 160, 6, { per: 1.8, ph: 0.9 });
+    e('mist', 166, GR); e('bug', 172, GR); arc(164, 10, 9.4, 1.5);
+    e('sign', 179, GR, { hint: 'light' });
+    e('shard', 183, 9.4); beads(184, 187, 9.5);
+    e('lighthouse', 192, GR);
+    fill(212, 213, 0, 10, STONE);
+    return done('kerma');
+  }
+
+  /* Naqa — the lion temple in the Butana desert: stone lion heads breathe out gusts of sand, against you
+     or behind you. Four sun stones open the gate. */
+  function naqa() {
+    const { GR, set, fill, ground, water, box, bead, beads, arc, e, done } = builder(214);
+    const lion = (x, x1, o) => { fill(x, x, GR - 1, GR - 1, STONE); e('lionhead', x, GR - 1.78, Object.assign({ x1 }, o || {})); };
+    // A — the desert road
+    ground(0, 23);
+    e('start', 2, GR);
+    fill(6, 10, 7, 7, BRICK); box(7, 7, 'beads'); box(9, 7, 'vest'); beads(6, 10, 6);
+    e('bug', 13, GR);
+    e('sign', 17, GR, { hint: 'lion' });
+    // B — the first lion blows against you over two little pits
+    water(24, 25); ground(26, 28); water(29, 30); ground(31, 47);
+    lion(33, 19, { v: 270, per: 3.2 });
+    beads(20, 30, 9.4);
+    fill(35, 37, 7, 7, BRIDGE); e('token', 36, 5.6); beads(35, 37, 6);
+    // a lion behind you: its gust carries you over the long pit
+    lion(40, 56, { v: 300, per: 3.6 }); e('sign', 42, GR, { hint: 'tailwind' });
+    water(48, 53); ground(54, 60); arc(47, 8, 8, 2);
+    e('rune', 57, GR);
+    // C — the temple court: two sun stones
+    ground(61, 95);
+    e('check', 63, GR);
+    e('sign', 65, GR, { hint: 'sunposts' });
+    e('rune', 69, GR);
+    fill(73, 77, 8, 8, BRIDGE); e('rune', 75, 8); beads(73, 77, 7);
+    e('bug', 82, GR); e('mist', 86, GR);
+    fill(88, 89, 9, 10, STONE); e('token', 88.5, 7.6);
+    // D — two lions in a row, pits between them, the star above
+    ground(96, 100); water(101, 102); ground(103, 117); water(118, 119); ground(120, 126);
+    lion(112, 97, { v: 260, per: 3 }); lion(126, 113, { v: 280, per: 3, ph: 1.5 });
+    fill(104, 106, 6, 6, BRIDGE); e('star', 105, 4.6); beads(97, 111, 9.4);
+    e('rune', 123, GR);
+    // E — the Amun temple gate
+    ground(127, 213);
+    e('check', 129, GR);
+    e('fly', 134, 6.5, { range: 3 }); e('bug', 138, GR);
+    box(142, 7, 'compass'); set(141, 7, BRICK); set(143, 7, BRICK); e('token', 139, 4.6, { hidden: true });
+    e('gate', 148, 3, { h: 8 });
+    // F — a last gust before the lighthouse
+    lion(168, 152, { v: 240, per: 3.2 }); e('mist', 158, GR); e('bug', 172, GR); arc(152, 12, 9.4, 1.5);
+    e('sign', 179, GR, { hint: 'light' });
+    e('shard', 183, 9.4); beads(184, 187, 9.5);
+    e('lighthouse', 192, GR);
+    fill(212, 213, 0, 10, STONE);
+    return done('naqa');
+  }
+
+  /* Dinder — the wildlife park on the river: hippos are stepping stones that yawn and sink, giraffes lower their
+     heads to graze and then lift you up high. Four lanterns open the gate; the Hippo King guards the shard. */
+  function dinder() {
+    const { GR, set, fill, ground, water, box, bead, beads, arc, e, done } = builder(212);
+    // A — the park gate
+    ground(0, 30);
+    e('start', 2, GR);
+    fill(6, 10, 7, 7, BRICK); box(7, 7, 'beads'); box(9, 7, 'vest'); beads(6, 10, 6);
+    e('bug', 13, GR);
+    e('sign', 17, GR, { hint: 'hippo' });
+    // B — across the river on the hippos' backs
+    water(31, 48);
+    e('hippo', 33, GR, { ph: 0 }); e('hippo', 37, GR, { ph: 1.2 }); e('hippo', 41, GR, { ph: 2.4 }); e('hippo', 45, GR, { ph: 0.6 });
+    arc(31, 18, 8.4, 1); e('token', 39, 6.5);
+    // C — the grassland: a giraffe lifts you to the first lantern
+    ground(49, 95);
+    e('check', 52, GR);
+    e('sign', 54, GR, { hint: 'giraffe' });
+    e('giraffe', 58, GR);
+    fill(61, 64, 6, 6, BRIDGE); e('rune', 63, 6); beads(61, 64, 5);
+    e('sign', 67, GR, { hint: 'lamps' });
+    e('rune', 70, GR);
+    e('bug', 75, GR); e('mist', 80, GR);
+    fill(84, 85, 9, 10, STONE); e('token', 84.5, 7.6);
+    e('rune', 90, GR);
+    // D — hippos to an island, a giraffe up to the star, hippos on
+    water(96, 120);
+    e('hippo', 98, GR, { ph: 0.4 }); e('hippo', 101, GR, { ph: 1.8 });
+    ground(104, 107); e('giraffe', 104, GR, { ph: 0.8 }); fill(108, 110, 5, 5, BRIDGE); e('star', 109, 3.6);
+    e('hippo', 111, GR, { ph: 0 }); e('hippo', 115, GR, { ph: 1.4 });
+    arc(97, 8, 8.4, 1); arc(111, 8, 8.4, 1);
+    // E — the riverbank camp
+    ground(121, 185);
+    e('check', 123, GR);
+    e('rune', 128, GR);
+    e('fly', 134, 6.5, { range: 3 }); e('bug', 138, GR);
+    box(142, 7, 'compass'); set(141, 7, BRICK); set(143, 7, BRICK); e('token', 139, 4.6, { hidden: true });
+    e('gate', 148, 3, { h: 8 });
+    // F — the boss arena: the Hippo King in his pool guards the shard
+    ground(186, 211);
+    fill(159, 165, GR, 13, E); water(159, 165);
+    e('boss', 162, GR, { kind: 'hking', x0: 151, x1: 177, pool: [159, 165] });
+    e('check', 152, GR);
+    // G — to the lighthouse
+    e('sign', 179, GR, { hint: 'light' });
+    e('shard', 183, 9.4); beads(184, 187, 9.5);
+    e('lighthouse', 192, GR);
+    fill(210, 211, 0, 10, STONE);
+    return done('dinder');
+  }
+
+  /* Sanganeb — the coral atoll in the Red Sea: giant clams on the seabed spring you up, a manta ray carries you
+     over a field of urchins. Four buoys open the gate to the reef lighthouse. Needs the Coral Mask (Port Sudan). */
+  function sanganeb() {
+    const { GR, set, fill, ground, sea, box, bead, beads, arc, e, done } = builder(226, 20, 12);
+    // A — the jetty
+    ground(0, 22);
+    e('start', 2, GR);
+    box(11, GR - 4, 'bead'); set(12, GR - 4, BRICK); box(13, GR - 4, 'vest'); set(14, GR - 4, BRICK);
+    beads(11, 14, GR - 5);
+    e('bug', 17, GR);
+    e('sign', 20.5, GR, { hint: 'clam' });
+    // B — the lagoon: clams throw you back up, a puffer guards the reef
+    sea(23, 60, 18);
+    e('boat', 24, GR, { w: 3 });
+    for (let i = 0; i < 6; i++) bead(24 + i, GR + 1 + i * 0.8);
+    e('clam', 30, 18); beads(29, 31, 13.5);
+    e('vent', 34, 18);
+    e('jelly', 36, 15, { range: 1.4 });
+    e('clam', 40, 18, { ph: 1.2 }); beads(39, 41, 13.5);
+    e('urchin', 44, 18);
+    fill(46, 48, 16, 17, STONE); e('rune', 47, 16);
+    fill(51, 55, 15, 15, STONE); e('token', 53, 16.5);
+    fill(56, 59, 16, 16, STONE); e('star', 57.5, 17.2);
+    e('shark', 50, 13.6, { range: 2.5 });
+    fill(30, 32, GR - 3, GR - 3, BRIDGE); fill(45, 47, GR - 3, GR - 3, BRIDGE);
+    beads(30, 32, GR - 4); beads(45, 47, GR - 4);
+    // C — the coral island
+    ground(61, 80);
+    e('check', 63, GR);
+    e('sign', 66, GR, { hint: 'buoys' });
+    e('rune', 69, GR);
+    e('bug', 72, GR); e('fly', 75, GR - 6.5, { range: 2.5 });
+    fill(76, 78, GR - 4, GR - 4, BRICK); box(77, GR - 4, 'beads');
+    e('sign', 79.5, GR, { hint: 'manta' });
+    // D — the manta channel over the urchin field
+    sea(81, 124, 18);
+    e('manta', 83, 15.6, { x0: 82, x1: 116, v: 125 });
+    for (const x of [86, 90, 94, 102, 106, 110]) e('urchin', x, 18);
+    e('vent', 98, 18); e('vent', 113, 18);
+    fill(103, 105, 16, 16, STONE); e('token', 104, 17.2);
+    for (let x = 84; x <= 114; x += 2) bead(x, 14.4);
+    e('shark', 100, 13.2, { range: 3 }); e('jelly', 92, 13.4, { range: 0.8 });
+    fill(119, 120, 15, 17, STONE); e('rune', 119.5, 15);
+    e('clam', 122, 18, { ph: 0.6 });
+    // E — the lighthouse island
+    ground(125, 225);
+    e('check', 127, GR);
+    fill(131, 132, GR - 2, GR - 1, STONE);
+    e('bug', 135, GR); e('fly', 138, GR - 6, { range: 2.5 });
+    box(142, GR - 4, 'compass'); set(141, GR - 4, BRICK); set(143, GR - 4, BRICK); e('token', 139, GR - 6.4, { hidden: true });
+    e('rune', 146, GR);
+    e('gate', 150, GR - 8, { h: 8 });
+    e('mist', 160, GR); e('bug', 168, GR); arc(156, 14, GR - 1.6, 1.5);
+    // G — to the lighthouse
+    e('sign', 196, GR, { hint: 'light' });
+    e('shard', 200, GR - 1.6); beads(201, 204, GR - 1.5);
+    e('lighthouse', 212, GR);
+    fill(224, 225, 0, GR - 1, STONE);
+    return done('sanganeb');
+  }
+
+  /* Erkowit — the misty summer hills of the Red Sea mountains: rope bridges over the gorges (worn planks drop),
+     clouds to stand on that melt away. Four cairns open the gate; the Haboob guards the shard. */
+  function erkowit() {
+    const { GR, set, fill, ground, water, box, bead, beads, arc, e, done } = builder(214);
+    // A — the hill path
+    ground(0, 28);
+    e('start', 2, GR);
+    fill(6, 10, 7, 7, BRICK); box(7, 7, 'beads'); box(9, 7, 'vest'); beads(6, 10, 6);
+    e('bug', 13, GR);
+    e('sign', 17, GR, { hint: 'ropebridge' });
+    // B — the first gorge on a rope bridge; a cloud above it holds a symbol
+    water(29, 44);
+    e('ropebridge', 29, GR, { x1: 44, loose: [5, 10, 13] });
+    beads(30, 43, 9.6); e('fly', 37, 6.5, { range: 3 });
+    e('cloud', 34, 7, { w: 3 }); e('token', 35.5, 5.6);
+    // C — the hilltop: clouds up to a high cairn
+    ground(45, 92);
+    e('check', 48, GR);
+    e('sign', 50, GR, { hint: 'cairns' });
+    e('rune', 54, GR);
+    e('sign', 56, GR, { hint: 'cloud' });
+    e('cloud', 58, 8.5, { w: 2.5 }); e('cloud', 62, 6.5, { w: 2.5 });
+    fill(66, 69, 5, 5, BRIDGE); e('rune', 67.5, 5); beads(66, 69, 4);
+    e('bug', 74, GR); e('mist', 79, GR);
+    fill(84, 85, 9, 10, STONE); e('token', 84.5, 7.6);
+    e('rune', 90, GR);
+    // D — the great gorge: a bridge, then clouds, then another bridge
+    water(93, 122);
+    e('ropebridge', 93, GR, { x1: 104, loose: [3, 5, 8] });
+    e('cloud', 106, 9, { w: 2.5 }); e('cloud', 110, 8, { w: 2.5 }); e('cloud', 114, 9, { w: 2.5 });
+    e('star', 111.2, 5.6);
+    e('ropebridge', 117, GR, { x1: 122, loose: [2] });
+    beads(94, 103, 9.6); arc(106, 11, 7.4, 1);
+    // E — the summer houses
+    ground(123, 185);
+    e('check', 126, GR);
+    e('rune', 131, GR);
+    e('fly', 135, 6.5, { range: 3 }); e('bug', 138, GR);
+    box(142, 7, 'compass'); set(141, 7, BRICK); set(143, 7, BRICK); e('token', 139, 4.6, { hidden: true });
+    e('gate', 148, 3, { h: 8 });
+    // F — the boss arena: the Haboob, a sand storm come up from the plain
+    ground(186, 213);
+    e('boss', 170, GR, { kind: 'haboob', x0: 151, x1: 177 });
+    e('check', 152, GR);
+    // G — to the lighthouse
+    e('sign', 179, GR, { hint: 'light' });
+    e('shard', 183, 9.4); beads(184, 187, 9.5);
+    e('lighthouse', 192, GR);
+    fill(212, 213, 0, 10, STONE);
+    return done('erkowit');
+  }
+
   /* 1.4: after a level is built by hand, enrich() adds
      - a secret treasure room in every city after Khartoum: a cracked wall to break with the scarf's dash,
        or (every other city after Kassala) a high pillar to reach by climbing a shaft with the gloves;
@@ -1119,7 +1386,7 @@
   const CRACK = 12;
   TILE.CRACK = CRACK;
   const ORDER = ['khartoum', 'omdurman', 'portsudan', 'kassala', 'dongola', 'madani', 'elobeid', 'nyala', 'atbara', 'suakin', 'meroe', 'fasher', 'kosti', 'sennar',
-    'halfa', 'karima', 'gedaref', 'damazin', 'kadugli'];
+    'halfa', 'karima', 'gedaref', 'damazin', 'kadugli', 'kerma', 'naqa', 'dinder', 'sanganeb', 'erkowit'];
   // hand-made third steps: each city's mechanic once more, now mixed with danger (n = width in tiles)
   const DEPTH = {
     dongola: { n: 21, f: ({ GR, fill, water, e, bead }) => { // mirages that vanish once you stand on them
@@ -1164,6 +1431,23 @@
       fill(5, 6, GR - 1, GR - 1, 2); fill(11, 12, GR - 2, GR - 1, 2); fill(17, 18, GR - 1, GR - 1, 2);
       e('bug', 9, GR); e('mist', 15, GR);
       for (let k = 0; k < 6; k++) bead(3 + k * 3.4, GR - 3.4);
+    } },
+    kerma: { n: 20, f: ({ GR, water, e, bead }) => { // blocks over broken ground, no plate to help
+      water(2, 3); water(10, 11);
+      for (const [x, ph] of [[5, 0], [7, 0.75], [13, 0.3], [15, 1.05]]) { e('crusher', x, 4, { per: 1.5, ph }); bead(x + 1, GR - 1.5); }
+    } },
+    naqa: { n: 20, f: ({ GR, fill, water, e, bead }) => { // a lion blowing against you over three pits
+      fill(18, 18, GR - 1, GR - 1, 2); e('lionhead', 18, GR - 1.78, { x1: 1, v: 270, per: 3 });
+      for (const x of [4, 9, 14]) { water(x, x + 1); bead(x + 0.5, 8.5); bead(x + 1, 8); bead(x + 1.5, 8.5); }
+      e('bug', 7, GR);
+    } },
+    dinder: { n: 22, f: ({ water, e, bead }) => { // four hippos in a row, each on its own beat
+      water(2, 19);
+      [3, 7, 11, 15].forEach((x, i) => { e('hippo', x, 11, { ph: i * 1.4, up: 2.2 }); bead(x + 1, 8.5); });
+    } },
+    erkowit: { n: 20, f: ({ water, e, bead }) => { // clouds over the gorge melt away under your feet
+      water(1, 18);
+      [[2, 9], [6, 8], [10, 9], [14, 8]].forEach(([x, y]) => { e('cloud', x, y, { w: 2.5 }); bead(x + 1.2, y - 1.4); });
     } },
   };
   // insert n empty columns of flat ground at column x0 (everything from x0 on moves right)
@@ -1283,12 +1567,25 @@
     ground(89, 131); e('mist', 96, GR); e('fly', 100, 7, { range: 3 }); e('bug', 104, GR); e('bug', 110, GR); arc(92, 22, 9.4, 1.5); e('finish', 124, GR);
     const L = done('race4'); L.look = 'kadugli'; return L;
   }
+  function race5() {
+    const { GR, fill, ground, water, beads, arc, e, done } = builder(136);
+    ground(0, 24); e('start', 2, GR); arc(4, 6, 9.5, 1.5);
+    e('crusher', 10, 6, { per: 1.3 }); e('crusher', 14, 6, { per: 1.3, ph: 0.65 }); e('crusher', 18, 6, { per: 1.3 }); beads(10, 20, 9.6);
+    water(25, 44); e('hippo', 27, GR, { ph: 0 }); e('hippo', 31, GR, { ph: 1.1 }); e('hippo', 35, GR, { ph: 2.2 }); e('hippo', 39, GR, { ph: 3.3 }); arc(26, 17, 8.4, 1);
+    ground(45, 52); e('check', 47, GR);
+    water(53, 70); e('ropebridge', 53, GR, { x1: 70, loose: [3, 7, 11, 14] }); beads(54, 69, 9.4);
+    ground(71, 86); e('bug', 76, GR); e('fly', 80, 6.5, { range: 2.5 }); arc(72, 14, 9.4, 1.5);
+    water(87, 100); e('cloud', 88, 9, { w: 2.5 }); e('cloud', 92, 8, { w: 2.5 }); e('cloud', 96, 9, { w: 2.5 }); arc(88, 11, 6.6, 1);
+    ground(101, 135); e('mist', 106, GR); e('bug', 112, GR); arc(103, 20, 9.4, 1.5); e('finish', 128, GR);
+    const L = done('race5'); L.look = 'dinder'; return L;
+  }
   // medal times in seconds [gold, silver, bronze]; the race opens after this city
   const RACES = { race1: { after: 'dongola', medals: [34, 46, 64] }, race2: { after: 'suakin', medals: [34, 46, 64] },
-    race3: { after: 'halfa', medals: [36, 50, 70] }, race4: { after: 'kadugli', medals: [36, 50, 70] } };
-  const RACE_FN = { race1, race2, race3, race4 };
+    race3: { after: 'halfa', medals: [36, 50, 70] }, race4: { after: 'kadugli', medals: [36, 50, 70] },
+    race5: { after: 'erkowit', medals: [38, 52, 72] } };
+  const RACE_FN = { race1, race2, race3, race4, race5 };
   const BUILT = { khartoum, omdurman, portsudan, kassala, dongola, madani, elobeid, nyala, atbara, suakin, meroe, fasher, kosti, sennar,
-    halfa, karima, gedaref, damazin, kadugli };
+    halfa, karima, gedaref, damazin, kadugli, kerma, naqa, dinder, sanganeb, erkowit };
   window.LEVELS = { TILE };
   for (const k of Object.keys(BUILT)) window.LEVELS[k] = () => enrich(BUILT[k]());
   for (const k of Object.keys(RACE_FN)) window.LEVELS[k] = () => Object.assign(RACE_FN[k](), { race: RACES[k] });

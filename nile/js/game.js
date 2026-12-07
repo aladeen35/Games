@@ -115,7 +115,13 @@
     karima: { sky: ['#FA9158', '#FB9E6A'], key: 1, token: 'barkal', tokenToast: 'tokenKr', icon: 'img/sprites/sym_barkal.png', all: 'ramsAll', prog: 'ram' },
     gedaref: { sky: ['#FA9F54', '#FBAB66'], key: 4, token: 'sesame', tokenToast: 'tokenGd', icon: 'img/sprites/sym_sesame.png', all: 'silosAll' },
     damazin: { sky: ['#F9A24C', '#FAAE5E'], key: 9, token: 'gold', tokenToast: 'tokenDm', icon: 'img/sprites/sym_gold.png', all: 'gatesDm' },
-    kadugli: { sky: ['#FB964D', '#FCA25F'], key: 11, token: 'calabash', tokenToast: 'tokenKd', icon: 'img/sprites/sym_calabash.png', all: 'firesKd' }
+    kadugli: { sky: ['#FB964D', '#FCA25F'], key: 11, token: 'calabash', tokenToast: 'tokenKd', icon: 'img/sprites/sym_calabash.png', all: 'firesKd' },
+    // fifth wave (1.6)
+    kerma: { sky: ['#F38F50', '#F59657'], key: 3, token: 'beaker', tokenToast: 'tokenKe', icon: 'img/sprites/sym_beaker.png', all: 'braziersAll', prog: 'brazier' },
+    naqa: { sky: ['#F3AE6E', '#F5B476'], key: 8, token: 'lion', tokenToast: 'tokenNq', icon: 'img/sprites/sym_lion.png', all: 'sunpostsAll', prog: 'sunpost' },
+    dinder: { sky: ['#EEC596', '#F0CC9F'], key: 10, token: 'feather', tokenToast: 'tokenDn', icon: 'img/sprites/sym_feather.png', all: 'lampsAll', prog: 'lamp' },
+    sanganeb: { sky: ['#F0B370', '#F2B976'], key: 6, token: 'pearl', tokenToast: 'tokenSg', icon: 'img/sprites/sym_pearl.png', all: 'buoysAll', prog: 'buoy', sea: true },
+    erkowit: { sky: ['#9CC6E6', '#A6CEEB'], key: 0, token: 'jabana', tokenToast: 'tokenEr', icon: 'img/sprites/sym_jabana.png', all: 'cairnsAll', prog: 'cairn' }
   };
   const SURF = 384; // screen height of the ground line when the camera rests (same framing in every level)
   // regional music: the same theme played in each region's own style (audio/music-*.ogg)
@@ -123,7 +129,8 @@
     dongola: 'north', halfa: 'north', karima: 'north', meroe: 'north', atbara: 'north',
     portsudan: 'east', suakin: 'east', kassala: 'east', gedaref: 'east',
     khartoum: 'center', omdurman: 'center', madani: 'center', sennar: 'center', kosti: 'center',
-    elobeid: 'west', nyala: 'west', fasher: 'west', damazin: 'bluenile', kadugli: 'nuba'
+    elobeid: 'west', nyala: 'west', fasher: 'west', damazin: 'bluenile', kadugli: 'nuba',
+    kerma: 'north', naqa: 'north', dinder: 'bluenile', sanganeb: 'east', erkowit: 'east'
   };
   let levelId = 'khartoum';
 
@@ -133,9 +140,9 @@
     const look = lvl.look || levelId;
     ART.setCity(look, scale); SND.key(CITY[look].key); SND.tempo(1); SND.track('music-' + (REGION[look] || 'center'));
     G = {
-      level: levelId, look, race: lvl.race || null, finish: null, raceWon: false, city: CITY[look], powers: [], drums: [], drummer: null, compass: false, dashHintShown: false,
+      level: levelId, cityLook: look, race: lvl.race || null, finish: null, raceWon: false, city: CITY[look], powers: [], drums: [], drummer: null, compass: false, dashHintShown: false,
       jets: [], falls: [], runes: [], runesOn: 0, shade: null, winds: [], quicks: [], rollers: [], logs: [], wheels: [], tide: null,
-      beacons: [], beaconsOn: 0, pushes: [], zips: [], rockfalls: [], rocks: [], vents: [], bubbles: [], currents: [], spouts: [], crab: null, air: 1, shellToastT: 0,
+      beacons: [], beaconsOn: 0, pushes: [], zips: [], rockfalls: [], rocks: [], plates: [], plateT: 0, bridges: [], bossWind: 0, vents: [], bubbles: [], currents: [], spouts: [], crab: null, air: 1, shellToastT: 0,
       g: new Uint8Array(lvl.g), boxes: Object.assign({}, lvl.boxes), multi: {},
       beads: [], tokens: [], stars: [], hearts: [], chests: [], chestGot: false, enemies: [], fliers: [], boats: [], checks: [], signs: [], valves: [],
       guardian: null, boss: null, gate: null, shard: null, light: null, secret: null, nileSplit: 1e9,
@@ -241,6 +248,34 @@
         case 'chest': G.chests.push({ x: x + T / 2, y: y, open: false, t: 0 }); break;
         case 'secret': G.secret = { x: x, y: y, w: e.w * T / T, h: e.h }; break;
         case 'nileSplit': G.nileSplit = x; break;
+        // 1.6 cities
+        case 'crusher': { // Kerma: hangs at row y, slams down to the floor below it
+          const w = (e.w || 2) * T, h = 2.2 * T, cx = Math.floor((x + w / 2) / T); let r = Math.ceil(e.y + 2.2);
+          while (r < lvl.H && !solid(lvl.g[cx + r * lvl.W])) r++;
+          G.boats.push({ kind: 'crusher', x, y, y0: y, yd: r * T - h, w, h, top: Math.max(0, y - 4 * T), st: 'up', t: e.ph || 0, per: e.per || 2.2, vy: 0, dx: 0, dy: 0 }); break;
+        }
+        case 'plate': G.plates.push({ x: x + T / 2, y: y, on: false }); break;
+        case 'lionhead': { // Naqa: a stone lion that breathes out gusts of sand toward x1
+          const d = e.x1 > e.x ? 1 : -1;
+          G.winds.push({ x0: d > 0 ? x + T : e.x1 * T, x1: d > 0 ? e.x1 * T : x, y0: y - 60, y1: (e.y1 != null ? e.y1 : lvl.GR) * T, vx: d * (e.v || 260), per: e.per || 3.2, ph: e.ph || 0, k: 0, head: { x: x + T / 2, y, dir: d } }); break;
+        }
+        case 'hippo': G.boats.push({ kind: 'hippo', x, w: (e.w || 2) * T, gy: lvl.GR * T, y: lvl.GR * T - 30, y0: lvl.GR * T - 30, st: 'up', t: e.ph || 0, up: e.up || 2.6, dir: e.dir || 1, k: 0, dx: 0, dy: 0 }); break;
+        case 'giraffe': G.boats.push({ kind: 'giraffe', gx: x + T / 2, gy: y, x: x + T / 2 + 72 - 36, y: y - 80, w: 72, k: 0, st: 'down', t: e.ph || 0, dx: 0, dy: 0 }); break;
+        case 'clam': G.boats.push({ kind: 'clam', x: x + T / 2 - 30, y: y - 30, w: 60, open: false, t: e.ph || 0, per: e.per || 3.2, sq: 0, dx: 0, dy: 0 }); break;
+        case 'manta': { const w = (e.w || 2.4) * T; G.boats.push({ kind: 'manta', x, y, w, x0: e.x0 * T, x1: e.x1 * T - w, vx: e.v || 90, dx: 0, dy: 0 }); break; }
+        case 'ropebridge': { // Erkowit: planks hanging between two posts, sagging in the middle; `loose` ones drop
+          const n = e.x1 - e.x + 1, sag = e.sag == null ? 4 : e.sag, loose = e.loose || [];
+          G.bridges.push({ x0: x, x1: (e.x1 + 1) * T, y, planks: [] });
+          const br = G.bridges[G.bridges.length - 1];
+          for (let i = 0; i < n; i++) {
+            const py = y + Math.sin((i + 0.5) / n * Math.PI) * sag;
+            const b = { kind: 'plank', x: x + i * T + 2, w: T - 4, y: py, y0: py, loose: loose.includes(i), t: 0, d: 0, falling: false, vy: 0, respawn: 0, dx: 0, dy: 0 };
+            G.boats.push(b); br.planks.push(b);
+          }
+          break;
+        }
+        case 'cloud': G.boats.push({ kind: 'mirage', cloud: true, vanish: true, x, y, w: (e.w || 3) * T, dx: 0, dy: 0, per: 4, ph: 0, a: 1, solid: true, t: 0 }); break;
+        case 'shark': G.enemies.push({ kind: 'fly', own: 'shark', x0: x + T / 2, y0: y, x: x + T / 2, y: y, range: (e.range || 2) * T, dir: 1, alive: true, sq: 0, die: 0, w: 52, h: 30, ph: Math.random() * 6 }); break;
         case 'buddy': G.buddy = { x: x, y: y, free: false, dir: 1, hop: 0, vy: 0, oy: 0 }; break;
       }
     }
@@ -423,7 +458,9 @@
     bscarab: { need: 3, w: 100, h: 78 },
     croc: { need: 3, w: 176, h: 64 },
     hog: { need: 3, w: 110, h: 92 },
-    mking: { need: 4, w: 132, h: 120 }
+    mking: { need: 4, w: 132, h: 120 },
+    hking: { need: 3, w: 130, h: 104 },
+    haboob: { need: 4, w: 110, h: 150 }
   };
   function makeBoss(e, x, y) {
     return { kind: e.kind, d: BOSS[e.kind], x, y, gy: y, x0: e.x0 * T, x1: e.x1 * T, pool: e.pool ? [e.pool[0] * T, (e.pool[1] + 1) * T] : null,
@@ -445,11 +482,12 @@
       SND.play('win'); toast('calm_' + b.kind); G.shake = 0.6;
       for (const e of G.enemies) if (e.alive && Math.abs(e.x - b.x) < 900) killEnemy(e);
       if (G.shard) { G.shard.lock = false; sparkle(G.shard.x, G.shard.y, 30, '#9FFFF5'); }
-      if (b.kind === 'mking') G.fog = Math.max(0, G.fog - 0.5);
+      if (b.kind === 'mking' || b.kind === 'haboob') G.fog = Math.max(0, G.fog - 0.5);
     } else { toast('bossHit', b.d.need - b.hits); b.st = 'recover'; b.t = 0.7; }
   }
   function updateBoss(b, dt, pcx) {
     const p = G.p, SY = lvl.GR * T;
+    G.bossWind = 0;
     b.flash = Math.max(0, b.flash - dt);
     for (const q of b.proj) q.t += dt;
     if (b.calm) { b.t += dt; return; }
@@ -558,16 +596,82 @@
       else if (b.st === 'dizzy' || b.st === 'recover') { if (b.t <= 0) { b.st = 'float'; b.n = 0; b.t = 1; } }
       const top = b.y - (b.st === 'dizzy' || b.st === 'recover' ? D.h * 0.7 : D.h);
       bossStomp(b, dt, b.x - D.w / 2, top, D.w, b.y - top, b.st === 'dizzy', b.st === 'recover' || b.st === 'sink');
+    } else if (b.kind === 'hking') {
+      // lurks in his pool, rises to spit water, then belly-flops onto the bank (a wave runs both ways) and lies there dizzy
+      const P0 = b.pool[0] + 50, P1 = b.pool[1] - 50;
+      if (b.st === 'intro') { b.y = SY + 30; b.x = (P0 + P1) / 2; if (b.t <= 0) { b.st = 'lurk'; b.t = 1.5; } return; }
+      if (b.st === 'lurk') {
+        b.y = SY + 30; face();
+        const tx = Math.max(P0, Math.min(P1, pcx)); b.x += Math.sign(tx - b.x) * Math.min(Math.abs(tx - b.x), (120 + b.hits * 35) * dt);
+        if (Math.random() < dt * 6) part({ x: b.x + (Math.random() - 0.5) * 60, y: SY + 4, vy: -40, life: 0.5, size: 4, color: 'rgba(225,245,255,.9)', kind: 'dot' });
+        if (b.t <= 0) { b.st = 'rise'; b.t = 0.7; b.n = 0; splash(b.x, SY + 4); SND.play('splash'); }
+      } else if (b.st === 'rise') {
+        b.y += (SY + 26 - b.y) * Math.min(1, dt * 6); face();
+        if (b.t <= 0) {
+          if (b.n < 3) {
+            const tx = pcx + p.vx * 0.3, fl = 0.95, vx = (tx - b.x) / fl, vy = (SY - 20 - (b.y - 110)) / fl - 0.5 * 1500 * fl;
+            b.proj.push({ k: 'water', x: b.x + b.dir * 30, y: b.y - 110, vx, vy, g: 1500, t: 0, r: 13 }); SND.play('shoot');
+            b.n++; b.t = Math.max(0.5, 0.75 - b.hits * 0.1); b.lift = 0.3;
+          } else { // the belly flop onto the bank nearer the hero
+            const land = pcx < (b.pool[0] + b.pool[1]) / 2 ? Math.max(b.x0 + 90, Math.min(b.pool[0] - 80, pcx)) : Math.min(b.x1 - 90, Math.max(b.pool[1] + 80, pcx));
+            const fl = 0.95; b.vx = (land - b.x) / fl; b.vy = -0.5 * 1500 * fl; b.dir = Math.sign(b.vx) || b.dir; b.st = 'leap'; splash(b.x, SY + 4); SND.play('jump');
+          }
+        }
+        b.lift = Math.max(0, (b.lift || 0) - dt);
+      } else if (b.st === 'leap') {
+        b.vy += 1500 * dt; b.x += b.vx * dt; b.y += b.vy * dt;
+        const onBank = b.x < b.pool[0] - 30 || b.x > b.pool[1] + 30;
+        if (b.vy > 0 && b.y >= SY && onBank) {
+          b.y = SY; b.st = 'dizzy'; b.t = 2.4; G.shake = 0.45; dust(b.x, SY, 10); SND.play('thud');
+          for (const d of [-1, 1]) b.proj.push({ k: 'wave', x: b.x + d * 60, y: SY - 12, vx: d * (300 + b.hits * 40), vy: 0, t: 0, r: 14 });
+        } else if (b.vy > 0 && b.y >= SY + 26) { b.y = SY + 26; b.st = 'lurk'; b.t = 1.4; splash(b.x, SY + 4); SND.play('splash'); }
+      } else if (b.st === 'dizzy' || b.st === 'recover') {
+        if (b.t <= 0) { const to = (b.pool[0] + b.pool[1]) / 2, fl = 0.8; b.vx = (to - b.x) / fl; b.vy = -0.5 * 1500 * fl * 0.6; b.st = 'leap'; b.dir = Math.sign(b.vx) || b.dir; }
+      }
+      if (b.st !== 'lurk') {
+        const h = b.st === 'rise' ? D.h * 0.8 : D.h;
+        bossStomp(b, dt, b.x - D.w / 2, Math.min(b.y, SY) - h, D.w, h, b.st === 'dizzy', b.st === 'recover');
+      }
+    } else if (b.kind === 'haboob') {
+      // a dust devil: drifts across the arena throwing sand fists (low ones to jump, high ones to stay under),
+      // then blows a gust that pushes the hero away, and sinks down tired
+      if (b.st === 'intro') { face(); if (b.t <= 0) { b.st = 'drift'; b.n = 0; b.t = 1.2; } return; }
+      if (b.st === 'drift') {
+        b.x += b.dir * (80 + b.hits * 22) * dt; if (b.x < L0 + 30) b.dir = 1; if (b.x > L1 - 30) b.dir = -1;
+        if (Math.random() < dt * 12) part({ x: b.x + (Math.random() - 0.5) * 70, y: SY - 6, vx: (Math.random() - 0.5) * 160, vy: -60 - Math.random() * 80, life: 0.6, size: 6, color: 'rgba(222,190,140,.85)', kind: 'puff' });
+        if (b.t <= 0) {
+          b.n++; b.t = Math.max(0.85, 1.35 - b.hits * 0.12);
+          if (b.n >= 5) { b.st = 'gust'; b.t = 2.2; SND.play('dash'); face(); }
+          else {
+            const d = Math.sign(pcx - b.x) || 1, high = b.n % 3 === 2;
+            b.dir = d; b.lift = 0.35;
+            b.proj.push({ k: 'fist', x: b.x + d * 70, y: high ? SY - 112 : SY - 30, vx: d * (330 + b.hits * 30), vy: 0, t: 0, r: 20 }); SND.play('shoot');
+          }
+        }
+        b.lift = Math.max(0, (b.lift || 0) - dt);
+      } else if (b.st === 'gust') {
+        G.bossWind = (Math.sign(pcx - b.x) || 1) * 300;
+        if (Math.random() < dt * 30) part({ x: b.x + (Math.random() - 0.5) * 400, y: SY - 20 - Math.random() * 160, vx: G.bossWind * 1.4, vy: (Math.random() - 0.5) * 40, life: 0.6, size: 5, color: 'rgba(222,190,140,.8)', kind: 'puff' });
+        if (b.t <= 0) { b.st = 'tired'; b.t = 2.6; SND.play('thud'); }
+      } else if (b.st === 'tired' || b.st === 'recover') { if (b.t <= 0) { b.st = 'drift'; b.n = 0; b.t = 1; } }
+      const low = b.st === 'tired' || b.st === 'recover', top = b.y - D.h * (low ? 0.62 : 1);
+      bossStomp(b, dt, b.x - D.w / 2, top, D.w, b.y - top, b.st === 'tired', b.st === 'recover');
     }
     // projectiles: mangoes fly in an arc and splat; boulders wait (shadow), then fall
     for (const q of b.proj) {
+      if (q.k === 'wave' || q.k === 'fist') { // run along the arena until they reach the mist wall
+        q.x += q.vx * dt;
+        if (Math.hypot(p.x + P.w / 2 - q.x, p.y + P.h / 2 - q.y) < q.r + 20) { hurt(q.x); q.dead = true; }
+        if (q.x < b.x0 + 10 || q.x > b.x1 - 10) { q.dead = true; dust(q.x, SY, 4); }
+        continue;
+      }
       if (q.wait > 0) { q.wait -= dt; if (q.wait <= 0) q.vy = 200; continue; }
       q.vy += (q.g || 2200) * dt; q.x += q.vx * dt; q.y += q.vy * dt;
       if (Math.hypot(p.x + P.w / 2 - q.x, p.y + P.h / 2 - q.y) < q.r + 18) { hurt(q.x); q.dead = true; }
       if (q.y >= SY - q.r * 0.6) {
         q.dead = true;
         if (q.k === 'rock') { G.shake = 0.25; SND.play('thud'); for (let i = 0; i < 6; i++) part({ x: q.x, y: SY - 10, vx: (Math.random() - 0.5) * 300, vy: -200 - Math.random() * 200, g: 1600, life: 0.6, size: 7, color: '#8E8379', kind: 'frag', rot: Math.random() * 6 }); }
-        else for (let i = 0; i < 6; i++) part({ x: q.x, y: SY - 6, vx: (Math.random() - 0.5) * 240, vy: -120 - Math.random() * 150, g: 1400, life: 0.5, size: 6, color: '#FFB02E', kind: 'dot' });
+        else for (let i = 0; i < 6; i++) part({ x: q.x, y: SY - 6, vx: (Math.random() - 0.5) * 240, vy: -120 - Math.random() * 150, g: 1400, life: 0.5, size: 6, color: q.k === 'water' ? 'rgba(190,235,255,.95)' : '#FFB02E', kind: 'dot' });
       }
     }
     b.proj = b.proj.filter(q => !q.dead);
@@ -586,6 +690,16 @@
       if (q.k === 'rock') {
         if (q.wait > 0 || q.vy > 0) { ctx.save(); ctx.globalAlpha = 0.35; ctx.fillStyle = '#2A1B10'; ART.ell(ctx, q.x, SY - 2, 26 * (q.wait > 0 ? 1 - q.wait * 0.5 : 1), 6); ctx.fill(); ctx.restore(); }
         if (q.wait <= 0) ART.spr(ctx, 'fallrock', q.x, q.y + 20, 1.1, false, q.t * 4);
+      } else if (q.k === 'water' || q.k === 'wave') {
+        const big = q.k === 'wave';
+        ctx.save(); ctx.fillStyle = 'rgba(150,215,245,.9)'; ctx.strokeStyle = '#2E7FB0'; ctx.lineWidth = 2.5;
+        if (big) { ctx.beginPath(); ctx.moveTo(q.x - 24, q.y + 12); ctx.quadraticCurveTo(q.x - 6 * Math.sign(q.vx), q.y - 26, q.x + 20 * Math.sign(q.vx), q.y - 6); ctx.quadraticCurveTo(q.x + 10 * Math.sign(q.vx), q.y + 4, q.x + 24, q.y + 12); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+        else { ART.circ(ctx, q.x, q.y, q.r); ctx.fill(); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.8)'; ART.circ(ctx, q.x - 4, q.y - 4, 4); ctx.fill(); }
+        ctx.restore();
+      } else if (q.k === 'fist') {
+        ctx.save(); ctx.globalAlpha = 0.9;
+        for (let i = 0; i < 4; i++) { ctx.fillStyle = `rgba(222,190,140,${0.7 - i * 0.15})`; ART.circ(ctx, q.x - Math.sign(q.vx) * i * 14, q.y + Math.sin(q.t * 20 + i) * 3, q.r - i * 3); ctx.fill(); }
+        ctx.strokeStyle = '#8A6A40'; ctx.lineWidth = 2; ART.circ(ctx, q.x, q.y, q.r); ctx.stroke(); ctx.restore();
       } else ART.spr(ctx, 'mango', q.x, q.y, 1, q.vx < 0, q.t * 9);
     }
     const k = b.kind, flip = b.dir < 0, st = b.st;
@@ -596,7 +710,25 @@
     else if (k === 'bscarab') n = b.calm ? 'bscarab_calm' : dizzy ? 'bscarab_dizzy' : 'bscarab_atk';
     else if (k === 'croc') n = b.calm ? 'croc_calm' : dizzy ? 'croc_dizzy' : st === 'leap' ? 'croc_leap' : 'croc_swim';
     else if (k === 'hog') n = b.calm ? 'hog_calm' : dizzy ? 'hog_dizzy' : 'hog_charge';
+    else if (k === 'hking') n = b.calm ? 'hking_calm' : dizzy ? 'hking_dizzy' : st === 'lurk' || st === 'intro' ? null : 'hking_atk';
+    else if (k === 'haboob') n = b.calm ? 'haboob_calm' : (st === 'tired' || st === 'recover' || b.flash > 0) ? 'haboob_hit' : 'haboob_atk';
     else n = b.calm ? 'mking_calm' : (dizzy || st === 'sink' || b.flash > 0) ? 'mking_hit' : 'mking_atk';
+    if (k === 'hking' && !n) { // only his eyes and ears above the water
+      ART.spr(ctx, 'hippo_sink', b.x, SY + 18 + Math.sin(time * 3) * 2, 1.35, b.dir < 0); ctx.filter = 'none'; return;
+    }
+    if (k === 'hking') {
+      if (b.calm) y = SY + 6; else if (st === 'rise') y = SY + 40; else if (dizzy) y = b.y + 14;
+      if (st === 'leap') rot = Math.atan2(b.vy, Math.abs(b.vx) + 1) * 0.4 * (flip ? -1 : 1);
+      if (st === 'rise' && b.lift > 0) sy = 1 + b.lift * 0.2;
+    }
+    if (k === 'haboob') { // drawn around its centre; the attack picture reaches out with a fist on one side
+      const low = st === 'tired' || st === 'recover';
+      y = b.y - 78 + (low ? 26 : Math.sin(time * 4) * 6) - (b.calm ? 40 + Math.sin(time * 2) * 8 : 0);
+      rot = b.calm ? 0 : Math.sin(time * 9) * 0.04;
+      if (low) { sx = 1.05; sy = 0.8; }
+      ART.spr(ctx, n, b.x + (n === 'haboob_atk' ? b.dir * 38 : 0), y, 1, n === 'haboob_atk' ? flip : false, rot, sx, sy * (b.lift > 0 ? 1.05 : 1));
+      ctx.filter = 'none'; return;
+    }
     if (b.calm) y += Math.sin(time * 2) * (k === 'mking' ? 8 : 0) - (k === 'mking' ? 140 : 0);
     if (k === 'baboon' && !b.calm && !dizzy && st !== 'drop') rot = Math.sin(time * 3) * 0.06;
     if (k === 'hog' && st === 'paw') { sy = 1 + Math.sin(time * 18) * 0.03; }
@@ -705,6 +837,10 @@
             p.vy = inp('jump') ? -1240 : -900; p.onGround = false; p.boat = null; p.jumpHeld = false; p.airDash = true;
             b.sq = 1; SND.play('jump'); dust(p.x + P.w / 2, b.y, 4); return false;
           }
+          if (b.kind === 'clam' && b.open) { // the open clam springs you up through the water
+            p.vy = -1300; p.leapT = 0.7; p.onGround = false; p.boat = null; p.jumpHeld = false; p.airDash = true;
+            b.sq = 1; SND.play('jump'); for (let i = 0; i < 6; i++) part({ x: b.x + b.w / 2 + (Math.random() - 0.5) * 30, y: b.y, vy: -120 - Math.random() * 80, vx: (Math.random() - 0.5) * 60, life: 0.8, size: 4, kind: 'bubble' }); return false;
+          }
           p.boat = b; return true;
         }
       }
@@ -728,7 +864,50 @@
 
   // boats glide along their water span, fabrics swing like pendulums, drums stay put
   function movePlat(b, dt) {
-    if (b.kind === 'boat') {
+    if (b.kind === 'crusher') {
+      // waits up, shakes, slams down, rests, winds back up; a pressed plate keeps it up
+      b.dx = 0; const oy = b.y;
+      if (b.st === 'up') { if (G.plateT <= 0) b.t += dt; if (b.t >= b.per) { b.st = 'shake'; b.t = 0; } }
+      else if (b.st === 'shake') { b.t += dt; if (b.t > 0.45) { b.st = 'fall'; b.vy = 0; } }
+      else if (b.st === 'fall') {
+        b.vy += 3000 * dt; b.y = Math.min(b.yd, b.y + b.vy * dt);
+        if (b.y >= b.yd) { b.st = 'down'; b.t = 0; if (Math.abs(b.x + b.w / 2 - (G.camX + viewW / 2)) < viewW) { SND.play('thud'); G.shake = Math.max(G.shake, 0.2); dust(b.x + b.w / 2, b.yd + b.h, 6); } }
+      } else if (b.st === 'down') { b.t += dt; if (b.t > 0.9) b.st = 'rise'; }
+      else if (b.st === 'rise') { b.y = Math.max(b.y0, b.y - 110 * dt); if (b.y <= b.y0) { b.st = 'up'; b.t = 0; } }
+      b.dy = b.y - oy;
+    } else if (b.kind === 'hippo') {
+      // up (a platform) → yawns → sinks → under for a while → surfaces again
+      b.dx = 0; b.dy = 0; b.t += dt;
+      const seq = [['up', b.up], ['yawn', 0.9], ['sink', 0.45], ['gone', 1.5], ['rise', 0.45]];
+      const cur = seq.find(q => q[0] === b.st) || seq[0];
+      if (b.t >= cur[1]) { b.t = 0; b.st = seq[(seq.indexOf(cur) + 1) % seq.length][0]; if (b.st === 'rise' || b.st === 'sink') { if (Math.abs(b.x - G.camX - viewW / 2) < viewW) SND.play('splash'); } }
+      b.k = b.st === 'sink' ? b.t / 0.45 : b.st === 'rise' ? 1 - b.t / 0.45 : b.st === 'gone' ? 1 : 0;
+      b.solid = b.st === 'up' || b.st === 'yawn';
+    } else if (b.kind === 'giraffe') {
+      // grazes (head down), lifts its head up high, waits, bends down again
+      b.t += dt;
+      const seq = { down: ['lift', 1.7], lift: ['top', 1.0], top: ['lower', 2.0], lower: ['down', 1.0] }, d = seq[b.st];
+      if (b.t >= d[1]) { b.t = 0; b.st = d[0]; }
+      const k = b.st === 'down' ? 0 : b.st === 'top' ? 1 : b.st === 'lift' ? b.t : 1 - b.t, e = k * k * (3 - 2 * k);
+      b.k = e;
+      const nx = b.gx + 36 + (-8 - 36) * e, ny = b.gy - 80 + (-205 + 80) * e;
+      b.dx = nx - b.x; b.dy = ny - b.y; b.x = nx; b.y = ny;
+    } else if (b.kind === 'clam') {
+      b.dx = 0; b.dy = 0; b.t += dt; b.sq = Math.max(0, b.sq - dt * 4);
+      const was = b.open; b.open = (b.t % b.per) < b.per * 0.55;
+      if (b.open !== was && Math.abs(b.x - G.camX - viewW / 2) < viewW * 0.7) SND.play(b.open ? 'bubble' : 'bump');
+    } else if (b.kind === 'plank') {
+      b.dx = 0;
+      if (b.falling) {
+        b.vy += 1800 * dt; b.dy = b.vy * dt; b.y += b.dy;
+        if (b.y > lvl.H * T + 60) { b.respawn -= dt; if (b.respawn <= 0) { b.y = b.y0; b.t = 0; b.falling = false; b.vy = 0; b.dy = 0; } }
+        return;
+      }
+      if (b.t > 0) { b.t += dt; if (b.t > 0.5) { b.falling = true; b.vy = 0; b.respawn = 2.4; SND.play('thud'); } }
+      b.d += ((G.p && G.p.boat === b ? 5 : 0) - b.d) * Math.min(1, dt * 8);
+      const ny = b.y0 + b.d + Math.sin(G.clock * 2 + b.x * 0.05) * 1.5;
+      b.dy = ny - b.y; b.y = ny;
+    } else if (b.kind === 'boat' || b.kind === 'manta') {
       const nx = Math.min(b.x1, Math.max(b.x0, b.x + b.vx * dt));
       b.dx = nx - b.x; b.x = nx;
       if (b.x <= b.x0 || b.x >= b.x1) b.vx *= -1;
@@ -893,6 +1072,7 @@
       w.k += ((k > -0.2 ? Math.min(1, (k + 0.2) * 2) : 0) - w.k) * Math.min(1, dt * 3);
       if (pcx0 > w.x0 && pcx0 < w.x1 && p.y + P.h > w.y0 && p.y < w.y1 && !G.won) cvx += w.vx * w.k * (p.dashT > 0 ? 0.3 : 1);
     }
+    if (G.bossWind && !G.won) cvx += G.bossWind * (p.dashT > 0 ? 0.3 : 1);
     if (inSea) {
       for (const c of G.currents) if (pcx0 > c.x0 && pcx0 < c.x1 && midY > c.y0 && midY < c.y1) { cvx += c.vx; cvy += c.vy; }
       for (const sp of G.spouts) if (pcx0 > sp.x0 && pcx0 < sp.x1) {
@@ -963,6 +1143,22 @@
     if (p.onGround) { p.coyote = P.coyote; p.jumpHeld = false; p.airDash = true; }
     if (p.boat && p.boat.kind === 'crumble' && !p.boat.t) { p.boat.t = 0.001; SND.play('thud'); }
     if (p.boat && p.boat.vanish && !p.boat.t) p.boat.t = 0.001;
+    if (p.boat && p.boat.kind === 'plank' && p.boat.loose && !p.boat.t) { p.boat.t = 0.001; SND.play('bump'); }
+    // Kerma pressure plates hold the crushers up for a while
+    G.plateT -= dt;
+    for (const pl of G.plates) {
+      const on = p.onGround && Math.abs(p.x + P.w / 2 - pl.x) < 30 && Math.abs(p.y + P.h - pl.y) < 6;
+      if (on) { if (G.plateT <= 0) { SND.play('valve'); if (!G.plateToast) { G.plateToast = true; toast('plate'); } } G.plateT = 3.5; pl.t = 3.5; }
+      pl.t = (pl.t || 0) - dt; pl.on = pl.t > 0;
+    }
+    // crushers: under a falling one hurts; a resting one pushes you out to the side
+    for (const b of G.boats) if (b.kind === 'crusher' && (b.st === 'fall' || b.st === 'down')) {
+      if (p.x + P.w > b.x + 6 && p.x < b.x + b.w - 6 && p.y < b.y + b.h - 4 && p.y + P.h > b.y + 8) {
+        if (b.st === 'fall') hurt(b.x + b.w / 2);
+        if (G.p !== p) return;
+        p.x = p.x + P.w / 2 < b.x + b.w / 2 ? b.x - P.w : b.x + b.w;
+      }
+    }
     // Meroe quicksand: standing in it pulls you down (faster when still); jumping gets you out
     let inQuick = false;
     if (p.onGround && !p.boat) { const fx = p.x + P.w / 2; for (const q of G.quicks) if (fx > q.x0 && fx < q.x1 && Math.abs(p.y + P.h - q.y) < 4) inQuick = true; }
@@ -1159,9 +1355,9 @@
       if (!e.alive) { e.die -= dt; continue; }
       if (e.x < G.camX - 400 || e.x > G.camX + viewW + 400) continue; // sleep off-screen
       if (e.kind === 'urchin') { /* sits still on the seabed */ }
-      else if (e.kind === 'jelly') { e.y = e.y0 + Math.sin(e.ph * 1.3) * e.range; }
+      else if (e.kind === 'jelly') { e.y = e.y0 + Math.sin(e.ph * 1.3) * e.range; if (ART.skinOf().jelly) { e.puff = (e.ph % 4) > 2.8; e.w = e.puff ? 46 : 34; } }
       else if (e.kind === 'fly') {
-        const fk = ART.skinOf().fly;
+        const fk = e.own || ART.skinOf().fly;
         if (fk === 'bee') { // buzzes in a zigzag
           e.x = e.x0 + Math.sin(e.ph * 1.1) * e.range + Math.sin(e.ph * 7) * 10; e.dir = Math.cos(e.ph * 1.1) >= 0 ? 1 : -1;
           e.y = e.y0 + Math.sin(e.ph * 9) * 8; e.tilt = Math.sin(e.ph * 9) * 0.12;
@@ -1194,12 +1390,12 @@
       const ex0 = e.x - e.w / 2, eyb = e.y - (e.hop || 0), ey0 = eyb - e.h;
       if (p.x + P.w > ex0 + 3 && p.x < ex0 + e.w - 3 && p.y + P.h > ey0 && p.y < eyb) {
         const prevBot = p.y + P.h - p.vy * dt;
-        if (p.rhythm > 0 || p.dashT > 0 && e.kind !== 'bug' && e.kind !== 'urchin' && e.kind !== 'rock') { killEnemy(e, true); addBeads(1); }
+        if (p.rhythm > 0 || p.dashT > 0 && e.kind !== 'bug' && e.kind !== 'urchin' && e.kind !== 'rock' && !e.puff) { killEnemy(e, true); addBeads(1); }
         else if (e.kind === 'rock' && e.hp > 1 && p.vy > 0 && prevBot <= ey0 + 14) { // the first stomp only cracks the stone
           e.hp--; e.flash = 0.2; SND.play('bump'); G.shake = 0.1; p.vy = -(inp('jump') ? P.stompVHold : P.stompV); p.jumpHeld = inp('jump'); p.y = ey0 - P.h;
           for (let i = 0; i < 5; i++) part({ x: e.x + (Math.random() - 0.5) * 30, y: ey0 + 6, vx: (Math.random() - 0.5) * 200, vy: -200 - Math.random() * 150, g: 1600, life: 0.7, size: 7, color: '#8E8379', kind: 'frag', rot: Math.random() * 6 });
         }
-        else if (e.kind !== 'urchin' && p.vy > 0 && prevBot <= ey0 + 14) {
+        else if (e.kind !== 'urchin' && !e.puff && p.vy > 0 && prevBot <= ey0 + 14) {
           killEnemy(e); p.vy = -(inp('jump') ? P.stompVHold : P.stompV); p.jumpHeld = inp('jump'); p.y = ey0 - P.h;
         } else hurt(e.x);
       }
@@ -1423,7 +1619,7 @@
     const camY = G.camY + (G.shake > 0 ? (Math.random() - 0.5) * 10 * G.shake : 0);
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    const bgi = ART.IMG['bg_' + G.look];
+    const bgi = ART.IMG['bg_' + G.cityLook];
     if (bgi) { // painted city backdrop, mirrored every other repeat so the seams match
       const g = ctx.createLinearGradient(0, 0, 0, H * 0.3); g.addColorStop(0, G.city.sky[0]); g.addColorStop(1, G.city.sky[1]);
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
@@ -1504,7 +1700,9 @@
     for (const b of G.beacons) if (vis(b.x)) { if (G.crab) ART.drawBeacon(ctx, b.x, b.y, time, b.on); else ART.drawFireTower(ctx, b.x, b.y, time, b.on); }
     for (const f of G.falls) if (vis(f.x)) ART.drawFalls(ctx, f.x, f.top, f.bot, time);
     for (const j of G.jets) if (vis(j.x0)) { if (j.steam) ART.drawSteam(ctx, j, time); else ART.drawJet(ctx, j.x0, j.x1, j.top, j.bot, time); }
-    for (const w of G.winds) if (w.x1 > camX - 100 && w.x0 < camX + viewW + 100) ART.drawWind(ctx, w, time);
+    for (const w of G.winds) if (w.x1 > camX - 100 && w.x0 < camX + viewW + 100) { ART.drawWind(ctx, w, time); if (w.head) ART.drawLionHead(ctx, w, time); }
+    for (const pl of G.plates) if (vis(pl.x)) ART.drawPlate(ctx, pl, time);
+    for (const r of G.bridges) if (r.x1 > camX - 200 && r.x0 < camX + viewW + 200) ART.drawRopeBridge(ctx, r, r.planks, time);
     for (const r of G.runes) if (vis(r.x)) ART.drawRune(ctx, r.x, r.y, time, r.on);
     for (const v of G.vents) if (vis(v.x)) ART.drawVent(ctx, v.x, v.y, time);
     for (const sp of G.spouts) if (vis(sp.x0)) ART.drawSpout(ctx, sp.x0, sp.x1, sp.top, sp.bot, time);
@@ -1526,7 +1724,13 @@
         ctx.moveTo(b.x + b.w * 0.45 + sx, b.y + 2); ctx.lineTo(b.x + b.w * 0.52 + sx, b.y + 9); ctx.lineTo(b.x + b.w * 0.47 + sx, b.y + 15); ctx.stroke();
       }
       else if (b.kind === 'drum') ART.drawDrum(ctx, b.x + b.w / 2, b.y + 46, time, b.lit, b.done);
-      else if (b.kind === 'mirage') ART.drawMirage(ctx, b, time, tc.palm);
+      else if (b.kind === 'mirage') { if (b.cloud) ART.drawCloud(ctx, b, time); else ART.drawMirage(ctx, b, time, tc.palm); }
+      else if (b.kind === 'crusher') ART.drawCrusher(ctx, b, time);
+      else if (b.kind === 'hippo') ART.drawHippo(ctx, b, time);
+      else if (b.kind === 'giraffe') ART.drawGiraffe(ctx, b, time);
+      else if (b.kind === 'clam') ART.drawClam(ctx, b, time);
+      else if (b.kind === 'manta') ART.drawManta(ctx, b, time);
+      else if (b.kind === 'plank') ART.drawPlank(ctx, b, time);
       else if (b.kind === 'spring') ART.drawSpring(ctx, b, time);
       else if (b.kind === 'cart') { ART.drawRail(ctx, b.x0, b.x1 + b.w, b.y); ART.drawCart(ctx, b, time); }
       else if (b.kind === 'lift') ART.drawLift(ctx, b, tc.bridge);
@@ -1565,10 +1769,10 @@
       if (!e.alive) { ctx.globalAlpha = Math.max(0, e.die / 0.45); }
       const sq = e.alive ? 0 : 1;
       if (e.kind === 'bug') ART.drawBug(ctx, e.x, e.y - (e.alive ? e.hop || 0 : 0), e.ph, e.dir, sq, e.alive ? e : null);
-      else if (e.kind === 'jelly') ART.drawJelly(ctx, e.x, e.y, e.ph, sq);
+      else if (e.kind === 'jelly') ART.drawJelly(ctx, e.x, e.y, e.ph, sq, e.puff);
       else if (e.kind === 'urchin') ART.drawUrchin(ctx, e.x, e.y, e.ph);
       else if (e.kind === 'rock') ART.drawRock(ctx, e.x, e.y, e.ph, e.dir, e.hp, sq, e.flash > 0);
-      else ART.drawMist(ctx, e.x, e.y, e.ph, e.dir, sq, e.kind === 'fly', e.tilt);
+      else ART.drawMist(ctx, e.x, e.y, e.ph, e.dir, sq, e.kind === 'fly', e.tilt, e.own);
       ctx.globalAlpha = 1;
     }
     if (G.drummer && vis(G.drummer.x, 300) && G.drummer.leave < 6) ART.drawDrummer(ctx, G.drummer.x, G.drummer.y, time, G.drummer.dir, G.drummer.calm, G.drummer.flash > 0);
@@ -1838,7 +2042,7 @@
     $('mapPrev').onclick = () => page(-1); $('mapNext').onclick = () => page(1);
   }
   const ORDER = ['khartoum', 'omdurman', 'portsudan', 'kassala', 'dongola', 'madani', 'elobeid', 'nyala', 'atbara', 'suakin', 'meroe', 'fasher', 'kosti', 'sennar',
-    'halfa', 'karima', 'gedaref', 'damazin', 'kadugli'];
+    'halfa', 'karima', 'gedaref', 'damazin', 'kadugli', 'kerma', 'naqa', 'dinder', 'sanganeb', 'erkowit'];
   function openMap() { state = 'map'; show('scrMap'); buildMap(); $('mapScroll').scrollLeft = mapFocus; SND.track('music-map'); SND.music(true); }
 
   function play(id) {

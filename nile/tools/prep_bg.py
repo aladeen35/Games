@@ -67,6 +67,9 @@ CITIES = {
     'kadugli': ('bg-19-kadugli', 500, [((320 - G, 380 - G, 491 + G, 438 + G), 230, 0, 12),
                                        ((912 - G, 338 - G, 1033 + G, 390 + G), -180, 0, 10),
                                        ((1480 - G, 382 - G, 1646 + G, 438 + G), -260, 0, 12)]),
+    # batch 8 (1.6, cities 20-24): pages scaled to 1916 px, label strip cut off; h stops above the painted brick band
+    'kerma': ('bg-20-kerma', 497, []), 'naqa': ('bg-21-naqa', 452, []), 'dinder': ('bg-22-dinder', 456, []),
+    'sanganeb': ('bg-23-sanganeb', 576, []), 'erkowit': ('bg-24-erkowit', 510, []),
 }
 ONLY = __import__('sys').argv[1:]
 for city, (src, h, patches) in CITIES.items():
