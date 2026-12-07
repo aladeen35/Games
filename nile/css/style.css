@@ -52,6 +52,7 @@ canvas#game { position: fixed; inset: 0; width: 100vw; height: 100vh; display: b
 .city.open .dot { background: radial-gradient(circle at 35% 35%, #7fe6ff, var(--nile)); box-shadow: 0 0 0 5px rgba(255,255,255,.6), 0 0 22px #6cf; animation: pulse 1.4s infinite; cursor: pointer; }
 .city.cleared .dot { background: radial-gradient(circle at 35% 35%, #fff3b0, var(--gold)); }
 .city.locked { opacity: .65; }
+.city span { position: relative; z-index: 1; padding: 0 7px; border-radius: 9px; background: rgba(255,246,226,.88); white-space: nowrap; line-height: 1.35; }
 .city small { font-size: .75em; opacity: .7; }
 @keyframes pulse { 50% { transform: scale(1.08); } }
 .map-note { margin: 0; font-size: clamp(12px, 3.4vh, 16px); opacity: .75; }

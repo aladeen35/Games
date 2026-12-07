@@ -109,3 +109,25 @@ LAYER D (front decoration): Wide strip of foreground plants for a 2D platformer:
 3) Five cute, non-scary enemies for a kids' game, facing right, each in two poses (walking, and squashed flat), pure white background, no text:
    a small sand scorpion with round eyes; a black field crow flying; a small desert hedgehog; a playful little forest monkey; a tiny brass steam robot with a chimney.
 ```
+
+## طلبات المدن الخمس الجديدة (الإصدار 1.0) — بانتظار الرسم
+سواكن، مروي، الفاشر، كوستي، سنار. ورقة الطلب المصوّرة: `ART-NEEDED-1.0.png`. على خلفية بيضاء نقية، بنفس أسلوب البطل والفنك، مع مسافة بين العناصر:
+```
+1) Mechanics for a 2D side-view platformer, soft 3D cartoon style, warm light from the top left, each object separate, pure white background, no text:
+   a) a square coral-stone pillar standing in shallow sea water (only the stone, tall, about 1:2), pinkish-beige coral blocks with small shells, Suakin style;
+   b) an old bronze bell hanging in a small coral-stone arch frame, two versions: silent (dull bronze) and ringing (shiny gold with a soft glow);
+   c) a patch of dark rippling quicksand seen from the side, wide strip (about 5:1), with swirl rings on the surface;
+   d) a wooden barrel with two iron bands lying on its side (round side view), plus a small pyramid pile of three such barrels;
+   e) a hanging ferry platform: a wooden plank platform (2 tiles wide) hanging on two ropes from a wooden beam with two metal pulleys;
+   f) a big wooden Sudanese water wheel (saqiya) on a wooden post, side view, eight spokes, WITHOUT seats; and separately one small wooden seat plank hanging from a short rope.
+2) City symbols, each inside a soft glowing circle, same style as the existing symbols, pure white background:
+   a) the steep Nubian pyramids of Meroe (three small pyramids); b) a white mud-brick dome (El Fasher sultan palace);
+   c) a Nile tilapia fish; d) a golden sorghum ear (dura).
+3) Five cute, non-scary enemies for a kids' game, facing right, each in two poses (walking, and squashed flat), pure white background, no text:
+   a small red sea crab; a shiny golden scarab beetle; a small friendly desert monitor lizard; a white river pelican flying; a small green frog.
+4) Ultra-wide 3:1 side-view 2D platformer backgrounds, stylized 3D cartoon, depth haze, horizontally tileable, no characters, no text, ground/water band at the bottom:
+   Meroe (Bajrawiya pyramids among dunes, palms, the Nile); El Fasher (sultan palace dome, acacia trees, far Jebel Marra hills);
+   Kosti (White Nile with the long Kosti bridge, river port, small ferries); Sennar (Sennar dam with sluices, canal, sorghum fields).
+5) Ground tiles in FRONT orthographic view, each a perfect seamless square, one row per city (ground top, ground fill, solid block, floating platform, decorated box):
+   Meroe (red-brown sandstone), El Fasher (dark clay and volcanic stone), Kosti (wet river mud and planks), Sennar (green fields and canal stone).
+```

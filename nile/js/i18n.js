@@ -4,7 +4,7 @@
     ar: {
       title: 'مغامرة النيل', subtitle: 'درب السودان', start: 'ابدأ المغامرة', beadsGame: 'لعبة خرزات النيل',
       rotate: 'أدِر الهاتف للوضع الأفقي', skip: 'تخطٍّ', next: 'التالي', back: 'رجوع',
-      map: 'خريطة السودان السحرية', mapNote: 'المدن الأخرى تُفتح في التحديثات القادمة',
+      map: 'خريطة السودان السحرية', mapNote: 'اجمع الشظايا الأربع عشرة لتعيد للنيل نوره',
       paused: 'استراحة', resume: 'متابعة', restart: 'إعادة المرحلة', toMap: 'الخريطة',
       done: 'أُضيئت المنارة!', shardGot: 'استعدت شظية الانطلاقة من بلورة النيل',
       again: 'العب مجددًا', over: 'انتهت المحاولات', overMsg: 'لا بأس، النور لا يستسلم!',
@@ -12,11 +12,11 @@
       locked: 'قريبًا', play: 'العب',
       story: [
         'في ليلة احتفال على ضفاف النيل، خرجت من السماء عاصفة رمادية اسمها «الضباب العاطل».',
-        'سرق الضباب ألوان المدن وحركتها، وبعثر «بلورة النيل» إلى عشر شظايا.',
+        'سرق الضباب ألوان المدن وحركتها، وبعثر «بلورة النيل» إلى أربع عشرة شظية.',
         'ظهر الطائر النوراني وقال للنور: البلورة لا تعود بالقوة وحدها… ساعد المدن، واجمع رموزها، وأعد الشظايا.',
         'تبدأ الرحلة من الخرطوم، عند ملتقى النيلين الأزرق والأبيض.'
       ],
-      cities: ['الخرطوم', 'أم درمان', 'بورتسودان', 'كسلا', 'دنقلا', 'ود مدني', 'الأبيض', 'نيالا', 'عطبرة', 'سواكن'],
+      cities: ['الخرطوم', 'أم درمان', 'بورتسودان', 'كسلا', 'دنقلا', 'ود مدني', 'الأبيض', 'نيالا', 'عطبرة', 'سواكن', 'مروي', 'الفاشر', 'كوستي', 'سنار'],
       lvlName: 'الخرطوم — ملتقى النهرين',
       hints: {
         move: 'استخدم الأسهم للحركة، وزر «قفز» للقفز',
@@ -54,7 +54,15 @@
         falls: 'شلالات جبل مرة: نافورة الماء ترفعك إلى الأعلى',
         cart: 'عربات السكة الحديد تتحرك… قف عليها لتعبر',
         steam: 'البخار يندفع ثم يهدأ… مُرّ حين يهدأ، أو اركبه ليرفعك',
-        valvesAt: 'افتح صمامات البخار الثلاثة لتتحرك القاطرة'
+        valvesAt: 'افتح صمامات البخار الثلاثة لتتحرك القاطرة',
+        tide: 'المدّ يرتفع وينخفض… اعبر على الحجارة حين ينحسر الماء',
+        bells: 'اقرع أجراس سواكن الثلاثة لينفتح باب الميناء',
+        quick: 'رمال متحركة! لا تقف طويلًا… واصل القفز حتى تعبرها',
+        pyramids: 'أضئ ألواح الأهرامات الأربعة لينفتح باب المعبد',
+        roller: 'براميل تتدحرج نحوك! اقفز فوقها في اللحظة المناسبة',
+        lift: 'منصات المعدية تصعد وتهبط… اركبها لتصل إلى الأعلى',
+        wheel: 'منصات الساقية تدور… اقفز عليها واصعد معها',
+        dam: 'أضئ ألواح الخزان الأربعة لينفتح الطريق'
       },
       toast: {
         checkpoint: 'نقطة حفظ', token: 'رمز الخرطوم: قطرة ماء', star: 'نجمة الماء! +٥٠ خرزة',
@@ -73,18 +81,24 @@
         tokenMd: 'رمز ود مدني: ورقة القطن', sluicesAll: 'جرى الماء في الترع… انفتحت البوابة!',
         tokenEo: 'رمز الأبيض: صمغ عربي', fire: 'أشعلت برجًا {n} من ٤', firesAll: 'أضاءت الأبراج الصحراء… انفتح الطريق!',
         tokenNy: 'رمز نيالا: ثمرة الدوم',
-        tokenAt: 'رمز عطبرة: ترس القاطرة', steamAll: 'انطلق البخار… تحركت القاطرة وانفتح الطريق!'
+        tokenAt: 'رمز عطبرة: ترس القاطرة', steamAll: 'انطلق البخار… تحركت القاطرة وانفتح الطريق!',
+        tokenSk: 'رمز سواكن: الباب القديم', bellsAll: 'رنّت الأجراس… انفتح باب الميناء!', sunk: 'غرقت في الرمال! اقفز ولا تقف', bell: 'رنّ الجرس {n} من ٣',
+        tokenMr: 'رمز مروي: هرم صغير', pyramidsAll: 'أضاءت الأهرامات… انفتح باب المعبد!',
+        tokenFs: 'رمز الفاشر: قبة السلطان', tokenKo: 'رمز كوستي: سمكة النيل', sluicesKo: 'انفتحت البوابات… عادت المعدية للعمل!',
+        tokenSn: 'رمز سنار: سنبلة ذرة', damAll: 'أضاء الخزان… انفتح الطريق!'
       },
       lvl: { khartoum: 'الخرطوم — ملتقى النهرين', omdurman: 'أم درمان — سوق الحكايات', portsudan: 'بورتسودان — طريق البحر الأحمر', kassala: 'كسلا — صعود جبال التاكا',
-        dongola: 'دنقلا — واحة النيل القديم', madani: 'ود مدني — حقول الجزيرة', elobeid: 'الأبيض — رياح كردفان', nyala: 'نيالا — غابات جبل مرة', atbara: 'عطبرة — مدينة الحديد والبخار' },
+        dongola: 'دنقلا — واحة النيل القديم', madani: 'ود مدني — حقول الجزيرة', elobeid: 'الأبيض — رياح كردفان', nyala: 'نيالا — غابات جبل مرة', atbara: 'عطبرة — مدينة الحديد والبخار',
+        suakin: 'سواكن — جزيرة المرجان', meroe: 'مروي — أرض الأهرامات', fasher: 'الفاشر — قلعة السلطان', kosti: 'كوستي — معدية النيل الأبيض', sennar: 'سنار — ساقية الخزان' },
       shard: { khartoum: 'استعدت شظية الانطلاقة من بلورة النيل', omdurman: 'استعدت شظية الصوت والذاكرة', portsudan: 'استعدت شظية المد والجزر', kassala: 'استعدت شظية الصمود',
-        dongola: 'استعدت شظية الحكمة القديمة', madani: 'استعدت شظية العطاء', elobeid: 'استعدت شظية الصبر', nyala: 'استعدت شظية الحياة', atbara: 'استعدت شظية العزيمة' },
+        dongola: 'استعدت شظية الحكمة القديمة', madani: 'استعدت شظية العطاء', elobeid: 'استعدت شظية الصبر', nyala: 'استعدت شظية الحياة', atbara: 'استعدت شظية العزيمة',
+        suakin: 'استعدت شظية الذاكرة', meroe: 'استعدت شظية المجد', fasher: 'استعدت شظية الكرم', kosti: 'استعدت شظية الوصل', sennar: 'استعدت شظية الخير' },
       dash: 'اندفاع'
     },
     en: {
       title: 'Nile Adventure', subtitle: 'The Sudan Trail', start: 'Start the adventure', beadsGame: 'Play Nile Beads',
       rotate: 'Rotate your phone to landscape', skip: 'Skip', next: 'Next', back: 'Back',
-      map: 'The magic map of Sudan', mapNote: 'More cities unlock in upcoming updates',
+      map: 'The magic map of Sudan', mapNote: 'Collect all fourteen shards to bring back the light of the Nile',
       paused: 'Paused', resume: 'Resume', restart: 'Restart level', toMap: 'Map',
       done: 'The lighthouse shines!', shardGot: 'You recovered the Shard of Departure',
       again: 'Play again', over: 'Out of tries', overMsg: 'No worries, Al-Nour never gives up!',
@@ -92,11 +106,11 @@
       locked: 'Soon', play: 'Play',
       story: [
         'On a festival night by the Nile, a grey storm called the Idle Mist burst out of the sky.',
-        'The mist stole the colours and life of the cities, and shattered the Nile Crystal into ten shards.',
+        'The mist stole the colours and life of the cities, and shattered the Nile Crystal into fourteen shards.',
         'The ancient Light Bird told Al-Nour: the crystal cannot be restored by force alone. Help the cities, gather their symbols, recover the shards.',
         'The journey begins in Khartoum, where the Blue and White Niles meet.'
       ],
-      cities: ['Khartoum', 'Omdurman', 'Port Sudan', 'Kassala', 'Dongola', 'Wad Madani', 'El Obeid', 'Nyala', 'Atbara', 'Suakin'],
+      cities: ['Khartoum', 'Omdurman', 'Port Sudan', 'Kassala', 'Dongola', 'Wad Madani', 'El Obeid', 'Nyala', 'Atbara', 'Suakin', 'Meroe', 'El Fasher', 'Kosti', 'Sennar'],
       lvlName: 'Khartoum — Where Two Rivers Meet',
       hints: {
         move: 'Use the arrows to move and Jump to jump',
@@ -134,7 +148,15 @@
         falls: 'The falls of Jebel Marra: the water spout lifts you up',
         cart: 'Railway carts are moving… ride them across',
         steam: 'Steam bursts and settles… pass when it is calm, or ride it up',
-        valvesAt: 'Open the three steam valves to get the engine moving'
+        valvesAt: 'Open the three steam valves to get the engine moving',
+        tide: 'The tide rises and falls… cross on the stones when the water goes out',
+        bells: 'Ring the three bells of Suakin to open the harbour gate',
+        quick: 'Quicksand! Do not stand still… keep jumping until you are across',
+        pyramids: 'Light the four pyramid tablets to open the temple gate',
+        roller: 'Barrels rolling your way! Jump over them at the right moment',
+        lift: 'The ferry platforms go up and down… ride them to the top',
+        wheel: 'The water wheel platforms turn… jump on and ride them up',
+        dam: 'Light the four dam tablets to open the way'
       },
       toast: {
         checkpoint: 'Checkpoint', token: 'Khartoum symbol: water drop', star: 'Water star! +50 beads',
@@ -153,12 +175,18 @@
         tokenMd: 'Wad Madani symbol: a cotton leaf', sluicesAll: 'Water runs in the canals… the gate opens!',
         tokenEo: 'El Obeid symbol: gum arabic', fire: 'Watchtower {n} of 4 lit', firesAll: 'The towers light the desert… the way is open!',
         tokenNy: 'Nyala symbol: a doum fruit',
-        tokenAt: 'Atbara symbol: an engine gear', steamAll: 'Full steam… the engine moves and the way is open!'
+        tokenAt: 'Atbara symbol: an engine gear', steamAll: 'Full steam… the engine moves and the way is open!',
+        tokenSk: 'Suakin symbol: the old door', bellsAll: 'The bells ring… the harbour gate opens!', sunk: 'You sank in the sand! Jump, do not stand still', bell: 'Bell {n} of 3 rung',
+        tokenMr: 'Meroe symbol: a little pyramid', pyramidsAll: 'The pyramids glow… the temple gate opens!',
+        tokenFs: 'El Fasher symbol: the sultan\'s dome', tokenKo: 'Kosti symbol: a Nile fish', sluicesKo: 'The gates are open… the ferry runs again!',
+        tokenSn: 'Sennar symbol: an ear of sorghum', damAll: 'The dam lights up… the way is open!'
       },
       lvl: { khartoum: 'Khartoum — Where Two Rivers Meet', omdurman: 'Omdurman — The Market of Tales', portsudan: 'Port Sudan — The Red Sea Road', kassala: 'Kassala — Climbing the Taka Mountains',
-        dongola: 'Dongola — Oasis of the Ancient Nile', madani: 'Wad Madani — Fields of Gezira', elobeid: 'El Obeid — Winds of Kordofan', nyala: 'Nyala — Forests of Jebel Marra', atbara: 'Atbara — City of Iron and Steam' },
+        dongola: 'Dongola — Oasis of the Ancient Nile', madani: 'Wad Madani — Fields of Gezira', elobeid: 'El Obeid — Winds of Kordofan', nyala: 'Nyala — Forests of Jebel Marra', atbara: 'Atbara — City of Iron and Steam',
+        suakin: 'Suakin — The Coral Island', meroe: 'Meroe — Land of the Pyramids', fasher: 'El Fasher — The Sultan\'s Fort', kosti: 'Kosti — The White Nile Ferry', sennar: 'Sennar — The Dam\'s Water Wheel' },
       shard: { khartoum: 'You recovered the Shard of Departure', omdurman: 'You recovered the Shard of Sound and Memory', portsudan: 'You recovered the Shard of the Tides', kassala: 'You recovered the Shard of Steadfastness',
-        dongola: 'You recovered the Shard of Ancient Wisdom', madani: 'You recovered the Shard of Giving', elobeid: 'You recovered the Shard of Patience', nyala: 'You recovered the Shard of Life', atbara: 'You recovered the Shard of Resolve' },
+        dongola: 'You recovered the Shard of Ancient Wisdom', madani: 'You recovered the Shard of Giving', elobeid: 'You recovered the Shard of Patience', nyala: 'You recovered the Shard of Life', atbara: 'You recovered the Shard of Resolve',
+        suakin: 'You recovered the Shard of Memory', meroe: 'You recovered the Shard of Glory', fasher: 'You recovered the Shard of Generosity', kosti: 'You recovered the Shard of Connection', sennar: 'You recovered the Shard of Plenty' },
       dash: 'Dash'
     }
   };

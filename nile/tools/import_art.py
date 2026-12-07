@@ -96,6 +96,17 @@ SETS = {
               'palm': 'nyala_plat', 'brick': 'omdurman_block', 'bridge': 'kassala_plat'},
     'atbara': {'top': 'atbara_top', 'fill': 'atbara_fill', 'stone': 'atbara_block', 'box': 'atbara_box',
                'palm': 'omdurman_plat', 'brick': 'omdurman_block', 'bridge': 'atbara_plat'},
+    # third wave (1.0): Suakin has its own set; the other four borrow until their tiles are painted
+    'suakin': {'top': 'suakin_top', 'fill': 'suakin_fill', 'stone': 'suakin_block', 'box': 'suakin_box',
+               'palm': 'portsudan_plat', 'brick': 'omdurman_block', 'bridge': 'suakin_plat'},
+    'meroe': {'top': 'dongola_top', 'fill': 'dongola_fill', 'stone': 'dongola_block', 'box': 'dongola_box',
+              'palm': 'dongola_plat', 'brick': 'omdurman_block', 'bridge': 'omdurman_plat'},
+    'fasher': {'top': 'elobeid_top', 'fill': 'elobeid_fill', 'stone': 'kassala_block', 'box': 'elobeid_box',
+               'palm': 'nyala_plat', 'brick': 'omdurman_block', 'bridge': 'omdurman_plat'},
+    'kosti': {'top': 'madani_top', 'fill': 'madani_fill', 'stone': 'khartoum_block', 'box': 'madani_box',
+              'palm': 'madani_plat', 'brick': 'omdurman_block', 'bridge': 'kassala_plat'},
+    'sennar': {'top': 'khartoum_top', 'fill': 'khartoum_fill', 'stone': 'atbara_block', 'box': 'khartoum_box',
+               'palm': 'khartoum_plat', 'brick': 'omdurman_block', 'bridge': 'atbara_plat'},
 }
 for city, pick in SETS.items():
     os.makedirs(f'{tout}/{city}'); tmeta[city] = {}

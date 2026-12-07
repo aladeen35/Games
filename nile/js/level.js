@@ -650,5 +650,233 @@
     return done('atbara');
   }
 
-  window.LEVELS = { TILE, khartoum, omdurman, portsudan, kassala, dongola, madani, elobeid, nyala, atbara };
+  /* ===================== third wave (1.0): five more cities ===================== */
+
+  /* Suakin — the coral island by night: the tide rises and falls over coral stones; three harbour bells open the gate. */
+  function suakin() {
+    const { GR, set, fill, ground, water, box, bead, beads, arc, e, done } = builder(186);
+    // A — the old quay
+    ground(0, 24);
+    e('start', 2, GR);
+    fill(8, 12, 7, 7, BRICK); box(9, 7, 'beads'); box(11, 7, 'vest'); beads(8, 12, 6);
+    e('bug', 15, GR); e('mist', 19, GR);
+    e('sign', 22, GR, { hint: 'tide' });
+    // B — the first tidal crossing
+    water(25, 46); e('tide', 25, 0, { x1: 46, per: 8 });
+    e('stone', 26, 10); e('stone', 30, 9); fill(34, 35, 8, 13, STONE); e('stone', 38, 10); e('stone', 42, 9);
+    beads(26, 27, 9); beads(30, 31, 8); beads(34, 35, 7); beads(38, 39, 9); beads(42, 43, 8);
+    e('token', 34.5, 5.4);
+    // C — the coral town: the first bell
+    ground(47, 90);
+    e('check', 49, GR);
+    e('sign', 51, GR, { hint: 'bells' });
+    e('rune', 56, GR);
+    fill(60, 63, 8, 8, BRIDGE); e('token', 62.5, 6.6); beads(60, 63, 7);
+    e('bug', 66, GR); e('fly', 72, 6.5, { range: 3 });
+    fill(74, 78, 7, 7, BRICK); box(76, 7, 'heart');
+    fill(82, 83, 9, 10, STONE); fill(85, 86, 7, 10, STONE); e('star', 85.5, 5.4);
+    e('mist', 88, GR);
+    // D — the second tidal crossing: the second bell stands on a pillar in the sea
+    water(91, 112); e('tide', 91, 0, { x1: 112 });
+    e('stone', 93, 10); e('stone', 97, 9);
+    fill(100, 101, 8, 13, STONE); e('rune', 100.5, 8);
+    e('stone', 104, 10); e('stone', 108, 9, { w: 2 });
+    beads(93, 94, 9); beads(97, 98, 8); beads(104, 105, 9); beads(108, 109, 8);
+    // E — the harbour: the third bell and the gate
+    ground(113, 185);
+    e('check', 115, GR);
+    box(120, 7, 'compass'); set(119, 7, BRICK); set(121, 7, BRICK);
+    e('bug', 124, GR); e('mist', 131, GR);
+    fill(127, 129, 8, 8, BRIDGE); e('token', 128, 6.6, { hidden: true });
+    e('rune', 136, GR);
+    e('gate', 142, 3, { h: 8 });
+    // F — to the lighthouse
+    e('sign', 146, GR, { hint: 'light' });
+    e('shard', 151, 9.4); beads(152, 155, 9.5);
+    e('lighthouse', 162, GR);
+    fill(184, 185, 0, 10, STONE);
+    return done('suakin');
+  }
+
+  /* Meroe — the land of the pyramids: patches of quicksand (keep moving, keep jumping); four pyramid tablets open the gate. */
+  function meroe() {
+    const { GR, set, fill, ground, box, bead, beads, arc, e, done } = builder(184);
+    // A — the desert road and a small patch of quicksand
+    ground(0, 30);
+    e('start', 2, GR);
+    e('sign', 6, GR, { hint: 'quick' });
+    e('quick', 10, GR, { x1: 14 });
+    fill(18, 22, 7, 7, BRICK); box(19, 7, 'beads'); box(21, 7, 'vest'); beads(18, 22, 6);
+    e('bug', 25, GR);
+    // B — the long quicksand with stone islands, then the first two tablets
+    ground(31, 80);
+    e('quick', 33, GR, { x1: 46 });
+    fill(37, 37, 10, 10, STONE); fill(41, 41, 10, 10, STONE); fill(45, 45, 10, 10, STONE);
+    arc(33, 14, 9, 2);
+    e('check', 48, GR);
+    e('sign', 50, GR, { hint: 'pyramids' });
+    e('rune', 54, GR);
+    fill(57, 60, 8, 8, BRIDGE); e('rune', 58.5, 8); beads(57, 60, 7);
+    e('bug', 63, GR); e('mist', 70, GR);
+    fill(66, 68, 9, 10, STONE); e('token', 67, 7.6);
+    fill(73, 77, 7, 7, BRICK); box(75, 7, 'heart');
+    // C — over a dry gully and a quicksand basin
+    ground(84, 120);
+    arc(80, 5, 9, 2);
+    e('quick', 86, GR, { x1: 100 });
+    fill(90, 90, 10, 10, STONE); fill(95, 95, 10, 10, STONE);
+    fill(103, 107, 9, 10, STONE); e('rune', 105, 9);
+    fill(108, 110, 7, 10, STONE); e('token', 109, 5.6);
+    e('fly', 114, 6.5, { range: 3 }); e('bug', 117, GR);
+    // D — the royal pyramids: the last tablet up high
+    ground(121, 183);
+    e('check', 123, GR);
+    e('quick', 125, GR, { x1: 133 });
+    fill(135, 136, 9, 10, STONE); fill(138, 142, 7, 7, BRIDGE); e('rune', 140, 7); e('star', 142, 5.4);
+    beads(138, 142, 6);
+    e('mist', 145, GR);
+    box(147, 7, 'compass'); set(146, 7, BRICK); set(148, 7, BRICK); e('token', 147, 4.6, { hidden: true });
+    e('gate', 152, 3, { h: 8 });
+    e('sign', 155, GR, { hint: 'light' });
+    e('shard', 159, 9.4); beads(160, 163, 9.5);
+    e('lighthouse', 168, GR);
+    fill(182, 183, 0, 10, STONE);
+    return done('meroe');
+  }
+
+  /* El Fasher — the sultan's fort: barrels roll down the streets (jump over them, or bounce on top);
+     four watch fires on the walls open the gate. */
+  function fasher() {
+    const { GR, set, fill, ground, water, box, bead, beads, arc, e, done } = builder(188);
+    // A — the market gate and the first barrels
+    ground(0, 26);
+    e('start', 2, GR);
+    e('sign', 6, GR, { hint: 'roller' });
+    e('roller', 25, GR, { per: 3.4 });
+    fill(11, 15, 7, 7, BRICK); box(12, 7, 'beads'); box(14, 7, 'vest'); beads(11, 15, 6);
+    // B — over the ditch to the fort wall
+    water(27, 30);
+    ground(31, 70);
+    e('check', 33, GR);
+    e('sign', 36, GR, { hint: 'fires' });
+    e('beacon', 40, GR);
+    fill(45, 50, 7, 7, BRICK); box(47, 7, 'heart'); beads(45, 50, 6);
+    e('beacon', 55, GR);
+    fill(58, 61, 8, 8, BRIDGE); e('token', 59.5, 6.6); beads(58, 61, 7);
+    e('bug', 63, GR);
+    e('roller', 68, GR, { per: 2.8 });
+    // C — up the steps and down the long street (barrels break on the step)
+    ground(71, 80, 9);
+    ground(81, 110);
+    e('check', 85, GR);
+    e('beacon', 95, GR);
+    fill(99, 101, 8, 8, BRIDGE); e('star', 100, 6.4);
+    e('mist', 104, GR);
+    e('roller', 108, GR, { per: 3, v: 230 });
+    e('token', 76, 6.6);
+    // D — the sultan's court
+    ground(111, 187);
+    e('fly', 116, 6.5, { range: 3 });
+    fill(120, 122, 9, 10, STONE);
+    fill(126, 132, 8, 8, BRIDGE); e('beacon', 130, 8); beads(126, 129, 7);
+    box(136, 7, 'compass'); set(135, 7, BRICK); set(137, 7, BRICK); e('token', 141, 6.6, { hidden: true });
+    e('roller', 150, GR, { per: 3.2 });
+    e('gate', 154, 3, { h: 8 });
+    e('sign', 157, GR, { hint: 'light' });
+    e('shard', 161, 9.4); beads(162, 165, 9.5);
+    e('lighthouse', 170, GR);
+    fill(186, 187, 0, 10, STONE);
+    return done('fasher');
+  }
+
+  /* Kosti — the White Nile ferry: a felucca across the river, ferry platforms hauled up and down the bank,
+     three sluices that get the ferry running and open the gate. */
+  function kosti() {
+    const { GR, set, fill, ground, water, box, bead, beads, arc, e, done } = builder(184);
+    // A — the river bank
+    ground(0, 22);
+    e('start', 2, GR);
+    fill(7, 11, 7, 7, BRICK); box(8, 7, 'beads'); box(10, 7, 'vest'); beads(7, 11, 6);
+    e('bug', 14, GR);
+    e('sign', 19, GR, { hint: 'lift' });
+    // B — across the river, then the ferry lift up the high bank
+    water(23, 44);
+    e('boat', 24, GR, { w: 3 });
+    e('lift', 43, 10, { y1: 4, per: 5, w: 2 });
+    beads(26, 38, 9.6); e('token', 33, 6.6);
+    ground(45, 70, 4);
+    // C — on top of the high bank
+    e('check', 47, 4);
+    e('sign', 49, 4, { hint: 'sluice' });
+    e('valve', 53, 4);
+    e('bug', 58, 4); e('fly', 63, 1.5, { range: 2.5 });
+    beads(55, 60, 3); e('star', 67, 1.4);
+    // D — down to the dock and up the second lift to a high quay
+    ground(71, 100);
+    e('mist', 76, GR);
+    e('lift', 83, 10, { y1: 5, per: 4.4, w: 2 });
+    fill(86, 92, 5, 5, BRIDGE); e('valve', 89, 5); e('token', 91.5, 3.6); beads(86, 88, 4);
+    e('bug', 96, GR);
+    // E — three ferry platforms over the water, rising and falling in turn
+    water(101, 118);
+    e('lift', 103, 10, { y1: 7, per: 4, ph: 0, w: 2 });
+    e('lift', 108, 10, { y1: 7, per: 4, ph: 2, w: 2 });
+    e('lift', 113, 10, { y1: 7, per: 4, ph: 0, w: 2 });
+    beads(103, 104, 6); beads(108, 109, 6); beads(113, 114, 6);
+    ground(119, 183);
+    e('check', 121, GR);
+    e('valve', 126, GR);
+    box(131, 7, 'heart'); set(130, 7, BRICK); set(132, 7, BRICK); e('token', 135, 6.6, { hidden: true });
+    e('mist', 134, GR);
+    e('gate', 140, 3, { h: 8 });
+    e('sign', 143, GR, { hint: 'light' });
+    e('shard', 148, 9.4); beads(149, 152, 9.5);
+    e('lighthouse', 158, GR);
+    fill(182, 183, 0, 10, STONE);
+    return done('kosti');
+  }
+
+  /* Sennar — the dam and its water wheels: ride the turning wheel seats over the water and the gorge;
+     four tablets on the dam open the gate. */
+  function sennar() {
+    const { GR, set, fill, ground, water, box, bead, beads, arc, e, done } = builder(184);
+    // A — the fields below the dam
+    ground(0, 24);
+    e('start', 2, GR);
+    fill(7, 11, 7, 7, BRICK); box(8, 7, 'beads'); box(10, 7, 'vest'); beads(7, 11, 6);
+    e('bug', 14, GR);
+    e('sign', 20, GR, { hint: 'wheel' });
+    // B — the first water wheel over the reservoir, then a high ledge
+    water(25, 45);
+    fill(28, 29, 9, 13, STONE); beads(28, 29, 8);
+    e('wheel', 34.5, 6.5, { r: 3.4, n: 4, sp: 0.5 });
+    fill(40, 44, 4, 4, BRIDGE); e('token', 43, 2.6); beads(40, 42, 3);
+    // C — on the dam: two tablets
+    ground(46, 90);
+    e('check', 48, GR);
+    e('sign', 50, GR, { hint: 'dam' });
+    e('rune', 55, GR);
+    fill(59, 62, 8, 8, BRIDGE); e('rune', 60.5, 8); beads(59, 62, 7);
+    e('bug', 65, GR); e('fly', 70, 6.5, { range: 3 }); e('mist', 78, GR);
+    fill(73, 77, 7, 7, BRICK); box(75, 7, 'heart');
+    fill(83, 84, 9, 10, STONE); e('token', 83.5, 7.6);
+    // D — the gorge: only the second wheel crosses it
+    e('wheel', 95, 7.2, { r: 3, n: 4, sp: 0.55 });
+    e('star', 95, 2.4);
+    // E — the spillway: the last two tablets
+    ground(100, 183);
+    e('check', 102, GR);
+    e('rune', 110, GR);
+    e('mist', 115, GR); e('bug', 120, GR);
+    fill(124, 125, 9, 10, STONE); fill(127, 131, 7, 7, BRIDGE); e('rune', 129, 7); beads(127, 131, 6);
+    box(135, 7, 'compass'); set(134, 7, BRICK); set(136, 7, BRICK); e('token', 133, 4.6, { hidden: true });
+    e('gate', 142, 3, { h: 8 });
+    e('sign', 145, GR, { hint: 'light' });
+    e('shard', 150, 9.4); beads(151, 154, 9.5);
+    e('lighthouse', 160, GR);
+    fill(182, 183, 0, 10, STONE);
+    return done('sennar');
+  }
+
+  window.LEVELS = { TILE, khartoum, omdurman, portsudan, kassala, dongola, madani, elobeid, nyala, atbara, suakin, meroe, fasher, kosti, sennar };
 })();

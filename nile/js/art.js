@@ -537,7 +537,10 @@
   // painted pieces that replace the shared ones in a city (enemies, switches)
   const SKINS = {
     dongola: { bug: 'scorpion', rune: 'tablet' }, madani: { fly: 'crow', valve: 'sluice' },
-    elobeid: { bug: 'hedgehog' }, nyala: { bug: 'monkey' }, atbara: { bug: 'robot', valve: 'svalve' }
+    elobeid: { bug: 'hedgehog' }, nyala: { bug: 'monkey' }, atbara: { bug: 'robot', valve: 'svalve' },
+    // 1.0 cities borrow pieces until their own are painted
+    suakin: { bug: 'scorpion' }, meroe: { bug: 'scorpion', rune: 'tablet' }, fasher: { bug: 'hedgehog' },
+    kosti: { fly: 'crow', valve: 'sluice' }, sennar: { bug: 'monkey', rune: 'tablet', fly: 'crow' }
   };
   let skin = {};
   function setCity(name, scale) { city = name; skin = SKINS[name] || {}; buildTiles(scale); }
@@ -874,7 +877,10 @@
   }
   // hidden/visible city symbol: Khartoum = water drop, Omdurman = drum
   const TOKSYM = { date: ['sym_4', 'rgba(255,220,150,'], leaf: ['sym_5', 'rgba(190,255,170,'], gum: ['sym_6', 'rgba(255,200,120,'],
-    fruit: ['sym_7', 'rgba(255,210,170,'], gear: ['sym_8', 'rgba(170,210,255,'] };
+    fruit: ['sym_7', 'rgba(255,210,170,'], gear: ['sym_8', 'rgba(170,210,255,'],
+    // 1.0 cities: Suakin has its door; the others borrow a symbol until theirs are painted
+    door: ['sym_9', 'rgba(200,220,255,'], pyr: ['sym_3', 'rgba(255,200,150,'], dome: ['sym_6', 'rgba(255,230,170,'],
+    fish: ['sym_2', 'rgba(170,220,255,'], grain: ['sym_5', 'rgba(230,255,170,'] };
   function drawToken(c, x, y, t, kind, alpha) {
     c.save(); c.globalAlpha *= alpha == null ? 1 : alpha;
     if (kind === 'drum' && IMG.sym_1) { const b = Math.sin(t * 3) * 4; glow(c, x, y + b, 30, 'rgba(255,220,150,'); spr(c, 'sym_1', x, y + b + 24, 1); }
@@ -1316,6 +1322,83 @@
     c.fillStyle = 'rgba(255,255,255,.8)'; for (let k = 0; k < 3; k++) { circ(c, x - 12 + k * 12, bot - 4 - Math.abs(Math.sin(t * 6 + k)) * 6, 7); c.fill(); }
   }
 
-  window.ART = { drawVine, drawMirage, drawSpring, drawCart, drawRail, drawWind, drawFireTower, drawSteam, drawRock, drawRune, drawShade, drawJet, drawFalls, drawBeacon, drawBubble, drawVent, drawJelly, drawUrchin, drawSpout, drawCrab, drawSea, drawSeaGrass, setCity, drawPower, powerIcon, drawToken, drawFabric, drawDrum, drawDrummer, drawNote, IMG, loadSprites, spr, drawBuddy, T, INK, C, rr, circ, ell, fs, drawHero, drawMist, drawBug, drawGuardian, drawBead, drawDrop, drawWaterStar, drawShard, drawHeart,
+  /* ---- third wave (1.0): Suakin, Meroe, El Fasher, Kosti, Sennar — code-drawn until painted art arrives */
+  function tiles(c, im, x, y, w) {
+    for (let k = 0; k < w / T; k++) {
+      if (im.up != null) c.drawImage(im, x + k * T, y - im.up * T, T + 0.6, (im.up + im.down) * T);
+      else c.drawImage(im, x + k * T, y, T + 0.6, T * 0.5);
+    }
+  }
+  // Suakin: a coral stone standing in the sea (a pillar down to the seabed)
+  function drawTideStone(c, b, im, gr) {
+    c.fillStyle = '#B98F6A'; c.fillRect(b.x + 6, b.y + 10, b.w - 12, gr + 60 - b.y);
+    c.fillStyle = 'rgba(0,0,0,.12)'; c.fillRect(b.x + b.w - 16, b.y + 10, 10, gr + 60 - b.y);
+    tiles(c, im, b.x, b.y, b.w);
+    c.fillStyle = '#E9806E'; for (const f of [0.2, 0.55, 0.8]) { circ(c, b.x + b.w * f, b.y + 22 + f * 30, 5); c.fill(); }
+  }
+  // the tide: a sheet of sea water above the normal surface, with a wavy top and foam
+  function drawTide(c, td, x0, x1, t, gr) {
+    if (td.y >= gr - 2) return;
+    td = { y: td.y, x0, x1 };
+    c.save();
+    c.beginPath(); c.moveTo(td.x0, gr + 30);
+    for (let x = td.x0; x <= td.x1; x += 12) c.lineTo(x, td.y + Math.sin(x * 0.04 + t * 3) * 4);
+    c.lineTo(td.x1, gr + 30); c.closePath();
+    const g = c.createLinearGradient(0, td.y, 0, gr + 30); g.addColorStop(0, 'rgba(90,170,230,.55)'); g.addColorStop(1, 'rgba(40,110,190,.7)');
+    c.fillStyle = g; c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 3; c.beginPath();
+    for (let x = td.x0; x <= td.x1; x += 12) c[x === td.x0 ? 'moveTo' : 'lineTo'](x, td.y + Math.sin(x * 0.04 + t * 3) * 4);
+    c.stroke(); c.restore();
+  }
+  // Meroe: quicksand — a darker rippling sand surface lying on the ground (drawn over the hero's feet)
+  function drawQuick(c, x0, x1, y, t) {
+    c.save();
+    c.beginPath(); c.moveTo(x0, y + 10);
+    for (let x = x0; x <= x1; x += 10) c.lineTo(x, y - 10 + Math.sin(x * 0.05 + t * 2) * 2.5);
+    c.lineTo(x1, y + 10); c.closePath();
+    c.fillStyle = '#C98F52'; c.fill(); c.strokeStyle = '#8E5A2A'; c.lineWidth = 2.5; c.stroke();
+    c.strokeStyle = 'rgba(110,64,26,.55)'; c.lineWidth = 2;
+    for (let k = 0; k < (x1 - x0) / 70; k++) { const cx = x0 + 35 + k * 70, r = 8 + ((t * 10 + k * 7) % 14); c.beginPath(); c.ellipse(cx, y - 2, r, r * 0.25, 0, 0, 6.283); c.stroke(); }
+    c.restore();
+  }
+  // El Fasher: a rolling wooden barrel with iron bands, and the pile it comes from
+  function drawBarrel(c, x, y, rot) {
+    c.save(); c.translate(x, y - 20); c.rotate(rot);
+    circ(c, 0, 0, 20); fs(c, '#A86B33', 2.6);
+    c.strokeStyle = '#5A5F6B'; c.lineWidth = 4; circ(c, 0, 0, 13); c.stroke();
+    c.strokeStyle = '#6B4320'; c.lineWidth = 2.5; c.beginPath(); c.moveTo(-20, 0); c.lineTo(20, 0); c.moveTo(0, -20); c.lineTo(0, 20); c.stroke();
+    circ(c, 0, 0, 4); fs(c, '#3B3F4A', 1.5);
+    c.restore();
+  }
+  function drawBarrelPile(c, x, y) {
+    for (const [dx, dy] of [[-22, 0], [22, 0], [0, -36]]) { c.save(); c.translate(x + dx, y + dy - 20); circ(c, 0, 0, 20); fs(c, '#94602E', 2.6); c.strokeStyle = '#5A5F6B'; c.lineWidth = 3; circ(c, 0, 0, 12); c.stroke(); c.restore(); }
+  }
+  // Kosti: a ferry platform hanging from two ropes up to a pulley beam
+  function drawLift(c, b, im) {
+    const top = Math.min(b.y0, b.y1) - 3 * T;
+    c.strokeStyle = '#6B4A2A'; c.lineWidth = 3;
+    for (const fx of [0.12, 0.88]) { c.beginPath(); c.moveTo(b.x + b.w * fx, top); c.lineTo(b.x + b.w * fx, b.y + 2); c.stroke(); }
+    rr(c, b.x - 8, top - 10, b.w + 16, 12, 4); fs(c, '#8B5A2B', 2.2);
+    for (const fx of [0.12, 0.88]) { circ(c, b.x + b.w * fx, top - 4, 7); fs(c, '#C9CED8', 2); }
+    tiles(c, im, b.x, b.y, b.w);
+  }
+  // Sennar: a big wooden water wheel; its seats hang level as it turns
+  function drawWheel(c, W, clock) {
+    const a0 = clock * W.sp;
+    c.save(); c.translate(W.x, W.y);
+    c.strokeStyle = '#6B4A2A'; c.lineWidth = 10; circ(c, 0, 0, W.r); c.stroke();
+    c.strokeStyle = '#9A6A3A'; c.lineWidth = 5; circ(c, 0, 0, W.r); c.stroke();
+    c.lineWidth = 6; c.strokeStyle = '#7A522C';
+    for (let k = 0; k < 8; k++) { const a = a0 + k * Math.PI / 4; c.beginPath(); c.moveTo(0, 0); c.lineTo(Math.cos(a) * W.r, Math.sin(a) * W.r); c.stroke(); }
+    circ(c, 0, 0, 16); fs(c, '#5A5F6B', 2.6);
+    c.restore();
+    rr(c, W.x - 8, W.y + 10, 16, W.r + 2.4 * T, 4); fs(c, '#7A522C', 2.2); // the post holding the axle
+  }
+  function drawWheelSeat(c, b, im) {
+    c.strokeStyle = '#6B4A2A'; c.lineWidth = 3; c.beginPath(); c.moveTo(b.x + b.w / 2, b.y - 14); c.lineTo(b.x + b.w / 2, b.y); c.stroke();
+    tiles(c, im, b.x, b.y, b.w);
+  }
+
+  window.ART = { drawTideStone, drawTide, drawQuick, drawBarrel, drawBarrelPile, drawLift, drawWheel, drawWheelSeat, drawVine, drawMirage, drawSpring, drawCart, drawRail, drawWind, drawFireTower, drawSteam, drawRock, drawRune, drawShade, drawJet, drawFalls, drawBeacon, drawBubble, drawVent, drawJelly, drawUrchin, drawSpout, drawCrab, drawSea, drawSeaGrass, setCity, drawPower, powerIcon, drawToken, drawFabric, drawDrum, drawDrummer, drawNote, IMG, loadSprites, spr, drawBuddy, T, INK, C, rr, circ, ell, fs, drawHero, drawMist, drawBug, drawGuardian, drawBead, drawDrop, drawWaterStar, drawShard, drawHeart,
     buildTiles, tileCache, TIMG, drawBoat, drawCheckpoint, drawSign, drawValve, drawGate, drawLighthouse, buildBackground, palm };
 })();
