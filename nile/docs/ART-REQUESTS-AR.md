@@ -160,3 +160,29 @@ LAYER D (front decoration): Wide strip of foreground plants for a 2D platformer:
    Wadi Halfa (light Nubian stone and painted mud), Karima (red sandstone temple blocks), Gedaref (black cotton soil and silo planks),
    Ed Damazin (grey dam concrete-stone with green grass), Kadugli (mountain granite and red earth).
 ```
+
+## طلبات تطوير المراحل (الإصدار 1.4) — بانتظار الرسم
+الزعماء (البابون، الجعران العملاق، التمساح الكبير، الخنزير البري الضخم، ملك الضباب)، وعدو ثانٍ لكل مدينة، والغرف السرية، ومراحل التحدي، ونجوم التقييم. ورقة الطلب المصوّرة: `ART-NEEDED-1.4.png` (٣٥ عنصرًا). لن يُبنى الـ APK حتى تصل هذه الرسومات.
+```
+## 1) Bosses: each in three poses (attacking / dizzy / calm and friendly). Bosses are about 3x the size of normal enemies.
+1–3) A big friendly baboon chief (Nyala, Jebel Marra): (1) hanging by one arm from a jungle vine and throwing a mango; (2) sitting dizzy with little stars circling its head; (3) calm, smiling, eating a banana with flowers around.
+4) A small ripe mango fruit (the thrown projectile).
+5–7) A giant golden scarab beetle (Meroe): (5) pushing a big round ball of sand in front of it; (6) dizzy on its back with legs wiggling and stars above; (7) calm, shiny, smiling, a sun pattern on its shell.
+8) A big round ball of packed sand (it will be rotated in code).
+9–12) A big Nile crocodile (Wadi Halfa): (9) swimming with only its head and back above the water line, big eyes; (10) leaping out of the water with its mouth open (rounded, cartoon teeth, not scary); (11) lying on the shore, dizzy with stars; (12) calm and smiling with a white lotus flower on its head.
+13–15) A huge warthog (Ed Damazin): (13) charging at full speed, head down, dust cloud behind; (14) sitting dizzy after hitting a wall, stars circling; (15) calm, sitting and smiling with flowers hanging on its tusks.
+16–18) The Mist King, final boss (Kadugli): a big dark-grey storm cloud with two cloud arms and a small stone crown; (16) angry, lifting a boulder over its head to throw it; (17) hit: eyes squeezed shut, leaning back, slightly glowing white; (18) calm: a soft white fluffy cloud smiling, a small rainbow and gentle rain under it.
+
+## 2) A second enemy for each city: flying creatures (plus one ground animal). Each in two poses: flying (or walking) and squashed flat. About the size of the existing crow.
+19) a hoopoe (Dongola); 20) a cute honeybee (El Obeid); 21) a colourful lovebird (Nyala); 22) a grey pigeon (Atbara);
+23) a seagull (Suakin); 24) a small falcon (Meroe); 25) a desert sparrow (El Fasher); 26) a white egret (Wadi Halfa);
+27) a cute small bat (Karima); 28) a hornbill (Ed Damazin); 29) a young eagle (Kadugli);
+30) a field gerbil walking on the ground (Gedaref), plus squashed flat.
+
+## 3) Secret rooms, time challenges and level rating
+31) The existing treasure chest (ref_chest.png) OPEN, with golden light and a few blue beads spilling out.
+32) One perfectly square stone block with a few soft cracks that hints at a secret passage (front view, tileable as one square).
+33) A small gold star icon for level rating, and the same star empty/grey (two images).
+34) Three medals (gold, silver, bronze) with ribbons in Sudanese colours (red, white, black, green).
+35) A start/finish arch for time-challenge stages: two decorated wooden posts with a checkered cloth banner and small flags across the top.
+```
