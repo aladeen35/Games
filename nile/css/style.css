@@ -196,8 +196,7 @@ html[dir=ltr] .sp-bar i { transform-origin: left; }
   radial-gradient(ellipse at 50% 120%, rgba(180,130,60,.35), transparent 60%), linear-gradient(#F2DDB0, #E6C68B); }
 #scrMap::after { content: ''; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 60px rgba(120,80,30,.45); }
 #mapScroll { position: absolute; inset: 0; overflow: hidden; direction: ltr; cursor: grab; touch-action: none; }
-#mapWorld { position: relative; height: 100%; }
-#mapWorld.has-bg { background: url(../img/sprites/map_bg.png) 0 0 / 100% 100% no-repeat; }
+#mapWorld { position: relative; height: 100%; background: url(../img/map/bg.webp) 0 0 / auto 100% repeat-x; }
 .map-svg { position: absolute; left: 0; top: 0; pointer-events: none; }
 .map-svg .chev { font: 800 15px sans-serif; fill: #8A6416; letter-spacing: 0; direction: ltr; unicode-bidi: plaintext; }
 .mcity { position: absolute; width: 0; height: 0; }
@@ -214,7 +213,7 @@ html[dir=ltr] .sp-bar i { transform-origin: left; }
 .mcity.up span { top: auto; bottom: calc(clamp(38px, 11vh, 60px) * .5 + 4px); }
 .mcity.up .rate { top: auto; bottom: calc(clamp(38px, 11vh, 60px) * .5 + clamp(12px, 3.8vh, 19px) * 1.5 + 6px); }
 /* the city picture sits on the open side of the node: above the low lane, below the high lane */
-.mcity .vig { position: absolute; left: 0; width: clamp(90px, 30vh, 170px); height: clamp(90px, 30vh, 170px); transform: translateX(-50%);
+.mcity .vig { position: absolute; left: 0; width: clamp(100px, 34vh, 190px); height: clamp(84px, 28vh, 160px); transform: translateX(-50%);
   bottom: calc(clamp(38px, 11vh, 60px) * .4); object-fit: contain; pointer-events: none; filter: drop-shadow(0 6px 5px rgba(90,55,15,.35)); }
 .mcity.up .vig { bottom: auto; top: calc(clamp(38px, 11vh, 60px) * .4 + clamp(12px, 3.8vh, 19px) * 1.5 + clamp(12px, 3.6vh, 18px) + 4px); }
 .mcity .vig.ph { width: clamp(70px, 22vh, 120px); height: clamp(70px, 22vh, 120px); border-radius: 50%; background: center / cover no-repeat;
