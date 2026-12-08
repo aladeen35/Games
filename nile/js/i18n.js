@@ -2,7 +2,7 @@
 (function () {
   const S = {
     ar: {
-      title: 'مغامرة النيل', subtitle: 'درب السودان', by: 'البشرى للتكنولوجيا', start: 'ابدأ المغامرة', beadsGame: 'لعبة خرزات النيل',
+      title: 'مغامرة النيل', subtitle: 'درب السودان', by: 'البشرى للتكنولوجيا', start: 'ابدأ المغامرة', beadsGame: 'لعبة خرزات النيل', playG: 'ابدأ اللعب', gNile: 'مغامرة النيل', gNileD: 'رحلة عبر مدن السودان ولياليه', gBeads: 'خرزات النيل', gBeadsD: 'طابق الألوان قبل أن تصل الخرزات للجرّة', gTrain: 'قطار عطبرة', gTrainD: 'اركض فوق القطار واجمع التروس قبل قاطرة الضباب', gNew: 'جديد',
       rotate: 'أدِر الهاتف للوضع الأفقي', skip: 'تخطٍّ', next: 'التالي', back: 'رجوع',
       map: 'خريطة السودان السحرية', lgDone: 'مكتملة', lgOpen: 'العب الآن', lgLocked: 'مقفلة', mapNote: 'اجمع الشظايا الأربع والعشرين لتعيد للنيل نوره',
       paused: 'استراحة', resume: 'متابعة', restart: 'إعادة المرحلة', toMap: 'الخريطة',
@@ -149,7 +149,7 @@
       dash: 'اندفاع'
     },
     en: {
-      title: 'Nile Adventure', subtitle: 'The Sudan Trail', by: 'Al-Bushra Technology', start: 'Start the adventure', beadsGame: 'Play Nile Beads',
+      title: 'Nile Adventure', subtitle: 'The Sudan Trail', by: 'Al-Bushra Technology', start: 'Start the adventure', beadsGame: 'Play Nile Beads', playG: 'Play', gNile: 'Nile Adventure', gNileD: 'A journey through the cities and nights of Sudan', gBeads: 'Nile Beads', gBeadsD: 'Match the colours before the beads reach the jar', gTrain: 'Atbara Train', gTrainD: 'Run on the train and grab gears before the Fog Locomotive', gNew: 'New',
       rotate: 'Rotate your phone to landscape', skip: 'Skip', next: 'Next', back: 'Back',
       map: 'The magic map of Sudan', lgDone: 'Cleared', lgOpen: 'Play now', lgLocked: 'Locked', mapNote: 'Collect all twenty-four shards to bring back the light of the Nile',
       paused: 'Paused', resume: 'Resume', restart: 'Restart level', toMap: 'Map',

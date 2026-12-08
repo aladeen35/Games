@@ -2038,7 +2038,7 @@
     ['btnLang', 'btnLang2'].forEach(id => $(id).textContent = I18N.t('langBtn'));
     ['btnSound', 'btnSound2'].forEach(id => $(id).textContent = I18N.t(SND.enabled ? 'soundOn' : 'soundOff'));
   }
-  function toggleLang() { I18N.toggle(); refreshToggles(); updateHud(true); buildMap(); if (G) G.hintKey = '#'; }
+  function toggleLang() { I18N.toggle(); refreshToggles(); if (typeof setCard === 'function') setCard(card); updateHud(true); buildMap(); if (G) G.hintKey = '#'; }
   function toggleSound() { SND.toggle(); refreshToggles(); if (SND.enabled && ['play', 'map', 'story'].includes(state)) SND.music(true); }
 
   let storyI = 0;
@@ -2172,9 +2172,51 @@
   }
   function gameOver() { state = 'over'; SND.music(false); SND.play('over'); show('scrOver'); }
 
-  $('btnStart').onclick = () => { SND.unlock(); SND.play('check'); save.seenStory ? openMap() : showStory(); };
+  // title cards: swipe (or tap the arrows/dots) between the three games, then press play
+  const GAMES = ['nile', 'beads', 'train'];
+  let card = Math.max(0, GAMES.indexOf(localStorage.getItem('nile.card')));
+  const track = document.querySelector('.ctrack'), cardsEl = $('cards'), dots = [...document.querySelectorAll('.cdots i')];
+  function setCard(i, drag) {
+    card = Math.max(0, Math.min(GAMES.length - 1, i));
+    const s = document.documentElement.dir === 'rtl' ? 1 : -1;
+    track.style.transform = `translateX(calc(${s * card * 100}% + ${drag || 0}px))`;
+    dots.forEach((d, k) => d.classList.toggle('on', k === card));
+    document.querySelector('.cprev').disabled = card === 0;
+    document.querySelector('.cnext').disabled = card === GAMES.length - 1;
+    try { localStorage.setItem('nile.card', GAMES[card]); } catch (e) {}
+  }
+  function launch() {
+    SND.unlock(); SND.play('check');
+    const g = GAMES[card];
+    if (g === 'beads') location.href = 'beads.html';
+    else if (g === 'train') location.href = 'train.html';
+    else save.seenStory ? openMap() : showStory();
+  }
+  {
+    let sx = null, sy = 0, dx = 0, moved = false;
+    cardsEl.addEventListener('pointerdown', e => { if (e.target.closest('.carr')) return; sx = e.clientX; sy = e.clientY; dx = 0; moved = false; track.classList.add('drag'); cardsEl.setPointerCapture(e.pointerId); });
+    cardsEl.addEventListener('pointermove', e => {
+      if (sx == null) return; dx = e.clientX - sx;
+      if (Math.abs(dx) > 8) moved = true;
+      const s = document.documentElement.dir === 'rtl' ? 1 : -1, edge = (card === 0 && dx * s < 0) || (card === GAMES.length - 1 && dx * s > 0);
+      setCard(card, edge ? dx * 0.3 : dx);
+    });
+    const end = () => {
+      if (sx == null) return; sx = null; track.classList.remove('drag');
+      const s = document.documentElement.dir === 'rtl' ? 1 : -1, w = cardsEl.clientWidth;
+      if (moved && Math.abs(dx) > w * 0.18) { setCard(card + Math.sign(dx) * s); SND.play('check'); }
+      else setCard(card);
+      if (!moved) launch();
+    };
+    cardsEl.addEventListener('pointerup', end);
+    cardsEl.addEventListener('pointercancel', () => { moved = true; end(); });
+    document.querySelector('.cprev').onclick = () => { setCard(card - 1); SND.play('check'); };
+    document.querySelector('.cnext').onclick = () => { setCard(card + 1); SND.play('check'); };
+    dots.forEach((d, k) => d.onclick = () => setCard(k));
+    setCard(card);
+  }
+  $('btnStart').onclick = launch;
   $('btnNext').onclick = nextStory;
-  $('btnBeads').onclick = () => { location.href = 'beads.html'; };
   $('btnSkip').onclick = () => { save.seenStory = true; persist(); openMap(); };
   $('btnMapBack').onclick = () => { state = 'title'; show('scrTitle'); };
   $('btnPause').onclick = pause;

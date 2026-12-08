@@ -70,6 +70,8 @@
     bubble() { tone('sine', 500, 1300, 0.12, 0.2); tone('sine', 900, 1600, 0.08, 0.12, ac && ac.currentTime + 0.06); },
     thud()   { tone('sine', 110, 70, 0.14, 0.4); },
     shield() { [1319, 1760].forEach((f, i) => tone('sine', f, f * 0.98, 0.3, 0.18, ac && ac.currentTime + i * 0.05)); noise(0.2, 0.15, 5000); },
+    whistle() { [740, 880].forEach((f, i) => { tone('sine', f, f * 1.01, 0.55, 0.12, ac && ac.currentTime + i * 0.02); tone('triangle', f * 1.5, f * 1.5, 0.5, 0.05, ac && ac.currentTime + i * 0.02); }); noise(0.5, 0.08, 3000); },
+    horn()   { [196, 247].forEach(f => tone('sawtooth', f, f * 0.98, 0.7, 0.08)); },
     over()   { [392, 330, 262, 196].forEach((f, i) => tone('triangle', f, f, 0.35, 0.22, ac && ac.currentTime + i * 0.2)); }
   };
 

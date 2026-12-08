@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#13294B">
+<title>قطار عطبرة</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/train.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+
+<div id="hud" class="hidden">
+  <div class="hud-group">
+    <div class="hud-pill"><b id="hScore">0</b></div>
+    <div class="hud-pill mult" id="hMult">×1</div>
+    <div id="hPows"></div>
+  </div>
+  <div class="hud-mid">
+    <div class="hud-pill big"><b id="hDist">0</b><small data-t="m"></small><span class="sep"></span><span class="gico"></span><b id="hGears">0</b></div>
+    <div id="hTask" class="hidden"></div>
+  </div>
+  <div class="hud-group">
+    <div class="hud-pill hearts"><span class="hico"></span><b id="hHearts">0</b></div>
+    <button id="btnPause" class="round-btn" aria-label="pause"><span class="pause-ico"></span></button>
+  </div>
+</div>
+<div id="hudLow" class="hidden">
+  <button id="abil" aria-label="ability"><i id="abilIco"></i><span><b id="abilFill"></b></span></button>
+  <div id="chase"><i id="chaseLoco"></i><span><b id="chaseFill"></b></span></div>
+  <div id="rheart"><i></i><span><b id="rheartFill"></b></span></div>
+</div>
+<div id="lamps" class="hidden"></div>
+<div id="tut" class="hidden"><i class="hand"></i><b id="tutText"></b></div>
+<div id="meter" class="hidden"><div class="mbar"><i class="mzone"></i><i class="mneedle" id="mNeedle"></i></div><b data-t="meterTap"></b><div class="mhits" id="mHits"></div></div>
+<div id="toast" class="hidden"></div>
+
+<section id="scrMenu" class="screen">
+  <div class="tmenu">
+    <div class="thead">
+      <button class="btn small" id="btnHome" data-t="toNile"></button>
+      <h1 data-t="title"></h1>
+      <div class="bank"><span class="gico"></span><b id="mGears">0</b><span class="hico"></span><b id="mHearts">0</b></div>
+    </div>
+    <div class="modes">
+      <button class="mode" id="mStory"><b data-t="mStory"></b><span id="mStoryInfo"></span></button>
+      <button class="mode" id="mEndless"><b data-t="mEndless"></b><span id="mEndlessInfo"></span></button>
+      <button class="mode" id="mDaily"><b data-t="mDaily"></b><span id="mDailyInfo"></span></button>
+    </div>
+    <div class="equip"><span data-t="equip"></span><div id="equipRow"></div></div>
+    <div class="row">
+      <button class="btn small" id="btnShop" data-t="shop"></button>
+      <button class="btn small" id="btnMissions" data-t="missions"></button>
+      <button class="btn small" id="btnCodex" data-t="codex"></button>
+      <button class="btn small" id="btnHelp" data-t="help"></button>
+      <button class="btn small" id="btnLang"></button>
+      <button class="btn small" id="btnSound"></button>
+    </div>
+  </div>
+  <div class="rotate-note" data-t="rotate"></div>
+</section>
+
+<section id="scrStations" class="screen dim hidden">
+  <div class="panel wide">
+    <h2 data-t="stations"></h2>
+    <p class="note" data-t="stationsNote"></p>
+    <div id="stList"></div>
+    <button class="btn small" id="btnStBack" data-t="back"></button>
+  </div>
+</section>
+
+<section id="scrShop" class="screen dim hidden">
+  <div class="panel wide">
+    <div class="tabs"><button class="tab on" data-tab="up" data-t="upgrades"></button><button class="tab" data-tab="fit" data-t="outfits"></button></div>
+    <div id="shopList"></div>
+    <button class="btn small" id="btnShopBack" data-t="back"></button>
+  </div>
+</section>
+
+<section id="scrMissions" class="screen dim hidden">
+  <div class="panel wide">
+    <h2 data-t="missions"></h2>
+    <p class="note" id="msLevel"></p>
+    <div id="msList"></div>
+    <button class="btn small" id="btnMsBack" data-t="back"></button>
+  </div>
+</section>
+
+<section id="scrCodex" class="screen dim hidden">
+  <div class="panel wide">
+    <h2 data-t="codex"></h2>
+    <div id="cxList"></div>
+    <button class="btn small" id="btnCxBack" data-t="back"></button>
+  </div>
+</section>
+
+<section id="scrHelp" class="screen dim hidden">
+  <div class="panel wide">
+    <h2 data-t="help"></h2>
+    <div id="helpList"></div>
+    <button class="btn small" id="btnHelpBack" data-t="back"></button>
+  </div>
+</section>
+
+<section id="scrPause" class="screen dim hidden">
+  <div class="panel">
+    <h2 data-t="paused"></h2>
+    <button class="btn primary" id="btnResume" data-t="resume"></button>
+    <button class="btn" id="btnRestart" data-t="restart"></button>
+    <div class="row">
+      <button class="btn small" id="btnMenu" data-t="menu"></button>
+      <button class="btn small" id="btnSound2"></button>
+    </div>
+  </div>
+</section>
+
+<section id="scrRevive" class="screen dim hidden">
+  <div class="panel">
+    <h2 id="rvTitle"></h2>
+    <div class="rv-ring"><b id="rvCount"></b></div>
+    <button class="btn primary" id="btnRevive"></button>
+    <button class="btn small" id="btnNoRevive" data-t="noRevive"></button>
+  </div>
+</section>
+
+<section id="scrOver" class="screen dim hidden">
+  <div class="panel">
+    <h2 id="ovTitle"></h2>
+    <p id="ovMsg"></p>
+    <div class="stats">
+      <div><span data-t="dist"></span> <b id="ovDist"></b></div>
+      <div><span class="gico"></span> <b id="ovGears"></b></div>
+      <div><span data-t="score"></span> <b id="ovScore"></b></div>
+    </div>
+    <p class="note" id="ovBest"></p>
+    <button class="btn primary" id="btnAgain" data-t="again"></button>
+    <button class="btn small" id="btnOverMenu" data-t="menu"></button>
+  </div>
+</section>
+
+<section id="scrWin" class="screen dim hidden">
+  <div class="panel">
+    <h2 data-t="winTitle"></h2>
+    <p data-t="winText"></p>
+    <button class="btn primary" id="btnWinMenu" data-t="menu"></button>
+  </div>
+</section>
+
+<script src="js/audio.js"></script>
+<script src="js/train.js"></script>
+</body>
+</html>
