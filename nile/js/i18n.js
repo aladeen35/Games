@@ -19,9 +19,10 @@
         'ظهر الطائر النوراني وقال للنور: البلورة لا تعود بالقوة وحدها… ساعد المدن، واجمع رموزها، وأعد الشظايا.',
         'تبدأ الرحلة من الخرطوم، عند ملتقى النيلين الأزرق والأبيض.'
       ],
-      cities: ['الخرطوم', 'أم درمان', 'بورتسودان', 'كسلا', 'دنقلا', 'ود مدني', 'الأبيض', 'نيالا', 'عطبرة', 'سواكن', 'مروي', 'الفاشر', 'كوستي', 'سنار', 'وادي حلفا', 'كريمة', 'القضارف', 'الدمازين', 'كادقلي', 'كرمة', 'النقعة', 'الدندر', 'سنقنيب', 'أركويت'],
+      nights: ['ليلة الملتقى', 'قمم التاكا ليلًا', 'أهرامات تحت النجوم', 'مدّ سواكن الليلي', 'ساقية سنار', 'قطار الليل', 'همس الدندر', 'ضباب أركويت', 'الشعاب المضيئة', 'ليلة الدفوفة'],
+      nightTitle: 'ليالي النيل', cities: ['الخرطوم', 'أم درمان', 'بورتسودان', 'كسلا', 'دنقلا', 'ود مدني', 'الأبيض', 'نيالا', 'عطبرة', 'سواكن', 'مروي', 'الفاشر', 'كوستي', 'سنار', 'وادي حلفا', 'كريمة', 'القضارف', 'الدمازين', 'كادقلي', 'كرمة', 'النقعة', 'الدندر', 'سنقنيب', 'أركويت'],
       lvlName: 'الخرطوم — ملتقى النهرين',
-      hints: {
+      hints: { nightLamps: 'الليل حلّ على المدينة… أضئ الفوانيس الأربعة لينفتح الطريق إلى المنارة', 
         vanish: 'هذا السراب يختفي بعد أن تقف عليه… لا تتوقف!', crack: 'الحجر المتشقق يخفي كنزًا… اندفع نحوه بالوشاح', treasureUp: 'هناك كنز في الأعلى… تسلّق الجدار بالقفازين',
         move: 'استخدم الأسهم للحركة، وزر «قفز» للقفز',
         buddy: 'فنك صغير حبسه الضباب… المسه لتحرّره',
@@ -92,7 +93,7 @@
         cairns: 'أضئ فوانيس الأكوام الحجرية الأربعة لينفتح الطريق',
         cloud: 'الغيوم تحملك قليلًا ثم تذوب… اقفز إلى التالية بسرعة'
       },
-      toast: {
+      toast: { nightAll: 'أضاءت الفوانيس الأربعة… انفتح الطريق!', 
         boss_baboon: 'زعيم البابون يحرس الشظية! اقفز فوقه حين يسقط', boss_bscarab: 'الجعران العملاق! اقفز فوق الكرة وانتظر أن ينقلب',
         boss_croc: 'التمساح الكبير في البركة! ابقَ على الشاطئ ودُس عليه حين يدوخ', boss_hog: 'الخنزير البري الضخم! اقفز فوقه حين يندفع',
         boss_mking: 'ملك الضباب! تجنّب الصخور ودُس عليه حين يتعب ويهبط',
@@ -135,12 +136,12 @@
         calm_hking: 'هدأ ملك أفراس النهر… وتفتّحت زهرة اللوتس على تاجه', calm_haboob: 'هدأ الهبوب… وصار نسمة تحمل الفراشات'
       },
       boss: { baboon: 'زعيم البابون', bscarab: 'الجعران العملاق', croc: 'التمساح الكبير', hog: 'الخنزير البري الضخم', mking: 'ملك الضباب', hking: 'ملك أفراس النهر', haboob: 'الهبوب' },
-      lvl: { khartoum: 'الخرطوم — ملتقى النهرين', omdurman: 'أم درمان — سوق الحكايات', portsudan: 'بورتسودان — طريق البحر الأحمر', kassala: 'كسلا — صعود جبال التاكا',
+      lvl: { night1: 'ليلة الملتقى — قوارب وسراب وقطن', night2: 'قمم التاكا ليلًا — مصاعد ورياح وحبل منزلق', night3: 'أهرامات تحت النجوم — رمال ومطارق وبراميل', night4: 'مدّ سواكن الليلي — مدّ وأطواف وأفراس نهر', night5: 'ساقية سنار — سواقٍ وسيور والتمساح الكبير', night6: 'قطار الليل — عربات وبخار ومطارق', night7: 'همس الدندر — أفراس نهر وزرافة وجسر حبال', night8: 'ضباب أركويت — صخور وغيوم وحبل منزلق', night9: 'الشعاب المضيئة — محار وأسماك قرش وراي', night10: 'ليلة الدفوفة — كل ما تعلّمته وعاصفة الهبوب',  khartoum: 'الخرطوم — ملتقى النهرين', omdurman: 'أم درمان — سوق الحكايات', portsudan: 'بورتسودان — طريق البحر الأحمر', kassala: 'كسلا — صعود جبال التاكا',
         dongola: 'دنقلا — واحة النيل القديم', madani: 'ود مدني — حقول الجزيرة', elobeid: 'الأبيض — رياح كردفان', nyala: 'نيالا — غابات جبل مرة', atbara: 'عطبرة — مدينة الحديد والبخار',
         suakin: 'سواكن — جزيرة المرجان', meroe: 'مروي — أرض الأهرامات', fasher: 'الفاشر — قلعة السلطان', kosti: 'كوستي — معدية النيل الأبيض', sennar: 'سنار — ساقية الخزان',
         halfa: 'وادي حلفا — أطواف البحيرة', karima: 'كريمة — جبل البركل', gedaref: 'القضارف — سيور الغلال', damazin: 'الدمازين — حبال الخزان', kadugli: 'كادقلي — جبال النوبة',
         kerma: 'كرمة — أحجار الدفوفة', naqa: 'النقعة — معبد الأسد', dinder: 'الدندر — حديقة الحيوان البري', sanganeb: 'سنقنيب — منارة الشعاب', erkowit: 'أركويت — جسور الضباب' },
-      shard: { khartoum: 'استعدت شظية الانطلاقة من بلورة النيل', omdurman: 'استعدت شظية الصوت والذاكرة', portsudan: 'استعدت شظية المد والجزر', kassala: 'استعدت شظية الصمود',
+      shard: { night1: 'استعدت بلورة القمر الأولى', night2: 'استعدت بلورة القمر الثانية', night3: 'استعدت بلورة القمر الثالثة', night4: 'استعدت بلورة القمر الرابعة', night5: 'استعدت بلورة القمر الخامسة', night6: 'استعدت بلورة القمر السادسة', night7: 'استعدت بلورة القمر السابعة', night8: 'استعدت بلورة القمر الثامنة', night9: 'استعدت بلورة القمر التاسعة', night10: 'استعدت بلورة القمر العاشرة… عاد للنيل نوره في الليل والنهار!',  khartoum: 'استعدت شظية الانطلاقة من بلورة النيل', omdurman: 'استعدت شظية الصوت والذاكرة', portsudan: 'استعدت شظية المد والجزر', kassala: 'استعدت شظية الصمود',
         dongola: 'استعدت شظية الحكمة القديمة', madani: 'استعدت شظية العطاء', elobeid: 'استعدت شظية الصبر', nyala: 'استعدت شظية الحياة', atbara: 'استعدت شظية العزيمة',
         suakin: 'استعدت شظية الذاكرة', meroe: 'استعدت شظية المجد', fasher: 'استعدت شظية الكرم', kosti: 'استعدت شظية الوصل', sennar: 'استعدت شظية الخير',
         halfa: 'استعدت شظية الصبر', karima: 'استعدت شظية الأصالة', gedaref: 'استعدت شظية العطاء', damazin: 'استعدت شظية القوة', kadugli: 'استعدت شظية الصمود',
@@ -165,9 +166,10 @@
         'The ancient Light Bird told Al-Nour: the crystal cannot be restored by force alone. Help the cities, gather their symbols, recover the shards.',
         'The journey begins in Khartoum, where the Blue and White Niles meet.'
       ],
-      cities: ['Khartoum', 'Omdurman', 'Port Sudan', 'Kassala', 'Dongola', 'Wad Madani', 'El Obeid', 'Nyala', 'Atbara', 'Suakin', 'Meroe', 'El Fasher', 'Kosti', 'Sennar', 'Wadi Halfa', 'Karima', 'Gedaref', 'Ed Damazin', 'Kadugli', 'Kerma', 'Naqa', 'Dinder', 'Sanganeb', 'Erkowit'],
+      nights: ['Night of the Confluence', 'Taka Peaks by Night', 'Pyramids under the Stars', 'The Night Tide of Suakin', 'The Sennar Wheel', 'The Night Train', 'Whispers of Dinder', 'Erkowit Mist', 'The Glowing Reef', 'The Night of the Deffufa'],
+      nightTitle: 'Nile Nights', cities: ['Khartoum', 'Omdurman', 'Port Sudan', 'Kassala', 'Dongola', 'Wad Madani', 'El Obeid', 'Nyala', 'Atbara', 'Suakin', 'Meroe', 'El Fasher', 'Kosti', 'Sennar', 'Wadi Halfa', 'Karima', 'Gedaref', 'Ed Damazin', 'Kadugli', 'Kerma', 'Naqa', 'Dinder', 'Sanganeb', 'Erkowit'],
       lvlName: 'Khartoum — Where Two Rivers Meet',
-      hints: {
+      hints: { nightLamps: 'Night has fallen on the city… light the four lanterns to open the way to the lighthouse', 
         vanish: 'This mirage fades once you stand on it… keep moving!', crack: 'The cracked stone hides a treasure… dash into it with the scarf', treasureUp: 'A treasure up high… climb the wall with the gloves',
         move: 'Use the arrows to move and Jump to jump',
         buddy: 'A little fennec is trapped in the mist… touch it to free it',
@@ -238,7 +240,7 @@
         cairns: 'Light the four lanterns on the stone cairns to open the way',
         cloud: 'The clouds hold you for a moment, then melt… jump to the next one quickly'
       },
-      toast: {
+      toast: { nightAll: 'All four lanterns are lit… the way is open!', 
         boss_baboon: 'The Baboon Chief guards the shard! Stomp it when it drops down', boss_bscarab: 'The Giant Scarab! Jump the ball and wait for it to tumble',
         boss_croc: 'The Big Crocodile is in the pool! Stay on the shore and stomp it when it is dizzy', boss_hog: 'The Huge Warthog! Jump over it when it charges',
         boss_mking: 'The Mist King! Dodge the boulders and stomp him when he sinks, tired',
@@ -281,12 +283,12 @@
         calm_hking: 'The Hippo King is calm… a lotus flower blooms on his crown', calm_haboob: 'The Haboob is calm… just a breeze carrying butterflies'
       },
       boss: { baboon: 'Baboon Chief', bscarab: 'Giant Scarab', croc: 'Big Crocodile', hog: 'Huge Warthog', mking: 'The Mist King', hking: 'The Hippo King', haboob: 'The Haboob' },
-      lvl: { khartoum: 'Khartoum — Where Two Rivers Meet', omdurman: 'Omdurman — The Market of Tales', portsudan: 'Port Sudan — The Red Sea Road', kassala: 'Kassala — Climbing the Taka Mountains',
+      lvl: { night1: 'Night of the Confluence — boats, mirages and cotton', night2: 'Taka Peaks by Night — lifts, wind and a zip-line', night3: 'Pyramids under the Stars — sand, crushers and barrels', night4: 'The Night Tide of Suakin — tide, rafts and hippos', night5: 'The Sennar Wheel — wheels, belts and the Big Crocodile', night6: 'The Night Train — carts, steam and crushers', night7: 'Whispers of Dinder — hippos, a giraffe and a rope bridge', night8: 'Erkowit Mist — rocks, clouds and a zip-line', night9: 'The Glowing Reef — clams, sharks and the manta', night10: 'The Night of the Deffufa — everything you learned, and the Haboob',  khartoum: 'Khartoum — Where Two Rivers Meet', omdurman: 'Omdurman — The Market of Tales', portsudan: 'Port Sudan — The Red Sea Road', kassala: 'Kassala — Climbing the Taka Mountains',
         dongola: 'Dongola — Oasis of the Ancient Nile', madani: 'Wad Madani — Fields of Gezira', elobeid: 'El Obeid — Winds of Kordofan', nyala: 'Nyala — Forests of Jebel Marra', atbara: 'Atbara — City of Iron and Steam',
         suakin: 'Suakin — The Coral Island', meroe: 'Meroe — Land of the Pyramids', fasher: 'El Fasher — The Sultan\'s Fort', kosti: 'Kosti — The White Nile Ferry', sennar: 'Sennar — The Dam\'s Water Wheel',
         halfa: 'Wadi Halfa — The Lake Rafts', karima: 'Karima — Jebel Barkal', gedaref: 'Gedaref — The Grain Belts', damazin: 'Ed Damazin — The Dam Zip-lines', kadugli: 'Kadugli — The Nuba Mountains',
         kerma: 'Kerma — The Deffufa Stones', naqa: 'Naqa — The Lion Temple', dinder: 'Dinder — The Wildlife Park', sanganeb: 'Sanganeb — The Reef Lighthouse', erkowit: 'Erkowit — The Misty Bridges' },
-      shard: { khartoum: 'You recovered the Shard of Departure', omdurman: 'You recovered the Shard of Sound and Memory', portsudan: 'You recovered the Shard of the Tides', kassala: 'You recovered the Shard of Steadfastness',
+      shard: { night1: 'You recovered the first moon crystal', night2: 'You recovered the second moon crystal', night3: 'You recovered the third moon crystal', night4: 'You recovered the fourth moon crystal', night5: 'You recovered the fifth moon crystal', night6: 'You recovered the sixth moon crystal', night7: 'You recovered the seventh moon crystal', night8: 'You recovered the eighth moon crystal', night9: 'You recovered the ninth moon crystal', night10: 'You recovered the tenth moon crystal… the Nile shines by night and by day!',  khartoum: 'You recovered the Shard of Departure', omdurman: 'You recovered the Shard of Sound and Memory', portsudan: 'You recovered the Shard of the Tides', kassala: 'You recovered the Shard of Steadfastness',
         dongola: 'You recovered the Shard of Ancient Wisdom', madani: 'You recovered the Shard of Giving', elobeid: 'You recovered the Shard of Patience', nyala: 'You recovered the Shard of Life', atbara: 'You recovered the Shard of Resolve',
         suakin: 'You recovered the Shard of Memory', meroe: 'You recovered the Shard of Glory', fasher: 'You recovered the Shard of Generosity', kosti: 'You recovered the Shard of Connection', sennar: 'You recovered the Shard of Plenty',
         halfa: 'You recovered the Shard of Patience', karima: 'You recovered the Shard of Heritage', gedaref: 'You recovered the Shard of Giving', damazin: 'You recovered the Shard of Strength', kadugli: 'You recovered the Shard of Resilience',

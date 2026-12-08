@@ -242,3 +242,21 @@ html[dir=ltr] .sp-bar i { transform-origin: left; }
   background: rgba(19,41,75,.88); border: 2px solid var(--gold); border-bottom: 0; border-radius: 18px 18px 0 0; padding: 3px 18px; white-space: nowrap; }
 .map-legend span { display: flex; align-items: center; gap: 6px; color: #FFF3D0; font-size: clamp(11px, 3.2vh, 16px); }
 .map-legend img { height: clamp(18px, 5.4vh, 28px); }
+
+/* 1.7: the night chapter on the map, a starry stretch at the end of the road */
+.mnight { position: absolute; top: 0; height: 100%; pointer-events: none; border-radius: 40px 0 0 40px;
+  background: radial-gradient(1.5px 1.5px at 12% 18%, #fff, transparent), radial-gradient(1.5px 1.5px at 33% 9%, #fff, transparent),
+    radial-gradient(1px 1px at 52% 24%, #fff, transparent), radial-gradient(1.5px 1.5px at 71% 13%, #fff, transparent),
+    radial-gradient(1px 1px at 88% 30%, #fff, transparent), radial-gradient(1px 1px at 24% 40%, #fff, transparent),
+    radial-gradient(1px 1px at 63% 44%, #fff, transparent), linear-gradient(180deg, rgba(11,22,56,.88), rgba(42,60,116,.62) 70%, rgba(42,60,116,.25));
+  background-size: 420px 100%, 420px 100%, 420px 100%, 420px 100%, 420px 100%, 420px 100%, 420px 100%, 100% 100%; }
+.mnight .moon { position: absolute; top: 6%; width: clamp(34px, 10vh, 56px); height: clamp(34px, 10vh, 56px); border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, #FFFDF0, #F2E2B0 70%); box-shadow: 0 0 30px 8px rgba(255,246,210,.45); }
+.mnight .ttl { position: absolute; top: 4%; font-size: clamp(16px, 5vh, 26px); font-weight: 800; color: #FFE7A0; text-shadow: 0 2px 4px #0B1638; white-space: nowrap; }
+.mcity.night .vig { filter: brightness(.62) saturate(.75) hue-rotate(-12deg) drop-shadow(0 0 10px rgba(160,190,255,.45)); }
+.mcity.night.locked .vig { filter: grayscale(.6) brightness(.5) drop-shadow(0 6px 5px rgba(10,15,40,.4)); }
+.mcity.night span { background: rgba(20,32,74,.88); color: #FFF3C4; }
+.mcity .mb { position: absolute; left: 0; top: 0; width: clamp(16px, 5vh, 24px); height: clamp(16px, 5vh, 24px); border-radius: 50%; transform: translate(40%, -120%);
+  background: radial-gradient(circle at 70% 40%, transparent 42%, #FFF1B8 44%); filter: drop-shadow(0 0 4px rgba(255,240,180,.9)); }
+.moonc { width: 1.25em; height: 1.25em; border-radius: 50%; display: inline-block; vertical-align: middle; margin-inline-start: 8px;
+  background: radial-gradient(circle at 70% 38%, transparent 42%, #F2C230 44%); filter: drop-shadow(0 0 3px rgba(255,240,180,.9)); }

@@ -1467,7 +1467,7 @@
     L.W = W2; L.g = g2; L.boxes = boxes;
   }
   function enrich(L) {
-    const idx = ORDER.indexOf(L.name);
+    const idx = L.nightIdx || ORDER.indexOf(L.name);
     if (idx < 1) return L;
     const top = x => { for (let y = 0; y < L.H; y++) if (L.g[x + y * L.W] === 1) return y; return L.GR; };
     let GR = L.GR;
@@ -1579,6 +1579,236 @@
     ground(101, 135); e('mist', 106, GR); e('bug', 112, GR); arc(103, 20, 9.4, 1.5); e('finish', 128, GR);
     const L = done('race5'); L.look = 'dinder'; return L;
   }
+
+  /* ===================== the night chapter (1.7): «Nile Nights» =====================
+     Ten levels after Erkowit, each in a city already visited but by night, each mixing mechanics
+     from several cities. Four lanterns open the gate; the prize is a moon crystal. */
+  // the common end of a night level: the last lantern, the compass token, the gate, (a boss), the lighthouse
+  function nightTail(b, x0, boss) {
+    const { GR, set, fill, ground, water, box, beads, arc, e } = b;
+    ground(x0, x0 + 90);
+    e('check', x0 + 3, GR); e('rune', x0 + 8, GR);
+    e('fly', x0 + 12, GR - 4.5, { range: 3 }); e('bug', x0 + 15, GR);
+    box(x0 + 19, GR - 4, 'compass'); set(x0 + 18, GR - 4, BRICK); set(x0 + 20, GR - 4, BRICK); e('token', x0 + 16, GR - 6.4, { hidden: true });
+    e('gate', x0 + 25, GR - 8, { h: 8 });
+    if (boss && boss.pool) {
+      fill(x0 + 36, x0 + 43, GR, 13, E); water(x0 + 36, x0 + 43);
+      e('boss', x0 + 40, GR, { kind: boss.kind, x0: x0 + 28, x1: x0 + 53, pool: [x0 + 36, x0 + 43] }); e('check', x0 + 29, GR);
+    } else if (boss) {
+      e('boss', x0 + 47, GR, { kind: boss.kind, x0: x0 + 28, x1: x0 + 54 }); e('check', x0 + 29, GR);
+    } else { e('mist', x0 + 36, GR); e('bug', x0 + 44, GR); arc(x0 + 33, 14, GR - 1.6, 1.5); }
+    e('sign', x0 + 56, GR, { hint: 'light' });
+    e('shard', x0 + 60, GR - 1.6); beads(x0 + 61, x0 + 64, GR - 1.5);
+    e('lighthouse', x0 + 69, GR);
+    fill(x0 + 89, x0 + 90, 0, GR - 1, STONE);
+  }
+  // the opening yard every night level starts with
+  function nightStart(b) {
+    const { GR, fill, ground, box, beads, e } = b;
+    ground(0, 24);
+    e('start', 2, GR);
+    e('sign', 5, GR, { hint: 'nightLamps' });
+    fill(8, 12, GR - 4, GR - 4, BRICK); box(9, GR - 4, 'beads'); box(11, GR - 4, 'vest'); beads(8, 12, GR - 5);
+    e('rune', 15, GR); e('bug', 19, GR);
+  }
+  function nightDone(b, n, look) { const L = b.done('night' + n); L.look = look; L.night = n; L.nightIdx = 23 + n; return L; }
+
+  // 1 — Khartoum: boats, mirages over the river, cotton bales
+  function night1() {
+    const b = builder(197), { GR, fill, ground, water, beads, arc, e } = b;
+    nightStart(b);
+    water(25, 38); e('boat', 26, GR, { w: 3 }); arc(26, 12, 8.4, 1);
+    ground(39, 52); e('check', 41, GR); e('mist', 49, GR);
+    water(53, 64); e('mirage', 55, 9, { w: 2, per: 3.6 }); e('mirage', 59, 8, { w: 2, per: 3.6, ph: 1.2 }); e('mirage', 62, 9, { w: 2, per: 3.6, ph: 2.4 });
+    e('token', 59.6, 6.4); arc(54, 10, 7.2, 1);
+    ground(65, 90); e('rune', 68, GR); e('sign', 70, GR, { hint: 'spring' }); e('spring', 73, GR);
+    fill(75, 79, 5, 5, BRIDGE); e('rune', 77, 5); beads(75, 76, 4); beads(78, 79, 4);
+    e('bug', 83, GR); e('fly', 86, 6.5, { range: 2.5 });
+    water(91, 105); fill(94, 95, 10, 13, STONE); e('spring', 94.5, 10); fill(101, 102, 10, 13, STONE); e('spring', 101.5, 10);
+    e('token', 98, 5); arc(95, 7, 6, 3);
+    nightTail(b, 106);
+    return nightDone(b, 1, 'khartoum');
+  }
+  // 2 — Kassala: lifts, a headwind over pits, crumbling ledges, a zip-line off the peak
+  function night2() {
+    const b = builder(198), { GR, fill, ground, water, beads, arc, e } = b;
+    nightStart(b);
+    water(23, 36); e('lift', 25, 10, { y1: 5, per: 4.4, w: 2 }); e('lift', 29, 10, { y1: 5, per: 4.4, ph: 2.2, w: 2 }); e('lift', 33, 10, { y1: 5, per: 4.4, w: 2 });
+    beads(25, 34, 3.6); e('token', 31, 2.6);
+    ground(37, 46); e('check', 39, GR);
+    e('wind', 43, GR, { x1: 60, y0: 4, vx: -240, per: 3.6 });
+    water(47, 48); ground(49, 52); water(53, 54); ground(55, 60);
+    beads(46, 49, 8.6); beads(52, 55, 8.6); e('bug', 51, GR); e('rune', 58, GR);
+    water(61, 72); e('crumble', 62, 8, { w: 2 }); e('crumble', 65, 7, { w: 2 }); e('crumble', 68, 8, { w: 2 }); beads(62, 69, 5.6);
+    ground(73, 79); e('fly', 76, 6.5, { range: 2.5 }); e('sign', 77, GR, { hint: 'zip' });
+    ground(79, 80, 8); ground(81, 84, 5); e('rune', 81.3, 5);
+    water(85, 106); e('zip', 83, 3.4, { x1: 108, y1: 8.6 });
+    e('token', 95, 6.0); arc(88, 6, 5.8, 0); arc(99, 6, 7.4, 0);
+    nightTail(b, 107);
+    return nightDone(b, 2, 'kassala');
+  }
+  // 3 — Meroe: quicksand, crushers and a plate, rolling barrels, a block to climb the wall
+  function night3() {
+    const b = builder(192), { GR, fill, ground, water, beads, e } = b;
+    nightStart(b);
+    ground(25, 26);
+    water(27, 29);
+    ground(30, 60); e('check', 32, GR);
+    e('sign', 35, GR, { hint: 'quick' }); e('quick', 37, GR, { x1: 41 }); beads(37, 41, 9.5);
+    e('sign', 44, GR, { hint: 'plate' });
+    e('crusher', 46, 6, { per: 1.6 }); e('plate', 49, GR);
+    e('crusher', 51, 6, { per: 1.4 }); e('crusher', 53, 6, { per: 1.4, ph: 0.7 }); e('crusher', 55, 6, { per: 1.4, ph: 0.35 });
+    e('token', 58, 9.6); e('rune', 59, GR);
+    water(61, 63);
+    ground(64, 100); e('bug', 68, GR); e('roller', 80, GR, { per: 3 }); beads(70, 78, 9.4);
+    e('sign', 82, GR, { hint: 'push' }); e('push', 84, GR - 1);
+    fill(89, 90, GR - 5, GR - 1, STONE); e('rune', 89.5, GR - 5); e('token', 90.5, GR - 6.6);
+    e('quick', 93, GR, { x1: 98 }); beads(93, 98, 9.5);
+    nightTail(b, 101);
+    return nightDone(b, 3, 'meroe');
+  }
+  // 4 — Suakin: the tide over coral stones, reed rafts, then hippos' backs
+  function night4() {
+    const b = builder(202), { GR, fill, ground, water, beads, arc, e } = b;
+    nightStart(b);
+    e('sign', 21, GR, { hint: 'tide' });
+    water(25, 44); e('tide', 25, 0, { x1: 44, per: 8 });
+    e('stone', 26, 10); e('stone', 30, 9); fill(33, 34, 8, 13, STONE); e('rune', 33.5, 8); e('stone', 37, 10); e('stone', 41, 9);
+    e('token', 41.5, 6.6);
+    ground(45, 56); e('check', 47, GR); e('mist', 53, GR);
+    water(57, 72); for (const x of [58, 63, 68]) e('raft', x, GR, { w: 2, sink: 30 });
+    e('token', 63.5, 7); beads(58, 59, 9.4); beads(68, 69, 9.4);
+    ground(73, 92); e('rune', 76, GR); e('bug', 80, GR); e('fly', 84, 6.5, { range: 2.5 });
+    e('sign', 90, GR, { hint: 'hippo' });
+    water(93, 110); e('hippo', 95, GR, { ph: 0 }); e('hippo', 99, GR, { ph: 1.2 }); e('hippo', 103, GR, { ph: 2.4 }); e('hippo', 107, GR, { ph: 0.6 });
+    arc(93, 18, 8.4, 1);
+    nightTail(b, 111);
+    return nightDone(b, 4, 'suakin');
+  }
+  // 5 — Sennar: the water wheel, conveyor belts, lifts, and the Big Crocodile again
+  function night5() {
+    const b = builder(202), { GR, fill, ground, water, beads, arc, e } = b;
+    nightStart(b);
+    water(25, 42); fill(27, 28, 9, 13, STONE); beads(27, 28, 8);
+    e('wheel', 33.5, 6.5, { r: 3.4, n: 4, sp: 0.5 }); e('token', 33.5, 2.2);
+    fill(38, 41, 6, 6, BRIDGE); beads(38, 41, 5);
+    ground(43, 54); e('check', 45, GR); e('bug', 51, GR);
+    e('sign', 53, GR, { hint: 'belt' });
+    water(55, 77); e('belt', 56, 9, { w: 5, v: 140 }); e('belt', 63, 9, { w: 5, v: -150 }); e('belt', 70, 9, { w: 5, v: 160 });
+    e('rune', 65, 9); e('token', 72.5, 6.6); beads(56, 60, 8); beads(70, 74, 8);
+    ground(78, 96); e('rune', 81, GR); e('mist', 85, GR); e('fly', 89, 6.5, { range: 2.5 });
+    water(97, 110); e('lift', 99, 10, { y1: 5, per: 4.4, w: 2 }); e('lift', 103, 10, { y1: 5, per: 4.4, ph: 2.2, w: 2 }); e('lift', 107, 10, { y1: 5, per: 4.4, w: 2 });
+    beads(99, 108, 3.6);
+    nightTail(b, 111, { kind: 'croc', pool: true });
+    return nightDone(b, 5, 'sennar');
+  }
+  // 6 — Atbara: the night train: carts over pits, steam vents, crushers in the workshop
+  function night6() {
+    const b = builder(202), { GR, fill, ground, beads, e } = b;
+    nightStart(b);
+    e('sign', 22, GR, { hint: 'cart' });
+    e('cart', 25, GR, { x0: 25, x1: 41, w: 3, v: 110 }); beads(27, 38, 9.6);
+    ground(41, 74); e('check', 43, GR);
+    e('steam', 50, 3, { x1: 51, y1: GR, per: 2.6, on: 1.3 });
+    fill(52, 56, 4, 4, BRIDGE); e('rune', 54, 4); beads(52, 53, 3); beads(55, 56, 3);
+    e('mist', 60, GR);
+    e('sign', 63, GR, { hint: 'crusher' });
+    e('crusher', 65, 6, { per: 2.0 }); e('crusher', 69, 6, { per: 2.0, ph: 1.0 }); e('token', 67.5, 9.6);
+    e('cart', 75, GR, { x0: 75, x1: 85, w: 3, v: 120 });
+    fill(85, 86, 9, 13, STONE); e('token', 85.5, 6.6);
+    e('cart', 87, GR, { x0: 87, x1: 95, w: 3, v: 100 });
+    beads(76, 83, 9.6); beads(88, 93, 9.6);
+    ground(95, 110); e('rune', 98, GR); e('bug', 103, GR); e('fly', 106, 6.5, { range: 2.5 });
+    nightTail(b, 111);
+    return nightDone(b, 6, 'atbara');
+  }
+  // 7 — Dinder: hippos, a giraffe to a high lantern, a rope bridge with loose planks, vines
+  function night7() {
+    const b = builder(204), { GR, fill, ground, water, beads, arc, e } = b;
+    nightStart(b);
+    water(25, 42); e('hippo', 27, GR, { ph: 0 }); e('hippo', 31, GR, { ph: 1.2 }); e('hippo', 35, GR, { ph: 2.4 }); e('hippo', 39, GR, { ph: 0.6 });
+    arc(25, 18, 8.4, 1); e('token', 33, 6.5);
+    ground(43, 60); e('check', 45, GR); e('sign', 48, GR, { hint: 'giraffe' });
+    e('giraffe', 51, GR); fill(54, 57, 6, 6, BRIDGE); e('rune', 56, 6); beads(54, 55, 5);
+    e('sign', 59, GR, { hint: 'ropebridge' });
+    water(61, 78); e('ropebridge', 61, GR, { x1: 78, loose: [3, 6, 10, 13] }); beads(62, 77, 9.4);
+    ground(79, 92); e('rune', 82, GR); e('fly', 86, 6.5, { range: 2.5 }); e('bug', 89, GR);
+    water(93, 112);
+    e('vine', 96.5, 0.4, { len: 7.4, amp: 0.34, w: 2, ph: 0.4 }); e('vine', 103, 0.4, { len: 7.4, amp: 0.36, w: 2, ph: 2 }); e('vine', 109.5, 0.4, { len: 7.3, amp: 0.32, w: 2, ph: 3.4 });
+    e('token', 103, 4.6); beads(95, 97, 6.8); beads(108, 110, 6.8);
+    nightTail(b, 113);
+    return nightDone(b, 7, 'dinder');
+  }
+  // 8 — Erkowit: falling rocks, clouds that melt, a zip-line from the tower, a rope bridge
+  function night8() {
+    const b = builder(210), { GR, fill, ground, water, beads, arc, e } = b;
+    nightStart(b);
+    ground(25, 44); e('sign', 22, GR, { hint: 'rocks' });
+    e('rockfall', 24, 0, { x1: 40, per: 1.2 }); fill(28, 29, 10, 10, STONE); fill(34, 35, 9, 10, STONE); beads(25, 39, 8.4);
+    e('check', 42, GR);
+    e('sign', 44, GR, { hint: 'cloud' });
+    water(45, 58); e('cloud', 46, 9, { w: 2.5 }); e('cloud', 50, 8, { w: 2.5 }); e('cloud', 54, 9, { w: 2.5 });
+    arc(46, 11, 6.6, 1); e('token', 51.2, 5.8);
+    ground(59, 74); e('mist', 63, GR); e('bug', 67, GR); e('sign', 68, GR, { hint: 'zip' });
+    ground(69, 70, 8); ground(71, 74, 5); e('rune', 71.3, 5);
+    water(75, 100); e('zip', 74, 3.4, { x1: 102, y1: 8.6 });
+    e('token', 88, 6.0); arc(78, 6, 5.8, 0); arc(91, 6, 7.4, 0);
+    ground(101, 108); e('rune', 104, GR);
+    water(109, 118); e('ropebridge', 109, GR, { x1: 118, loose: [2, 5, 7] }); beads(110, 117, 9.4);
+    nightTail(b, 119);
+    return nightDone(b, 8, 'erkowit');
+  }
+  // 9 — Sanganeb: the reef by night: clams, puffers, sharks, the manta channel
+  function night9() {
+    const b = builder(204, 20, 12), { GR, set, fill, ground, sea, box, bead, beads, e } = b;
+    nightStart(b);
+    sea(25, 58, 18);
+    e('boat', 26, GR, { w: 3 });
+    e('clam', 30, 18); beads(29, 31, 13.5);
+    e('vent', 34, 18); e('jelly', 36, 15, { range: 1.4 });
+    e('clam', 40, 18, { ph: 1.2 }); beads(39, 41, 13.5);
+    e('urchin', 44, 18);
+    fill(46, 48, 16, 17, STONE); e('rune', 47, 16);
+    fill(51, 55, 15, 15, STONE); e('token', 53, 16.5);
+    e('shark', 50, 13.6, { range: 2.5 });
+    ground(59, 74); e('check', 61, GR); e('bug', 66, GR); e('fly', 70, GR - 6.5, { range: 2.5 });
+    e('sign', 73, GR, { hint: 'manta' });
+    sea(75, 112, 18);
+    e('manta', 77, 15.6, { x0: 76, x1: 106, v: 125 });
+    for (const x of [80, 84, 88, 96, 100]) e('urchin', x, 18);
+    e('vent', 92, 18); e('vent', 104, 18);
+    fill(97, 99, 16, 16, STONE); e('token', 98, 17.2);
+    for (let x = 78; x <= 104; x += 2) bead(x, 14.4);
+    e('shark', 94, 13.2, { range: 3 }); e('jelly', 86, 13.4, { range: 0.8 });
+    fill(108, 109, 15, 17, STONE); e('rune', 108.5, 15);
+    e('clam', 111, 18, { ph: 0.6 });
+    nightTail(b, 113);
+    return nightDone(b, 9, 'sanganeb');
+  }
+  // 10 — Kerma: the finale: crushers and a plate, hippos, a stone lion over pits, clouds, a giraffe, and the Haboob
+  function night10() {
+    const b = builder(204), { GR, fill, ground, water, beads, arc, e } = b;
+    nightStart(b);
+    ground(25, 46); e('sign', 23, GR, { hint: 'crusher' });
+    e('crusher', 26, 6, { per: 1.6 }); e('crusher', 29, 6, { per: 1.6, ph: 0.8 }); e('crusher', 32, 6, { per: 1.6, ph: 0.4 });
+    e('plate', 35, GR);
+    e('crusher', 37, 6, { per: 1.2 }); e('crusher', 39, 6, { per: 1.2, ph: 0.6 });
+    beads(36, 40, 9.6);
+    e('check', 44, GR);
+    water(47, 64); e('hippo', 49, GR, { ph: 0, up: 2.2 }); e('hippo', 53, GR, { ph: 1.4, up: 2.2 }); e('hippo', 57, GR, { ph: 2.8, up: 2.2 }); e('hippo', 61, GR, { ph: 0.7, up: 2.2 });
+    arc(47, 18, 8.4, 1); e('token', 55, 6.5);
+    ground(65, 72); water(73, 74); ground(75, 79); water(80, 81); ground(82, 90);
+    e('sign', 67, GR, { hint: 'lion' });
+    fill(88, 88, GR - 1, GR - 1, STONE); e('lionhead', 88, GR - 1.78, { x1: 68, v: 260, per: 3.2 });
+    e('rune', 77, GR); beads(72, 75, 8.6); beads(79, 82, 8.6); e('bug', 85, GR);
+    water(91, 104); e('cloud', 92, 9, { w: 2.5 }); e('cloud', 96, 8, { w: 2.5 }); e('cloud', 100, 9, { w: 2.5 });
+    arc(92, 11, 6.6, 1); e('token', 97.2, 5.8);
+    ground(105, 112); e('giraffe', 105, GR); fill(108, 111, 6, 6, BRIDGE); e('rune', 110, 6); beads(108, 109, 5);
+    nightTail(b, 113, { kind: 'haboob' });
+    return nightDone(b, 10, 'kerma');
+  }
+  const NIGHT = ['night1', 'night2', 'night3', 'night4', 'night5', 'night6', 'night7', 'night8', 'night9', 'night10'];
+  const NIGHT_FN = { night1, night2, night3, night4, night5, night6, night7, night8, night9, night10 };
   // medal times in seconds [gold, silver, bronze]; the race opens after this city
   const RACES = { race1: { after: 'dongola', medals: [34, 46, 64] }, race2: { after: 'suakin', medals: [34, 46, 64] },
     race3: { after: 'halfa', medals: [36, 50, 70] }, race4: { after: 'kadugli', medals: [36, 50, 70] },
@@ -1588,6 +1818,7 @@
     halfa, karima, gedaref, damazin, kadugli, kerma, naqa, dinder, sanganeb, erkowit };
   window.LEVELS = { TILE };
   for (const k of Object.keys(BUILT)) window.LEVELS[k] = () => enrich(BUILT[k]());
+  for (const k of NIGHT) window.LEVELS[k] = () => enrich(NIGHT_FN[k]());
   for (const k of Object.keys(RACE_FN)) window.LEVELS[k] = () => Object.assign(RACE_FN[k](), { race: RACES[k] });
-  window.LEVELS.RACES = RACES; window.LEVELS.ORDER = ORDER;
+  window.LEVELS.RACES = RACES; window.LEVELS.ORDER = ORDER; window.LEVELS.NIGHT = NIGHT;
 })();

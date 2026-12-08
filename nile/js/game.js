@@ -137,10 +137,12 @@
   function startLevel(id) {
     levelId = id || levelId;
     lvl = LEVELS[levelId]();
-    const look = lvl.look || levelId;
-    ART.setCity(look, scale); SND.key(CITY[look].key); SND.tempo(1); SND.track('music-' + (REGION[look] || 'center'));
+    const look = lvl.look || levelId, night = !!lvl.night, sea = !!CITY[look].sea;
+    // by night the gate opens with four lanterns (on the reef: the city's own buoys)
+    ART.setCity(look, scale, night && !sea ? { rune: 'lamppost' } : null); ART.setMoon(night);
+    SND.key(CITY[look].key); SND.tempo(night ? 0.92 : 1); SND.track('music-' + (REGION[look] || 'center'));
     G = {
-      level: levelId, cityLook: look, race: lvl.race || null, finish: null, raceWon: false, city: CITY[look], powers: [], drums: [], drummer: null, compass: false, dashHintShown: false,
+      level: levelId, cityLook: look, night, race: lvl.race || null, finish: null, raceWon: false, city: night && !sea ? Object.assign({}, CITY[look], { prog: 'lamp', all: 'nightAll' }) : CITY[look], powers: [], drums: [], drummer: null, compass: false, dashHintShown: false,
       jets: [], falls: [], runes: [], runesOn: 0, shade: null, winds: [], quicks: [], rollers: [], logs: [], wheels: [], tide: null,
       beacons: [], beaconsOn: 0, pushes: [], zips: [], rockfalls: [], rocks: [], plates: [], plateT: 0, bridges: [], bossWind: 0, vents: [], bubbles: [], currents: [], spouts: [], crab: null, air: 1, shellToastT: 0,
       g: new Uint8Array(lvl.g), boxes: Object.assign({}, lvl.boxes), multi: {},
@@ -1621,7 +1623,8 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const bgi = ART.IMG['bg_' + G.cityLook];
     if (bgi) { // painted city backdrop, mirrored every other repeat so the seams match
-      const g = ctx.createLinearGradient(0, 0, 0, H * 0.3); g.addColorStop(0, G.city.sky[0]); g.addColorStop(1, G.city.sky[1]);
+      const sk = G.night ? ['#0B1638', '#2A3C74'] : G.city.sky;
+      const g = ctx.createLinearGradient(0, 0, 0, H * 0.3); g.addColorStop(0, sk[0]); g.addColorStop(1, sk[1]);
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       const bh = 430 * scale, bw = bgi.width * bh / bgi.height;
       const cy0 = lvl.GR * T - SURF, top = (lvl.GR * T - cy0 + (cy0 - camY) * 0.3 + 30) * scale - bh;
@@ -1658,6 +1661,7 @@
     layer(bg.mid, 0.38, 40);
     }
 
+    if (G.night && !G.city.sea) drawNightSky(W, H, camX);
     // world transform
     const ox = Math.round(-camX * scale), oy = Math.round(-camY * scale);
     ctx.setTransform(scale, 0, 0, scale, ox, oy);
@@ -1880,9 +1884,75 @@
       ctx.fillStyle = `rgba(128,128,128,${0.22 * G.fog})`; ctx.fillRect(0, 0, W, H);
       ctx.globalCompositeOperation = 'source-over';
     }
+    if (G.night) drawNight(W, H, camX, camY);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (G.boss) drawBossBar(G.boss);
     if (G.fade > 0) { ctx.fillStyle = `rgba(13,26,48,${Math.min(1, G.fade)})`; ctx.fillRect(0, 0, W, H); }
+  }
+
+  /* ---- night (1.7): moon and stars in the sky, then a light map multiplied over the scene.
+     Ambient moonlight is a deep blue; lights add back up to full colour around the hero's lantern,
+     the lanterns, beads, tokens, the shard, creatures and platforms, so the play stays readable. */
+  const fr = v => v - Math.floor(v);
+  const STARS = Array.from({ length: 46 }, (_, i) => ({ x: fr(Math.sin(i * 12.9898 + 1) * 43758.5453), y: 0.02 + fr(Math.sin(i * 78.233 + 3) * 24634.6345) * 0.3, r: 0.8 + (i * 7 % 5) * 0.35, ph: i * 1.7 }));
+  const moonAt = (W, H, camX) => ({ x: W * 0.8 - camX * 0.01 * scale, y: H * 0.15, r: 34 * scale });
+  function drawNightSky(W, H, camX) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    for (const s of STARS) {
+      const x = ((s.x * W - camX * 0.015 * scale) % W + W) % W, y = s.y * H, a = 0.55 + 0.45 * Math.sin(time * 2 + s.ph);
+      ctx.globalAlpha = a; ctx.fillStyle = '#FFF8E0'; ART.circ(ctx, x, y, s.r * scale * 1.6); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    const m = moonAt(W, H, camX);
+    if (G.cityLook === 'suakin') return; // its painting already has a moon
+    const g = ctx.createRadialGradient(m.x, m.y, m.r * 0.8, m.x, m.y, m.r * 3.2); g.addColorStop(0, 'rgba(255,246,210,.35)'); g.addColorStop(1, 'rgba(255,246,210,0)');
+    ctx.fillStyle = g; ctx.fillRect(m.x - m.r * 3.2, m.y - m.r * 3.2, m.r * 6.4, m.r * 6.4);
+    const mg = ctx.createRadialGradient(m.x - m.r * 0.3, m.y - m.r * 0.3, m.r * 0.1, m.x, m.y, m.r); mg.addColorStop(0, '#FFFDF0'); mg.addColorStop(1, '#F2E2B0');
+    ctx.fillStyle = mg; ART.circ(ctx, m.x, m.y, m.r); ctx.fill();
+    ctx.fillStyle = 'rgba(200,180,130,.35)'; for (const [dx, dy, r] of [[-0.3, -0.2, 0.22], [0.25, 0.15, 0.16], [-0.05, 0.4, 0.12]]) { ART.circ(ctx, m.x + dx * m.r, m.y + dy * m.r, r * m.r); ctx.fill(); }
+  }
+  let nightCv = null, nightCx = null;
+  function drawNight(W, H, camX, camY) {
+    const k = 0.5, w = Math.ceil(W * k), h = Math.ceil(H * k);
+    if (!nightCv || nightCv.width !== w || nightCv.height !== h) { nightCv = document.createElement('canvas'); nightCv.width = w; nightCv.height = h; nightCx = nightCv.getContext('2d'); }
+    const c = nightCx, sc = scale * k;
+    c.globalCompositeOperation = 'source-over'; c.fillStyle = 'rgb(88,100,168)'; c.fillRect(0, 0, w, h);
+    c.globalCompositeOperation = 'lighter';
+    const glowAt = (x, y, R, a, col) => { if (x < -R || x > w + R || y < -R || y > h + R) return; const g = c.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`); c.fillStyle = g; c.fillRect(x - R, y - R, R * 2, R * 2); };
+    const light = (wx, wy, r, a, col) => glowAt((wx - camX) * sc, (wy - camY) * sc, r * sc, a, col || '255,236,205');
+    // sky: the moon and the stars keep their own light
+    const m = moonAt(W, H, camX); if (G.cityLook !== 'suakin' && !G.city.sea) glowAt(m.x * k, m.y * k, m.r * k * 2.4, 1, '255,255,240');
+    if (!G.city.sea) for (const s of STARS) glowAt((((s.x * W - camX * 0.015 * scale) % W + W) % W) * k, s.y * H * k, 5 * sc, 0.8, '255,255,255');
+    const p = G.p, flick = 1 + Math.sin(time * 9) * 0.02 + Math.sin(time * 23) * 0.015;
+    light(p.x + P.w / 2, p.y + P.h * 0.4, 270 * flick, 0.95, '255,226,170');
+    for (const r of G.runes) light(r.x, r.y - 34, r.on ? 300 : 70, r.on ? 0.95 : 0.35, r.on ? '255,214,140' : '150,230,255');
+    for (const q of G.beads) if (!q.got) light(q.x, q.y, 34, 0.4);
+    for (const q of G.tokens) if (!q.got && (!q.hidden || G.compass)) light(q.x, q.y, 90, 0.6, '255,220,150');
+    for (const q of G.checks) light(q.x, q.y - 40, q.on ? 160 : 70, q.on ? 0.6 : 0.3);
+    for (const q of G.chests) light(q.x, q.y - 20, 70, 0.35);
+    for (const q of G.powers) if (!q.got) light(q.x, q.y, 70, 0.5);
+    for (const q of G.hearts) if (!q.got) light(q.x, q.y, 60, 0.5, '255,170,170');
+    for (const e of G.enemies) if (e.alive) light(e.x, e.y - (e.h || 30) / 2, 80, 0.45, '220,225,255');
+    for (const b of G.boats) light(b.x + (b.w || 60) / 2, b.y, 70, 0.3, '200,215,255');
+    if (G.boss) light(G.boss.x, G.boss.y - 70, 200, 0.5, '230,230,255');
+    if (G.shard && !G.shard.got && !G.shard.lock) light(G.shard.x, G.shard.y, 150, 0.8, '240,245,255');
+    if (G.gate) light(G.gate.x + T / 2, G.gate.y + G.gate.h / 2, 120, 0.3);
+    if (G.light) light(G.light.x + T / 2, G.light.y - 200, G.light.lit ? 700 : 220, G.light.lit ? 1 : 0.55, '255,240,200');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(nightCv, 0, 0, W, H);
+    // fireflies drifting over the ground, and a warm halo round the lantern
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < 16; i++) {
+      const span = viewW + 200, fx = camX + ((((i * 233 + time * (10 + i % 5 * 4)) % span) + span) % span) - 100;
+      const fy = lvl.GR * T - 60 - (i * 47 % 150) + Math.sin(time * 1.3 + i) * 22, a = 0.5 + 0.5 * Math.sin(time * 3 + i * 2.1);
+      const x = (fx - camX) * scale, y = (fy - camY) * scale, R = 9 * scale;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, `rgba(230,255,150,${0.9 * a})`); g.addColorStop(1, 'rgba(230,255,150,0)');
+      ctx.fillStyle = g; ctx.fillRect(x - R, y - R, R * 2, R * 2);
+    }
+    const hx = (p.x + P.w / 2 - camX) * scale, hy = (p.y + P.h * 0.4 - camY) * scale, HR = 130 * scale;
+    const hg = ctx.createRadialGradient(hx, hy, 0, hx, hy, HR); hg.addColorStop(0, 'rgba(255,190,110,.10)'); hg.addColorStop(1, 'rgba(255,190,110,0)');
+    ctx.fillStyle = hg; ctx.fillRect(hx - HR, hy - HR, HR * 2, HR * 2);
+    ctx.globalCompositeOperation = 'source-over';
   }
 
   // spans of water along the surface row
@@ -1977,18 +2047,22 @@
 
   // the map: a wide parchment world that scrolls sideways; a golden road links the cities, with the races on it
   function buildMap() {
-    const scroll = $('mapScroll'), world = $('mapWorld'), names = I18N.t('cities'), R = LEVELS.RACES;
+    const scroll = $('mapScroll'), world = $('mapWorld'), R = LEVELS.RACES;
+    // the night chapter continues the same road after the last city
+    const ALL = ORDER.concat(NIGHT), names = I18N.t('cities').concat(I18N.t('nights'));
     const vw = scroll.clientWidth || innerWidth, vh = scroll.clientHeight || innerHeight;
-    const H = vh, W = Math.max(vw * 4, ORDER.length * Math.max(200, vh * 0.62));
+    const H = vh, W = Math.max(vw * 4, ALL.length * Math.max(200, vh * 0.62));
     // nodes zigzag between an upper and a lower lane; each city's picture sits on the open side
-    const pts = ORDER.map((_, i) => ({ x: vw * 0.12 + i * (W - vw * 0.4) / (ORDER.length - 1), y: H * (i % 2 ? 0.36 : 0.66) + Math.sin(i * 1.3) * H * 0.05 }));
+    const pts = ALL.map((_, i) => ({ x: vw * 0.12 + i * (W - vw * 0.4) / (ALL.length - 1), y: H * (i % 2 ? 0.36 : 0.66) + Math.sin(i * 1.3) * H * 0.05 }));
     const seg = (a, b) => { const mx = (a.x + b.x) / 2; return ` C ${mx} ${a.y} ${mx} ${b.y} ${b.x} ${b.y}`; };
-    let reach = 0; while (reach < ORDER.length - 1 && save.cleared[ORDER[reach]]) reach++;
+    let reach = 0; while (reach < ALL.length - 1 && save.cleared[ALL[reach]]) reach++;
     let dDone = `M ${pts[0].x} ${pts[0].y}`, dAll = dDone;
     for (let i = 1; i < pts.length; i++) { const c = seg(pts[i - 1], pts[i]); dAll += c; if (i <= reach) dDone += c; }
-    const tail = ` L ${pts[pts.length - 1].x + vw * 0.12} ${pts[pts.length - 1].y}`; dAll += tail; if (save.cleared[ORDER[ORDER.length - 1]]) dDone += tail;
+    const tail = ` L ${pts[pts.length - 1].x + vw * 0.12} ${pts[pts.length - 1].y}`; dAll += tail; if (save.cleared[ALL[ALL.length - 1]]) dDone += tail;
     const chev = ' ›'.repeat(Math.ceil(W / 9));
-    let html = `<svg class="map-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+    const nx = (pts[ORDER.length - 1].x + pts[ORDER.length].x) / 2 + 40;
+    let html = `<div class="mnight" style="left:${nx}px;width:${W - nx}px"><div class="moon" style="left:${(W - nx) * 0.5}px"></div><div class="ttl" style="left:60px">${I18N.t('nightTitle')}</div></div>
+    <svg class="map-svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
       <defs><linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE7A0"/><stop offset=".5" stop-color="#E6B748"/><stop offset="1" stop-color="#B98A2A"/></linearGradient></defs>
       <path d="${dAll}" fill="none" stroke="#B89766" stroke-width="22" stroke-linecap="round" opacity=".45"/>
       <path d="${dAll}" fill="none" stroke="#F4E3BF" stroke-width="14" stroke-linecap="round" stroke-dasharray="2 14" opacity=".9"/>
@@ -1997,13 +2071,13 @@
       <path id="roadDone" d="${dDone}" fill="none" stroke="#FFF3C4" stroke-width="3" stroke-linecap="round" opacity=".7" transform="translate(0 -6)"/>
       <text class="chev" dy="7"><textPath href="#roadDone">${chev}<animate attributeName="startOffset" from="0" to="18" dur="1.2s" repeatCount="indefinite"/></textPath></text>
     </svg>`;
-    ORDER.forEach((id, i) => {
-      const open = i === 0 || save.cleared[ORDER[i - 1]], done = !!save.cleared[id];
+    ALL.forEach((id, i) => {
+      const open = i === 0 || save.cleared[ALL[i - 1]], done = !!save.cleared[id], night = i >= ORDER.length;
       const cls = done ? 'open cleared' : open ? 'open current' : 'locked', up = i % 2 === 1;
       const st = done ? (save.best[id] && save.best[id].stars) || 1 : 0;
       const rate = st ? `<i class="rate">${[0, 1, 2].map(k => `<img src="img/sprites/rate_${k < st ? 'on' : 'off'}.png" alt="">`).join('')}</i>` : '';
-      const pic = `<img class="vig" src="img/map/${id}.webp" alt="" draggable="false">`;
-      html += `<div class="mcity ${cls}${up ? ' up' : ''}" data-i="${i}" style="left:${pts[i].x}px;top:${pts[i].y}px">${pic}<div class="dot"></div><span>${names[i]}</span>${rate}</div>`;
+      const pic = `<img class="vig" src="img/map/${night ? NIGHT_LOOK[id] : id}.webp" alt="" draggable="false">`;
+      html += `<div class="mcity ${cls}${up ? ' up' : ''}${night ? ' night' : ''}" data-i="${i}" style="left:${pts[i].x}px;top:${pts[i].y}px">${pic}<div class="dot"></div>${night ? '<i class="mb"></i>' : ''}<span>${names[i]}</span>${rate}</div>`;
     });
     Object.keys(R).forEach((rid, j) => {
       const i = ORDER.indexOf(R[rid].after), a = pts[i], b = pts[Math.min(i + 1, pts.length - 1)];
@@ -2015,11 +2089,12 @@
     });
     world.style.width = W + 'px'; world.style.height = H + 'px';
     world.innerHTML = html;
-    world.querySelectorAll('.mcity.open').forEach(el => el.addEventListener('click', () => { if (!mapDrag.moved) play(ORDER[+el.dataset.i]); }));
+    world.querySelectorAll('.mcity.open').forEach(el => el.addEventListener('click', () => { if (!mapDrag.moved) play(ALL[+el.dataset.i]); }));
     world.querySelectorAll('.mrace:not(.locked)').forEach(el => el.addEventListener('click', () => { if (!mapDrag.moved) play(el.dataset.r); }));
     // centre the city to play next
     mapFocus = Math.max(0, pts[reach].x - vw / 2);
-    $('mapShards').innerHTML = `<span class="ico ico-shard"></span><b>${I18N.num(ORDER.filter(id => save.cleared[id]).length)}/${I18N.num(ORDER.length)}</b>`;
+    $('mapShards').innerHTML = `<span class="ico ico-shard"></span><b>${I18N.num(ORDER.filter(id => save.cleared[id]).length)}/${I18N.num(ORDER.length)}</b>`
+      + (save.cleared[ORDER[ORDER.length - 1]] ? ` <span class="moonc"></span><b>${I18N.num(NIGHT.filter(id => save.cleared[id]).length)}/${I18N.num(NIGHT.length)}</b>` : '');
   }
   // drag the map sideways with a finger or the mouse (the page itself blocks native touch scrolling)
   let mapFocus = 0;
@@ -2043,6 +2118,8 @@
   }
   const ORDER = ['khartoum', 'omdurman', 'portsudan', 'kassala', 'dongola', 'madani', 'elobeid', 'nyala', 'atbara', 'suakin', 'meroe', 'fasher', 'kosti', 'sennar',
     'halfa', 'karima', 'gedaref', 'damazin', 'kadugli', 'kerma', 'naqa', 'dinder', 'sanganeb', 'erkowit'];
+  const NIGHT = LEVELS.NIGHT;
+  const NIGHT_LOOK = { night1: 'khartoum', night2: 'kassala', night3: 'meroe', night4: 'suakin', night5: 'sennar', night6: 'atbara', night7: 'dinder', night8: 'erkowit', night9: 'sanganeb', night10: 'kerma' };
   function openMap() { state = 'map'; show('scrMap'); buildMap(); $('mapScroll').scrollLeft = mapFocus; SND.track('music-map'); SND.music(true); }
 
   function play(id) {

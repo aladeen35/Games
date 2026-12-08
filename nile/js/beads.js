@@ -23,7 +23,10 @@
       powers: 'خرزات القوة', powersNote: 'أصِب خرزة القوة ضمن ثلاث خرزات متشابهة لتنال قوّتها', close: 'إغلاق',
       pn_slow: 'الساعة الرملية', pd_slow: 'يبطئ العقد ست ثوانٍ', pn_back: 'السهم الراجع', pd_back: 'يعيد العقد كله إلى الخلف نحو الجرّة',
       pn_blast: 'النجمة المتفجرة', pd_blast: 'تفجّر كل الخرز القريب منها', pn_aim: 'عين الصقر', pd_aim: 'خط تصويب طويل يتوقف عند الخرزة التي ستصيبها، اثنتي عشرة ثانية',
-      shapes: ['الدوّامة', 'الثعبان', 'الفناء', 'الصفوف', 'الأمواج', 'الهلال', 'الكثبان', 'الدرج'],
+      shapes: ['الدوّامة', 'الثعبان', 'الفناء', 'الصفوف', 'الأمواج', 'الهلال', 'الكثبان', 'الدرج', 'الزهرة', 'المنعطفات', 'القمم', 'القلعة', 'الوادي'],
+      p_rain: 'قوس قزح!', pn_rain: 'خرزة قوس قزح', pd_rain: 'طلقتان تأخذ كلٌّ منهما لون الخرزة التي تصيبها',
+      pn_stone: 'حجر النهر', pd_stone: 'لا يُطابَق، لكنه يتكسّر حين تتحرّر الخرزات الملاصقة له',
+      pn_tunnel: 'النفق', pd_tunnel: 'الخرز داخل النفق محميّ من الطلقات حتى يخرج منه',
       places: ['الخرطوم', 'أم درمان', 'بورتسودان', 'كسلا', 'دنقلا', 'ود مدني', 'الأبيض', 'نيالا', 'عطبرة', 'سواكن', 'مروي', 'الفاشر', 'كوستي', 'سنار', 'وادي حلفا', 'كريمة', 'القضارف', 'الدمازين', 'كادقلي', 'كرمة', 'النقعة', 'الدندر', 'سنقنيب', 'أركويت']
     },
     en: {
@@ -39,7 +42,10 @@
       powers: 'Power beads', powersNote: 'Pop a power bead in a match of three to get its power', close: 'Close',
       pn_slow: 'Hourglass', pd_slow: 'Slows the necklace for six seconds', pn_back: 'Back arrow', pd_back: 'Rolls the whole necklace back toward the jar',
       pn_blast: 'Blast star', pd_blast: 'Breaks every bead close to it', pn_aim: 'Falcon eye', pd_aim: 'A long aiming line that stops at the bead you will hit, for twelve seconds',
-      shapes: ['Whirl', 'Snake', 'Courtyard', 'Rows', 'Waves', 'Crescent', 'Dunes', 'Stairs'],
+      shapes: ['Whirl', 'Snake', 'Courtyard', 'Rows', 'Waves', 'Crescent', 'Dunes', 'Stairs', 'Flower', 'Bends', 'Peaks', 'Fort', 'Wadi'],
+      p_rain: 'Rainbow!', pn_rain: 'Rainbow bead', pd_rain: 'Your next two shots take the colour of the bead they hit',
+      pn_stone: 'River stone', pd_stone: 'Never matches, but cracks when the beads touching it break free',
+      pn_tunnel: 'Tunnel', pd_tunnel: 'Beads inside a tunnel are safe from shots until they come out',
       places: ['Khartoum', 'Omdurman', 'Port Sudan', 'Kassala', 'Dongola', 'Wad Madani', 'El Obeid', 'Nyala', 'Atbara', 'Suakin', 'Meroe', 'El Fasher', 'Kosti', 'Sennar', 'Wadi Halfa', 'Karima', 'Gedaref', 'Ed Damazin', 'Kadugli', 'Kerma', 'Naqa', 'Dinder', 'Sanganeb', 'Erkowit']
     }
   };
@@ -83,7 +89,19 @@
     { shape: 0, cols: 6, n: 135, v: 56, turns: 2.3 }, { shape: 3, cols: 6, n: 140, v: 57 },
     // fifth wave (1.6): one level per new city
     { shape: 6, cols: 6, n: 130, v: 55 }, { shape: 1, cols: 6, n: 140, v: 57 }, { shape: 5, cols: 6, n: 140, v: 57 },
-    { shape: 2, cols: 6, n: 145, v: 58 }, { shape: 7, cols: 6, n: 150, v: 59 }
+    { shape: 2, cols: 6, n: 145, v: 58 }, { shape: 7, cols: 6, n: 150, v: 59 },
+    // sixth wave (1.7): five new paths, then river stones, tunnels and the rainbow bead, one at a time and then together
+    // stone: chance of a river stone per bead; tun: tunnel spans as fractions of the path; rain: the rainbow bead can appear
+    { shape: 8, cols: 5, n: 100, v: 47 }, { shape: 9, cols: 5, n: 110, v: 48 }, { shape: 10, cols: 5, n: 110, v: 49 },
+    { shape: 11, cols: 6, n: 115, v: 50 }, { shape: 12, cols: 6, n: 115, v: 50 },
+    { shape: 9, cols: 5, n: 115, v: 49, stone: 0.05 }, { shape: 8, cols: 6, n: 120, v: 51, stone: 0.05 },
+    { shape: 10, cols: 6, n: 120, v: 51, tun: [[0.36, 0.47]] }, { shape: 2, cols: 6, n: 125, v: 52, tun: [[0.25, 0.33], [0.55, 0.62]] },
+    { shape: 11, cols: 6, n: 125, v: 52, rain: 1 }, { shape: 4, cols: 6, n: 110, v: 48, stone: 0.05, rain: 1 },
+    { shape: 12, cols: 6, n: 130, v: 53, tun: [[0.3, 0.4]], rain: 1 }, { shape: 6, cols: 6, n: 135, v: 54, stone: 0.06, tun: [[0.42, 0.5]] },
+    { shape: 8, cols: 6, n: 140, v: 55, turns: 1.6, stone: 0.05, rain: 1 }, { shape: 9, cols: 6, n: 135, v: 54, tun: [[0.2, 0.28], [0.5, 0.58]], rain: 1 },
+    { shape: 7, cols: 6, n: 135, v: 54, stone: 0.07, tun: [[0.45, 0.53]] }, { shape: 10, cols: 6, n: 145, v: 56, stone: 0.06, rain: 1 },
+    { shape: 11, cols: 6, n: 160, v: 60, stone: 0.06, tun: [[0.38, 0.46]], rain: 1 }, { shape: 5, cols: 6, n: 160, v: 61, stone: 0.07, tun: [[0.3, 0.38]], rain: 1 },
+    { shape: 12, cols: 6, n: 180, v: 66, stone: 0.07, tun: [[0.22, 0.3], [0.5, 0.57]], rain: 1 }
   ];
   const CITIES = ['khartoum', 'omdurman', 'portsudan', 'kassala', 'dongola', 'madani', 'elobeid', 'nyala', 'atbara',
     'suakin', 'meroe', 'fasher', 'kosti', 'sennar', 'halfa', 'karima', 'gedaref', 'damazin', 'kadugli', 'kerma', 'naqa', 'dinder', 'sanganeb', 'erkowit'];
@@ -163,6 +181,42 @@
       for (let i = 1; i < 34; i++) { const a = -Math.PI / 2 + i / 34 * Math.PI; pts.push([1150 + Math.cos(a) * 70, (ty + by) / 2 + Math.sin(a) * (by - ty) / 2]); }
       stairs(1150, by, 210, 640, 5);
       shooter = { x: 640, y: 400 };
+    } else if (L.shape === 8) {
+      // flower: a spiral whose rings swell into six petals
+      const cx = 640, cy = 378, turns = L.turns || 1.5, r0 = 255, r1 = 140, a0 = Math.PI * 0.98, N = 1000;
+      const P = k => { const r = r0 + (r1 - r0) * k, a = a0 + turns * Math.PI * 2 * k, m = 1 + 0.14 * Math.cos(6 * a); return [cx + Math.cos(a) * r * m * 1.38, cy + Math.sin(a) * r * m]; };
+      const [fx, fy] = P(0);
+      for (let x = 70; x < fx; x += 8) pts.push([x, fy]);
+      for (let i = 0; i <= N; i++) pts.push(P(i / N));
+      shooter = { x: cx, y: cy };
+    } else if (L.shape === 9) {
+      // Nile bends: two long meanders joined by a U-turn on the right; the shooter sits between them
+      const Pd = 440, A = 85, xr = 1150;
+      for (let x = 40; x <= xr; x += 6) pts.push([x, 180 + A * Math.cos(2 * Math.PI * (x - xr) / Pd)]);
+      const turn = (x, y0, y1) => { const r = (y1 - y0) / 2, cy = (y0 + y1) / 2; for (let i = 1; i < 34; i++) { const a = -Math.PI / 2 + i / 34 * Math.PI; pts.push([x + Math.cos(a) * Math.min(r, 90), cy + Math.sin(a) * r]); } };
+      turn(xr, 180 + A, 555 - A);
+      for (let x = xr; x >= 200; x -= 6) pts.push([x, 555 - A * Math.cos(2 * Math.PI * (x - xr) / Pd)]);
+      shooter = { x: 640, y: 367 };
+    } else if (L.shape === 10) {
+      // Taka peaks: two rows of rounded mountain tops; the shooter stands in the valley between them
+      const Pd = 230, A = 70, xr = 1140, k = 2 / Math.PI;
+      const tri = x => k * Math.asin(0.96 * Math.sin(2 * Math.PI * (x - xr) / Pd + Math.PI / 2));
+      for (let x = 40; x <= xr; x += 5) pts.push([x, 165 - A * tri(x)]);
+      const y0 = 165 - A * tri(xr), y1 = 515 - A * tri(xr), r = (y1 - y0) / 2, cy = (y0 + y1) / 2;
+      for (let i = 1; i < 40; i++) { const a = -Math.PI / 2 + i / 40 * Math.PI; pts.push([xr + Math.cos(a) * 88, cy + Math.sin(a) * r]); }
+      for (let x = xr; x >= 220; x -= 5) pts.push([x, 515 - A * tri(x)]);
+      shooter = { x: 640, y: 340 };
+    } else if (L.shape === 11) {
+      // fort: battlements along the top of a walled courtyard, then an inner wall round the shooter
+      const vs = [[40, 128]];
+      for (let x = 150; x + 70 < 1130; x += 140) vs.push([x, 128], [x, 98], [x + 70, 98], [x + 70, 128]);
+      vs.push([1190, 128], [1190, 648], [90, 648], [90, 258], [1020, 258], [1020, 518], [330, 518]);
+      poly(pts, vs, 26);
+      shooter = { x: 640, y: 388 };
+    } else if (L.shape === 12) {
+      // wadi: three nested valleys, each turning back inside the last; the shooter waits in the deepest one
+      poly(pts, [[40, 150], [100, 150], [100, 640], [1180, 640], [1180, 100], [1040, 100], [1040, 505], [240, 505], [240, 100], [380, 100], [380, 375], [900, 375], [900, 190]], 60);
+      shooter = { x: 640, y: 240 };
     } else {
       // four rows from the top down; the shooter stands at the bottom centre
       const rows = [140, 244, 348, 452], xl = 140, xr = 1140;
@@ -184,6 +238,20 @@
     }
     return { xs, ys, STEP, len: (xs.length - 1) * STEP, shooter };
   }
+  // straight runs between vertices with rounded corners (quadratic fillets)
+  function poly(pts, vs, r) {
+    const n = vs.length, len = i => Math.hypot(vs[i + 1][0] - vs[i][0], vs[i + 1][1] - vs[i][1]);
+    const cr = vs.map((v, j) => j > 0 && j < n - 1 ? Math.min(r, len(j - 1) / 2, len(j) / 2) : 0);
+    for (let i = 0; i < n - 1; i++) {
+      const [ax, ay] = vs[i], [bx, by] = vs[i + 1], l = len(i), ux = (bx - ax) / l, uy = (by - ay) / l;
+      for (let d = cr[i]; d <= l - cr[i + 1]; d += 8) pts.push([ax + ux * d, ay + uy * d]);
+      if (i < n - 2) {
+        const [cx, cy] = vs[i + 2], l2 = len(i + 1), vx = (cx - bx) / l2, vy = (cy - by) / l2, q = cr[i + 1];
+        const p0x = bx - ux * q, p0y = by - uy * q, p2x = bx + vx * q, p2y = by + vy * q;
+        for (let k = 1; k < 10; k++) { const t = k / 10; pts.push([(1 - t) ** 2 * p0x + 2 * (1 - t) * t * bx + t * t * p2x, (1 - t) ** 2 * p0y + 2 * (1 - t) * t * by + t * t * p2y]); }
+      }
+    }
+  }
   function at(path, s) {
     const f = Math.max(0, Math.min(path.xs.length - 1.001, s / path.STEP)), i = Math.floor(f), k = f - i;
     return { x: path.xs[i] + (path.xs[i + 1] - path.xs[i]) * k, y: path.ys[i] + (path.ys[i + 1] - path.ys[i]) * k, a: Math.atan2(path.ys[i + 1] - path.ys[i], path.xs[i + 1] - path.xs[i]) };
@@ -201,11 +269,15 @@
       li: i, L, path, beads: [], toSpawn: L.n, total: L.n, cols: L.cols, score: 0, lives: G && G.li === i ? G.lives : 3,
       shots: [], parts: [], texts: [], cool: 0, cur: 0, next: 0, aim: -Math.PI / 2, aiming: false,
       rush: true, slow: 0, back: 0, aimT: 0, vel: 520, jarQ: [], seen: {}, lost: false, lostT: 0, won: false, wonT: 0, danger: 0, lastCol: -1, runLen: 0,
-      city: CITIES[cityOf(i)], clock: 0, warnT: 0
+      city: CITIES[cityOf(i)], clock: 0, warnT: 0, rain: 0,
+      tun: (L.tun || []).map(([a, b]) => [a * path.len, b * path.len]), pw: L.rain ? ['slow', 'back', 'blast', 'aim', 'rain'] : ['slow', 'back', 'blast', 'aim']
     };
     G.cur = pickCol(true); G.next = pickCol(true);
-    buildBoard(); updateHud();
+    buildBoard(); buildCover(); updateHud();
+    // the first level with tunnels says what they are
+    if (L.tun && !(save.seenPow && save.seenPow.tunnel)) { save.seenPow = Object.assign(save.seenPow || {}, { tunnel: 1 }); persist(); setTimeout(() => toastText(t('pn_tunnel') + ': ' + t('pd_tunnel'), 3200), 600); }
   }
+  const hidden = s => { for (const [a, b] of G.tun) if (s > a && s < b) return true; return false; };
 
   // new chain colour: often repeats the previous one (makes pairs), never three in a row
   function chainCol() {
@@ -216,12 +288,16 @@
   }
   // shooter colour: only colours still in the chain
   function pickCol(any) {
-    const live = [...new Set(G.beads.map(b => b.c))];
+    const live = [...new Set(G.beads.filter(b => b.c >= 0).map(b => b.c))];
     if (!live.length || any) return Math.floor(Math.random() * G.cols);
     return live[Math.floor(Math.random() * live.length)];
   }
   function newBead(c, s) {
-    const power = G.total - G.toSpawn > 12 && Math.random() < 0.045 ? ['slow', 'back', 'blast', 'aim'][Math.floor(Math.random() * 4)] : null;
+    const made = G.total - G.toSpawn;
+    // river stones (c = -1): never two together, never among the first beads
+    if (G.L.stone && made > 8 && G.lastStone !== true && Math.random() < G.L.stone) { G.lastStone = true; return { c: -1, s, g: 1, power: null, pulled: false, from: null, ins: false }; }
+    G.lastStone = false;
+    const power = made > 12 && Math.random() < 0.045 ? G.pw[Math.floor(Math.random() * G.pw.length)] : null;
     return { c, s, g: 1, power, pulled: false, from: null, ins: false };
   }
 
@@ -257,13 +333,14 @@
     for (let i = end; i < B.length; i++) {
       // i starts a detached group; find its end
       let j = i + 1; while (j < B.length && B[j].s - B[j - 1].s <= gapOf(B[j - 1], B[j]) + 1) j++;
-      if (B[i - 1].c === B[i].c && !B[i].ins && !B[i - 1].ins && !G.lost) {
+      if (B[i].c >= 0 && B[i - 1].c === B[i].c && !B[i].ins && !B[i - 1].ins && !G.lost) {
         for (let k = i; k < j; k++) B[k].s -= 520 * dt;
         B[i].pulled = true;
       }
       i = j - 1;
     }
     // the first time a power bead rolls out in this level, say what it does
+    for (const b of B) if (b.c < 0 && b.s > 40 && !G.seen.stone) { G.seen.stone = true; if (!save.seenPow || !save.seenPow.stone) { save.seenPow = Object.assign(save.seenPow || {}, { stone: 1 }); persist(); toastText(t('pn_stone') + ': ' + t('pd_stone'), 3200); } break; }
     for (const b of B) if (b.power && b.s > 40 && !G.seen[b.power]) { G.seen[b.power] = true; if (!save.seenPow || !save.seenPow[b.power]) { save.seenPow = Object.assign(save.seenPow || {}, { [b.power]: 1 }); persist(); toastText(t('pn_' + b.power) + ': ' + t('pd_' + b.power), 2600); } break; }
     // keep beads apart (pushes the ones ahead) and grow inserted beads
     for (let i = 0; i < B.length; i++) {
@@ -286,7 +363,7 @@
         sh.x += sh.vx * dt / steps; sh.y += sh.vy * dt / steps;
         if (sh.x < -40 || sh.x > BW + 40 || sh.y < -40 || sh.y > BH + 40) { sh.done = true; break; }
         for (let i = 0; i < B.length; i++) {
-          const b = B[i]; if (b.s < 0) continue;
+          const b = B[i]; if (b.s < 0 || hidden(b.s)) continue;
           const p = at(path, b.s);
           if ((p.x - sh.x) ** 2 + (p.y - sh.y) ** 2 < (D * 0.92) ** 2) { insert(sh, i, p); sh.done = true; break; }
         }
@@ -321,7 +398,13 @@
     const B = G.beads, b = B[i];
     // in front of or behind the bead that was hit, by the side along the channel
     const ahead = (sh.x - p.x) * Math.cos(p.a) + (sh.y - p.y) * Math.sin(p.a) > 0;
-    const nb = { c: sh.c, s: ahead ? b.s : b.s - D / 2, g: 0, ins: true, from: { x: sh.x, y: sh.y }, power: null, pulled: false };
+    let c = sh.c;
+    if (sh.rain) { // a rainbow shot takes the colour of the bead it hits (beside a stone: of the nearest coloured bead)
+      let k = -1;
+      for (let d = 0; d < B.length && k < 0; d++) { for (const j of [i + d, i - d]) if (B[j] && B[j].c >= 0) { k = j; break; } }
+      if (k >= 0) c = B[k].c;
+    }
+    const nb = { c, s: ahead ? b.s : b.s - D / 2, g: 0, ins: true, from: { x: sh.x, y: sh.y }, power: null, pulled: false };
     B.splice(ahead ? i + 1 : i, 0, nb);
     SND.play('clack');
   }
@@ -329,7 +412,7 @@
   // a run of 3+ around index i vanishes; `chain` counts combos from closing gaps
   function checkMatch(i, chain) {
     const B = G.beads; if (!B[i]) return false;
-    const c = B[i].c;
+    const c = B[i].c; if (c < 0) { if (chain) G.combo = 0; return false; }
     let a = i, b = i;
     const joined = (x, y) => B[y].s - B[x].s <= gapOf(B[x], B[y]) + 1.5;
     while (a > 0 && B[a - 1].c === c && joined(a - 1, a)) a--;
@@ -343,14 +426,19 @@
     const mid = at(G.path, (B[a].s + B[b].s) / 2);
     G.texts.push({ x: mid.x, y: mid.y - 30, s: '+' + num(pts), t: 0, col: COLS[c].l });
     if (G.combo > 0) { G.texts.push({ x: mid.x, y: mid.y - 62, s: t('combo', mult), t: 0, col: '#FFE07A', big: true }); SND.play('combo'); } else SND.play('pop');
+    // river stones touching the run crack with it
+    if (b < B.length - 1 && B[b + 1].c < 0 && joined(b, b + 1)) b++;
+    if (a > 0 && B[a - 1].c < 0 && joined(a - 1, a)) a--;
+    const n2 = b - a + 1;
+    if (n2 > n) { SND.play('brick'); G.score += (n2 - n) * 20; }
     const powers = [];
     for (let k = a; k <= b; k++) { const p = at(G.path, B[k].s); burst(p.x, p.y, B[k].c, 10); if (B[k].power) powers.push([B[k].power, p]); }
-    B.splice(a, n);
+    B.splice(a, n2);
     // a gap that cannot close by itself (ends differ) is just left; matching ends get pulled together
     for (const [pw, p] of powers) power(pw, p);
     if (G.gapBonusFor !== B.length && a > 0 && a < B.length && B[a - 1].c !== B[a].c && n >= 3 && !chain) { /* nothing */ }
     // swap the shooter colours if they are gone from the chain
-    const live = new Set(B.map(q => q.c));
+    const live = new Set(B.filter(q => q.c >= 0).map(q => q.c));
     if (live.size && G.toSpawn === 0) { if (!live.has(G.cur)) G.cur = pickCol(); if (!live.has(G.next)) G.next = pickCol(); }
     return true;
   }
@@ -359,6 +447,7 @@
     if (kind === 'slow') { G.slow = 6; toastText(t('p_slow')); }
     if (kind === 'back') { G.back = 1.6; toastText(t('p_back')); }
     if (kind === 'aim') { G.aimT = 12; toastText(t('p_aim')); }
+    if (kind === 'rain') { G.rain = 2; toastText(t('p_rain')); SND.play('combo'); }
     if (kind === 'blast') {
       toastText(t('p_blast')); SND.play('brick');
       const B = G.beads;
@@ -367,15 +456,18 @@
     }
   }
 
+  const STONE = { c: '#8D8A80', d: '#4E4B44', l: '#D8D3C4' };
   function burst(x, y, c, n) {
-    for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = 60 + Math.random() * 180; G.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, g: 300, t: 0, life: 0.5 + Math.random() * 0.3, r: 3 + Math.random() * 4, col: COLS[c].c, kind: 'dot' }); }
-    G.parts.push({ x, y, vx: 0, vy: 0, t: 0, life: 0.35, r: R, col: COLS[c].l, kind: 'ring' });
+    const C = c < 0 ? STONE : COLS[c];
+    for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, s = 60 + Math.random() * 180; G.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, g: 300, t: 0, life: 0.5 + Math.random() * 0.3, r: 3 + Math.random() * 4, col: C.c, kind: 'dot' }); }
+    G.parts.push({ x, y, vx: 0, vy: 0, t: 0, life: 0.35, r: R, col: C.l, kind: 'ring' });
   }
 
   function shoot() {
     if (G.cool > 0 || G.lost || G.won || G.shots.length >= 2) return;
     const sp = 1500, s = G.path.shooter;
-    G.shots.push({ x: s.x + Math.cos(G.aim) * 54, y: s.y + Math.sin(G.aim) * 54, vx: Math.cos(G.aim) * sp, vy: Math.sin(G.aim) * sp, c: G.cur });
+    G.shots.push({ x: s.x + Math.cos(G.aim) * 54, y: s.y + Math.sin(G.aim) * 54, vx: Math.cos(G.aim) * sp, vy: Math.sin(G.aim) * sp, c: G.cur, rain: G.rain > 0 });
+    if (G.rain > 0) G.rain--;
     G.cur = G.next; G.next = pickCol(); G.cool = 0.2; G.recoil = 1;
     SND.play('shoot');
   }
@@ -415,7 +507,7 @@
   const INK = '#2B1A12';
 
   // pre-rendered bead layers (sphere, motif, gloss) at the current pixel scale
-  let beadImg = [], symImg = [], gloss = null, tabaq = null, board = null;
+  let beadImg = [], symImg = [], gloss = null, tabaq = null, board = null, cover = null, stoneImg = null;
   function mk(w, h, fn) { const c = document.createElement('canvas'); c.width = Math.ceil(w); c.height = Math.ceil(h); fn(c.getContext('2d')); return c; }
   function buildBeads() {
     const px = Math.max(8, Math.round(D * scale)) + 4, k = (px - 4) / D;
@@ -434,6 +526,15 @@
       const g = c.createRadialGradient(-7, -9, 1, -7, -9, 11); g.addColorStop(0, 'rgba(255,255,255,.85)'); g.addColorStop(1, 'rgba(255,255,255,0)');
       c.fillStyle = g; c.beginPath(); c.ellipse(-6, -8, 9, 6, -0.6, 0, 6.283); c.fill();
       c.fillStyle = 'rgba(255,255,255,.25)'; c.beginPath(); c.ellipse(5, 10, 6, 2.5, -0.5, 0, 6.283); c.fill();
+    });
+    // river stone: a grey pebble with cracks and speckles
+    stoneImg = mk(px, px, c => {
+      c.translate(px / 2, px / 2); c.scale(k, k);
+      const g = c.createRadialGradient(-6, -7, 2, 0, 0, R); g.addColorStop(0, '#E4DFD0'); g.addColorStop(0.5, '#9C978A'); g.addColorStop(1, '#55514A');
+      c.beginPath(); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283, r = (R - 1) * (0.9 + 0.1 * Math.sin(i * 2.7)); c[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } c.closePath();
+      c.fillStyle = g; c.fill(); c.lineWidth = 2; c.strokeStyle = 'rgba(43,26,18,.8)'; c.stroke();
+      c.fillStyle = 'rgba(60,55,48,.5)'; for (const [x, y, r] of [[5, 6, 2], [-7, 4, 1.5], [3, -9, 1.3], [-2, 11, 1.2]]) { c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill(); }
+      c.strokeStyle = 'rgba(43,26,18,.6)'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(-3, -12); c.lineTo(0, -4); c.lineTo(-4, 2); c.moveTo(0, -4); c.lineTo(6, -2); c.stroke();
     });
     const tp = Math.round(140 * scale);
     tabaq = mk(tp, tp, c => {
@@ -513,7 +614,7 @@
   }
 
   // power beads: one colour and one simple icon each, drawn in code so they stay crisp at any size
-  const POWCOL = { slow: '#6FD3FF', back: '#8EE36B', blast: '#FF8A3D', aim: '#FFE07A' };
+  const POWCOL = { slow: '#6FD3FF', back: '#8EE36B', blast: '#FF8A3D', aim: '#FFE07A', rain: '#FFFFFF' };
   function powerIcon(c, kind, x, y, r) {
     c.save(); c.translate(x, y); c.strokeStyle = c.fillStyle = INK; c.lineWidth = r * 0.2; c.lineCap = c.lineJoin = 'round';
     if (kind === 'slow') { // hourglass
@@ -524,11 +625,41 @@
       c.beginPath(); c.moveTo(-r * .85, -r * .35); c.lineTo(-r * .55, r * .2); c.lineTo(-r * .1, -r * .2); c.closePath(); c.fill();
     } else if (kind === 'blast') { // burst star
       c.beginPath(); for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283 - Math.PI / 2, rr = k % 2 ? r * .35 : r * .8; c[k ? 'lineTo' : 'moveTo'](Math.cos(a) * rr, Math.sin(a) * rr); } c.closePath(); c.fill();
+    } else if (kind === 'rain') { // rainbow arcs
+      for (let k = 0; k < 3; k++) { c.beginPath(); c.arc(0, r * .45, r * (.85 - k * .22), Math.PI, 0); c.lineWidth = r * .2; c.strokeStyle = ['#E0483B', '#F2C230', '#2A7FE0'][k]; c.stroke(); }
     } else { // falcon eye: crosshair
       c.beginPath(); c.arc(0, 0, r * .5, 0, 6.283); c.stroke();
       c.beginPath(); c.moveTo(0, -r * .85); c.lineTo(0, -r * .25); c.moveTo(0, r * .85); c.lineTo(0, r * .25); c.moveTo(-r * .85, 0); c.lineTo(-r * .25, 0); c.moveTo(r * .85, 0); c.lineTo(r * .25, 0); c.stroke();
     }
     c.restore();
+  }
+  const RAIN = ['#E0483B', '#F08A24', '#F2C230', '#3FAE4A', '#2A7FE0', '#9A5BD6'];
+  function rainRing(c, x, y, r, w) {
+    for (let k = 0; k < 6; k++) { c.beginPath(); c.arc(x, y, r, time * 3 + k / 6 * 6.283, time * 3 + (k + 1) / 6 * 6.283); c.lineWidth = w; c.strokeStyle = RAIN[k]; c.stroke(); }
+  }
+  // tunnels: stone vaults laid over parts of the channel, open at both ends
+  function buildCover() {
+    if (!G || !G.tun.length) { cover = null; return; }
+    cover = mk(W, H, c => {
+      c.setTransform(scale, 0, 0, scale, offX, offY);
+      const P = G.path;
+      for (const [a, b] of G.tun) {
+        const seg = (w, col, off) => { c.beginPath(); for (let s = a; s <= b; s += 8) { const p = at(P, s); c[s === a ? 'moveTo' : 'lineTo'](p.x, p.y + (off || 0)); } c.lineWidth = w; c.strokeStyle = col; c.lineCap = 'butt'; c.lineJoin = 'round'; c.stroke(); };
+        seg(D + 26, 'rgba(40,20,5,.35)', 5); seg(D + 24, '#6E5A44'); seg(D + 16, '#A89276'); seg(D + 4, '#BFAA8C'); seg(8, 'rgba(255,246,228,.25)', -6);
+        // blocks: joints across the vault, staggered
+        c.strokeStyle = 'rgba(70,52,36,.7)'; c.lineWidth = 2;
+        for (let s = a + 14, i = 0; s < b - 6; s += 22, i++) { const p = at(P, s), nx = -Math.sin(p.a), ny = Math.cos(p.a), h = i % 2 ? [-1, 0.1] : [-0.1, 1]; c.beginPath(); c.moveTo(p.x + nx * h[0] * (D / 2 + 10), p.y + ny * h[0] * (D / 2 + 10)); c.lineTo(p.x + nx * h[1] * (D / 2 + 10), p.y + ny * h[1] * (D / 2 + 10)); c.stroke(); }
+        // dark mouths at both ends with a gold keystone
+        for (const [s, dir] of [[a, -1], [b, 1]]) {
+          const p = at(P, s);
+          c.save(); c.translate(p.x, p.y); c.rotate(p.a + (dir < 0 ? Math.PI : 0));
+          c.beginPath(); c.ellipse(0, 0, 9, D / 2 + 12, 0, 0, 6.283); c.fillStyle = '#6E5A44'; c.fill(); c.lineWidth = 2.5; c.strokeStyle = '#2B1A12'; c.stroke();
+          c.beginPath(); c.ellipse(1, 0, 6, D / 2 + 2, 0, 0, 6.283); c.fillStyle = '#1E140C'; c.fill();
+          c.fillStyle = '#F2C230'; c.fillRect(-4, -D / 2 - 16, 8, 9); c.strokeRect(-4, -D / 2 - 16, 8, 9);
+          c.restore();
+        }
+      }
+    });
   }
   function powerBadge(c, kind, x, y, r) {
     c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fillStyle = POWCOL[kind]; c.fill(); c.lineWidth = r * 0.22; c.strokeStyle = INK; c.stroke();
@@ -537,7 +668,8 @@
   function drawBead(c, x, y, ci, roll, power, alpha) {
     const s = D + 4 / scale;
     if (alpha != null) c.globalAlpha = alpha;
-    if (symImg[ci]) {
+    if (ci < 0) { c.save(); c.translate(x, y); c.rotate(roll * 0.5); c.drawImage(stoneImg, -s / 2, -s / 2, s, s); c.restore(); }
+    else if (symImg[ci]) {
       c.drawImage(beadImg[ci], x - s / 2, y - s / 2, s, s);
       c.save(); c.translate(x, y); c.rotate(roll); c.drawImage(symImg[ci], -s / 2, -s / 2, s, s); c.restore();
     } else { // the painted bead rolls along the channel; the shine stays put so it reads as a ball
@@ -587,10 +719,12 @@
       ctx.fillStyle = 'rgba(40,20,5,.28)'; ctx.beginPath(); ctx.ellipse(x + 2, y + 5, R * 0.9, R * 0.55, 0, 0, 6.283); ctx.fill();
       drawBead(ctx, x, y, b.c, b.s / R + p.a, b.power, b.s < 0 ? Math.max(0, 1 + b.s / R) : null);
     }
+    if (cover) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(cover, 0, 0); ctx.setTransform(scale, 0, 0, scale, offX, offY); }
     // flying shots with a short trail
     for (const s of G.shots) {
-      for (let k = 1; k <= 3; k++) { ctx.globalAlpha = 0.18 / k; ctx.beginPath(); ctx.arc(s.x - s.vx * 0.012 * k, s.y - s.vy * 0.012 * k, R * (1 - k * 0.12), 0, 6.283); ctx.fillStyle = COLS[s.c].l; ctx.fill(); }
+      for (let k = 1; k <= 3; k++) { ctx.globalAlpha = 0.18 / k; ctx.beginPath(); ctx.arc(s.x - s.vx * 0.012 * k, s.y - s.vy * 0.012 * k, R * (1 - k * 0.12), 0, 6.283); ctx.fillStyle = s.rain ? RAIN[k * 2 - 1] : COLS[s.c].l; ctx.fill(); }
       ctx.globalAlpha = 1; drawBead(ctx, s.x, s.y, s.c, time * 10, null);
+      if (s.rain) rainRing(ctx, s.x, s.y, R + 3, 4);
     }
 
     // shooter: the tray turns to aim, the fennec sits on top
@@ -604,7 +738,7 @@
     ctx.strokeStyle = G.aimT > 0 ? COLS[G.cur].l : 'rgba(255,255,255,.7)';
     let gx = sp.x + ax * 60, gy = sp.y + ay * 60, ex = gx, ey = gy;
     if (G.aimT > 0) { // stop at the first bead in the way
-      for (let d = 0; d < guide; d += 10) { ex = gx + ax * d; ey = gy + ay * d; let hit = false; for (const b of B) { if (b.s < 0) continue; const p = at(P, b.s); if ((p.x - ex) ** 2 + (p.y - ey) ** 2 < R * R) { hit = true; break; } } if (hit || ex < 0 || ex > BW || ey < 0 || ey > BH) break; }
+      for (let d = 0; d < guide; d += 10) { ex = gx + ax * d; ey = gy + ay * d; let hit = false; for (const b of B) { if (b.s < 0 || hidden(b.s)) continue; const p = at(P, b.s); if ((p.x - ex) ** 2 + (p.y - ey) ** 2 < R * R) { hit = true; break; } } if (hit || ex < 0 || ex > BW || ey < 0 || ey > BH) break; }
     } else { ex = gx + ax * guide; ey = gy + ay * guide; }
     ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(ex, ey); ctx.stroke(); ctx.restore();
 
@@ -621,6 +755,7 @@
     // current bead in the spout, next bead on the tray
     const cx = sp.x + ax * (64 - G.recoil * 8), cy = sp.y + ay * (64 - G.recoil * 8);
     drawBead(ctx, cx, cy, G.cur, time * 2, null);
+    if (G.rain > 0) rainRing(ctx, cx, cy, R + 4, 5);
     const nx = sp.x - ax * 44, ny = sp.y - ay * 44;
     ctx.save(); ctx.translate(nx, ny); ctx.scale(0.55 + G.swapT * 0.2, 0.55 + G.swapT * 0.2); drawBead(ctx, 0, 0, G.next, 0, null); ctx.restore();
     const fen = G.won ? IMG.buddy_happy : IMG.buddy_idle;
@@ -730,12 +865,16 @@
   function openPowers() {
     powersFrom = state === 'pause' ? 'pause' : 'menu';
     const list = $('powList'); list.innerHTML = '';
-    for (const k of ['slow', 'back', 'blast', 'aim']) {
+    for (const k of ['slow', 'back', 'blast', 'aim', 'rain', 'stone']) {
       const row = document.createElement('div'); row.className = 'pow';
       const cvs = document.createElement('canvas'); cvs.width = cvs.height = 96; const c = cvs.getContext('2d');
-      if (beadImg[1]) { c.drawImage(beadImg[1], 8, 8, 80, 80); c.drawImage(gloss, 8, 8, 80, 80); }
-      c.beginPath(); c.arc(48, 48, 42, 0, 6.283); c.lineWidth = 5; c.strokeStyle = POWCOL[k]; c.stroke();
-      powerBadge(c, k, 66, 28, 20);
+      if (k === 'stone') { if (stoneImg) c.drawImage(stoneImg, 8, 8, 80, 80); }
+      else {
+        if (beadImg[1]) { c.drawImage(beadImg[1], 8, 8, 80, 80); c.drawImage(gloss, 8, 8, 80, 80); }
+        if (k === 'rain') { for (let j = 0; j < 6; j++) { c.beginPath(); c.arc(48, 48, 42, j / 6 * 6.283, (j + 1) / 6 * 6.283); c.lineWidth = 5; c.strokeStyle = RAIN[j]; c.stroke(); } }
+        else { c.beginPath(); c.arc(48, 48, 42, 0, 6.283); c.lineWidth = 5; c.strokeStyle = POWCOL[k]; c.stroke(); }
+        powerBadge(c, k, 66, 28, 20);
+      }
       row.appendChild(cvs);
       const tx = document.createElement('div'); tx.innerHTML = `<b>${t('pn_' + k)}</b><span>${t('pd_' + k)}</span>`; row.appendChild(tx);
       list.appendChild(row);
@@ -757,7 +896,7 @@
     dpr = Math.min(devicePixelRatio || 1, 2);
     W = cv.width = Math.round(innerWidth * dpr); H = cv.height = Math.round(innerHeight * dpr);
     scale = Math.min(W / BW, H / BH); offX = (W - BW * scale) / 2; offY = (H - BH * scale) / 2;
-    buildBeads(); buildBoard();
+    buildBeads(); buildBoard(); buildCover();
   }
   addEventListener('resize', () => { clearTimeout(resize.t); resize.t = setTimeout(resize, 120); });
 
@@ -776,5 +915,5 @@
   resize();
   show('scrMenu');
   requestAnimationFrame(frame);
-  window.__beads = { get G() { return G; }, get state() { return state; }, play, shoot, swap, save, at: (s) => at(G.path, s) };
+  window.__beads = { get G() { return G; }, get state() { return state; }, play, shoot, swap, save, at: (s) => at(G.path, s), path: buildPath, LEVELS, step: dt => update(dt) };
 })();

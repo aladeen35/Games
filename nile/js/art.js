@@ -431,6 +431,7 @@
     c.restore();
   }
   function drawShard(c, x, y, t, scale) {
+    if (moon && !c.__moon) { c.save(); c.filter = 'saturate(.2) brightness(1.35)'; c.__moon = true; drawShard(c, x, y, t, scale); c.__moon = false; c.restore(); return; }
     if (IMG.shard) { const k = scale || 1; glow(c, x, y, 46 * k, 'rgba(160,255,250,'); spr(c, 'shard', x, y + 35 * k, k, false, Math.sin(t * 1.5) * 0.1); return; }
     c.save(); c.translate(x, y); c.scale(scale || 1, scale || 1);
     const g0 = c.createRadialGradient(0, 0, 2, 0, 0, 50); g0.addColorStop(0, 'rgba(160,255,250,.75)'); g0.addColorStop(1, 'rgba(160,255,250,0)');
@@ -564,7 +565,10 @@
     erkowit: { bug: 'ibex', fly: 'owl', rune: 'cairn' }
   };
   let skin = {};
-  function setCity(name, scale) { city = name; skin = SKINS[name] || {}; buildTiles(scale); }
+  function setCity(name, scale, over) { city = name; skin = Object.assign({}, SKINS[name] || {}, over || {}); buildTiles(scale); }
+  // night levels: the shard becomes a pale moon crystal
+  let moon = false;
+  function setMoon(v) { moon = !!v; }
 
   /* -------------------------------------------------------------- objects */
   function drawBoat(c, x, y, w, t) {
@@ -1627,6 +1631,6 @@
     spr(c, b.a < 1 ? 'cloud_fade' : 'cloud', b.x + b.w / 2, b.y + 14 + Math.sin(t * 2 + b.x) * 2, b.w / 100);
     c.restore();
   }
-  window.ART = { drawCrusher, drawPlate, drawLionHead, drawHippo, drawGiraffe, drawClam, drawManta, drawRopeBridge, drawPlank, drawCloud, skinOf: () => skin, drawRaft, drawPushBlock, drawBelt, drawZip, drawFallRock, drawTideStone, drawTide, drawQuick, drawBarrel, drawBarrelPile, drawLift, drawWheel, drawWheelSeat, drawVine, drawMirage, drawSpring, drawCart, drawRail, drawWind, drawFireTower, drawSteam, drawRock, drawRune, drawShade, drawJet, drawFalls, drawBeacon, drawBubble, drawVent, drawJelly, drawUrchin, drawSpout, drawCrab, drawSea, drawSeaGrass, setCity, drawPower, powerIcon, drawToken, drawFabric, drawDrum, drawDrummer, drawNote, IMG, loadSprites, spr, drawBuddy, T, INK, C, rr, circ, ell, fs, drawHero, drawMist, drawBug, drawGuardian, drawBead, drawDrop, drawWaterStar, drawShard, drawHeart,
+  window.ART = { setMoon, drawCrusher, drawPlate, drawLionHead, drawHippo, drawGiraffe, drawClam, drawManta, drawRopeBridge, drawPlank, drawCloud, skinOf: () => skin, drawRaft, drawPushBlock, drawBelt, drawZip, drawFallRock, drawTideStone, drawTide, drawQuick, drawBarrel, drawBarrelPile, drawLift, drawWheel, drawWheelSeat, drawVine, drawMirage, drawSpring, drawCart, drawRail, drawWind, drawFireTower, drawSteam, drawRock, drawRune, drawShade, drawJet, drawFalls, drawBeacon, drawBubble, drawVent, drawJelly, drawUrchin, drawSpout, drawCrab, drawSea, drawSeaGrass, setCity, drawPower, powerIcon, drawToken, drawFabric, drawDrum, drawDrummer, drawNote, IMG, loadSprites, spr, drawBuddy, T, INK, C, rr, circ, ell, fs, drawHero, drawMist, drawBug, drawGuardian, drawBead, drawDrop, drawWaterStar, drawShard, drawHeart,
     buildTiles, tileCache, TIMG, drawBoat, drawCheckpoint, drawSign, drawValve, drawGate, drawLighthouse, buildBackground, palm };
 })();
