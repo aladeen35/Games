@@ -1249,21 +1249,6 @@
     // shadow
     ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(sh[0], sh[1], s * 0.42 * Math.max(0.5, 1 - (P.y - gy) * 0.15), s * 0.11, 0, 0, 7); ctx.fill();
     const pose = G.dead ? 'fall' : P.slide > 0 && !P.air ? 'slide' : P.air ? 'jump' : 'run';
-    const H3 = window.HERO3D;
-    if (H3 && H3.ready) { // the 3D hero: a skinned model rendered with the game camera's point of view
-      const now = performance.now(), dt = Math.min(0.05, (now - (drawHero.t || now)) / 1000); drawHero.t = now;
-      const c = CH[G.ch];
-      H3.render(state === 'play' || G === demo ? dt * G.slowmo : 0, { pose: G.won ? 'cheer' : pose, speed: G.speed, runRef: 11, lean: P.lean, airT: (JUMP_V * (G.pw.shoe ? 1.32 : 1)) * 2 / G_ACC,
-        cam: [cam.x - P.x, cam.y - P.y, cam.z - P.z], light: c.dark ? [0.7, 1.2, 0xffb060] : c.fog ? [1.2, 1.6, 0xd0d0e0] : [1.6, 2.2, 0xffc080] });
-      if (P.inv > 0 && G.golden <= 0 && (G.t * 12 | 0) % 2) return;
-      const cv3 = H3.canvas, h = H3.frameH * s, w = h * cv3.width / cv3.height, cy = pj(P.x, P.y + 0.95, P.z)[1];
-      ctx.save();
-      if (G.golden > 0) { ctx.shadowColor = '#FFD45E'; ctx.shadowBlur = s * 0.5; }
-      ctx.drawImage(cv3, f[0] - w / 2, cy - h / 2, w, h);
-      ctx.restore();
-      if (G.shield) { ctx.strokeStyle = 'rgba(120,220,255,.8)'; ctx.lineWidth = s * 0.06; ctx.beginPath(); ctx.ellipse(f[0], f[1] - s * 0.9, s * 0.65, s * 1.05, 0, 0, 7); ctx.stroke(); }
-      return;
-    }
     if (P.inv > 0 && G.golden <= 0 && (G.t * 12 | 0) % 2) return;
     const art = IMG[`hero_${save.outfit}_${pose === 'run' ? 'run' + (1 + (Math.floor(P.phase * 2 / Math.PI) & 3)) : pose}`];
     ctx.save(); ctx.translate(f[0], f[1]);
@@ -1350,9 +1335,9 @@
     for (const p of G.fx) { const q = pj(p.x, p.y, p.z); ctx.globalAlpha = Math.min(1, p.t * 2); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(q[0], q[1], q[2] * 0.12, 0, 7); ctx.fill(); }
     ctx.globalAlpha = 1;
   }
-  function drawOverlays(c) {
+  function drawOverlays(c, in3d) {
     const P = G.P;
-    if (c.dark && !G.secret) { // darkness with a lantern glow around the hero and the wall lamps
+    if (c.dark && !G.secret && !in3d) { // darkness with a lantern glow around the hero and the wall lamps
       const f = pj(P.x, P.y + 1, P.z);
       const g = ctx.createRadialGradient(f[0], f[1], H * 0.08, f[0], f[1] - H * 0.1, H * 0.75);
       g.addColorStop(0, 'rgba(10,8,14,0)'); g.addColorStop(0.6, 'rgba(10,8,14,.55)'); g.addColorStop(1, 'rgba(10,8,14,.88)');
@@ -1373,7 +1358,7 @@
       for (let i = 0; i < 70; i++) { const x = (i * 131.7) % W, y = ((i * 83 + G.t * 1400) % (H + 60)) - 30; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 6 * dpr, y + 22 * dpr); ctx.stroke(); }
       ctx.fillStyle = `rgba(40,60,90,${0.18 * G.rain})`; ctx.fillRect(0, 0, W, H);
     }
-    if (c.fog) { const g = ctx.createLinearGradient(0, hy - H * 0.1, 0, H * 0.75); g.addColorStop(0, 'rgba(170,170,178,.9)'); g.addColorStop(1, 'rgba(170,170,178,0)'); ctx.fillStyle = g; ctx.fillRect(0, hy - H * 0.1, W, H * 0.85); }
+    if (c.fog && !in3d) { const g = ctx.createLinearGradient(0, hy - H * 0.1, 0, H * 0.75); g.addColorStop(0, 'rgba(170,170,178,.9)'); g.addColorStop(1, 'rgba(170,170,178,0)'); ctx.fillStyle = g; ctx.fillRect(0, hy - H * 0.1, W, H * 0.85); }
     if (G.gust > 0 || (c.wind && G.wind.warn)) { // wind streaks
       const d = G.gust > 0 ? G.wind.dir : G.wind.dir; ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 2 * dpr;
       for (let i = 0; i < 14; i++) { const y = H * 0.3 + (i * 53) % (H * 0.5), x = ((i * 173 + G.t * 1200 * d) % (W + 300) + W + 300) % (W + 300) - 150; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + d * 80 * dpr, y); ctx.stroke(); }
@@ -1384,9 +1369,19 @@
     if (G.chase > 0.5 && !G.won) { const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.4, W / 2, H / 2, H); g.addColorStop(0, 'rgba(150,0,0,0)'); g.addColorStop(1, `rgba(150,0,0,${(G.chase - 0.5) * 0.7})`); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
   }
 
+  const T3D = window.TRAIN3D && window.TRAIN3D.init($('view3d')) ? window.TRAIN3D : null;
+  if (T3D) document.body.classList.add('in3d');
   function render() {
     if (!G) return;
     const P = G.P, c = CH[G.ch];
+    if (T3D) { // the three.js view draws the world; this canvas keeps only the weather and effect overlays
+      cam.z = P.z - 6; cam.x = P.x * 0.55; cam.y = 3.3 + Math.max(0, P.y) * 0.75;
+      T3D.frame({ G, LW, lmin: lmin(), playing: state === 'play' || G === demo, pose: G.won ? 'cheer' : G.dead ? 'fall' : P.slide > 0 && !P.air ? 'slide' : P.air ? 'jump' : 'run',
+        airT: (JUMP_V * (G.pw.shoe ? 1.32 : 1)) * 2 / G_ACC, backdrop: (IMG['bg_' + G.ch] && IMG['bg_' + G.ch].naturalWidth ? IMG['bg_' + G.ch] : null), iconCanvas });
+      ctx.clearRect(0, 0, W, H);
+      drawOverlays(c, true);
+      return;
+    }
     // camera: behind and above the hero, rising onto the roofs with him
     cam.z = P.z - 6; cam.x += (P.x * 0.55 - cam.x) * 0.15; cam.y += (3.4 + Math.max(0, P.y) * 0.6 - cam.y) * 0.12;
     if (G.shake > 0) { cam.x += (Math.random() - .5) * G.shake * 0.4; }
@@ -1690,7 +1685,6 @@
   }
 
   resize();
-  if (window.HERO3D) HERO3D.load(['img/train/hero.glb', 'models/hero-placeholder.glb']).catch(() => {});
   refreshMenu();
   show('scrMenu');
   SND.track('music-north');

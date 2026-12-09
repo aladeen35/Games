@@ -26,6 +26,7 @@ mkdir -p "$OUT/assets/img"
 cp -r "$ROOT/index.html" "$ROOT/beads.html" "$ROOT/train.html" "$ROOT/css" "$ROOT/js" "$ROOT/fonts" "$OUT/assets/"
 cp -r "$ROOT/img/sprites" "$ROOT/img/tiles" "$ROOT/img/ui" "$ROOT/img/bg" "$ROOT/img/beads" "$ROOT/img/map" "$OUT/assets/img/"
 [ -d "$ROOT/img/train" ] && cp -r "$ROOT/img/train" "$OUT/assets/img/"
+[ -d "$ROOT/models" ] && cp -r "$ROOT/models" "$OUT/assets/"
 mkdir -p "$OUT/assets/img/brand"; cp "$ROOT/img/brand/logo.webp" "$OUT/assets/img/brand/"
 cp -r "$ROOT/audio" "$OUT/assets/"
 
