@@ -386,7 +386,7 @@
 
   /* ============================================================ the hero */
   const HERO = { ready: false, root: null, pivot: null, mixer: null, actions: {}, cur: null, pose: '' };
-  const NAMES = { run: ['run', 'running', 'sprint', 'jog'], jump: ['jump', 'jumping', 'jump_up'], slide: ['slide', 'sliding', 'running_slide', 'roll', 'crouch'], fall: ['fall', 'falling', 'death', 'die', 'stumble', 'hit'], idle: ['idle', 'breathing_idle', 'stand', 'standing'], cheer: ['cheer', 'victory', 'dance', 'wave', 'yes', 'thumbsup'] };
+  const NAMES = { run: ['run', 'running', 'sprint', 'jog'], jump: ['jump', 'jumping', 'jump_up'], slide: ['slide', 'sliding', 'running_slide', 'roll', 'crouch'], fall: ['fall', 'falling', 'death', 'die', 'stumble', 'hit'], idle: ['idle', 'breathing_idle', 'stand', 'standing'], cheer: ['cheer', 'victory', 'wave', 'yes', 'thumbsup', 'dance'], dance: ['dance', 'dancing', 'victory', 'cheer'] };
   function loadHero(urls) {
     const loader = new GLTFLoader(), list = urls.slice();
     const next = () => { const u = list.shift(); if (!u) return; loader.load(u, setupHero, undefined, next); };
@@ -412,7 +412,7 @@
   }
   function setPose(p) {
     if (p === HERO.pose) return; HERO.pose = p;
-    const a = HERO.actions[p] || (p === 'slide' ? HERO.actions.run : HERO.actions.idle || HERO.actions.run);
+    const a = HERO.actions[p] || (p === 'slide' ? HERO.actions.run : p === 'dance' ? HERO.actions.cheer || HERO.actions.idle : HERO.actions.idle || HERO.actions.run);
     if (!a || a === HERO.cur) return;
     a.reset(); a.enabled = true; a.setEffectiveWeight(1); a.fadeIn(0.14).play();
     if (HERO.cur) HERO.cur.fadeOut(0.14);
@@ -520,7 +520,7 @@
   function resize() { if (!renderer) return; renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
 
   let lastT = performance.now(), chaser = null, boss = null;
-  const camS = { x: 0, y: 3.4, fov: 62 };
+  const camS = { x: 0, y: 3.4, fov: 62, win: 0 };
   R.frame = function (api) {
     A = api; LWv = () => api.LW;
     const now = performance.now(), dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
@@ -534,8 +534,16 @@
     camS.y += (3.3 + Math.max(0, P.y) * 0.75 - camS.y) * Math.min(1, dt * 6);
     camS.fov += (58 + Math.min(14, (G.speed - 11) * 0.8) + (G.golden > 0 ? 8 : 0) - camS.fov) * Math.min(1, dt * 2);
     const sh = G.shake > 0 ? G.shake * 0.25 : 0;
-    camera.position.set(camS.x + (Math.random() - 0.5) * sh, camS.y + (Math.random() - 0.5) * sh, -(P.z - 6.2));
-    camera.lookAt(camS.x * 0.7, 1.0 + Math.max(0, P.y) * 0.85, -(P.z + 10));
+    camS.win += ((api.pose === 'dance' ? 1 : 0) - (camS.win || 0)) * Math.min(1, dt * 1.6);
+    if (camS.win > 0.01) { // the win: the camera swings round to face the dancing hero
+      const a = camS.win * Math.PI * 0.82, r = 6.2 - camS.win * 1.9, hy = P.y + 1.0;
+      camera.position.set(P.x + Math.sin(a) * r * 0.9, hy + 2.3 - camS.win * 0.9, -(P.z - Math.cos(a) * r));
+      const k = Math.min(1, camS.win * 4);
+      camera.lookAt(P.x * k + camS.x * 0.7 * (1 - k), hy - 0.1 + (1 - k) * 0.4, -(P.z + 10 * (1 - k)));
+    } else {
+      camera.position.set(camS.x + (Math.random() - 0.5) * sh, camS.y + (Math.random() - 0.5) * sh, -(P.z - 6.2));
+      camera.lookAt(camS.x * 0.7, 1.0 + Math.max(0, P.y) * 0.85, -(P.z + 10));
+    }
     if (Math.abs(camera.fov - camS.fov) > 0.05) { camera.fov = camS.fov; camera.updateProjectionMatrix(); }
     const cz = camera.position.z;
     sky.position.set(camera.position.x, 0, cz); backdrop.position.set(camera.position.x * 0.9, 50, cz - 0);

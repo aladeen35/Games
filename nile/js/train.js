@@ -634,7 +634,7 @@
   function win() {
     G.won = true; G.final.onPanel = false; $('meter').classList.add('hidden');
     save.storyDone = true; SND.play('win');
-    setTimeout(() => { if (G && G.won) endRun(true); }, 2600);
+    setTimeout(() => { if (G && G.won) endRun(true); }, 4200);
   }
 
   function update(dt) {
@@ -648,6 +648,7 @@
     let v = G.mode === 'daily' ? 12 + Math.min(10, P.z / 240) : c.v[0] + (c.v[1] - c.v[0]) * prog;
     if (G.mode === 'endless' && P.z > CH[6].at) v = Math.min(27, 21 + (P.z - CH[6].at) / 900);
     if (G.final && G.final.onPanel) v = 8;
+    if (G.won && G.mode === 'story') v = 0; // the hero stops on the gold wagon and dances
     if (G.pw.clock) v *= 0.72;
     if (G.golden > 0) v *= 1.45;
     G.speed += (v - G.speed) * Math.min(1, dt * 2);
@@ -1376,7 +1377,7 @@
     const P = G.P, c = CH[G.ch];
     if (T3D) { // the three.js view draws the world; this canvas keeps only the weather and effect overlays
       cam.z = P.z - 6; cam.x = P.x * 0.55; cam.y = 3.3 + Math.max(0, P.y) * 0.75;
-      T3D.frame({ G, LW, lmin: lmin(), playing: state === 'play' || G === demo, pose: G.won ? 'cheer' : G.dead ? 'fall' : P.slide > 0 && !P.air ? 'slide' : P.air ? 'jump' : 'run',
+      T3D.frame({ G, LW, lmin: lmin(), playing: state === 'play' || G === demo, pose: G.won ? (G.mode === 'story' ? 'dance' : 'cheer') : G.dead ? 'fall' : P.slide > 0 && !P.air ? 'slide' : P.air ? 'jump' : 'run',
         airT: (JUMP_V * (G.pw.shoe ? 1.32 : 1)) * 2 / G_ACC, backdrop: (IMG['bg_' + G.ch] && IMG['bg_' + G.ch].naturalWidth ? IMG['bg_' + G.ch] : null), iconCanvas });
       ctx.clearRect(0, 0, W, H);
       drawOverlays(c, true);
