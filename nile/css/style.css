@@ -273,9 +273,9 @@ html[dir=ltr] .sp-bar i { transform-origin: left; }
   background: linear-gradient(transparent, rgba(8,16,36,.82) 42%); }
 .gcard h3 { margin: 0; font-size: clamp(20px, 7vh, 36px); line-height: 1.15; color: #FFD45E; text-shadow: 0 2px 0 var(--ink), 0 0 12px rgba(0,0,0,.5); }
 .gcard p { margin: .2vh 0 0; font-size: clamp(12px, 3.4vh, 17px); line-height: 1.35; opacity: .95; }
-.g-nile .cart { background-image: url(../img/bg/khartoum.jpg); }
-.g-beads .cart { background-image: url(../img/bg/sennar.jpg); }
-.g-train .cart { background-image: url(../img/bg/atbara.jpg); }
+.g-nile .cart { background-image: url(../img/cards/nile.webp); }
+.g-beads .cart { background-image: url(../img/cards/beads.webp); }
+.g-train .cart { background-image: url(../img/cards/train.webp); }
 .c-hero { position: absolute; height: 52%; bottom: 26%; inset-inline-start: 12%; filter: drop-shadow(0 4px 4px rgba(0,0,0,.4)); }
 html[dir=rtl] .c-hero { transform: scaleX(-1); }
 .c-jar { position: absolute; height: 46%; bottom: 30%; left: 50%; transform: translateX(-50%); filter: drop-shadow(0 4px 5px rgba(0,0,0,.4)); }

@@ -320,7 +320,78 @@
   };
   let LWv = () => 2.2;
   const iconCache = {};
-  function iconTex(p) { if (!iconCache[p]) { const c = A.iconCanvas(p, 32); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; iconCache[p] = t; } return iconCache[p]; }
+  function iconTex(p) { const k = p + (A.art['pw_' + p] ? '+' : ''); if (!iconCache[k]) { const c = A.iconCanvas(p, 48); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; iconCache[k] = t; } return iconCache[k]; }
+
+  /* ============================================================ the owner's painted art (img/train/*.webp)
+     Painted pieces become cut-out cards in the 3D world: wagon and loco ends, obstacles facing the track,
+     creatures and roadside props turned toward the camera. Without the image the built-in model is used. */
+  const artTexC = {}, artMatC = {};
+  const has = n => { const im = A && A.art[n]; return !!(im && im.complete && im.naturalWidth); };
+  const HUE = { red: 'hue-rotate(-28deg) saturate(1.35)', green: 'hue-rotate(80deg) saturate(.9)', blue: 'hue-rotate(185deg) saturate(1.1)' };
+  function artTex(n, tint) {
+    const k = n + (tint || '');
+    if (!artTexC[k]) {
+      let src = A.art[n];
+      if (tint) { const c = document.createElement('canvas'); c.width = src.naturalWidth; c.height = src.naturalHeight; const g = c.getContext('2d'); g.filter = HUE[tint]; g.drawImage(src, 0, 0); src = c; }
+      const t = new THREE.Texture(src); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.needsUpdate = true; artTexC[k] = t;
+    }
+    return artTexC[k];
+  }
+  function artMat(n, tint) {
+    const k = n + (tint || '');
+    if (!artMatC[k]) { const map = artTex(n, tint); artMatC[k] = new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.9, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: 0.16 }); }
+    return artMatC[k];
+  }
+  // a card standing on y=0 (or centred on it), w x h metres; w or h may be null to keep the image's shape
+  function card(n, w, h, o) {
+    o = o || {}; const im = A.art[n], asp = im.naturalWidth / im.naturalHeight;
+    if (w == null) w = h * asp; if (h == null) h = w / asp;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(0, o.center ? 0 : h / 2, 0), artMat(n, o.tint));
+    m.castShadow = !o.noShadow; m.receiveShadow = false; m.position.z = o.z || 0;
+    const g = new THREE.Group(); g.add(m); g.userData.card = m; if (o.bill) g.userData.bill = true; return g;
+  }
+  const WAGART = { loco: 'loco_front', fog: 'wagon_fog', water: 'wagon_water', shop: 'wagon_shop', gold: 'wagon_gold' };
+  function artFor(o) {
+    let n = null;
+    switch (o.t) {
+      case 'wagon': n = WAGART[o.kind] || 'wagon_back'; break;
+      case 'crate': n = o.gift ? 'giftcrate' : 'crate'; break;
+      case 'signal': n = 'signal_red'; break;
+      case 'secretArch': n = 'arch'; break;
+      case 'drop': n = o.kind === 'coal' ? 'coal' : null; break;
+      case 'barrier': case 'wire': case 'gate': case 'cart': case 'worker': case 'spider': case 'crow': case 'switch':
+      case 'acacia': case 'rock': case 'shed': case 'stack': case 'lamp': n = o.t; break;
+    }
+    return n && has(n) ? n : null;
+  }
+  const ART_BUILD = {
+    wagon(o, n) {
+      const g = BUILD.wagon(o), loco = o.kind === 'loco';
+      const c = card(n, loco ? 2.3 : 2.2, loco ? 3.25 : 2.85, { tint: HUE[o.kind] ? o.kind : null, z: loco ? 0.5 : 0.05, noShadow: true });
+      g.add(c); return g;
+    },
+    crate(o, n) { const m = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.0, 1.1).translate(0, 0.5, -0.55), new THREE.MeshStandardMaterial({ map: artTex(n), roughness: 0.8 })); m.castShadow = m.receiveShadow = true; const g = new THREE.Group(); g.add(m); return g; },
+    barrier(o, n) { return card(n, 2.0, 1.25); },
+    wire(o, n) { return card(n, 2.4, 1.72); },
+    gate(o, n) { return card(n, 2.4, 3.9, { z: -0.3 }); },
+    cart(o, n) { return card(n, 1.55, 1.5, { z: -0.1 }); },
+    signal(o, n) { return card(n, null, 3.1, { bill: true }); },
+    switch(o, n) { const g = BUILD.switch(o); g.children.filter(c => c !== g.userData.plate).forEach(c => g.remove(c)); const c = card(n, null, 1.15, { bill: true }); c.position.x = 1.15; c.position.z = -0.6; g.add(c); return g; },
+    worker(o, n) { return card(n, null, 1.8, { bill: true }); },
+    spider(o, n) { const g = card(n, null, 0.95, { bill: true, center: true }); g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 2.2, 4).translate(0, 1.4, 0), M.white)); return g; },
+    crow(o, n) { return card(n, null, 1.1, { bill: true, center: true }); },
+    drop(o, n) {
+      const g = new THREE.Group(), body = card(n, null, 0.75, { bill: true, center: true }); g.add(body); g.userData.body = body;
+      const ring = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.6, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xff3a28, transparent: true, opacity: 0.8 })); ring.position.y = 0.05; g.add(ring); g.userData.ring = ring;
+      g.userData.bill = true; return g;
+    },
+    secretArch(o, n) { const g = card(n, 3.3, 3.3); const glow = new THREE.Sprite(M.glow); glow.position.set(0, 2.9, 0.3); glow.scale.set(1.2, 1.2, 1); g.add(glow); return g; },
+    acacia(o, n) { return card(n, null, 4.6, { bill: true }); },
+    rock(o, n) { return card(n, null, 1.7, { bill: true }); },
+    shed(o, n) { return card(n, null, 4.4, { bill: true }); },
+    stack(o, n) { return card(n, null, 2.3, { bill: true }); },
+    lamp(o, n) { const g = card(n, null, 0.75, { bill: true, center: true, noShadow: true }); g.userData.card.position.y = 1.8; const s = new THREE.Sprite(M.glow); s.position.y = 1.8; s.scale.set(2.4, 2.4, 1); g.add(s); return g; }
+  };
 
   // optional GLB replacements (by the owner); loaded lazily, used when ready
   const GLB = {};
@@ -333,7 +404,8 @@
   /* ============================================================ pools of scene nodes per game object */
   const live = new Map(); // game object -> node
   const pools = {};
-  function keyOf(o) {
+  function keyOf(o) { const a = artFor(o); return keyOf0(o) + (a ? '|' + a : ''); }
+  function keyOf0(o) {
     if (o.t === 'wagon') return 'wagon:' + o.kind + ':' + o.len;
     if (o.t === 'crate') return o.gift ? 'gift' : 'crate';
     if (o.t === 'switch') return 'switch:' + (o.to == null ? 'x' : 'a');
@@ -349,14 +421,16 @@
     const k = keyOf(o), pool = pools[k] || (pools[k] = []);
     n = pool.pop();
     if (!n) {
-      const gl = o.t === 'wagon' ? GLB[o.kind === 'loco' ? 'loco' : 'wagon_' + o.kind] : GLB[o.t];
+      const gl = o.t === 'wagon' ? GLB[o.kind === 'loco' ? 'loco' : 'wagon_' + o.kind] : GLB[o.t], an = artFor(o);
       if (gl && o.t !== 'wagon') n = gl.clone();
+      else if (an && ART_BUILD[o.t]) n = ART_BUILD[o.t](o, an);
       else { const b = BUILD[o.t]; if (!b) return null; n = b(o); }
       n.userData.key = k;
       if (o.t === 'pow' || o.t === 'lamp' || o.t === 'arrow') n.traverse(c => { c.castShadow = false; });
     }
     scene.add(n); live.set(o, n); return n;
   }
+  function faceCam(n) { n.rotation.set(0, Math.atan2(camera.position.x - n.position.x, camera.position.z - n.position.z), 0); }
   function release(o, n) { scene.remove(n); live.delete(o); (pools[n.userData.key] || (pools[n.userData.key] = [])).push(n); }
 
   /* ============================================================ instanced track, gears, puffs */
@@ -381,7 +455,7 @@
   function puff(x, y, z, dark, size, vx, vy) {
     const p = puffs.find(q => q.t <= 0); if (!p) return;
     p.t = p.life = 1.1 + Math.random() * 0.6; p.v = [vx || (Math.random() - 0.5) * 0.6, vy || 1.6 + Math.random(), (Math.random() - 0.5) * 0.4]; p.size = size || 1;
-    p.s.position.set(x, y, z); p.s.material.color.set(dark ? 0x3a3646 : 0xffffff); p.s.material.opacity = dark ? 0.85 : 0.75; p.s.visible = true;
+    p.s.position.set(x, y, z); p.s.material.map = dark && M.smokeArt ? M.smokeArt : TEX.puff; p.s.material.color.set(dark ? (M.smokeArt ? 0x8a8494 : 0x3a3646) : 0xffffff); p.s.material.opacity = dark ? 0.85 : 0.75; p.s.visible = true;
   }
 
   /* ============================================================ the hero */
@@ -405,10 +479,27 @@
     HERO.shield = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16).scale(0.75, 1.1, 0.75).translate(0, 1.0, 0), new THREE.MeshStandardMaterial({ color: 0x9fe8ff, transparent: true, opacity: 0.28, emissive: 0x3ab8e0, emissiveIntensity: 0.6, depthWrite: false })); HERO.root.add(HERO.shield);
     HERO.mixer = new THREE.AnimationMixer(model);
     const clips = g.animations || [];
+    // in-place: the game moves the hero, so drop the clips' forward/sideways root travel (keep the bounce)
+    for (const c of clips) for (const t of c.tracks) {
+      if (!/hips\.position$/i.test(t.name)) continue;
+      const v = t.values, x0 = v[0], z0 = v[2];
+      for (let i = 0; i < v.length; i += 3) { v[i] = x0; v[i + 2] = z0; }
+    }
     const find = p => { for (const n of NAMES[p]) { const c = clips.find(c => c.name.toLowerCase().replace(/[\s|-]+/g, '_').endsWith(n)); if (c) return c; } for (const n of NAMES[p]) { const c = clips.find(c => c.name.toLowerCase().includes(n)); if (c) return c; } return null; };
     for (const p in NAMES) { const c = find(p); if (c) HERO.actions[p] = HERO.mixer.clipAction(c); }
     for (const p of ['jump', 'fall', 'cheer']) if (HERO.actions[p]) { HERO.actions[p].setLoop(THREE.LoopOnce); HERO.actions[p].clampWhenFinished = true; }
     HERO.ready = true; setPose('run');
+  }
+  // outfits: models/nur_<outfit>.glb (the same model retextured); only its texture is taken
+  const fitMaps = {};
+  function setOutfit(k) {
+    HERO.outfit = k;
+    const meshes = []; HERO.root.traverse(o => { if (o.isSkinnedMesh || o.isMesh) if (o.material && o.material.map) meshes.push(o); });
+    if (!HERO.baseMap) HERO.baseMap = meshes.length && meshes[0].material.map;
+    const apply = map => { if (HERO.outfit !== k) return; meshes.forEach(m => { m.material.map = map; m.material.needsUpdate = true; }); };
+    if (k === 'nour' || !k) return apply(HERO.baseMap);
+    if (fitMaps[k] !== undefined) return apply(fitMaps[k] || HERO.baseMap);
+    new GLTFLoader().load(`models/nur_${k}.glb`, g => { let map = null; g.scene.traverse(o => { if (!map && o.isMesh && o.material && o.material.map) map = o.material.map; }); fitMaps[k] = map; apply(map || HERO.baseMap); }, undefined, () => { fitMaps[k] = null; });
   }
   function setPose(p) {
     if (p === HERO.pose) return; HERO.pose = p;
@@ -430,19 +521,21 @@
     }));
     scene.add(sky);
     // the painted city on the horizon: a wide curved strip that fades into the sky at its top
-    const alpha = canvasTex(4, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#000'); gr.addColorStop(0.35, '#fff'); gr.addColorStop(1, '#fff'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+    const alpha = canvasTex(4, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#000'); gr.addColorStop(0.22, '#fff'); gr.addColorStop(1, '#fff'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
     alpha.colorSpace = THREE.NoColorSpace;
     backdropMat = new THREE.MeshBasicMaterial({ transparent: true, alphaMap: alpha, fog: false, depthWrite: false, side: THREE.BackSide, color: 0xffffff });
-    backdrop = new THREE.Mesh(new THREE.CylinderGeometry(380, 380, 150, 48, 1, true, -Math.PI * 0.42, Math.PI * 0.84), backdropMat);
-    backdrop.rotation.y = Math.PI; backdrop.position.y = 50; backdrop.renderOrder = -1; scene.add(backdrop);
+    backdrop = new THREE.Mesh(new THREE.CylinderGeometry(380, 380, 1, 48, 1, true, -Math.PI * 0.42, Math.PI * 0.84), backdropMat);
+    backdrop.rotation.y = Math.PI; backdrop.position.y = 0; backdrop.renderOrder = -1; scene.add(backdrop);
   }
   const bgTex = new Map();
   function setBackdrop(img) {
-    if (!img || !img.complete || !img.naturalWidth) { backdrop.visible = false; return; }
+    if (!img || !img.complete || !img.naturalWidth) { backdrop.visible = false; curBg = null; return; }
     if (curBg === img) return; curBg = img;
     let t = bgTex.get(img);
-    if (!t) { t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.set(3, 1); t.needsUpdate = true; bgTex.set(img, t); }
+    if (!t) { t = new THREE.Texture(img); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; bgTex.set(img, t); }
     backdropMat.map = t; backdropMat.needsUpdate = true; backdrop.visible = true;
+    const hgt = 380 * Math.PI * 0.84 * img.naturalHeight / img.naturalWidth; // keep the painting's proportions
+    backdrop.scale.y = hgt; backdrop.userData.h = hgt;
   }
 
   /* ============================================================ chapter looks */
@@ -512,7 +605,7 @@
     makeTextures(); makeMaterials(); makeTrack(); makeSky();
     addEventListener('resize', resize);
     applyQuality();
-    loadHero(['img/train/hero.glb', 'models/hero-placeholder.glb']);
+    loadHero(['models/nur_hero.glb']);
     loadGlbs();
     R.ok = true;
     return true;
@@ -527,11 +620,11 @@
     const G = api.G, P = G.P, LW = api.LW, ci = G.ch;
     if (api.playing) watchFps(dt);
     blendLook(ci, dt, G.sand || 0);
-    setBackdrop(api.backdrop);
+    setBackdrop(LOOK[ci].dark ? null : api.backdrop);
 
     // camera: behind and above the hero, following him onto the roofs; it widens with speed
     camS.x += (P.x * 0.55 - camS.x) * Math.min(1, dt * 8);
-    camS.y += (3.3 + Math.max(0, P.y) * 0.75 - camS.y) * Math.min(1, dt * 6);
+    camS.y += (3.0 + Math.max(0, P.y) * 0.75 - camS.y) * Math.min(1, dt * 6);
     camS.fov += (58 + Math.min(14, (G.speed - 11) * 0.8) + (G.golden > 0 ? 8 : 0) - camS.fov) * Math.min(1, dt * 2);
     const sh = G.shake > 0 ? G.shake * 0.25 : 0;
     camS.win += ((api.pose === 'dance' ? 1 : 0) - (camS.win || 0)) * Math.min(1, dt * 1.6);
@@ -541,13 +634,12 @@
       const k = Math.min(1, camS.win * 4);
       camera.lookAt(P.x * k + camS.x * 0.7 * (1 - k), hy - 0.1 + (1 - k) * 0.4, -(P.z + 10 * (1 - k)));
     } else {
-      camera.position.set(camS.x + (Math.random() - 0.5) * sh, camS.y + (Math.random() - 0.5) * sh, -(P.z - 6.2));
+      camera.position.set(camS.x + (Math.random() - 0.5) * sh, camS.y + (Math.random() - 0.5) * sh, -(P.z - 5.5));
       camera.lookAt(camS.x * 0.7, 1.0 + Math.max(0, P.y) * 0.85, -(P.z + 10));
     }
     if (Math.abs(camera.fov - camS.fov) > 0.05) { camera.fov = camS.fov; camera.updateProjectionMatrix(); }
     const cz = camera.position.z;
-    sky.position.set(camera.position.x, 0, cz); backdrop.position.set(camera.position.x * 0.9, 50, cz - 0);
-    if (backdropMat.map) backdropMat.map.offset.x = (P.z * 0.0004) % 1;
+    sky.position.set(camera.position.x, 0, cz); backdrop.position.set(camera.position.x * 0.9, (backdrop.userData.h || 150) / 2 - 6, cz);
     sun.position.set(P.x - 8, 18, -(P.z) + 10); sun.target.position.set(P.x, 0, -(P.z + 6));
     lantern.position.set(P.x, P.y + 2.2, -(P.z + 1.5));
 
@@ -568,6 +660,16 @@
     if (chaser && chaser.visible) for (let k = 0; k < 10 && ri < NR - 1; k++) { const z = zr0 + k * 3.15 + 1.575; for (const sx of [-0.72, 0.72]) { tmpM.makeTranslation(2 * LW + 0.6 + sx, 0.23, -z); rails.setMatrixAt(ri++, tmpM); } }
     sleepers.count = si; sleepers.instanceMatrix.needsUpdate = true; rails.count = ri; rails.instanceMatrix.needsUpdate = true;
 
+    // painted coins replace the modelled gears once their images have loaded
+    for (const k in gearsI) {
+      const n = k === 'n' ? 'gear' : 'gear_' + k;
+      if (!gearsI[k].userData.painted && has(n)) {
+        const old = gearsI[k], im = new THREE.InstancedMesh(new THREE.PlaneGeometry(0.9, 0.9), artMat(n), 260);
+        im.material.emissiveIntensity = 0.45; im.castShadow = true; im.frustumCulled = false; im.userData.painted = true; im.count = 0;
+        scene.remove(old); scene.add(im); gearsI[k] = im;
+      }
+    }
+    if (!M.smokeArt && has('smoke')) M.smokeArt = artTex('smoke');
     // objects
     const seen = new Set(), gcount = { n: 0, x2: 0, heart: 0, blue: 0, key: 0 }, far = P.z + Math.min(scene.fog.far, 190);
     for (const o of G.objs) {
@@ -576,11 +678,13 @@
       if (o.t === 'gear') {
         const im = gearsI[o.k], i = gcount[o.k]++; if (i >= 260) continue;
         tmpE.set(0, G.t * 3 + o.z * 0.3, 0); tmpQ.setFromEuler(tmpE); tmpP.set(o.x, o.y, -o.z); tmpS.set(1, 1, 1);
+        if (im.userData.painted) tmpS.setScalar(o.k === 'n' ? 0.95 : 1.15);
         tmpM.compose(tmpP, tmpQ, tmpS); im.setMatrixAt(i, tmpM);
         continue;
       }
       const n = getNode(o); if (!n) continue; seen.add(o);
       place(o, n, G, LW, dt);
+      if (n.userData.bill) { const y = n.position.y; faceCam(n); n.position.y = y; }
     }
     for (const k in gearsI) { gearsI[k].count = Math.min(260, gcount[k]); gearsI[k].instanceMatrix.needsUpdate = true; }
     for (const p of G.props) {
@@ -592,6 +696,7 @@
       if (p.t === 'bigear') { n.position.y = 3; n.userData.spin.rotation.z = G.t * 0.6 * (p.x > 0 ? 1 : -1); n.rotation.y = Math.PI / 2; }
       if (p.t === 'acacia' || p.t === 'rock' || p.t === 'stack' || p.t === 'shed' || p.t === 'tank' || p.t === 'dune') { const s = p.s || 1; n.scale.setScalar(s); n.rotation.y = (p.z * 1.7) % TAU; }
       if (p.t === 'shed') n.rotation.y = p.x > 0 ? -Math.PI / 2 : Math.PI / 2;
+      if (n.userData.bill) faceCam(n);
     }
     for (const [o, n] of live) if (!seen.has(o)) release(o, n);
 
@@ -607,7 +712,7 @@
     }
     const f = G.final;
     if (f && f.seg === 2 && f.boss) {
-      if (!boss) { boss = GLB.fog_back ? GLB.fog_back.clone() : BUILD.fogBack(); scene.add(boss); }
+      if (!boss) { boss = GLB.fog_back ? GLB.fog_back.clone() : BUILD.fogBack(); if (!GLB.fog_back && has('fog_back')) { const c = card('fog_back', 2.5, 3.5, { z: 11.06, noShadow: true }); boss.add(c); } scene.add(boss); }
       boss.visible = true; boss.position.set(f.boss.x, 0, -f.boss.z);
       if (Math.random() < dt * 12) puff(f.boss.x, 3.6, -(f.boss.z + 2), !G.won, 1.8, 0, 2.6);
     } else if (boss) boss.visible = false;
@@ -621,6 +726,8 @@
       const a = HERO.actions;
       if (HERO.cur === a.run) HERO.cur.timeScale = Math.min(2, Math.max(0.7, G.speed / 11));
       if (api.pose === 'jump' && a.jump) a.jump.timeScale = a.jump.getClip().duration / Math.max(0.4, api.airT);
+      if (api.pose === 'slide' && a.slide) a.slide.timeScale = a.slide.getClip().duration / 0.8;
+      if (api.outfit !== HERO.outfit) setOutfit(api.outfit);
       HERO.mixer.update(api.playing ? dt * (G.slowmo || 1) : dt * 0.2);
       const fake = api.pose === 'slide' && !a.slide;
       HERO.pivot.rotation.z += (-(P.lean || 0) * 0.9 - HERO.pivot.rotation.z) * Math.min(1, dt * 12);
@@ -652,7 +759,7 @@
         if ((o.kind === 'loco' || o.kind === 'fog') && Math.random() < dt * 8) puff(o.x, 3.3, -(o.z + 0.9), o.kind === 'fog' && !G.won, 1.2, 0, 2.2);
         break;
       case 'barrier': case 'wire': n.position.z = -o.z - (o.len || 0) / 2; break;
-      case 'signal': n.position.x = o.x + o.side * 1.3; n.userData.lamp.material = (G.t % 0.6 < 0.4) ? M.signalX : M.dark; break;
+      case 'signal': n.position.x = o.x + o.side * 1.3; if (n.userData.lamp) n.userData.lamp.material = (G.t % 0.6 < 0.4) ? M.signalX : M.dark; break;
       case 'gantry': n.position.z = -o.z; n.userData.lamp.material = o.on ? M.greenGlow : ((G.t % 0.6 < 0.4) ? M.signalX : M.dark); break;
       case 'switch': n.userData.plate.material = o.used ? M.dotPlate : (o.to == null ? M.dotPlate : M.arrowPlate); if (o.to != null) n.userData.plate.rotation.y = o.to > o.lane ? 0 : Math.PI; break;
       case 'arrow': { const d = Math.sign(o.to - o.lane); n.position.y = (o.y || 0.6) + Math.sin(G.t * 5) * 0.08; n.rotation.set(-Math.PI / 2, 0, d > 0 ? 0 : Math.PI); n.position.z = -o.z; break; }
@@ -661,8 +768,8 @@
       case 'ball': n.position.y = o.y0; break;
       case 'smoke': n.visible = false; if (Math.random() < dt * 25) puff(o.x + (Math.random() - 0.5) * 1.6, 0.3 + Math.random() * 1.2, -(o.z + 1 + Math.random()), true, 1.1, 0, 0.4); break;
       case 'spider': n.position.set(o.x, o.y0 + 0.3, -o.z); break;
-      case 'crow': n.position.y = o.y0; n.rotation.y = Math.PI; { const w = n.userData.wings, a = Math.sin(G.t * 14) * 0.7; w[0].rotation.z = a; w[1].rotation.z = -a; } break;
-      case 'drop': case 'coal': n.userData.body.position.y = o.y0 + 0.2; n.userData.ring.visible = o.t === 'drop'; n.userData.ring.position.y = 0.05 - o.y0 * 0; n.userData.ring.material.opacity = 0.5 + 0.4 * Math.sin(G.t * 10); n.userData.body.rotation.x += dt * 4; n.position.z = -o.z - 0.5; break;
+      case 'crow': n.position.y = o.y0; n.rotation.y = Math.PI; if (n.userData.wings) { const w = n.userData.wings, a = Math.sin(G.t * 14) * 0.7; w[0].rotation.z = a; w[1].rotation.z = -a; } else n.userData.card.scale.y = 1 + Math.sin(G.t * 14) * 0.12; break;
+      case 'drop': case 'coal': n.userData.body.position.y = o.y0 + 0.2; n.userData.ring.visible = o.t === 'drop'; n.userData.ring.position.y = 0.05 - o.y0 * 0; n.userData.ring.material.opacity = 0.5 + 0.4 * Math.sin(G.t * 10); if (!n.userData.bill) n.userData.body.rotation.x += dt * 4; n.position.z = -o.z - 0.5; break;
       case 'secretArch': n.position.z = -o.z; break;
     }
   }

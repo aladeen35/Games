@@ -146,7 +146,8 @@
     'acacia', 'pole', 'shed', 'lamp', 'truss', 'rock', 'stack', 'pillar', 'arch', 'panel'];
   for (let i = 0; i < 8; i++) ART_NAMES.push('bg_' + i);
   for (const o of ['nour', 'worker', 'driver', 'festive']) for (const p of ['run1', 'run2', 'run3', 'run4', 'jump', 'slide', 'fall']) ART_NAMES.push(`hero_${o}_${p}`);
-  for (const n of ART_NAMES) { const im = new Image(); im.onload = () => { IMG[n] = im; }; im.src = `img/train/${n}.png`; }
+  let iconsT = 0;
+  for (const n of ART_NAMES) { const im = new Image(); im.onload = () => { IMG[n] = im; if (/^pw_|^gear_heart/.test(n)) { clearTimeout(iconsT); iconsT = setTimeout(() => { if (typeof refreshMenu === 'function') refreshMenu(); }, 60); } }; im.src = `img/train/${n}.webp`; }
   const BGS = ['atbara', 'atbara', 'khartoum', 'meroe', null, null, 'atbara', 'atbara'].map(n => { if (!n) return null; const im = new Image(); im.src = `img/bg/${n}.jpg`; return im; });
 
   /* ============================================================ constants */
@@ -920,6 +921,8 @@
   };
   const POWCOL = { magnet: '#D86A3A', shoe: '#3A8F4A', clock: '#3A7FD0', shield: '#5AB8E0', whistle: '#C9A23B', heart: '#E2B33C' };
   function powIcon(g, p, s) {
+    const art = IMG[p === 'heart' ? 'gear_heart' : 'pw_' + p];
+    if (art) { const k = s * 0.84 / Math.max(art.naturalWidth, art.naturalHeight); g.drawImage(art, -art.naturalWidth * k / 2, -art.naturalHeight * k / 2, art.naturalWidth * k, art.naturalHeight * k); return; }
     g.save(); g.scale(s / 48, s / 48); g.lineCap = 'round'; g.lineJoin = 'round';
     g.fillStyle = POWCOL[p]; g.strokeStyle = '#2B1A12'; g.lineWidth = 3;
     if (p === 'magnet') { g.lineWidth = 9; g.strokeStyle = '#C0502A'; g.beginPath(); g.arc(0, -2, 12, Math.PI, 0); g.lineTo(12, 14); g.moveTo(-12, -2); g.lineTo(-12, 14); g.stroke(); g.strokeStyle = '#ddd'; g.beginPath(); g.moveTo(-12, 10); g.lineTo(-12, 16); g.moveTo(12, 10); g.lineTo(12, 16); g.stroke(); }
@@ -1378,7 +1381,7 @@
     if (T3D) { // the three.js view draws the world; this canvas keeps only the weather and effect overlays
       cam.z = P.z - 6; cam.x = P.x * 0.55; cam.y = 3.3 + Math.max(0, P.y) * 0.75;
       T3D.frame({ G, LW, lmin: lmin(), playing: state === 'play' || G === demo, pose: G.won ? (G.mode === 'story' ? 'dance' : 'cheer') : G.dead ? 'fall' : P.slide > 0 && !P.air ? 'slide' : P.air ? 'jump' : 'run',
-        airT: (JUMP_V * (G.pw.shoe ? 1.32 : 1)) * 2 / G_ACC, backdrop: (IMG['bg_' + G.ch] && IMG['bg_' + G.ch].naturalWidth ? IMG['bg_' + G.ch] : null), iconCanvas });
+        airT: (JUMP_V * (G.pw.shoe ? 1.32 : 1)) * 2 / G_ACC, backdrop: (IMG['bg_' + G.ch] && IMG['bg_' + G.ch].naturalWidth ? IMG['bg_' + G.ch] : null), iconCanvas, art: IMG, outfit: save.outfit });
       ctx.clearRect(0, 0, W, H);
       drawOverlays(c, true);
       return;

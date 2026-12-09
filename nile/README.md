@@ -38,6 +38,6 @@ bash nile/android/build-apk.sh   # → nile/dist/NileAdventure-<الإصدار>.
 - صور الشخصيات: من صاحب المشروع.
 - الخط: Baloo Bhaijaan 2 — رخصة SIL Open Font License 1.1.
 - الموسيقى (`audio/*.ogg`): ولّدها صاحب المشروع بـ Suno (الخطة المجانية، v6-mini) بخاصية Cover على لحن اللعبة. **الخطة المجانية تسمح بالاستخدام غير التجاري فقط.** قبل أي إصدار تجاري (بيع أو إعلانات) يجب إعادة توليد الملفات على خطة مدفوعة. التفاصيل في `audio/SOURCE.txt`.
-- محرك العرض ثلاثي الأبعاد (`js/hero3d.js`): three.js r187، رخصة MIT (https://github.com/mrdoob/three.js).
-- النموذج المؤقت للبطل في قطار عطبرة (`models/hero-placeholder.glb`): RobotExpressive من Tomás Laulhé (Quaternius)، رخصة CC0 1.0؛ يُستبدل بنموذج نور (`img/train/hero.glb`، انظر `docs/HERO-3D-AR.md`).
+- محرك العرض ثلاثي الأبعاد (`js/three-lib.js`، `js/train3d.js`): three.js r187، رخصة MIT (https://github.com/mrdoob/three.js).
+- نموذج نور ثلاثي الأبعاد (`models/nur_hero.glb`) ورسومات قطار عطبرة (`img/train/`، `img/cards/`): أعدّها صاحب المشروع بأدوات التوليد (انظر `docs/HERO-3D-AR.md`)؛ الحركات من مكتبة الأداة.
 - لا أصول من ألعاب أخرى؛ الميكانيكيات من نوع ألعاب المنصات العام فقط.
