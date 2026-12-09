@@ -1248,8 +1248,23 @@
     const f = pj(P.x, P.y, P.z), sh = pj(P.x, gy, P.z), s = f[2];
     // shadow
     ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(sh[0], sh[1], s * 0.42 * Math.max(0.5, 1 - (P.y - gy) * 0.15), s * 0.11, 0, 0, 7); ctx.fill();
-    if (P.inv > 0 && G.golden <= 0 && (G.t * 12 | 0) % 2) return;
     const pose = G.dead ? 'fall' : P.slide > 0 && !P.air ? 'slide' : P.air ? 'jump' : 'run';
+    const H3 = window.HERO3D;
+    if (H3 && H3.ready) { // the 3D hero: a skinned model rendered with the game camera's point of view
+      const now = performance.now(), dt = Math.min(0.05, (now - (drawHero.t || now)) / 1000); drawHero.t = now;
+      const c = CH[G.ch];
+      H3.render(state === 'play' || G === demo ? dt * G.slowmo : 0, { pose: G.won ? 'cheer' : pose, speed: G.speed, runRef: 11, lean: P.lean, airT: (JUMP_V * (G.pw.shoe ? 1.32 : 1)) * 2 / G_ACC,
+        cam: [cam.x - P.x, cam.y - P.y, cam.z - P.z], light: c.dark ? [0.7, 1.2, 0xffb060] : c.fog ? [1.2, 1.6, 0xd0d0e0] : [1.6, 2.2, 0xffc080] });
+      if (P.inv > 0 && G.golden <= 0 && (G.t * 12 | 0) % 2) return;
+      const cv3 = H3.canvas, h = H3.frameH * s, w = h * cv3.width / cv3.height, cy = pj(P.x, P.y + 0.95, P.z)[1];
+      ctx.save();
+      if (G.golden > 0) { ctx.shadowColor = '#FFD45E'; ctx.shadowBlur = s * 0.5; }
+      ctx.drawImage(cv3, f[0] - w / 2, cy - h / 2, w, h);
+      ctx.restore();
+      if (G.shield) { ctx.strokeStyle = 'rgba(120,220,255,.8)'; ctx.lineWidth = s * 0.06; ctx.beginPath(); ctx.ellipse(f[0], f[1] - s * 0.9, s * 0.65, s * 1.05, 0, 0, 7); ctx.stroke(); }
+      return;
+    }
+    if (P.inv > 0 && G.golden <= 0 && (G.t * 12 | 0) % 2) return;
     const art = IMG[`hero_${save.outfit}_${pose === 'run' ? 'run' + (1 + (Math.floor(P.phase * 2 / Math.PI) & 3)) : pose}`];
     ctx.save(); ctx.translate(f[0], f[1]);
     ctx.rotate(P.lean + (G.dead ? 0.5 : 0));
@@ -1675,6 +1690,7 @@
   }
 
   resize();
+  if (window.HERO3D) HERO3D.load(['img/train/hero.glb', 'models/hero-placeholder.glb']).catch(() => {});
   refreshMenu();
   show('scrMenu');
   SND.track('music-north');
