@@ -25,7 +25,7 @@
       winTitle: 'عادت القطارات إلى عطبرة!',
       winText: 'دار قلب السكة، فتحوّل دخان قاطرة الضباب الأسود إلى بخار أبيض، وأضاءت إشارات المحطة كلها. شكرًا يا نور! يمكنك الآن الجري بلا نهاية أو خوض تحدي اليوم.',
       chain: 'سلسلة! ×{n}', x2: 'تروس مضاعفة!', key: 'ترس المفتاح!', gateOpen: 'فُتحت بوابة الورشة!', heartGear: 'ترس القلب!',
-      stumble: 'تعثرت! قاطرة الضباب تقترب', secret: 'ممر سري!', golden: 'السرعة الذهبية!', shieldBroke: 'انكسر الدرع',
+      stumble: 'تعثرت! قاطرة الضباب تقترب', toPanel: 'انتقل إلى العربة الذهبية في المنتصف!', secret: 'ممر سري!', golden: 'السرعة الذهبية!', shieldBroke: 'انكسر الدرع',
       wind: 'ريح قوية!', sand: 'عاصفة رملية!', rain: 'مطر: العربات زلقة', dark: 'النفق مظلم: تابع المصابيح', fogC: 'الضباب يقترب',
       signalOn: 'إشارة خضراء! ابتعدت القاطرة', abilityReady: 'القدرة جاهزة: انقر مرتين',
       seg1: 'اجمع التروس الزرقاء لتشغيل الإشارات', seg2: 'ادخل مسار القاطرة واضغط المحوّل لتحويلها', seg3: 'اصعد إلى لوحة التحكم!', meterTap: 'انقر حين يكون المؤشر في الأخضر',
@@ -77,7 +77,7 @@
       winTitle: 'The trains are back in Atbara!',
       winText: 'The Rail Heart turned, the Fog Locomotive\'s black smoke became white steam and every signal in the station lit up. Thank you, Nour! Now try the endless run or today\'s challenge.',
       chain: 'Chain! ×{n}', x2: 'Double gears!', key: 'Key gear!', gateOpen: 'Workshop gate opened!', heartGear: 'Heart gear!',
-      stumble: 'Stumble! The Fog Locomotive is closing in', secret: 'Secret path!', golden: 'Golden speed!', shieldBroke: 'Shield broken',
+      stumble: 'Stumble! The Fog Locomotive is closing in', toPanel: 'Get onto the gold wagon in the middle!', secret: 'Secret path!', golden: 'Golden speed!', shieldBroke: 'Shield broken',
       wind: 'Strong wind!', sand: 'Sandstorm!', rain: 'Rain: slippery roofs', dark: 'Dark tunnel: follow the lamps', fogC: 'The fog is closing in',
       signalOn: 'Green signal! The locomotive falls back', abilityReady: 'Ability ready: double-tap',
       seg1: 'Collect blue gears to power the signals', seg2: 'Get into the locomotive\'s lane and hit the switch', seg3: 'Climb to the control panel!', meterTap: 'Tap when the needle is in the green',
@@ -445,7 +445,7 @@
       f.panelBuilt = true;
       // every lane gets a ramp; the side roofs carry arrows toward the control wagon in the middle
       ramp(-1, z + 14); wagon(-1, z + 18.2, { kind: 'fog', len: 250 }); ramp(1, z + 14); wagon(1, z + 18.2, { kind: 'fog', len: 250 });
-      ramp(0, z + 14); f.panelWagon = wagon(0, z + 18.2, { kind: 'gold', len: 250 });
+      ramp(0, z + 14); f.panelWagon = wagon(0, z + 18.2, { kind: 'gold', len: 250 }); f.toldPanel = false;
       add({ t: 'arrow', lane: -1, z: z + 22, to: 0, len: 1, y: ROOF + 0.6 }); add({ t: 'arrow', lane: 1, z: z + 22, to: 0, len: 1, y: ROOF + 0.6 });
       G.genZ = z + 270; return;
     }
@@ -819,6 +819,9 @@
     if (f.seg === 3) {
       f.onPanel = !!(f.panelWagon && !f.panelWagon.gone && P.z > f.panelWagon.z + 6 && P.y > 2 && Math.abs(P.x) < 1);
       if (f.onPanel && !G.won) { f.meter += dt * (2.4 + f.mhits * 0.7); if (f.cool > 0) f.cool -= dt; meterUi(); $('meter').classList.remove('hidden'); }
+      // missed the control wagon: another one comes, and the hint says where to go
+      if (f.panelWagon && !G.won && P.z > f.panelWagon.z + f.panelWagon.len - 3) { f.panelWagon = null; f.panelBuilt = false; G.genZ = Math.max(G.genZ, P.z + 20); $('meter').classList.add('hidden'); toast(t('toPanel'), 2200); }
+      if (f.panelWagon && !f.toldPanel && P.y > 2 && Math.abs(P.x) >= 1 && P.z > f.panelWagon.z + 2) { f.toldPanel = true; toast(t('toPanel'), 2200); }
     }
   }
   function finalSwitch(o) {
