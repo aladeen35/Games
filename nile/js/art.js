@@ -104,6 +104,7 @@
 
   // p: {x,y,dir,pose,phase,t,speed(0..1),blink,squash,hurt}
   function drawHero(c, p) {
+    if (window.NOUR3D && NOUR3D.ready && NOUR3D.draw(c, p)) return; // the 3D model (js/nour3d.js)
     if (IMG.hero_idle) return heroSprite(c, p);
     const t = p.t, pose = p.pose;
     c.save(); c.translate(p.x, p.y); c.scale(p.dir, 1);

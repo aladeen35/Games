@@ -459,7 +459,7 @@
   }
 
   /* ============================================================ the hero */
-  const HERO = { ready: false, root: null, pivot: null, mixer: null, actions: {}, cur: null, pose: '' };
+  const HERO = { ready: false, root: null, pivot: null, mixer: null, actions: {}, cur: null, pose: '', feet: [], v3: new THREE.Vector3(), ground: null };
   const NAMES = { run: ['run', 'running', 'sprint', 'jog'], jump: ['jump', 'jumping', 'jump_up'], slide: ['slide', 'sliding', 'running_slide', 'roll', 'crouch'], fall: ['fall', 'falling', 'death', 'die', 'stumble', 'hit'], idle: ['idle', 'breathing_idle', 'stand', 'standing'], cheer: ['cheer', 'victory', 'wave', 'yes', 'thumbsup', 'dance'], dance: ['dance', 'dancing', 'victory', 'cheer'] };
   function loadHero(urls) {
     const loader = new GLTFLoader(), list = urls.slice();
@@ -473,6 +473,7 @@
     model.scale.setScalar(k);
     const b2 = new THREE.Box3().setFromObject(model), c = b2.getCenter(new THREE.Vector3());
     model.position.set(-c.x, -b2.min.y, -c.z);
+    model.traverse(o => { if (o.isBone && /(Left|Right)(Foot|ToeBase)$/.test(o.name)) HERO.feet.push(o); });
     HERO.pivot = new THREE.Group(); HERO.pivot.add(model); HERO.root = new THREE.Group(); HERO.root.add(HERO.pivot);
     HERO.root.rotation.y = Math.PI; // models face +Z; the hero runs toward -Z
     scene.add(HERO.root);
@@ -624,7 +625,7 @@
 
     // camera: behind and above the hero, following him onto the roofs; it widens with speed
     camS.x += (P.x * 0.55 - camS.x) * Math.min(1, dt * 8);
-    camS.y += (3.0 + Math.max(0, P.y) * 0.75 - camS.y) * Math.min(1, dt * 6);
+    camS.y += (4.1 + Math.max(0, P.y) * 0.75 - camS.y) * Math.min(1, dt * 6);
     camS.fov += (58 + Math.min(14, (G.speed - 11) * 0.8) + (G.golden > 0 ? 8 : 0) - camS.fov) * Math.min(1, dt * 2);
     const sh = G.shake > 0 ? G.shake * 0.25 : 0;
     camS.win += ((api.pose === 'dance' ? 1 : 0) - (camS.win || 0)) * Math.min(1, dt * 1.6);
@@ -634,8 +635,8 @@
       const k = Math.min(1, camS.win * 4);
       camera.lookAt(P.x * k + camS.x * 0.7 * (1 - k), hy - 0.1 + (1 - k) * 0.4, -(P.z + 10 * (1 - k)));
     } else {
-      camera.position.set(camS.x + (Math.random() - 0.5) * sh, camS.y + (Math.random() - 0.5) * sh, -(P.z - 5.5));
-      camera.lookAt(camS.x * 0.7, 1.0 + Math.max(0, P.y) * 0.85, -(P.z + 10));
+      camera.position.set(camS.x + (Math.random() - 0.5) * sh, camS.y + (Math.random() - 0.5) * sh, -(P.z - 6.0));
+      camera.lookAt(camS.x * 0.7, 0.2 + Math.max(0, P.y) * 0.85, -(P.z + 13));
     }
     if (Math.abs(camera.fov - camS.fov) > 0.05) { camera.fov = camS.fov; camera.updateProjectionMatrix(); }
     const cz = camera.position.z;
@@ -729,11 +730,15 @@
       if (api.pose === 'slide' && a.slide) a.slide.timeScale = a.slide.getClip().duration / 0.8;
       if (api.outfit !== HERO.outfit) setOutfit(api.outfit);
       HERO.mixer.update(api.playing ? dt * (G.slowmo || 1) : dt * 0.2);
+      if (HERO.feet.length && (api.pose === 'run' || api.pose === 'dance' || api.pose === 'cheer')) { // soles on the roof or the sleepers
+        HERO.root.updateMatrixWorld(true); let mn = 1e9; for (const b of HERO.feet) mn = Math.min(mn, b.getWorldPosition(HERO.v3).y - HERO.root.position.y - HERO.pivot.position.y);
+        HERO.ground = (HERO.ground == null ? -(mn - 0.06) : HERO.ground + (-(mn - 0.06) - HERO.ground) * Math.min(1, dt * 10));
+      }
       const fake = api.pose === 'slide' && !a.slide;
       HERO.pivot.rotation.z += (-(P.lean || 0) * 0.9 - HERO.pivot.rotation.z) * Math.min(1, dt * 12);
       HERO.root.rotation.y += (Math.PI + (P.lean || 0) * 0.6 - HERO.root.rotation.y) * Math.min(1, dt * 10);
       HERO.pivot.rotation.x += ((fake ? 1.05 : 0) - HERO.pivot.rotation.x) * Math.min(1, dt * 14);
-      HERO.pivot.position.y += ((fake ? 0.35 : 0) - HERO.pivot.position.y) * Math.min(1, dt * 14);
+      HERO.pivot.position.y += ((fake ? 0.35 : 0) + (HERO.ground || 0) - HERO.pivot.position.y) * Math.min(1, dt * 14);
       if (G.golden > 0 && Math.random() < dt * 30) puff(P.x + (Math.random() - 0.5), P.y + 0.8, -(P.z - 0.5), false, 0.6, 0, 0.5);
     }
     // particles

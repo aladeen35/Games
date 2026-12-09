@@ -1798,6 +1798,8 @@
       if (G.won && G.light.lit) pose = 'cheer';
       else if (p.hurtT > 0) pose = 'hurt';
       else if (p.dashT > 0) pose = 'dash';
+      else if (p.zip) pose = 'hang';
+      else if (p.boat && p.boat.vine) pose = 'sit';
       else if (p.sliding) pose = 'wall';
       // treading (with a splash ring) only at the surface; below it the hero always swims
       else if (p.swim && !p.onGround) pose = Math.abs(p.vx) > 60 || p.y + P.h / 2 > lvl.GR * T + 40 ? 'swim' : 'tread';

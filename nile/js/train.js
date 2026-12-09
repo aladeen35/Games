@@ -1382,7 +1382,7 @@
     if (!G) return;
     const P = G.P, c = CH[G.ch];
     if (T3D) { // the three.js view draws the world; this canvas keeps only the weather and effect overlays
-      cam.z = P.z - 6; cam.x = P.x * 0.55; cam.y = 3.3 + Math.max(0, P.y) * 0.75;
+      cam.z = P.z - 6; cam.x = P.x * 0.55; cam.y = 4.1 + Math.max(0, P.y) * 0.75;
       T3D.frame({ G, LW, lmin: lmin(), playing: state === 'play' || G === demo, pose: G.won ? (G.mode === 'story' ? 'dance' : 'cheer') : G.dead ? 'fall' : P.slide > 0 && !P.air ? 'slide' : P.air ? 'jump' : 'run',
         airT: (JUMP_V * (G.pw.shoe ? 1.32 : 1)) * 2 / G_ACC, backdrop: (IMG['bg_' + G.ch] && IMG['bg_' + G.ch].naturalWidth ? IMG['bg_' + G.ch] : null), iconCanvas, art: IMG, outfit: save.outfit });
       ctx.clearRect(0, 0, W, H);
