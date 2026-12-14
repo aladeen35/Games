@@ -10,3 +10,5 @@
 | Lalezar, Tajawal | Borna Izadpanah; Boutros Fonts | Google Fonts | OFL 1.1 | Interface type |
 
 Palms, huts, the well, dates, grass, water ripples and sounds are generated in code.
+
+The game logo (`assets/brand/logo.png`, icons derived from it) was supplied by the owner, Al-Bushra Technology.

@@ -1,4 +1,4 @@
-// «رحلة الواحة» — Oasis Journey, chapter one. Boot, world, quests, online play and the frame loop.
+// «رحلة الواحة» — Oasis Journey, chapters one and two. Boot, world, quests, online play and the frame loop.
 import * as THREE from "three";
 import { Water, EffectComposer, RenderPass, UnrealBloomPass, OutputPass } from "three/addons";
 import * as W from "./world.js";
@@ -6,7 +6,7 @@ import { AvatarLib, Avatar } from "./avatars.js";
 import { Gear } from "./gear.js";
 import { Input, Player, Remote } from "./player.js";
 import { connect, newCode, cleanCode, Sender, MAX_PLAYERS } from "./net.js";
-import { emptyWorld, mergeWorld, total, bump, STEPS, STORY, stepIndex, GOALS } from "./quests.js";
+import { emptyWorld, mergeWorld, total, bump, STEPS, STORY, stepIndex, GOALS, CARRY, CHAPTERS, chapterOf } from "./quests.js";
 import { Sfx } from "./sfx.js";
 import { mergeStatic } from "./merge.js";
 import { loadPaths, url } from "./paths.js";
@@ -84,8 +84,8 @@ async function sky() {
 /* ---------- world ---------- */
 const V = W.SPOTS, hY = (x, z) => W.height(x, z);
 const ticks = [];
-let ground, water, well, sapling, grandma = null;
-const items = []; // {id, kind: "d"|"s", obj, ring, pos}
+let ground, water, well, sapling, grandma = null, fire, hut, pot, pile, heap;
+const items = []; // {id, kind: "d" date | "s" stone | "w" firewood, obj, ring, pos}
 const statics = new THREE.Group(); scene.add(statics); // never moves: merged after building
 function put(o, x, z, ry = 0, y = 0, parent = scene) { o.position.set(x, hY(x, z) + y, z); o.rotation.y = ry; parent.add(o); return o; }
 async function buildWorld() {
@@ -103,22 +103,26 @@ async function buildWorld() {
   [[V.village.x - 5, V.village.z - 4, 0.6, 2.6, 3.2], [V.village.x + 5, V.village.z - 5, -0.5, 2.2, 2.8], [V.village.x + 7, V.village.z + 4, -1.9, 2.2, 2.8], [V.village.x - 6, V.village.z + 6, 2.2, 2.2, 2.8]]
     .forEach(([x, z, d, r, rh]) => { put(W.tukul({ stage: 3, door: d, r, roofH: rh }), x, z, 0, -0.1, statics); W.COLLIDERS.push({ x, z, r: r + 0.4 }); });
   scene.add(W.zariba(V.village.x, V.village.z, 12.5, -2.2, 2.6));
-  const fire = W.campfire(scene, new THREE.Vector3(V.fire.x, hY(V.fire.x, V.fire.z) + 0.05, V.fire.z)); ticks.push(fire.userData.tick);
+  fire = W.campfire(scene, new THREE.Vector3(V.fire.x, hY(V.fire.x, V.fire.z) + 0.05, V.fire.z)); ticks.push(fire.userData.tick);
+  pot = W.cookPot(); put(pot.group, V.fire.x, V.fire.z, 0, 0.62); ticks.push(pot.tick);
   W.COLLIDERS.push({ x: V.fire.x, z: V.fire.z, r: 0.95 });
-  // next chapter's building site, already visible
-  put(W.tukul({ stage: 2, door: 0.9 }), V.build.x, V.build.z, 0, -0.1, statics); W.COLLIDERS.push({ x: V.build.x, z: V.build.z, r: 2.7 });
-  put(W.brickPile(50, 4), V.build.x + 3.6, V.build.z + 1.6, 0.6); W.COLLIDERS.push({ x: V.build.x + 3.6, z: V.build.z + 1.6, r: 0.7 });
+  // chapter two's hut: it grows with the shared work
+  hut = W.hutSite({ door: 0.9, bricks: GOALS.bricks, straw: GOALS.straw }); put(hut.group, V.build.x, V.build.z, 0, -0.1); W.COLLIDERS.push({ x: V.build.x, z: V.build.z, r: 2.7 });
+  pile = put(W.brickPile(50, 4), V.build.x + 3.6, V.build.z + 1.6, 0.6); W.COLLIDERS.push({ x: V.build.x + 3.6, z: V.build.z + 1.6, r: 0.7 });
   [[3.4, -1.8, 0.3], [4.3, -2.4, 0.1]].forEach(([dx, dz, r]) => put(W.strawBundle(), V.build.x + dx, V.build.z + dz, r, 0, statics));
   // the well site and the young palm
   well = W.wellSite(); put(well.group, V.well.x, V.well.z, 0.2, 0); W.COLLIDERS.push({ x: V.well.x, z: V.well.z, r: 1.35 });
   sapling = W.seedling(); put(sapling, V.seedling.x, V.seedling.z, 0.4, -0.02); W.COLLIDERS.push({ x: V.seedling.x, z: V.seedling.z, r: 0.55 });
+  // straw heap: the first open spot north of the hut, clear of palm trunks
+  V.straw = [[12, 35], [4, 36], [17, 33], [9, 39], [20, 30]].map(([x, z]) => new THREE.Vector3(x, 0, z)).find(p => hY(p.x, p.z) > W.POND.y + 0.3 && !W.COLLIDERS.some(c => Math.hypot(p.x - c.x, p.z - c.z) < c.r + 1.6)) || new THREE.Vector3(15, 0, 31);
+  heap = put(W.strawHeap(), V.straw.x, V.straw.z, 0.3); W.COLLIDERS.push({ x: V.straw.x, z: V.straw.z, r: 1.1 });
   // grass around the pond and in the grove
   const r = W.rng(99), gp = [];
   for (let i = 0; i < QS.grass * 2 && gp.length < QS.grass; i++) {
     const ring = r() < 0.6, a = r() * 6.28;
     const R2 = ring ? W.pondR(W.POND.x + Math.cos(a), W.POND.z + Math.sin(a)) - 1.2 + Math.pow(r(), 1.6) * 14 : 8 + Math.pow(r(), 0.8) * 46;
     const x = ring ? W.POND.x + Math.cos(a) * R2 : 4 + Math.cos(a) * R2, z = ring ? W.POND.z + Math.sin(a) * R2 : Math.sin(a) * R2;
-    if (hY(x, z) < W.POND.y + 0.05 || [V.village, V.well, V.seedling, V.fire].some(p => Math.hypot(x - p.x, z - p.z) < 4.5)) continue;
+    if (hY(x, z) < W.POND.y + 0.05 || [V.village, V.well, V.seedling, V.fire, V.build, V.straw].some(p => Math.hypot(x - p.x, z - p.z) < 4.5)) continue;
     gp.push({ x, z, ry: r() * 6.28, s: 0.6 + r() * 0.7 });
   }
   W.grass(scene, gp);
@@ -134,6 +138,13 @@ async function buildWorld() {
     const a = sr() * 6.28, d = 6 + sr() * 16, x = V.well.x + Math.cos(a) * d, z = V.well.z + Math.sin(a) * d;
     if (hY(x, z) < W.POND.y + 0.2 || W.COLLIDERS.some(c => Math.hypot(x - c.x, z - c.z) < c.r + 1.2) || items.some(it => it.pos.distanceTo(new THREE.Vector3(x, it.pos.y, z)) < 2.5)) continue;
     const o = put(W.stonePickup(si + 3), x, z, sr() * 6, 0.08); addItem("s" + si, "s", o); si++;
+  }
+  // dry branches for the fire, around the village and the grove
+  const wr = W.rng(43); let wi = 0;
+  for (let k = 0; k < 300 && wi < 9; k++) {
+    const a = wr() * 6.28, d = 9 + wr() * 18, x = V.fire.x - 6 + Math.cos(a) * d, z = V.fire.z + 4 + Math.sin(a) * d;
+    if (hY(x, z) < W.POND.y + 0.2 || W.COLLIDERS.some(c => Math.hypot(x - c.x, z - c.z) < c.r + 1) || Math.hypot(x - V.village.x, z - V.village.z) < 13.5 || items.some(it => Math.hypot(it.pos.x - x, it.pos.z - z) < 2.5)) continue;
+    const o = put(W.branch(wi), x, z, wr() * 6); addItem("w" + wi, "w", o); wi++;
   }
   // a few props (CC0 models)
   const P = (n, x, z, o) => W.place(scene, n, x, z, { ...o, parent: statics }).catch(e => console.warn(n, e));
@@ -151,7 +162,7 @@ async function buildWorld() {
   const m = mergeStatic(statics); console.info("static meshes", m.before, "->", m.after);
 }
 function addItem(id, kind, obj) {
-  const ring = W.marker(kind === "d" ? 0.55 : 0.6, kind === "d" ? 0xffd27a : 0xbfe7ff); ring.position.copy(obj.position); ring.position.y += 0.03; scene.add(ring);
+  const ring = W.marker(kind === "s" ? 0.6 : kind === "w" ? 0.65 : 0.55, { d: 0xffd27a, s: 0xbfe7ff, w: 0xff9a4a }[kind]); ring.position.copy(obj.position); ring.position.y += 0.03; scene.add(ring);
   items.push({ id, kind, obj, ring, pos: obj.position.clone() });
 }
 
@@ -183,7 +194,7 @@ async function spawnGrandma() {
 /* ---------- game state ---------- */
 const G = {
   started: false, room: null, transport: null, sender: null, roomKey: "solo",
-  world: emptyWorld(), inv: { dates: 0, stones: 0, water: 0 }, step: 0, remotes: new Map(), peers: [], dialog: null, near: null, saveAt: 0, intro: 0,
+  world: emptyWorld(), inv: { dates: 0, stones: 0, water: 0, bricks: 0, straw: 0, wood: 0, bowl: 0 }, step: 0, remotes: new Map(), peers: [], dialog: null, near: null, saveAt: 0, intro: 0,
 };
 let input = null, player = null, me = null; const sfx = new Sfx();
 
@@ -223,6 +234,7 @@ async function begin(code) {
   player = new Player(me, cam);
   const sp = saved?.pos || [V.spawn.x, V.spawn.z, Math.atan2(V.grandma.x - V.spawn.x, V.grandma.z - V.spawn.z)];
   player.place(sp[0], sp[1], sp[2]);
+  for (const k of Object.keys(G.inv)) G.inv[k] = Math.max(0, Math.min(9, G.inv[k] | 0)); carried();
   player.camPos.copy(cam.position); player.camLook.set(V.village.x, 2, V.village.z); player.intro = 3;
   input = new Input(canvas, $("#joy"), $("#act"));
   $("#start").classList.add("hidden"); $("#hud").classList.remove("hidden");
@@ -258,8 +270,8 @@ function onPeers(peers) {
     }
     if (Array.isArray(s.p) && s.p.length >= 3 && s.p.every(Number.isFinite)) r.target(s.p[0], s.p[1], s.p[2], s.w ? 1 : 0);
     if (Array.isArray(s.c) && s.c.length >= 4) {
-      const c = s.c.map(v => Math.max(0, Math.min(9, v | 0))), prev = r.av.gear.state.bucket;
-      r.av.gear.set({ dates: c[0], stones: Math.min(3, c[1]), bucket: Math.min(2, c[2]), tool: c[3] ? 1 : 0 });
+      const c = s.c.slice(0, 8).map(v => Math.max(0, Math.min(9, v | 0))), prev = r.av.gear.state.bucket;
+      r.av.gear.set({ dates: c[0], stones: Math.min(CARRY.stones, c[1]), bucket: Math.min(2, c[2]), tool: Math.min(2, c[3]), bricks: Math.min(CARRY.bricks, c[4] || 0), straw: Math.min(1, c[5] || 0), wood: Math.min(CARRY.wood, c[6] || 0), bowl: Math.min(1, c[7] || 0) });
       if (prev === 1 && c[2] === 2 && r.x !== null && Math.hypot(r.x - V.well.x, r.z - V.well.z) < 4) well.pull(); // they drew water
     }
   }
@@ -271,26 +283,36 @@ function onPeers(peers) {
 function netState() {
   return { pid, n: profile.name, a: LOOKS[profile.look]?.id, p: [+player.x.toFixed(2), +player.z.toFixed(2), +player.yaw.toFixed(2)], w: player.workT > 0 ? 1 : 0, c: gearState(), wd: G.world };
 }
-// what the player holds: [dates, stones, bucket 0 none/1 empty/2 full, tool]
+// what the player holds: [dates, stones, bucket 0 none/1 empty/2 full, tool 1 hoe/2 stirring stick, bricks, straw, wood, bowl]
 function gearState() {
-  const S = STEPS[G.step]?.id;
-  return [Math.min(9, G.inv.dates), G.inv.stones, S === "water" ? (G.inv.water ? 2 : 1) : 0, player.workT > 0 && player.tool === "hoe" ? 1 : 0];
+  const S = STEPS[G.step]?.id, I = G.inv, tool = player.workT > 0 ? { hoe: 1, stir: 2 }[player.tool] || 0 : 0;
+  return [Math.min(9, I.dates), I.stones, S === "water" || S === "pour" ? (I.water ? 2 : 1) : 0, tool, I.bricks, I.straw, I.wood, I.bowl];
 }
 
 /* ---------- world progress → visuals ---------- */
 function applyWorld(first = false) {
   const want = STEPS[stepIndex(G.world)]?.target;
-  for (const it of items) { const got = !!G.world.got[it.id]; it.obj.visible = !got; it.ring.visible = !got && ((it.kind === "d" && want === "dates") || (it.kind === "s" && want === "stones")); }
+  const ringFor = { d: "dates", s: "stones", w: "wood" };
+  for (const it of items) { const got = !!G.world.got[it.id]; it.obj.visible = !got; it.ring.visible = !got && ringFor[it.kind] === want; }
   const dug = total(G.world, "dig"), stones = total(G.world, "stone"), water2 = total(G.world, "water");
   const step = stepIndex(G.world);
   well.set({ dug, stones, done: stones >= GOALS.stones });
   ground.userData.U.digR.value = dug > 0 ? 0.93 : 0;
   const g = Math.min(water2, GOALS.water) / GOALS.water; sapling.userData.crown.scale.setScalar(0.6 + g * 1.4);
+  // chapter two: hut, brick pile, fire, pot
+  const W2 = k => total(G.world, k), bricks = W2("brick"), wood = W2("wood"), stir = W2("stir");
+  hut.set({ b: bricks, s: W2("straw") });
+  pile.count = Math.max(8, pile.userData.full - bricks - G.inv.bricks);
+  const meet2 = STEPS.findIndex(x => x.id === "meet2"), woodI = STEPS.findIndex(x => x.id === "wood");
+  // the fire burns in chapter one, goes out overnight, and is lit again with the firewood
+  fire.userData.level = step < meet2 ? 1 : step <= woodI ? 0.05 + 0.95 * Math.min(1, wood / GOALS.wood) : 1;
+  pot.set({ water: W2("pour") > 0, cooked: Math.min(1, stir / GOALS.stir) });
   if (step !== G.step) {
     const prev = G.step; G.step = step;
     if (!first && step > prev) {
       const done = STEPS[prev]; sfx.done();
-      if (step >= STEPS.length) win("انتهى الفصل الأول!", "الماء في البئر والنخلة تكبر. كلّم الجدّة حليمة.");
+      if (step >= STEPS.length) win("انتهى الفصل الثاني!", "بيتٌ جديد ونارٌ وعصيدة. بارك الله فيكم.");
+      else if (chapterOf(step) > chapterOf(prev)) win("انتهى الفصل الأول!", "بدأ الفصل الثاني: البيت والنار. كلّم الجدّة حليمة.");
       else win("أحسنت!", done.title + " ✓");
     }
     updateQuest(true);
@@ -305,24 +327,42 @@ addEventListener("pagehide", () => save(true));
 document.addEventListener("visibilitychange", () => { if (document.hidden) save(true); });
 
 /* ---------- interactions ---------- */
-const IC = { talk: "#i-talk", dig: "#i-dig", stone: "#i-stone", drop: "#i-drop", hand: "#i-hand", date: "#i-date" };
+const IC = { talk: "#i-talk", dig: "#i-dig", stone: "#i-stone", drop: "#i-drop", hand: "#i-hand", date: "#i-date", brick: "#i-brick", straw: "#i-straw", wood: "#i-wood", stir: "#i-stir", bowl: "#i-bowl" };
+const V3 = p => new THREE.Vector3(p.x, 0, p.z);
 function interactables() {
   const out = [], st = G.step, S = STEPS[st]?.id;
   const gp = new THREE.Vector3(V.grandma.x, 0, V.grandma.z);
   if (grandma) {
     if (S === "back" && G.inv.dates > 0) out.push({ pos: gp, r: 2.6, label: "أعطِ التمر", icon: "date", act: () => talk("back") });
-    else out.push({ pos: gp, r: 2.6, label: "تحدّث", icon: "talk", act: () => talk(S === "meet" ? "meet" : st >= STEPS.length ? "done" : S === "back" ? "needDates" : "idle") });
+    else if (S === "serve" && G.inv.bowl) out.push({ pos: gp, r: 2.6, label: "قدّم العصيدة", icon: "bowl", act: () => talk("serve") });
+    else out.push({ pos: gp, r: 2.6, label: "تحدّث", icon: "talk", act: () => talk({ meet: "meet", meet2: "meet2", back: "needDates" }[S] || (st >= STEPS.length ? "done2" : "idle")) });
   }
   for (const it of items) {
     if (G.world.got[it.id]) continue;
     if (it.kind === "d") out.push({ pos: it.pos, r: 1.5, label: "التقط التمر", icon: "date", act: () => pick(it) });
-    else if (st >= 4 && st < STEPS.length && total(G.world, "stone") + G.inv.stones < GOALS.stones + 4) out.push({ pos: it.pos, r: 1.5, label: G.inv.stones >= 3 ? "يداك ممتلئتان" : "احمل الحجر", icon: "stone", act: () => pick(it), off: G.inv.stones >= 3 });
+    else if (it.kind === "w") { if (S === "wood") out.push({ pos: it.pos, r: 1.5, label: G.inv.wood >= CARRY.wood ? "يداك ممتلئتان" : "التقط الحطب", icon: "wood", act: () => pick(it), off: G.inv.wood >= CARRY.wood }); }
+    else if (S === "stones" && total(G.world, "stone") + G.inv.stones < GOALS.stones + 4) out.push({ pos: it.pos, r: 1.5, label: G.inv.stones >= 3 ? "يداك ممتلئتان" : "احمل الحجر", icon: "stone", act: () => pick(it), off: G.inv.stones >= 3 });
   }
   const wp = new THREE.Vector3(V.well.x, 0, V.well.z);
   if (S === "dig") out.push({ pos: wp, r: 2.5, label: "احفر", icon: "dig", hold: true, act: dig });
   else if (S === "stones" && G.inv.stones > 0) out.push({ pos: wp, r: 2.6, label: "ضع الحجارة", icon: "stone", act: placeStones });
-  else if (S === "water" && !G.inv.water && !G.filling) out.push({ pos: wp, r: 2.6, label: "املأ الدلو", icon: "drop", act: fill });
-  if (S === "water" && G.inv.water) out.push({ pos: new THREE.Vector3(V.seedling.x, 0, V.seedling.z), r: 2.2, label: "اسقِ النخلة", icon: "drop", act: waterPalm });
+  else if ((S === "water" || S === "pour") && !G.inv.water && !G.filling) out.push({ pos: wp, r: 2.6, label: "املأ الدلو", icon: "drop", act: fill });
+  if (S === "water" && G.inv.water) out.push({ pos: V3(V.seedling), r: 2.2, label: "اسقِ النخلة", icon: "drop", act: waterPalm });
+  // chapter two
+  const pileP = new THREE.Vector3(V.build.x + 3.6, 0, V.build.z + 1.6), hutP = V3(V.build), fireP = V3(V.fire);
+  if (S === "bricks") {
+    const need = GOALS.bricks - total(G.world, "brick") - G.inv.bricks;
+    if (need > 0 || !G.inv.bricks) out.push({ pos: pileP, r: 1.9, label: G.inv.bricks >= CARRY.bricks ? "يداك ممتلئتان" : "احمل الطوب", icon: "brick", act: takeBrick, off: G.inv.bricks >= CARRY.bricks || need <= 0 });
+    if (G.inv.bricks) out.push({ pos: hutP, r: 4.0, label: "ضع الطوب في الجدار", icon: "brick", act: placeBricks });
+  }
+  if (S === "straw") {
+    if (!G.inv.straw) out.push({ pos: V3(V.straw), r: 2.4, label: "احمل حزمة قش", icon: "straw", act: takeStraw });
+    else out.push({ pos: hutP, r: 4.0, label: "ضع القش على السقف", icon: "straw", act: placeStraw });
+  }
+  if (S === "wood" && G.inv.wood) out.push({ pos: fireP, r: 2.4, label: "ضع الحطب في النار", icon: "wood", act: feedFire });
+  if (S === "pour" && G.inv.water) out.push({ pos: fireP, r: 2.4, label: "اسكب الماء في القدر", icon: "drop", act: pour });
+  if (S === "stir") out.push({ pos: fireP, r: 2.4, label: "حرّك", icon: "stir", hold: true, act: stirPot });
+  if (S === "serve" && !G.inv.bowl) out.push({ pos: fireP, r: 2.4, label: "اغرف العصيدة", icon: "bowl", act: ladle });
   return out;
 }
 function nearest() {
@@ -331,11 +371,12 @@ function nearest() {
   return best;
 }
 function pick(it) {
-  if (it.kind === "s" && G.inv.stones >= 3) { toast("تستطيع حمل ثلاثة حجارة فقط"); return; }
+  if (it.kind === "s" && G.inv.stones >= CARRY.stones) { toast("تستطيع حمل ثلاثة حجارة فقط"); return; }
+  if (it.kind === "w" && G.inv.wood >= CARRY.wood) { toast("تستطيع حمل ثلاثة أعواد فقط"); return; }
   player.face = it.pos; player.doWork(0.45);
   G.world.got[it.id] = 1;
-  if (it.kind === "d") { G.inv.dates++; floatText("+١ تمر"); sfx.pick(); } else { G.inv.stones++; floatText("+١ حجر"); sfx.stone(); }
-  player.carry = G.inv.stones; updateInv(); applyWorld(); pushNet(true);
+  if (it.kind === "d") { G.inv.dates++; floatText("+١ تمر"); sfx.pick(); } else if (it.kind === "w") { G.inv.wood++; floatText("+١ حطب"); sfx.pick(); } else { G.inv.stones++; floatText("+١ حجر"); sfx.stone(); }
+  carried(); updateInv(); applyWorld(); pushNet(true);
 }
 function dig() {
   if (player.workT > 0) return;
@@ -345,7 +386,7 @@ function dig() {
 function placeStones() {
   player.face = new THREE.Vector3(V.well.x, 0, V.well.z); player.doWork(0.8);
   const n = Math.min(G.inv.stones, GOALS.stones - total(G.world, "stone"));
-  bump(G.world, "stone", pid, Math.max(0, n)); G.inv.stones = 0; player.carry = 0; sfx.stone(); floatText("+" + toAr(n) + " حجارة للحافة");
+  bump(G.world, "stone", pid, Math.max(0, n)); G.inv.stones = 0; carried(); sfx.stone(); floatText("+" + toAr(n) + " حجارة للحافة");
   updateInv(); applyWorld(); pushNet(true);
 }
 // the well's own bucket goes down on its rope and comes back full, then is poured into the player's bucket
@@ -358,12 +399,44 @@ function waterPalm() {
   player.face = new THREE.Vector3(V.seedling.x, 0, V.seedling.z); player.doWork(1.0); G.inv.water = 0; bump(G.world, "water", pid); sfx.water();
   const n = total(G.world, "water"); floatText(n >= GOALS.water ? "النخلة ارتوت!" : "سقيتها " + toAr(n) + " / " + toAr(GOALS.water)); updateInv(); applyWorld(); pushNet(true);
 }
+// a loaded player walks a little slower
+function carried() { const I = G.inv; player.carry = I.stones + I.bricks + I.wood + I.straw + I.bowl; }
+function workAt(p, sec, tool = null) { player.face = V3(p); player.doWork(sec); player.tool = tool; }
+function takeBrick() {
+  if (G.inv.bricks >= CARRY.bricks) return;
+  workAt({ x: V.build.x + 3.6, z: V.build.z + 1.6 }, 0.45); G.inv.bricks++; sfx.stone(); floatText("+١ طوبة");
+  carried(); updateInv(); applyWorld(); pushNet(true); save(true);
+}
+function placeBricks() {
+  workAt(V.build, 0.9); const n = Math.min(G.inv.bricks, GOALS.bricks - total(G.world, "brick"));
+  bump(G.world, "brick", pid, Math.max(0, n)); G.inv.bricks = 0; carried(); sfx.stone(); dust(V.build, 2.4);
+  floatText("الجدار يرتفع: " + toAr(Math.min(GOALS.bricks, total(G.world, "brick"))) + " / " + toAr(GOALS.bricks)); updateInv(); applyWorld(); pushNet(true);
+}
+function takeStraw() { workAt(V.straw, 0.6); G.inv.straw = 1; sfx.pick(); floatText("حملت حزمة قش"); carried(); updateInv(); pushNet(true); save(true); }
+function placeStraw() {
+  workAt(V.build, 0.9); bump(G.world, "straw", pid); G.inv.straw = 0; carried(); sfx.pick();
+  floatText("السقف: " + toAr(Math.min(GOALS.straw, total(G.world, "straw"))) + " / " + toAr(GOALS.straw)); updateInv(); applyWorld(); pushNet(true);
+}
+function feedFire() {
+  workAt(V.fire, 0.8); const n = Math.min(G.inv.wood, GOALS.wood - total(G.world, "wood"));
+  bump(G.world, "wood", pid, Math.max(0, n)); G.inv.wood = 0; carried(); sfx.done();
+  const t = total(G.world, "wood"); floatText(t >= GOALS.wood ? "اشتعلت النار!" : "النار تكبر: " + toAr(t) + " / " + toAr(GOALS.wood)); updateInv(); applyWorld(); pushNet(true);
+}
+function pour() { workAt(V.fire, 1.0); G.inv.water = 0; bump(G.world, "pour", pid); sfx.water(); floatText("الماء في القدر"); updateInv(); applyWorld(); pushNet(true); }
+function stirPot() {
+  if (player.workT > 0) return;
+  workAt(V.fire, 0.75, "stir"); pushNet(true);
+  setTimeout(() => { bump(G.world, "stir", pid); sfx.dig(); const n = total(G.world, "stir"); floatText(n >= GOALS.stir ? "نضجت العصيدة!" : toAr(Math.min(n, GOALS.stir)) + " / " + toAr(GOALS.stir)); applyWorld(); pushNet(true); }, 420);
+}
+function ladle() { workAt(V.fire, 0.7); G.inv.bowl = 1; sfx.pick(); floatText("امتلأ الصحن"); carried(); updateInv(); pushNet(true); save(true); }
 function talk(kind) {
   if (kind === "needDates") { openDialog(["أين التمر يا صغيري؟ العذوق تحت النخيل، تلمع بحلقة ذهبية."], null); return; }
   const lines = STORY[kind] || STORY.idle;
   openDialog(lines, () => {
     if (kind === "meet") bump(G.world, "talk", pid);
     if (kind === "back") { bump(G.world, "gave", pid); G.inv.dates = 0; updateInv(); }
+    if (kind === "meet2") bump(G.world, "talkb", pid);
+    if (kind === "serve") { bump(G.world, "serve", pid); G.inv.bowl = 0; carried(); updateInv(); }
     applyWorld(); pushNet(true);
   });
   if (grandma?.real) grandma.emote("wave");
@@ -383,9 +456,9 @@ function pushNet(force = false) { if (G.sender && player) G.sender.push(netState
 const dustGeo = new THREE.BufferGeometry(); const dustPts = new Float32Array(30 * 3); dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPts, 3));
 const dustM = new THREE.PointsMaterial({ color: 0xc8a070, size: 0.09, transparent: true, opacity: 0, depthWrite: false });
 const dustP = new THREE.Points(dustGeo, dustM); dustP.frustumCulled = false; scene.add(dustP); const dustV = new Float32Array(30 * 3); let dustT = 0;
-function dust() {
-  const c = new THREE.Vector3(V.well.x, hY(V.well.x, V.well.z) + 0.3, V.well.z);
-  for (let i = 0; i < 30; i++) { dustPts.set([c.x + (Math.random() - 0.5) * 1.2, c.y, c.z + (Math.random() - 0.5) * 1.2], i * 3); dustV.set([(Math.random() - 0.5) * 1.5, 1 + Math.random() * 1.6, (Math.random() - 0.5) * 1.5], i * 3); }
+function dust(at = V.well, spread = 1.2) {
+  const c = new THREE.Vector3(at.x, hY(at.x, at.z) + 0.3, at.z);
+  for (let i = 0; i < 30; i++) { const a = Math.random() * 6.28, d = spread > 2 ? spread * (0.9 + Math.random() * 0.25) : Math.random() * spread * 0.7; dustPts.set([c.x + Math.cos(a) * d, c.y + (spread > 2 ? 1 : 0), c.z + Math.sin(a) * d], i * 3); dustV.set([(Math.random() - 0.5) * 1.5, 1 + Math.random() * 1.6, (Math.random() - 0.5) * 1.5], i * 3); }
   dustT = 1; dustM.opacity = 0.9;
 }
 function stepDust(dt) {
@@ -402,7 +475,8 @@ let winT = 0;
 function win(t, s) { $("#winT").textContent = t; $("#winS").textContent = s; $("#win").classList.remove("hidden"); clearTimeout(winT); winT = setTimeout(() => $("#win").classList.add("hidden"), 3800); }
 function updateQuest(changed = false) {
   const st = G.step, S = STEPS[st];
-  if (!S) { $("#qTitle").textContent = "انتهى الفصل الأول"; $("#qHint").textContent = "تجوّل في الواحة، وانتظر الفصل القادم: بناء الكوخ."; $("#qProg").classList.add("hidden"); return; }
+  $("#qChap").textContent = CHAPTERS[chapterOf(st)];
+  if (!S) { $("#qTitle").textContent = "انتهى الفصل الثاني"; $("#qHint").textContent = "تجوّل في الواحة مع عائلتك، والفصول القادمة في الطريق."; $("#qProg").classList.add("hidden"); return; }
   if (changed) { $("#qTitle").textContent = S.title; $("#qHint").textContent = S.hint; }
   if (S.goal) { const h = Math.min(S.goal, S.have(G.world)); $("#qProg").classList.remove("hidden"); $("#qBar").style.width = (h / S.goal * 100) + "%"; $("#qNum").textContent = toAr(h) + " / " + toAr(S.goal); }
   else $("#qProg").classList.add("hidden");
@@ -412,6 +486,10 @@ function updateInv() {
   if (G.inv.dates) ch.push(`<span><svg><use href="#i-date"/></svg>${toAr(G.inv.dates)} تمر</span>`);
   if (G.inv.stones) ch.push(`<span><svg><use href="#i-stone"/></svg>${toAr(G.inv.stones)} حجارة</span>`);
   if (G.inv.water) ch.push(`<span><svg><use href="#i-drop"/></svg>دلو ماء</span>`);
+  if (G.inv.bricks) ch.push(`<span><svg><use href="#i-brick"/></svg>${toAr(G.inv.bricks)} طوب</span>`);
+  if (G.inv.straw) ch.push(`<span><svg><use href="#i-straw"/></svg>حزمة قش</span>`);
+  if (G.inv.wood) ch.push(`<span><svg><use href="#i-wood"/></svg>${toAr(G.inv.wood)} حطب</span>`);
+  if (G.inv.bowl) ch.push(`<span><svg><use href="#i-bowl"/></svg>صحن عصيدة</span>`);
   $("#inv").innerHTML = ch.join("");
 }
 function updatePlayers() {
@@ -447,10 +525,17 @@ function goalPos() {
   if (S.target === "grandma") return V.grandma;
   if (S.target === "well") return V.well;
   if (S.target === "seedling") return G.inv.water ? V.seedling : V.well;
-  if (S.target === "stones" && G.inv.stones >= 3) return V.well;
-  const kind = S.target === "dates" ? "d" : S.target === "stones" ? "s" : null; if (!kind) return null;
+  if (S.target === "stones" && G.inv.stones >= CARRY.stones) return V.well;
+  const I = G.inv, pileP = { x: V.build.x + 3.6, z: V.build.z + 1.6 };
+  if (S.target === "bricks") return I.bricks >= CARRY.bricks || (I.bricks && total(G.world, "brick") + I.bricks >= GOALS.bricks) ? V.build : pileP;
+  if (S.target === "straw") return I.straw ? V.build : V.straw;
+  if (S.target === "pot") return S.id === "pour" && !I.water ? V.well : V.fire;
+  if (S.target === "serve") return I.bowl ? V.grandma : V.fire;
+  if (S.target === "wood" && (I.wood >= CARRY.wood || (I.wood && total(G.world, "wood") + I.wood >= GOALS.wood))) return V.fire;
+  const kind = { dates: "d", stones: "s", wood: "w" }[S.target]; if (!kind) return null;
   let best = null, bd = 1e9; for (const it of items) if (it.kind === kind && !G.world.got[it.id]) { const d = Math.hypot(it.pos.x - player.x, it.pos.z - player.z); if (d < bd) { bd = d; best = it.pos; } }
   if (S.target === "stones" && !best && G.inv.stones) return V.well;
+  if (S.target === "wood" && !best && G.inv.wood) return V.fire;
   return best;
 }
 
@@ -463,7 +548,7 @@ function frame() {
   stepDust(dt); well?.tick(dt);
   if (player) {
     if (player.workT <= 0) player.tool = null;
-    const gs = gearState(); me.gear.set({ dates: gs[0], stones: gs[1], bucket: gs[2], tool: gs[3] });
+    const gs = gearState(); me.gear.set({ dates: gs[0], stones: gs[1], bucket: gs[2], tool: gs[3], bricks: gs[4], straw: gs[5], wood: gs[6], bowl: gs[7] });
     player.step(dt, input);
     for (const r of G.remotes.values()) r.step(dt);
     if (grandma) { const d = Math.hypot(player.x - V.grandma.x, player.z - V.grandma.z); grandma.update(dt, { lookAt: d < 7 ? new THREE.Vector3(player.x, hY(player.x, player.z) + me.height * 0.9, player.z) : null }); }
@@ -514,5 +599,5 @@ window.__game = {
   G, W, items, R, cam, get player() { return player; }, get me() { return me; }, get well() { return well; },
   near: () => nearest()?.label || null, act: () => { const n = nearest(); if (n && !n.off) n.act(); return n?.label || null; },
   tp: (x, z) => { player.place(x, z, player.yaw); player.camPos.set(x + 3, W.height(x, z) + 3, z + 3); player.intro = 0; },
-  dlg: () => { while (G.dialog) $("#dlgNext").click(); }, sendNow: () => pushNet(true),
+  dlg: () => { while (G.dialog) $("#dlgNext").click(); }, sendNow: () => pushNet(true), apply: () => applyWorld(), V,
 };

@@ -180,6 +180,12 @@ export class Avatar {
     if (b) { b.getWorldPosition(out); const f = this.bones[`Bip01_${side}_Forearm`]; if (f) { const fw = f.getWorldPosition(tmpV2); out.addScaledVector(out.clone().sub(fw).normalize(), 0.07); } return out; }
     return this.root.localToWorld(out.set(side === "L" ? 0.24 : -0.24, this.height * 0.45, 0.04));
   }
+  // top of the head (a load carried on the head rests here)
+  headTop(out = new THREE.Vector3()) {
+    const b = this.bones?.Bip01_Head;
+    if (b) { b.getWorldPosition(out); out.y += this.kind === "boy" || this.kind === "girl" ? 0.13 : 0.16; if (this.info?.accessory === "imma") out.y += 0.08; return out; }
+    return this.root.localToWorld(out.set(0, this.height + 0.02, 0));
+  }
   // both forearms forward, hugging a load against the belly
   _hold() {
     const b = this.bones, w = this.holdW;

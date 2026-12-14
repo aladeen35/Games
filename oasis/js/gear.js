@@ -1,7 +1,7 @@
 // Things a character holds, placed on the hands every frame after the pose is final:
 // a palm-leaf basket that fills with dates, stones hugged in both arms, a wooden bucket (empty or full) and a digging hoe.
 import * as THREE from "three";
-import { model, mats, dateCluster, stonePickup } from "./world.js";
+import { model, mats, dateCluster, stonePickup, strawBundle, branch } from "./world.js";
 
 const V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), V3 = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 const BASKET_DATES = 6;
@@ -52,42 +52,79 @@ export async function bucket(scale = 0.62) {
   return g;
 }
 
+function bricks() {
+  const g = new THREE.Group(); const geo = new THREE.BoxGeometry(0.22, 0.085, 0.13); const out = [];
+  for (let i = 0; i < 4; i++) { const b = new THREE.Mesh(geo, mats().brick); b.position.set((i % 2 ? 0.012 : -0.012), i * 0.088, 0); b.rotation.y = (i % 2 ? 0.08 : -0.06); b.castShadow = true; b.visible = false; g.add(b); out.push(b); }
+  g.userData.items = out; return g;
+}
+function sticks() {
+  const g = new THREE.Group(); const out = [];
+  for (let i = 0; i < 3; i++) { const b = branch(i); b.scale.setScalar(0.85); b.position.set(0, i * 0.05, (i - 1) * 0.04); b.rotation.set(0, (i - 1) * 0.15, 0); b.visible = false; g.add(b); out.push(b); }
+  g.userData.items = out; return g;
+}
+// a carved wooden bowl of porridge (عصيدة) with a little sauce in the middle
+function bowl() {
+  const g = new THREE.Group(); const pts = [];
+  for (let i = 0; i <= 8; i++) { const t = i / 8; pts.push(new THREE.Vector2(0.04 + 0.12 * Math.sin(t * Math.PI / 2), t * 0.07)); }
+  const b = new THREE.Mesh(new THREE.LatheGeometry(pts, 20), new THREE.MeshStandardMaterial({ color: 0x7a4a26, roughness: 0.6, side: THREE.DoubleSide })); g.add(b);
+  const f = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xdcb98a, roughness: 0.8 })); f.scale.y = 0.45; f.position.y = 0.05; g.add(f);
+  const sauce = new THREE.Mesh(new THREE.CircleGeometry(0.045, 14), new THREE.MeshStandardMaterial({ color: 0x8a3b1c, roughness: 0.3 })); sauce.rotation.x = -Math.PI / 2; sauce.position.y = 0.1; g.add(sauce);
+  g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g;
+}
+function stirrer() {
+  const g = new THREE.Group(); const m = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.018, 0.95, 6), mats().pole); m.position.y = 0.475; g.add(m);
+  const end = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), mats().pole); end.scale.y = 1.6; end.position.y = 0.95; g.add(end); g.traverse(o => { if (o.isMesh) o.castShadow = true; }); return g;
+}
+
+const KEYS = ["dates", "stones", "bucket", "tool", "bricks", "straw", "wood", "bowl"];
 export class Gear {
   constructor(av) {
-    this.av = av; this.state = { dates: 0, stones: 0, bucket: 0, tool: 0 };
+    this.av = av; this.state = Object.fromEntries(KEYS.map(k => [k, 0]));
     this.basket = basket(); this.stones = stones(); this.hoe = hoe(); this.bucket = null;
-    for (const o of [this.basket, this.stones, this.hoe]) { o.visible = false; av.root.add(o); }
+    this.bricks = bricks(); this.sticks = sticks(); this.bowl = bowl(); this.stirrer = stirrer();
+    this.straw = strawBundle(); this.straw.scale.set(0.42, 0.5, 0.5);
+    this.all = [this.basket, this.stones, this.hoe, this.bricks, this.sticks, this.bowl, this.stirrer, this.straw];
+    for (const o of this.all) { o.visible = false; av.root.add(o); }
     bucket(av.kind === "boy" || av.kind === "girl" ? 0.58 : 0.72).then(b => { this.bucket = b; b.visible = false; av.root.add(b); this.set(this.state, true); }).catch(e => console.warn("bucket", e));
     av.gear = this;
   }
-  // dates: count carried, stones: 0..3, bucket: 0 none / 1 empty / 2 full, tool: 1 while digging
+  // dates: count, stones 0..3, bucket 0 none / 1 empty / 2 full, tool 1 hoe / 2 stirring stick, bricks 0..4, straw 0/1 (on the head), wood 0..3, bowl 0/1
   set(s, force = false) {
     const n = { ...this.state, ...s }; const o = this.state;
-    if (!force && n.dates === o.dates && n.stones === o.stones && n.bucket === o.bucket && n.tool === o.tool) return;
+    if (!force && KEYS.every(k => n[k] === o[k])) return;
     this.state = n;
     this.basket.visible = n.dates > 0; this.basket.userData.dates.forEach((d, i) => { d.visible = i < Math.min(n.dates, BASKET_DATES); });
     this.stones.visible = n.stones > 0; this.stones.userData.stones.forEach((d, i) => { d.visible = i < n.stones; });
-    this.hoe.visible = !!n.tool;
+    this.bricks.visible = n.bricks > 0; this.bricks.userData.items.forEach((d, i) => { d.visible = i < n.bricks; });
+    this.sticks.visible = n.wood > 0; this.sticks.userData.items.forEach((d, i) => { d.visible = i < n.wood; });
+    this.bowl.visible = !!n.bowl; this.straw.visible = !!n.straw;
+    this.hoe.visible = n.tool === 1; this.stirrer.visible = n.tool === 2;
     if (this.bucket) { this.bucket.visible = n.bucket > 0 && !n.tool; this.bucket.userData.water.visible = n.bucket === 2; }
-    this.av.carryW = n.stones > 0 ? 1 : 0;
+    this.av.carryW = n.stones > 0 || n.bricks > 0 || n.wood > 0 || n.bowl ? 1 : 0;
   }
   // called by the avatar at the end of its update, once the pose is final
   update() {
     const av = this.av, root = av.root, s = this.state;
-    if (!s.dates && !s.stones && !s.tool && !s.bucket) return;
+    if (KEYS.every(k => !s[k])) return;
     root.updateMatrixWorld(true);
     const L = av.hand("L", V1), R = av.hand("R", V2);
     const toLocal = v => root.worldToLocal(v);
     if (this.basket.visible) { this.basket.position.copy(toLocal(L.clone())); this.basket.position.y -= this.basket.userData.top - 0.02; this.basket.position.x += 0.02; }
     if (this.bucket?.visible) { this.bucket.position.copy(toLocal(R.clone())); this.bucket.position.y -= this.bucket.userData.top - 0.02; this.bucket.position.x -= 0.03; }
-    if (this.stones.visible) { const m = toLocal(L.clone().add(R).multiplyScalar(0.5)); this.stones.position.set(m.x * 0.3, m.y + 0.03, Math.max(m.z - 0.05, 0.16)); }
-    if (this.hoe.visible) {
+    // loads hugged against the belly sit between the forearms
+    const hug = (o, dy = 0.03) => { const m = toLocal(L.clone().add(R).multiplyScalar(0.5)); o.position.set(m.x * 0.3, m.y + dy, Math.max(m.z - 0.05, 0.16)); };
+    if (this.stones.visible) hug(this.stones);
+    if (this.bricks.visible) hug(this.bricks, 0.0);
+    if (this.sticks.visible) hug(this.sticks, 0.02);
+    if (this.bowl.visible) hug(this.bowl, 0.0);
+    if (this.straw.visible) { const h = toLocal(av.headTop(V3)); this.straw.position.set(h.x, h.y - 0.02, h.z); }
+    for (const tool of [this.hoe, this.stirrer]) if (tool.visible) {
       // the handle runs from behind the hands, through them, toward the ground in front
       const hands = toLocal(L.clone().add(R).multiplyScalar(0.5)), chest = V3.set(0, av.height * 0.72, 0.05);
       const dir = hands.clone().sub(chest).normalize();
-      this.hoe.position.copy(hands).addScaledVector(dir, -0.25);
-      this.hoe.quaternion.setFromUnitVectors(UP, dir);
+      tool.position.copy(hands).addScaledVector(dir, -0.25);
+      tool.quaternion.setFromUnitVectors(UP, dir);
     }
   }
-  dispose() { for (const o of [this.basket, this.stones, this.hoe, this.bucket]) o?.parent?.remove(o); }
+  dispose() { for (const o of [...this.all, this.bucket]) o?.parent?.remove(o); }
 }

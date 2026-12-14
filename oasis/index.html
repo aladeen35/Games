@@ -6,7 +6,11 @@
 <meta name="claude:search" content="Oasis Journey (رحلة الواحة): a 3D open-world family game in Arabic set in a desert oasis with date palms, mud huts and a pond. Players walk with a joystick, collect dates, dig a well, build its stone rim and water a young palm. Up to four players can play together online in a room with a 4-letter code.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#0D4B4A">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%230D4B4A'/%3E%3Cpath fill='%23F2C46D' d='M12 4c3 4 5 6.6 5 9.6a5 5 0 0 1-10 0C7 10.6 9 8 12 4Z'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" href="assets/brand/icon-64.png">
+<link rel="apple-touch-icon" href="assets/brand/icon-192.png">
+<meta property="og:title" content="رحلة الواحة">
+<meta property="og:description" content="لعبة عائلية ثلاثية الأبعاد في واحة سودانية: احفروا البئر، وابنوا الكوخ، واطبخوا على النار معًا.">
+<meta property="og:image" content="assets/brand/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/game.css">
@@ -18,15 +22,15 @@
 <canvas id="gl" tabindex="0" aria-label="عالم اللعبة"></canvas>
 
 <section id="load" class="screen">
-  <h1>رحلة الواحة</h1>
+  <img class="logo big" src="assets/brand/logo.png" alt="رحلة الواحة" width="1536" height="1024">
   <p id="loadMsg">نحضّر الواحة…</p>
   <div class="bar"><i id="loadBar"></i></div>
 </section>
 
 <section id="start" class="screen hidden" aria-label="البداية">
   <div class="card">
-    <h1>رحلة الواحة</h1>
-    <p class="sub">بئرٌ جافّة، وواحةٌ تنتظر أيديكم. ابدأ وحدك أو مع عائلتك.</p>
+    <h1 class="logoH"><img class="logo" src="assets/brand/logo.png" alt="رحلة الواحة" width="1536" height="1024"></h1>
+    <p class="sub">بئرٌ وكوخٌ ونارٌ تنتظر أيديكم. ابدأ وحدك أو مع عائلتك.</p>
     <label class="fld"><span>اسمك</span><input id="name" maxlength="14" autocomplete="nickname" placeholder="مثلًا: أثير"></label>
     <div class="fld"><span>شخصيتك</span><div id="looks" class="looks" role="radiogroup" aria-label="شخصيتك"></div></div>
     <div class="modes">
@@ -35,13 +39,13 @@
     </div>
     <form id="joinForm" class="join"><input id="code" maxlength="4" inputmode="latin" autocapitalize="characters" placeholder="رمز الغرفة" aria-label="رمز الغرفة"><button class="btn">انضم</button></form>
     <p id="startMsg" class="msg" role="status"></p>
-    <p class="note">اللعب الجماعي يعمل عند فتح اللعبة من رابط Claude المشترك؛ حتى أربعة لاعبين في الغرفة.</p>
+    <p class="note">حتى أربعة لاعبين في الغرفة: أنشئ غرفة وشارك رمزها.</p>
   </div>
 </section>
 
 <div id="hud" class="hidden">
   <section id="quest" aria-live="polite">
-    <header><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M12 2c3 4 5 6.6 5 9.6A5 5 0 0 1 7 11.6C7 8.6 9 6 12 2Zm0 20a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg><div><small>الفصل الأول · الماء</small><b id="qTitle"></b></div></header>
+    <header><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M12 2c3 4 5 6.6 5 9.6A5 5 0 0 1 7 11.6C7 8.6 9 6 12 2Zm0 20a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg><div><small id="qChap">الفصل الأول · الماء</small><b id="qTitle"></b></div></header>
     <p id="qHint"></p>
     <div class="prog hidden" id="qProg"><u><i id="qBar"></i></u><span id="qNum"></span></div>
   </section>
@@ -70,6 +74,11 @@
 </div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-brick" viewBox="0 0 24 24"><path fill="currentColor" d="M2 6h9v5H2zm11 0h9v5h-9zM2 13h4v5H2zm6 0h9v5H8zm11 0h3v5h-3z"/></symbol>
+  <symbol id="i-straw" viewBox="0 0 24 24"><path fill="currentColor" d="M11 2h2v7l4-5 1.6 1.2L13.5 12H20v2h-6l4.5 6.8-1.7 1.1L13 16v6h-2v-6l-3.8 5.9-1.7-1.1L10 14H4v-2h6.5L5.4 5.2 7 4l4 5Z"/></symbol>
+  <symbol id="i-wood" viewBox="0 0 24 24"><path fill="currentColor" d="M3 15.5 17.5 4l2 2.5L5 18zm2 3.5L20 9l1.5 2.6L6.5 21.6ZM18 4.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 0 0-3 0Z"/></symbol>
+  <symbol id="i-stir" viewBox="0 0 24 24"><path fill="currentColor" d="M17.3 2.3 18.7 3.7 13 9.4V12H3c0 5 3.6 9 9 9s9-4 9-9h-6.2l-.4-.6zM5.3 14h13.4A7 7 0 0 1 12 19a7 7 0 0 1-6.7-5Z"/></symbol>
+  <symbol id="i-bowl" viewBox="0 0 24 24"><path fill="currentColor" d="M12 4c3.5 0 6.5 2.2 7.6 5.5H4.4C5.5 6.2 8.5 4 12 4ZM2 11h20a10 10 0 0 1-6 8.2V21H8v-1.8A10 10 0 0 1 2 11Z"/></symbol>
   <symbol id="i-hand" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a2 2 0 0 1 2 2v6h1V5a2 2 0 1 1 4 0v9a8 8 0 0 1-16 0v-3a2 2 0 1 1 4 0v1h1V4a2 2 0 0 1 2-2Z"/></symbol>
   <symbol id="i-dig" viewBox="0 0 24 24"><path fill="currentColor" d="M14.6 2.3 21.7 9.4l-1.4 1.4-2.1-2.1-6.4 6.4 1.4 1.4-4.9 4.9a2 2 0 0 1-2.8 0l-2.6-2.6a2 2 0 0 1 0-2.8l4.9-4.9 1.4 1.4 6.4-6.4-2.1-2.1z"/></symbol>
   <symbol id="i-talk" viewBox="0 0 24 24"><path fill="currentColor" d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 6v2h2V9Zm4 0v2h2V9Zm4 0v2h2V9Z"/></symbol>

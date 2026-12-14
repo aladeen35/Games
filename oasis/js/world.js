@@ -309,6 +309,7 @@ export function mats() {
     rock: pbr("rock_face", [1, 1], { color: 0xd9c2a2 }),
     dirt: pbr("mud_cracked_dry_03", [2, 2], { color: 0xb08a66 }),
     rope: new THREE.MeshStandardMaterial({ color: 0xc8b088, roughness: 0.9 }),
+    straw: new THREE.MeshStandardMaterial({ map: strawTexture(), color: 0xffffff, roughness: 1 }),
     cloth: new THREE.MeshStandardMaterial({ color: 0x8a2f2a, roughness: 0.95, side: THREE.DoubleSide }),
     metal: new THREE.MeshStandardMaterial({ color: 0x8c8f92, roughness: 0.35, metalness: 0.9 }),
   };
@@ -352,11 +353,22 @@ export function brickPile(n = 60, seed = 3) {
     e.set((r() - 0.5) * 0.05, (r() - 0.5) * 0.12, (r() - 0.5) * 0.05); q.setFromEuler(e);
     m.compose(new THREE.Vector3(col * 0.39 - 0.39, 0.07 + layer * 0.145, row * 0.22 - 0.33 + layer * 0.05), q, new THREE.Vector3(1, 1, 1)); im.setMatrixAt(k, m);
   }
-  im.castShadow = im.receiveShadow = true; return im;
+  im.castShadow = im.receiveShadow = true; im.userData.full = n; return im;
+}
+// dry grass stalks along the bundle, golden with darker strands
+let STRAW_TEX = null;
+function strawTexture() {
+  if (STRAW_TEX) return STRAW_TEX;
+  const c = document.createElement("canvas"); c.width = 128; c.height = 64; const g = c.getContext("2d"); const r = rng(9);
+  g.fillStyle = "#d9b467"; g.fillRect(0, 0, 128, 64);
+  for (let i = 0; i < 220; i++) { const y = r() * 64, l = 30 + r() * 90, x = r() * 128; g.strokeStyle = `hsl(${38 + r() * 10},${45 + r() * 25}%,${48 + r() * 30}%)`; g.lineWidth = 0.6 + r(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y + (r() - 0.5) * 3); g.stroke(); }
+  STRAW_TEX = new THREE.CanvasTexture(c); STRAW_TEX.colorSpace = THREE.SRGBColorSpace; STRAW_TEX.wrapS = STRAW_TEX.wrapT = THREE.RepeatWrapping;
+  return STRAW_TEX;
 }
 export function strawBundle() {
   const M = mats(); const g = new THREE.Group();
-  const b = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 1.5, 12, 1), M.thatch); b.rotation.z = Math.PI / 2; b.position.y = 0.25; g.add(b);
+  const geo = new THREE.CylinderGeometry(0.22, 0.28, 1.5, 12, 1); const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getY(i), uv.getX(i) * 2); // stalks run along the bundle
+  const b = new THREE.Mesh(geo, M.straw); b.rotation.z = Math.PI / 2; b.position.y = 0.25; g.add(b);
   [-0.4, 0.4].forEach(x => { const t = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.025, 5, 16), M.rope); t.rotation.y = Math.PI / 2; t.position.set(x, 0.25, 0); g.add(t); });
   g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; });
   return g;
@@ -484,8 +496,105 @@ export function campfire(scene, p) {
   const core = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 6), new THREE.MeshBasicMaterial({ color: new THREE.Color(4, 1.6, 0.4), toneMapped: false })); core.position.y = 0.2; g.add(core);
   const L = new THREE.PointLight(0xff8a3a, 6, 14, 1.8); L.position.set(0, 1.0, 0); g.add(L);
   scene.add(g);
-  g.userData.tick = t => { flames.forEach((f, i) => { f.scale.y = 1 + 0.18 * Math.sin(t * 9 + i * 1.7); f.position.y = 0.5 + 0.04 * Math.sin(t * 7 + i); }); L.intensity = 5 + Math.sin(t * 13) * 0.8 + Math.sin(t * 7.3) * 0.6; };
+  // level: 0 cold embers … 1 full fire; it eases toward the wanted level
+  g.userData.level = 1; let lv = 1;
+  g.userData.tick = t => {
+    lv += (g.userData.level - lv) * 0.04; const k = Math.max(0.04, lv);
+    flames.forEach((f, i) => { f.visible = lv > 0.03; f.scale.set(0.4 + 0.6 * k, (1 + 0.18 * Math.sin(t * 9 + i * 1.7)) * k, 1); f.position.y = 0.2 + 0.3 * k + 0.04 * Math.sin(t * 7 + i); });
+    core.scale.setScalar(0.5 + 0.5 * k); core.material.color.setRGB(1 + 3 * k, 0.35 + 1.25 * k, 0.1 + 0.3 * k);
+    L.intensity = (5 + Math.sin(t * 13) * 0.8 + Math.sin(t * 7.3) * 0.6) * (0.08 + 0.92 * lv);
+  };
   return g;
+}
+
+/* ---------------- chapter two: hut site, straw heap, firewood, cooking pot ---------------- */
+// the new hut grows with the work: walls rise brick by brick, then roof poles, then thatch from the eaves up
+export function hutSite({ r = 2.3, wallH = 2.1, roofH = 2.9, door = 0.9, bricks = 12, straw = 6 } = {}) {
+  const M = mats(); const g = new THREE.Group();
+  const gap = 0.5, ts = door + Math.PI / 2 + gap / 2, base = 0.35;
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(r + 0.25, r + 0.4, 0.25, 32), M.brick); plinth.position.y = 0.05; g.add(plinth);
+  const wg = new THREE.CylinderGeometry(r, r + 0.08, 1, 40, 1, true, ts, Math.PI * 2 - gap); wg.translate(0, 0.5, 0);
+  const ig = new THREE.CylinderGeometry(r - 0.18, r - 0.1, 1, 40, 1, true, ts, Math.PI * 2 - gap); ig.translate(0, 0.5, 0);
+  const wall = new THREE.Mesh(wg, M.mud), win = new THREE.Mesh(ig, M.mudIn); wall.position.y = win.position.y = 0.15; g.add(wall, win);
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(r + 0.02, 0.1, 6, 40), M.mud); lip.rotation.x = Math.PI / 2; g.add(lip);
+  // fresh bricks on the top course, so the rising wall reads as brickwork
+  const course = new THREE.InstancedMesh(new THREE.BoxGeometry(0.36, 0.14, 0.22), M.brick, 18);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion();
+  for (let i = 0; i < 18; i++) { const a = ts + (i + 0.5) / 18 * (Math.PI * 2 - gap); q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), a); m4.compose(new THREE.Vector3(Math.sin(a) * (r - 0.04), 0, Math.cos(a) * (r - 0.04)), q, new THREE.Vector3(1, 1, 1)); course.setMatrixAt(i, m4); }
+  course.computeBoundingSphere(); g.add(course);
+  const dx = Math.sin(door) * r, dz = Math.cos(door) * r, doorH = 1.75;
+  [-1, 1].forEach(s => { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, doorH + 0.1, 6), M.pole); p.position.set(dx + Math.cos(door) * s * 0.5, doorH / 2 + 0.15, dz - Math.sin(door) * s * 0.5); g.add(p); });
+  const finish = new THREE.Group(); g.add(finish);
+  const lin = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.14, 0.2), M.pole); lin.position.set(dx, doorH + 0.2, dz); lin.rotation.y = door; finish.add(lin);
+  const over = new THREE.Mesh(new THREE.CylinderGeometry(r, r + 0.01, wallH - doorH, 8, 1, true, door - gap / 2 - Math.PI / 2 + Math.PI, gap), M.mud); over.position.y = doorH + 0.15 + (wallH - doorH) / 2; over.rotation.y = Math.PI; finish.add(over);
+  const top = wallH + 0.15;
+  const poles = new THREE.Group(); g.add(poles);
+  const apex = new THREE.Vector3(0, top + roofH - 0.1, 0);
+  for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; poles.add(stick(new THREE.Vector3(Math.cos(a) * (r + 0.8), top - 0.25, Math.sin(a) * (r + 0.8)), apex, 0.045, M.pole)); }
+  // thatch in bands from the eaves to the tip: one band per straw bundle
+  const R0 = r + 0.85, y0 = top - 0.25, bands = [];
+  for (let i = 0; i < straw; i++) {
+    const f0 = i / straw, f1 = (i + 1) / straw, h = roofH * (f1 - f0) + 0.06;
+    const b = new THREE.Mesh(new THREE.CylinderGeometry(Math.max(0.02, R0 * (1 - f1)), R0 * (1 - f0) + 0.04, h, 40, 1, true), M.thatch);
+    b.position.y = y0 + roofH * (f0 + f1) / 2; g.add(b); bands.push(b);
+  }
+  const fr = new THREE.Mesh(new THREE.CylinderGeometry(R0, R0 + 0.07, 0.5, 40, 1, true), M.fringe); fr.position.y = top - 0.48; g.add(fr);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.7, 8), M.pole); tip.position.y = top + roofH + 0.05; g.add(tip);
+  const curtain = new THREE.Mesh(new THREE.PlaneGeometry(0.95, doorH), M.cloth); curtain.position.set(dx * 0.96, doorH / 2 + 0.15, dz * 0.96); curtain.rotation.y = door; g.add(curtain);
+  g.traverse(o => { if (o.isMesh) { o.castShadow = o.material !== M.mudIn; o.receiveShadow = true; } });
+  return {
+    group: g,
+    set({ b = 0, s = 0 }) {
+      const f = Math.min(1, b / bricks), h = base + (wallH - base) * f;
+      wall.scale.y = win.scale.y = h; lip.position.y = h + 0.15; course.position.y = h + 0.15 + 0.07; course.count = f >= 1 ? 0 : Math.round(6 + 12 * ((b % 3) / 3)); course.visible = b > 0 && f < 1;
+      finish.visible = f >= 1; poles.visible = f >= 1 && s < straw;
+      bands.forEach((m, i) => { m.visible = i < s; }); fr.visible = s >= 1; tip.visible = curtain.visible = s >= straw;
+      return f;
+    },
+  };
+}
+export function strawHeap() {
+  const g = new THREE.Group(); const r = rng(61);
+  for (let i = 0; i < 7; i++) { const b = strawBundle(); const layer = i < 4 ? 0 : i < 6 ? 1 : 2; b.position.set((i % 4 - 1.5) * 0.5 * (layer ? 0.7 : 1), layer * 0.42, (r() - 0.5) * 0.4); b.rotation.y = (r() - 0.5) * 0.4 + Math.PI / 2; g.add(b); }
+  return g;
+}
+// a dry branch with a couple of twigs
+let BRANCH = null;
+export function branch(seed = 1) {
+  if (!BRANCH) {
+    const parts = []; const main = new THREE.CylinderGeometry(0.025, 0.035, 0.9, 6); main.rotateZ(Math.PI / 2); parts.push(main);
+    [[0.15, 0.35, 0.6], [-0.2, -0.4, 0.5]].forEach(([x, a, l]) => { const t = new THREE.CylinderGeometry(0.01, 0.016, l * 0.5, 5); t.translate(0, l * 0.25, 0); t.rotateZ(-Math.PI / 2 + a); t.rotateY(a); t.translate(x, 0, 0); parts.push(t); });
+    BRANCH = mergeGeometries(parts.map(p => p.toNonIndexed())); BRANCH.computeVertexNormals();
+  }
+  const m = new THREE.Mesh(BRANCH, new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL(0.07, 0.35, 0.28 + (seed % 3) * 0.04), roughness: 0.95 }));
+  m.position.y = 0.04; m.rotation.x = 0.1; const g = new THREE.Group(); g.add(m); m.castShadow = true; return g;
+}
+// a black iron pot on a tripod over the fire; water, then porridge that thickens as it is stirred, and steam
+export function cookPot() {
+  const M = mats(); const g = new THREE.Group();
+  const pts = []; for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push(new THREE.Vector2(0.06 + 0.3 * Math.sin(Math.min(1, t * 1.25) * Math.PI / 2) - (t > 0.85 ? (t - 0.85) * 0.35 : 0), t * 0.42)); }
+  const pot = new THREE.Mesh(new THREE.LatheGeometry(pts, 28), new THREE.MeshStandardMaterial({ color: 0x23201d, roughness: 0.45, metalness: 0.6, side: THREE.DoubleSide })); pot.castShadow = true; g.add(pot);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(0.31, 0.018, 6, 28), pot.material); rim.rotation.x = Math.PI / 2; rim.position.y = 0.42; g.add(rim);
+  const food = new THREE.Mesh(new THREE.CircleGeometry(0.3, 28), new THREE.MeshStandardMaterial({ color: 0x2b5a60, roughness: 0.2 })); food.rotation.x = -Math.PI / 2; food.position.y = 0.34; food.visible = false; g.add(food);
+  const legs = new THREE.Group(); g.add(legs);
+  for (let i = 0; i < 3; i++) { const a = i / 3 * Math.PI * 2 + 0.3; legs.add(stick(new THREE.Vector3(Math.cos(a) * 0.75, -0.62, Math.sin(a) * 0.75), new THREE.Vector3(Math.cos(a) * 0.08, 1.05, Math.sin(a) * 0.08), 0.03, M.pole)); }
+  const hook = stick(new THREE.Vector3(0, 1.05, 0), new THREE.Vector3(0, 0.42, 0), 0.008, M.metal); legs.add(hook);
+  // steam: a few soft sprites rising and fading
+  const c = document.createElement("canvas"); c.width = c.height = 64; const cg = c.getContext("2d"); const gr = cg.createRadialGradient(32, 32, 2, 32, 32, 31); gr.addColorStop(0, "rgba(255,255,255,.55)"); gr.addColorStop(1, "rgba(255,255,255,0)"); cg.fillStyle = gr; cg.fillRect(0, 0, 64, 64);
+  const sm = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, opacity: 0 }); const puffs = [];
+  for (let i = 0; i < 6; i++) { const s = new THREE.Sprite(sm.clone()); s.userData.o = i / 6; g.add(s); puffs.push(s); }
+  let steam = 0;
+  return {
+    group: g,
+    set({ water = false, cooked = 0 }) {
+      food.visible = water; steam = water ? 0.5 + 0.5 * cooked : 0;
+      food.material.color.setRGB(0.17 + (0.86 - 0.17) * cooked, 0.35 + (0.7 - 0.35) * cooked, 0.38 + (0.47 - 0.38) * cooked); food.material.roughness = 0.2 + 0.6 * cooked;
+      food.position.y = 0.3 + 0.05 * cooked;
+    },
+    tick(t) {
+      for (const s of puffs) { const k = (t * 0.35 + s.userData.o) % 1; s.position.set(Math.sin(k * 9 + s.userData.o * 20) * 0.08, 0.45 + k * 1.3, Math.cos(k * 7) * 0.08); s.scale.setScalar(0.25 + k * 0.6); s.material.opacity = steam * 0.6 * Math.sin(k * Math.PI); }
+    },
+  };
 }
 
 /* ---------------- Poly Haven models ---------------- */
