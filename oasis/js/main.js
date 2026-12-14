@@ -3,12 +3,13 @@ import * as THREE from "three";
 import { Water, EffectComposer, RenderPass, UnrealBloomPass, OutputPass } from "three/addons";
 import * as W from "./world.js";
 import { AvatarLib, Avatar } from "./avatars.js";
+import { Gear } from "./gear.js";
 import { Input, Player, Remote } from "./player.js";
 import { connect, newCode, cleanCode, Sender, MAX_PLAYERS } from "./net.js";
 import { emptyWorld, mergeWorld, total, bump, STEPS, STORY, stepIndex, GOALS } from "./quests.js";
 import { Sfx } from "./sfx.js";
 import { mergeStatic } from "./merge.js";
-import { loadPaths } from "./paths.js";
+import { loadPaths, url } from "./paths.js";
 
 const $ = s => document.querySelector(s);
 const q = new URLSearchParams(location.search);
@@ -191,7 +192,8 @@ const profile = store.get("profile", { name: "", look: 0 });
 function startScreen() {
   $("#name").value = profile.name || "";
   const box = $("#looks");
-  box.innerHTML = LOOKS.map((l, i) => `<button role="radio" aria-checked="${i === profile.look}" data-i="${i}"><i style="background:${l.c}"></i>${l.t}</button>`).join("");
+  box.innerHTML = LOOKS.map((l, i) => `<button role="radio" aria-checked="${i === profile.look}" data-i="${i}"><img src="${url("assets/looks/" + l.id + ".webp")}" alt="" width="200" height="280" decoding="async"><span>${l.t}</span></button>`).join("");
+  box.querySelectorAll("img").forEach(im => { im.onerror = () => im.replaceWith(Object.assign(document.createElement("i"), { style: "background:" + LOOKS[+im.parentElement.dataset.i].c })); });
   box.onclick = e => { const b = e.target.closest("button"); if (!b) return; profile.look = +b.dataset.i; box.querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", x === b)); };
   const last = store.get("lastRoom"); if (last) $("#code").value = last;
   $("#solo").onclick = () => begin(null);
@@ -217,7 +219,7 @@ async function begin(code) {
   const saved = store.get("save-" + G.roomKey);
   if (saved) { mergeWorld(G.world, saved.w); Object.assign(G.inv, saved.inv || {}); }
   me = new Avatar(lib, { kind: look.kind, id: look.id, name: "", color: colorOf(pid) }, { shadows: !!QS.shadows });
-  await me.load(); scene.add(me.root);
+  await me.load(); scene.add(me.root); new Gear(me);
   player = new Player(me, cam);
   const sp = saved?.pos || [V.spawn.x, V.spawn.z, Math.atan2(V.grandma.x - V.spawn.x, V.grandma.z - V.spawn.z)];
   player.place(sp[0], sp[1], sp[2]);
@@ -251,10 +253,15 @@ function onPeers(peers) {
     const name = String(s.n || "ضيف").slice(0, 14);
     if (!r) {
       const av = new Avatar(lib, { kind: look.kind, id: look.id, name, color: colorOf(id) }, { shadows: false });
-      r = new Remote(av); r.name = name; r.look = look.id; G.remotes.set(id, r); scene.add(av.root); av.load();
+      new Gear(av); r = new Remote(av); r.name = name; r.look = look.id; G.remotes.set(id, r); scene.add(av.root); av.load();
       toast(name + " انضمّ إلى الواحة"); sfx.join();
     }
     if (Array.isArray(s.p) && s.p.length >= 3 && s.p.every(Number.isFinite)) r.target(s.p[0], s.p[1], s.p[2], s.w ? 1 : 0);
+    if (Array.isArray(s.c) && s.c.length >= 4) {
+      const c = s.c.map(v => Math.max(0, Math.min(9, v | 0))), prev = r.av.gear.state.bucket;
+      r.av.gear.set({ dates: c[0], stones: Math.min(3, c[1]), bucket: Math.min(2, c[2]), tool: c[3] ? 1 : 0 });
+      if (prev === 1 && c[2] === 2 && r.x !== null && Math.hypot(r.x - V.well.x, r.z - V.well.z) < 4) well.pull(); // they drew water
+    }
   }
   for (const [id, r] of G.remotes) if (!seen.has(id)) { r.av.dispose(); G.remotes.delete(id); toast(r.name + " غادر"); }
   G.peers = peers;
@@ -262,7 +269,12 @@ function onPeers(peers) {
   updatePlayers();
 }
 function netState() {
-  return { pid, n: profile.name, a: LOOKS[profile.look]?.id, p: [+player.x.toFixed(2), +player.z.toFixed(2), +player.yaw.toFixed(2)], w: player.workT > 0 ? 1 : 0, wd: G.world };
+  return { pid, n: profile.name, a: LOOKS[profile.look]?.id, p: [+player.x.toFixed(2), +player.z.toFixed(2), +player.yaw.toFixed(2)], w: player.workT > 0 ? 1 : 0, c: gearState(), wd: G.world };
+}
+// what the player holds: [dates, stones, bucket 0 none/1 empty/2 full, tool]
+function gearState() {
+  const S = STEPS[G.step]?.id;
+  return [Math.min(9, G.inv.dates), G.inv.stones, S === "water" ? (G.inv.water ? 2 : 1) : 0, player.workT > 0 && player.tool === "hoe" ? 1 : 0];
 }
 
 /* ---------- world progress → visuals ---------- */
@@ -309,7 +321,7 @@ function interactables() {
   const wp = new THREE.Vector3(V.well.x, 0, V.well.z);
   if (S === "dig") out.push({ pos: wp, r: 2.5, label: "احفر", icon: "dig", hold: true, act: dig });
   else if (S === "stones" && G.inv.stones > 0) out.push({ pos: wp, r: 2.6, label: "ضع الحجارة", icon: "stone", act: placeStones });
-  else if (S === "water" && !G.inv.water) out.push({ pos: wp, r: 2.6, label: "املأ الدلو", icon: "drop", act: fill });
+  else if (S === "water" && !G.inv.water && !G.filling) out.push({ pos: wp, r: 2.6, label: "املأ الدلو", icon: "drop", act: fill });
   if (S === "water" && G.inv.water) out.push({ pos: new THREE.Vector3(V.seedling.x, 0, V.seedling.z), r: 2.2, label: "اسقِ النخلة", icon: "drop", act: waterPalm });
   return out;
 }
@@ -327,7 +339,7 @@ function pick(it) {
 }
 function dig() {
   if (player.workT > 0) return;
-  player.face = new THREE.Vector3(V.well.x, 0, V.well.z); player.doWork(0.7);
+  player.face = new THREE.Vector3(V.well.x, 0, V.well.z); player.doWork(0.7); player.tool = "hoe"; pushNet(true);
   setTimeout(() => { bump(G.world, "dig", pid); sfx.dig(); dust(); const n = total(G.world, "dig"); if (n < GOALS.digs) floatText(toAr(n) + " / " + toAr(GOALS.digs)); else floatText("ظهر الماء!"); applyWorld(); pushNet(true); }, 380);
 }
 function placeStones() {
@@ -336,7 +348,12 @@ function placeStones() {
   bump(G.world, "stone", pid, Math.max(0, n)); G.inv.stones = 0; player.carry = 0; sfx.stone(); floatText("+" + toAr(n) + " حجارة للحافة");
   updateInv(); applyWorld(); pushNet(true);
 }
-function fill() { player.face = new THREE.Vector3(V.well.x, 0, V.well.z); player.doWork(0.9); G.inv.water = 1; sfx.water(); floatText("امتلأ الدلو"); updateInv(); save(true); }
+// the well's own bucket goes down on its rope and comes back full, then is poured into the player's bucket
+function fill() {
+  if (G.filling) return; G.filling = true;
+  player.face = new THREE.Vector3(V.well.x, 0, V.well.z); player.doWork(2.2); player.tool = null; well.pull(); sfx.dig();
+  setTimeout(() => { G.filling = false; G.inv.water = 1; sfx.water(); floatText("امتلأ الدلو"); updateInv(); pushNet(true); save(true); }, 2100);
+}
 function waterPalm() {
   player.face = new THREE.Vector3(V.seedling.x, 0, V.seedling.z); player.doWork(1.0); G.inv.water = 0; bump(G.world, "water", pid); sfx.water();
   const n = total(G.world, "water"); floatText(n >= GOALS.water ? "النخلة ارتوت!" : "سقيتها " + toAr(n) + " / " + toAr(GOALS.water)); updateInv(); applyWorld(); pushNet(true);
@@ -443,8 +460,10 @@ function frame() {
   clock.update(); const dt = Math.min(0.05, clock.getDelta()); t += dt;
   for (const f of ticks) f(t);
   for (const it of items) if (it.ring.visible) { it.obj.rotation.y += dt * 0.6; it.ring.material.opacity = 0.55 + 0.3 * Math.sin(t * 3); }
-  stepDust(dt);
+  stepDust(dt); well?.tick(dt);
   if (player) {
+    if (player.workT <= 0) player.tool = null;
+    const gs = gearState(); me.gear.set({ dates: gs[0], stones: gs[1], bucket: gs[2], tool: gs[3] });
     player.step(dt, input);
     for (const r of G.remotes.values()) r.step(dt);
     if (grandma) { const d = Math.hypot(player.x - V.grandma.x, player.z - V.grandma.z); grandma.update(dt, { lookAt: d < 7 ? new THREE.Vector3(player.x, hY(player.x, player.z) + me.height * 0.9, player.z) : null }); }
@@ -492,7 +511,7 @@ function frame() {
 })();
 // hooks for automated tests
 window.__game = {
-  G, W, items, R, cam, get player() { return player; },
+  G, W, items, R, cam, get player() { return player; }, get me() { return me; }, get well() { return well; },
   near: () => nearest()?.label || null, act: () => { const n = nearest(); if (n && !n.off) n.act(); return n?.label || null; },
   tp: (x, z) => { player.place(x, z, player.yaw); player.camPos.set(x + 3, W.height(x, z) + 3, z + 3); player.intro = 0; },
   dlg: () => { while (G.dialog) $("#dlgNext").click(); }, sendNow: () => pushNet(true),

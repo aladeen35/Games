@@ -23,6 +23,8 @@ async function open(name, room, look = 0) {
 }
 // actions are refused while the character is busy, and the software GPU runs slowly: wait until it is free
 const act = async p => { await p.waitForFunction(() => __game.player.workT <= 0, null, { timeout: 30000 }); await p.evaluate(() => __game.act()); await p.waitForTimeout(500); };
+// close camera, three-quarter view from the front-right of the character
+const shot = async (p, name, yaw = 0.9, wait = 0) => { await p.evaluate(y => { const P = __game.player; P.camYawT = P.camYaw = P.yaw + Math.PI - y; P.pitchT = P.pitch = 0.18; P.zoomT = P.zoom = 0.6; P.intro = 0; }, yaw); await p.waitForTimeout(wait || 1200); await p.screenshot({ path: out + "/" + name + ".png" }); };
 const ok = (c, m) => { console.log((c ? "PASS " : "FAIL ") + m); if (!c) process.exitCode = 1; };
 
 // --- two players in room TEST
@@ -46,13 +48,17 @@ for (const [x, z] of dates.slice(0, 6)) { await at(c, x, z, 0.9); await act(c); 
 await c.waitForTimeout(1200);
 ok((await step(a)) === 2, "six dates collected, shared");
 ok((await c.evaluate(() => __game.G.inv.dates)) === 6, "dates in player 2 bag");
+ok(await c.evaluate(() => __game.me.gear.basket.visible), "basket of dates shown in the hand");
+await c.evaluate(() => __game.sendNow()); await a.waitForTimeout(800);
+ok(await a.evaluate(() => [...__game.G.remotes.values()][0].av.gear.state.dates === 6), "the other player sees the basket");
+await shot(c, "carry-dates");
 await at(c, ...V.grandma); ok((await c.evaluate(() => __game.near())) === "أعطِ التمر", "give dates button");
 await c.evaluate(() => { __game.act(); __game.dlg(); });
 await c.waitForTimeout(1200);
 ok((await step(a)) === 3, "dig step");
 // both dig
 await at(a, ...V.well, 2.2); await at(c, ...V.well, -2.2);
-for (let i = 0; i < 6; i++) { await Promise.all([act(a), act(c)]); }
+for (let i = 0; i < 6; i++) { await Promise.all([act(a), act(c)]); if (i === 2) { await a.evaluate(() => __game.act()); await a.waitForTimeout(150); ok(await a.evaluate(() => __game.me.gear.hoe.visible), "hoe in hand while digging"); await a.screenshot({ path: out + "/dig-hoe.png" }); } }
 await a.waitForTimeout(1500);
 ok((await step(c)) === 4, "well dug together (" + (await a.evaluate(() => JSON.stringify(__game.G.world.n.dig))) + ")");
 await a.screenshot({ path: out + "/dug.png" });
@@ -61,12 +67,21 @@ const stones = await a.evaluate(() => __game.items.filter(i => i.kind === "s").m
 let k = 0;
 for (let trip = 0; trip < 3; trip++) {
   for (let j = 0; j < 3 && k < stones.length; j++, k++) { await at(a, stones[k][0], stones[k][1], 0.9); await act(a); }
-  await at(a, ...V.well, 2.2); ok((await a.evaluate(() => __game.near())) === "ضع الحجارة", "place stones button trip " + (trip + 1)); await act(a);
+  await at(a, ...V.well, 2.2); ok((await a.evaluate(() => __game.near())) === "ضع الحجارة", "place stones button trip " + (trip + 1));
+  if (trip === 0) { ok(await a.evaluate(() => __game.me.gear.stones.visible && __game.me.carryW === 1), "stones held in the arms"); await at(a, ...V.well, 3.4); await shot(a, "carry-stones", 1.2); await at(a, ...V.well, 2.2); }
+  await act(a);
 }
 await a.waitForTimeout(1200);
 ok((await step(c)) === 5, "rim built");
 // water three times
-for (let i = 0; i < 3; i++) { await at(c, ...V.well, -2.2); await act(c); await at(c, ...V.seed, 1.4); await act(c); }
+for (let i = 0; i < 3; i++) {
+  await at(c, ...V.well, -2.2); await act(c);
+  if (i === 0) { await c.evaluate(() => { const P = __game.player; P.camYawT = P.camYaw = P.yaw + Math.PI - 0.7; P.pitchT = P.pitch = 0.25; P.zoomT = P.zoom = 1.1; }); await c.waitForTimeout(900); await c.screenshot({ path: out + "/well-pull.png" }); }
+  await c.waitForFunction(() => __game.G.inv.water === 1, null, { timeout: 30000 });
+  await at(c, ...V.seed, 1.4);
+  if (i === 0) { ok(await c.evaluate(() => __game.me.gear.bucket?.visible && __game.me.gear.state.bucket === 2), "full bucket in the hand"); await at(c, ...V.seed, 3); await shot(c, "carry-water", 1.1); await at(c, ...V.seed, 1.4); }
+  await act(c);
+}
 await c.waitForTimeout(1500);
 ok((await step(a)) === 6, "chapter complete for both");
 await at(a, -13, 24.5, 0); await a.evaluate(() => { const P = __game.player; P.camYawT = P.camYaw = 0.6; P.pitchT = 0.45; }); await a.waitForTimeout(2500);

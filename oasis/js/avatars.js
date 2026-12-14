@@ -53,7 +53,7 @@ export class AvatarLib {
   }
 }
 
-const tmpQ = new THREE.Quaternion(), tmpQ2 = new THREE.Quaternion(), tmpV = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
+const tmpQ = new THREE.Quaternion(), tmpQ2 = new THREE.Quaternion(), tmpV = new THREE.Vector3(), tmpV2 = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 // rotate a bone by a world-space rotation, keeping the result in its local frame
 function worldRotate(bone, axis, angle) {
   if (!bone || !angle) return;
@@ -169,8 +169,25 @@ export class Avatar {
     this.bank += (THREE.MathUtils.clamp(-turnRate * speed * 0.03, -0.14, 0.14) - this.bank) * (1 - Math.exp(-dt * 6));
     if (this.emoting) { this.emoteT -= dt; if (this.emoteT <= 0 || speed > 0.3) { if (this.real && this.actions?.[this.emoting]) this.actions[this.emoting].fadeOut(0.35); this.emoting = null; } }
     this.workW = (this.workW || 0) + (work - (this.workW || 0)) * (1 - Math.exp(-dt * 10)); this.workT = (this.workT || 0) + dt;
-    if (this.real) { this._updateReal(dt, speed, sitting, lookAt); if (this.workW > 0.01) this._work(); }
+    this.holdW = (this.holdW || 0) + ((this.carryW || 0) * (1 - Math.min(1, work)) - (this.holdW || 0)) * (1 - Math.exp(-dt * 8));
+    if (this.real) { this._updateReal(dt, speed, sitting, lookAt); if (this.holdW > 0.01) this._hold(); if (this.workW > 0.01) this._work(); }
     else if (this.simple) { this.phase += dt * speed * 4; this.model.position.y = Math.abs(Math.sin(this.phase)) * 0.04 * Math.min(1, speed); }
+    this.gear?.update();
+  }
+  // world position of a hand (the palm, a little past the wrist bone)
+  hand(side, out = new THREE.Vector3()) {
+    const b = this.bones?.[`Bip01_${side}_Hand`];
+    if (b) { b.getWorldPosition(out); const f = this.bones[`Bip01_${side}_Forearm`]; if (f) { const fw = f.getWorldPosition(tmpV2); out.addScaledVector(out.clone().sub(fw).normalize(), 0.07); } return out; }
+    return this.root.localToWorld(out.set(side === "L" ? 0.24 : -0.24, this.height * 0.45, 0.04));
+  }
+  // both forearms forward, hugging a load against the belly
+  _hold() {
+    const b = this.bones, w = this.holdW;
+    const fwd = tmpV.set(Math.sin(this.root.rotation.y), 0, Math.cos(this.root.rotation.y)), right = new THREE.Vector3(fwd.z, 0, -fwd.x);
+    this.model.updateMatrixWorld(true);
+    worldRotate(b.Bip01_L_UpperArm, right, -0.35 * w); worldRotate(b.Bip01_R_UpperArm, right, -0.35 * w);
+    worldRotate(b.Bip01_L_UpperArm, fwd, -0.12 * w); worldRotate(b.Bip01_R_UpperArm, fwd, 0.12 * w);
+    worldRotate(b.Bip01_L_Forearm, right, -1.15 * w); worldRotate(b.Bip01_R_Forearm, right, -1.15 * w);
   }
   _updateReal(dt, speed, sitting, lookAt) {
     const A = this.actions, ws = this.walkSpeed, js = this.jogSpeed;
@@ -217,5 +234,5 @@ export class Avatar {
     worldRotate(b.Bip01_L_UpperArm, right, -w * (0.9 + 0.35 * sw)); worldRotate(b.Bip01_R_UpperArm, right, -w * (0.9 + 0.35 * sw));
     worldRotate(b.Bip01_Head, right, -w * 0.25);
   }
-  dispose() { this._clear(); if (this.label) this.label.material.map.dispose(); this.root.parent?.remove(this.root); }
+  dispose() { this.gear?.dispose(); this._clear(); if (this.label) this.label.material.map.dispose(); this.root.parent?.remove(this.root); }
 }

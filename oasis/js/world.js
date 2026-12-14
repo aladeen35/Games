@@ -395,9 +395,22 @@ export function wellSite() {
   const frame = new THREE.Group(); const H = 2.6;
   [-1, 1].forEach(s => { frame.add(stick(new THREE.Vector3(s * 1.45, 0, -0.45), new THREE.Vector3(s * 1.0, H, 0), 0.07, M.wood)); frame.add(stick(new THREE.Vector3(s * 1.45, 0, 0.45), new THREE.Vector3(s * 1.0, H, 0), 0.07, M.wood)); });
   frame.add(stick(new THREE.Vector3(-1.15, H - 0.05, 0), new THREE.Vector3(1.15, H - 0.05, 0), 0.06, M.wood));
-  const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.04, 6, 20), M.wood); wheel.position.set(0, H - 0.25, 0); frame.add(wheel);
-  frame.add(stick(new THREE.Vector3(0, H - 0.25, 0.12), new THREE.Vector3(0, 0.9, 0.12), 0.012, M.rope));
+  const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.18, 0.04, 6, 20), M.wood); wheel.position.set(0, H - 0.25, 0); wheel.castShadow = true;
+  // the pulling side of the rope runs to a peg beside the rim, with a coil on the ground
+  const RX = 0.18, top = H - 0.25, peg = new THREE.Vector3(-0.55, 0.35, 1.55);
+  frame.add(stick(new THREE.Vector3(-RX, top, 0), peg, 0.011, M.rope));
+  frame.add(stick(new THREE.Vector3(peg.x, 0, peg.z), new THREE.Vector3(peg.x, 0.45, peg.z), 0.035, M.pole));
+  for (let i = 0; i < 4; i++) { const c = new THREE.Mesh(new THREE.TorusGeometry(0.2 - i * 0.012, 0.016, 5, 22), M.rope); c.rotation.x = Math.PI / 2; c.position.set(peg.x - 0.32, 0.02 + i * 0.03, peg.z + 0.12); frame.add(c); }
   frame.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); mergeStatic(frame); frame.visible = false; g.add(frame);
+  // the bucket side moves: a rope from the wheel to a bucket that is lowered into the water and pulled back up
+  const hang = new THREE.Group(); hang.visible = false; g.add(hang); hang.add(wheel);
+  const ropeGeo = new THREE.CylinderGeometry(0.011, 0.011, 1, 6); ropeGeo.translate(0, -0.5, 0);
+  const line = new THREE.Mesh(ropeGeo, M.rope); line.position.set(RX, top, 0); line.castShadow = true; hang.add(line);
+  const bk = new THREE.Group(); hang.add(bk); let bkTop = 0.44, bkWater = null;
+  import("./gear.js").then(m => m.bucket(0.8)).then(b => { bk.add(b); bkTop = b.userData.top; bkWater = b.userData.water; }).catch(e => console.warn("well bucket", e));
+  const REST = 1.25; let pull = 0, waterY = -1;
+  const place = y => { bk.position.set(RX, y - bkTop, 0); line.scale.y = Math.max(0.05, top - y); };
+  place(REST);
   g.traverse(o => { if (o.isMesh && !o.isInstancedMesh && o.material.side !== THREE.BackSide) { o.castShadow = true; o.receiveShadow = true; } });
   // progress setters
   const api = {
@@ -409,8 +422,16 @@ export function wellSite() {
       marks.visible = f < 1 && stones === 0;
       mound.scale.set(0.2 + f * 1.0, 0.1 + f * 0.9, 0.2 + f * 0.8); mound.visible = f > 0;
       ring.count = Math.min(stones, WELL.stones) * 3; ring.instanceMatrix.needsUpdate = true;
-      frame.visible = done;
+      frame.visible = hang.visible = done; waterY = water.position.y;
       return f;
+    },
+    // lower the bucket into the water and pull it back up full (2.4 s)
+    pull() { if (hang.visible && pull <= 0) pull = 2.4; },
+    tick(dt) {
+      if (pull <= 0) return; pull = Math.max(0, pull - dt);
+      const k = 1 - pull / 2.4, low = waterY + 0.1, d = k < 0.45 ? k / 0.45 : k < 0.55 ? 1 : 1 - (k - 0.55) / 0.45, e = d * d * (3 - 2 * d);
+      place(REST + (low - REST) * e); wheel.rotation.z = -e * 9;
+      if (bkWater) bkWater.visible = k > 0.5 && pull > 0.05;
     },
   };
   return api;

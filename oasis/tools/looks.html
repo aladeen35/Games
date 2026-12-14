@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Character portraits</title>
+<!-- Renders the selectable characters to transparent WebP portraits for the start screen.
+     Run by tools/make-looks.mjs (Playwright); the images go to assets/looks/<id>.webp. -->
+<script type="importmap">{ "imports": { "three": "../vendor/three.js", "three/addons": "../vendor/addons.js" } }</script>
+<style>body{margin:0;background:#888}</style>
+</head>
+<body>
+<script type="module">
+import * as THREE from "three";
+import { AvatarLib, Avatar } from "../js/avatars.js";
+const W = 200, H = 280;
+const R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+R.setPixelRatio(2); R.setSize(W, H); R.setClearColor(0x000000, 0);
+R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 0.9;
+document.body.append(R.domElement);
+const scene = new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xfff4e0, 0xb08a5c, 1.6));
+const key = new THREE.DirectionalLight(0xfff0d8, 2.6); key.position.set(1.5, 3, 3); scene.add(key);
+const rim = new THREE.DirectionalLight(0xbfe0ff, 1.4); rim.position.set(-2, 2.5, -2.5); scene.add(rim);
+const cam = new THREE.PerspectiveCamera(24, W / H, 0.1, 50);
+const lib = new AvatarLib("../assets/avatars/"); await lib.init();
+const ids = (new URLSearchParams(location.search).get("ids") || "").split(",").filter(Boolean);
+const out = {};
+for (const id of ids) {
+  const info = lib.info(id);
+  const a = new Avatar(lib, { kind: info.kind, id, name: "" }); await a.load();
+  a.blob.visible = false; scene.add(a.root); a.root.rotation.y = 0.38;
+  for (let i = 0; i < 40; i++) a.update(1 / 30, {});
+  const h = a.height; cam.position.set(0, h * 0.62, h * 2.95); cam.lookAt(0, h * 0.53, 0);
+  R.render(scene, cam);
+  out[id] = R.domElement.toDataURL("image/webp", 0.9);
+  a.dispose();
+}
+window.__looks = out;
+document.body.dataset.done = "1";
+</script>
+</body>
+</html>

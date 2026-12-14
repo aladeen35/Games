@@ -9,9 +9,10 @@ together, build its stone rim and water a young palm. Up to four players share o
 - Shared progress merges like a set (no host): players can join, leave and rejoin; each browser also saves locally.
 
 ## Files
-`js/world.js` terrain, palms, huts, well · `js/avatars.js` characters · `js/player.js` controls and camera ·
+`js/world.js` terrain, palms, huts, well · `js/avatars.js` characters · `js/gear.js` what characters hold (date
+basket, stones, bucket, hoe; sent to other players as `c` in the presence state) · `js/player.js` controls and camera ·
 `js/quests.js` world state and quest chain · `js/net.js` online rooms · `js/main.js` boot, HUD, loop ·
-`tools/` one-off asset preparation · `tests/` Playwright checks (`smoke.mjs`, `play.mjs`: full chapter with two
+`tools/` one-off asset preparation (`make-looks.mjs` renders the start-screen portraits `assets/looks/*.webp`) · `tests/` Playwright checks (`smoke.mjs`, `play.mjs`: full chapter with two
 players, a late joiner and a reload).
 
 ## Artifact page
