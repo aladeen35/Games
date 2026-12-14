@@ -1,0 +1,23 @@
+<!DOCTYPE html><meta charset="utf-8"><title>sky to png</title>
+<script type="importmap">{ "imports": { "three": "../vendor/three.js", "three/addons": "../vendor/addons.js" } }</script>
+<script type="module">
+// Converts an HDR sky to an 8-bit log-encoded PNG (v = ln(1+x)/ln(1+24)) plus the sun's direction and colour,
+// because artifact pages can only serve common image types. Run once with a local server; result in window.out.
+import * as THREE from "three"; import { HDRLoader } from "three/addons";
+const t = await new HDRLoader().setDataType(THREE.FloatType).loadAsync(new URLSearchParams(location.search).get("src"));
+const { data, width, height } = t.image; let best = -1, bi = 0;
+for (let i = 0; i < width * height; i++) { const l = data[i * 4] * 0.2126 + data[i * 4 + 1] * 0.7152 + data[i * 4 + 2] * 0.0722; if (l > best) { best = l; bi = i; } }
+const u = (bi % width + 0.5) / width, v = t.flipY ? 1 - (Math.floor(bi / width) + 0.5) / height : (Math.floor(bi / width) + 0.5) / height;
+const lat = (v - 0.5) * Math.PI, lon = (u - 0.5) * Math.PI * 2;
+const dir = [Math.cos(lat) * Math.cos(lon), Math.sin(lat), Math.cos(lat) * Math.sin(lon)];
+const m = Math.max(data[bi * 4], data[bi * 4 + 1], data[bi * 4 + 2]); const col = [data[bi * 4] / m, data[bi * 4 + 1] / m, data[bi * 4 + 2] / m];
+const c = document.createElement("canvas"); c.width = width; c.height = height; const g = c.getContext("2d"); const img = g.createImageData(width, height);
+const L = Math.log(25);
+for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+  const sy = t.flipY ? height - 1 - y : y, i = (sy * width + x) * 4, o = (y * width + x) * 4;
+  for (let k = 0; k < 3; k++) img.data[o + k] = Math.round(Math.min(1, Math.log(1 + Math.max(0, data[i + k])) / L) * 255);
+  img.data[o + 3] = 255;
+}
+g.putImageData(img, 0, 0);
+window.out = { png: c.toDataURL("image/png"), sun: { dir, col }, flipY: t.flipY, width, height };
+</script>

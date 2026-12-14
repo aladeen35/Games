@@ -1,0 +1,27 @@
+// Smoke test: loads the game at a phone size, starts solo, walks, and checks for errors.
+import { createRequire } from "module";
+const require = createRequire("/home/user/ameer-gift/package.json");
+const { chromium } = require("playwright");
+const URL = process.env.URL || "http://127.0.0.1:8777/";
+const exe = process.env.PW_CHROME;
+const out = process.env.OUT || ".";
+const b = await chromium.launch({ executablePath: exe, args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
+const desk = !!process.env.DESK;
+const p = await b.newPage(desk ? { viewport: { width: 1280, height: 720 } } : { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true });
+const errs = [];
+p.on("pageerror", e => errs.push("pageerror: " + e.message));
+p.on("console", m => { if (m.type() === "error" || m.type() === "warning" || m.type() === "info") errs.push(m.type() + ": " + m.text()); });
+const t0 = Date.now();
+await p.goto(URL + (process.env.QS || "?q=low"));
+await p.waitForSelector("body[data-ready='1']", { timeout: 240000 });
+console.log("ready in", (Date.now() - t0) / 1000, "s");
+await p.screenshot({ path: out + "/start.png" });
+await p.fill("#name", "أثير");
+await p.click("#solo");
+await p.waitForFunction(() => window.__game?.player, null, { timeout: 60000 });
+await p.evaluate(() => { __game.player.intro = 0; });
+await p.waitForTimeout(5000);
+await p.screenshot({ path: out + "/play.png" });
+console.log(await p.evaluate(() => ({ step: __game.G.step, fps: window.__fps, calls: __game.R.info.render.calls, tris: __game.R.info.render.triangles, items: __game.items.length, pos: [__game.player.x, __game.player.z] })));
+console.log(errs.slice(0, 20).join("\n"));
+await b.close();

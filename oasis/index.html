@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>رحلة الواحة</title>
+<meta name="claude:search" content="Oasis Journey (رحلة الواحة): a 3D open-world family game in Arabic set in a desert oasis with date palms, mud huts and a pond. Players walk with a joystick, collect dates, dig a well, build its stone rim and water a young palm. Up to four players can play together online in a room with a 4-letter code.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0D4B4A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%230D4B4A'/%3E%3Cpath fill='%23F2C46D' d='M12 4c3 4 5 6.6 5 9.6a5 5 0 0 1-10 0C7 10.6 9 8 12 4Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/game.css">
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.js", "three/addons": "./vendor/addons.js" } }
+</script>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="عالم اللعبة"></canvas>
+
+<section id="load" class="screen">
+  <h1>رحلة الواحة</h1>
+  <p id="loadMsg">نحضّر الواحة…</p>
+  <div class="bar"><i id="loadBar"></i></div>
+</section>
+
+<section id="start" class="screen hidden" aria-label="البداية">
+  <div class="card">
+    <h1>رحلة الواحة</h1>
+    <p class="sub">بئرٌ جافّة، وواحةٌ تنتظر أيديكم. ابدأ وحدك أو مع عائلتك.</p>
+    <label class="fld"><span>اسمك</span><input id="name" maxlength="14" autocomplete="nickname" placeholder="مثلًا: أثير"></label>
+    <div class="fld"><span>شخصيتك</span><div id="looks" class="looks" role="radiogroup" aria-label="شخصيتك"></div></div>
+    <div class="modes">
+      <button id="solo" class="btn main">العب وحدك</button>
+      <button id="create" class="btn">أنشئ غرفة للعائلة</button>
+    </div>
+    <form id="joinForm" class="join"><input id="code" maxlength="4" inputmode="latin" autocapitalize="characters" placeholder="رمز الغرفة" aria-label="رمز الغرفة"><button class="btn">انضم</button></form>
+    <p id="startMsg" class="msg" role="status"></p>
+    <p class="note">اللعب الجماعي يعمل عند فتح اللعبة من رابط Claude المشترك؛ حتى أربعة لاعبين في الغرفة.</p>
+  </div>
+</section>
+
+<div id="hud" class="hidden">
+  <section id="quest" aria-live="polite">
+    <header><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M12 2c3 4 5 6.6 5 9.6A5 5 0 0 1 7 11.6C7 8.6 9 6 12 2Zm0 20a1 1 0 1 1 0-2 1 1 0 0 1 0 2Z"/></svg><div><small>الفصل الأول · الماء</small><b id="qTitle"></b></div></header>
+    <p id="qHint"></p>
+    <div class="prog hidden" id="qProg"><u><i id="qBar"></i></u><span id="qNum"></span></div>
+  </section>
+  <section id="team">
+    <div id="roomTag" class="hidden" title="رمز الغرفة"><b id="roomCode"></b><button id="copyCode" class="mini-btn" aria-label="انسخ الرمز">نسخ</button></div>
+    <ul id="players"></ul>
+  </section>
+  <canvas id="mini" width="220" height="220" aria-label="خريطة صغيرة"></canvas>
+  <div id="inv"></div>
+  <div id="joy" aria-label="عصا التحكم"><i></i></div>
+  <button id="act" class="hidden"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><use id="actIco" href="#i-hand"/></svg><span id="actTxt"></span></button>
+  <button id="menuBtn" aria-label="القائمة"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg></button>
+  <div id="toasts" aria-live="polite"></div>
+  <section id="dlg" class="hidden" role="dialog" aria-label="حديث">
+    <b id="dlgWho">الجدّة حليمة</b><p id="dlgTxt"></p><button id="dlgNext" class="btn main">التالي</button>
+  </section>
+  <section id="win" class="hidden"><svg viewBox="0 0 24 24" width="46" height="46" aria-hidden="true"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg><div><b id="winT"></b><small id="winS"></small></div></section>
+  <section id="menu" class="hidden" role="dialog" aria-label="القائمة">
+    <h2>القائمة</h2>
+    <div class="fld"><span>جودة الرسوم</span><div class="seg" id="qual"><button data-q="low">خفيفة</button><button data-q="medium">متوسطة</button><button data-q="high">عالية</button></div></div>
+    <p class="note">تغيير الجودة يعيد تحميل الصفحة ويحفظ تقدّمك.</p>
+    <p class="note">التحكم: عصا التحكم أو الأسهم/WASD للمشي، اسحب الشاشة للنظر، قرّب بإصبعين أو بعجلة الفأرة، زر الإجراء أو المسافة للتفاعل.</p>
+    <div class="modes"><button id="menuClose" class="btn main">متابعة</button><button id="leave" class="btn">العودة للبداية</button></div>
+    <p class="credit">رسومات وأصول: Poly Haven (CC0) · شخصيات Microsoft Rocketbox (MIT) · three.js (MIT)</p>
+  </section>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-hand" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a2 2 0 0 1 2 2v6h1V5a2 2 0 1 1 4 0v9a8 8 0 0 1-16 0v-3a2 2 0 1 1 4 0v1h1V4a2 2 0 0 1 2-2Z"/></symbol>
+  <symbol id="i-dig" viewBox="0 0 24 24"><path fill="currentColor" d="M14.6 2.3 21.7 9.4l-1.4 1.4-2.1-2.1-6.4 6.4 1.4 1.4-4.9 4.9a2 2 0 0 1-2.8 0l-2.6-2.6a2 2 0 0 1 0-2.8l4.9-4.9 1.4 1.4 6.4-6.4-2.1-2.1z"/></symbol>
+  <symbol id="i-talk" viewBox="0 0 24 24"><path fill="currentColor" d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm3 6v2h2V9Zm4 0v2h2V9Zm4 0v2h2V9Z"/></symbol>
+  <symbol id="i-stone" viewBox="0 0 24 24"><path fill="currentColor" d="M7 7l5-3 6 2 3 6-2 6-7 2-7-3-2-6z"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2s7 7.6 7 12.5A7 7 0 0 1 5 14.5C5 9.6 12 2 12 2Z"/></symbol>
+  <symbol id="i-date" viewBox="0 0 24 24"><path fill="currentColor" d="M12 4c3 0 5 3.6 5 8.5S15 21 12 21s-5-3.6-5-8.5S9 4 12 4Zm-1-3h2v3h-2z"/></symbol>
+</svg>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

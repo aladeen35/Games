@@ -1,0 +1,12 @@
+export { GLTFLoader } from "@jsm/loaders/GLTFLoader.js";
+export { HDRLoader } from "@jsm/loaders/HDRLoader.js";
+export { MeshoptDecoder } from "@jsm/libs/meshopt_decoder.module.js";
+export * as SkeletonUtils from "@jsm/utils/SkeletonUtils.js";
+export { mergeGeometries } from "@jsm/utils/BufferGeometryUtils.js";
+export { ImprovedNoise } from "@jsm/math/ImprovedNoise.js";
+export { Water } from "@jsm/objects/Water.js";
+export { EffectComposer } from "@jsm/postprocessing/EffectComposer.js";
+export { RenderPass } from "@jsm/postprocessing/RenderPass.js";
+export { UnrealBloomPass } from "@jsm/postprocessing/UnrealBloomPass.js";
+export { OutputPass } from "@jsm/postprocessing/OutputPass.js";
+export { SMAAPass } from "@jsm/postprocessing/SMAAPass.js";
