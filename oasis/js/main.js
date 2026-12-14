@@ -16,6 +16,8 @@ const q = new URLSearchParams(location.search);
 const store = {
   get(k, d = null) { try { const v = localStorage.getItem("oasis:v1:" + k); return v ? JSON.parse(v) : d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem("oasis:v1:" + k, JSON.stringify(v)); } catch { /* storage may be off */ } },
+  del(k) { try { localStorage.removeItem("oasis:v1:" + k); } catch { /* storage may be off */ } },
+  keys(prefix) { try { return Object.keys(localStorage).filter(k => k.startsWith("oasis:v1:" + prefix)).map(k => k.slice(9)); } catch { return []; } },
 };
 const touch = matchMedia("(pointer: coarse)").matches;
 const TIER = q.get("q") || store.get("quality") || (touch ? "medium" : "high");
@@ -182,7 +184,18 @@ export const LOOKS = [
   { id: "b-blue", kind: "boy", t: "ولد", c: "#3a6ec9" }, { id: "g-hijab-green", kind: "girl", t: "بنت بحجاب", c: "#3f9a55" },
 ];
 const COLORS = ["#F2C46D", "#3EC1D3", "#9BD45B", "#FF8A65", "#C9A0FF"];
-const pid = store.get("pid") || (() => { const a = new Uint32Array(2); crypto.getRandomValues(a); const v = "p" + a[0].toString(36) + a[1].toString(36).slice(0, 4); store.set("pid", v); return v; })();
+const newId = () => { const a = new Uint32Array(2); crypto.getRandomValues(a); return "p" + a[0].toString(36) + a[1].toString(36).slice(0, 4); };
+// players on this device: each has its own id (used in shared progress), name, look and saves ("save-<id>-<room>")
+let profiles = store.get("profiles");
+if (!Array.isArray(profiles) || !profiles.length) {
+  const old = store.get("profile", { name: "", look: 0 }), id = store.get("pid") || newId();
+  profiles = [{ id, name: old.name || "", look: old.look | 0 }];
+  for (const k of store.keys("save-")) if (!k.startsWith("save-" + id + "-") && /^save-(solo|room-[A-Z0-9]{4})$/.test(k)) { store.set(k.replace("save-", "save-" + id + "-"), store.get(k)); store.del(k); }
+  store.set("profiles", profiles); store.set("cur", id);
+}
+let profile = profiles.find(p => p.id === store.get("cur")) || profiles[0];
+let pid = profile.id;
+const saveKey = room => "save-" + pid + "-" + room;
 const colorOf = id => { let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; };
 
 async function spawnGrandma() {
@@ -199,13 +212,41 @@ const G = {
 let input = null, player = null, me = null; const sfx = new Sfx();
 
 /* ---------- start screen ---------- */
-const profile = store.get("profile", { name: "", look: 0 });
+function selectProfile(p) {
+  profile = p; pid = p.id; store.set("cur", pid);
+  $("#name").value = p.name || "";
+  $("#looks").querySelectorAll("button").forEach(b => b.setAttribute("aria-checked", +b.dataset.i === (p.look | 0)));
+  renderProfiles();
+}
+// how far a player has got (solo save), for the player cards
+function progressText(p) {
+  const sv = store.get("save-" + p.id + "-solo"); if (!sv?.w) return "لم يبدأ بعد";
+  const w = emptyWorld(); mergeWorld(w, sv.w); const i = stepIndex(w);
+  return i >= STEPS.length ? "أنهى الفصل الثاني" : CHAPTERS[chapterOf(i)].split(" · ")[0] + " · " + toAr(i + 1) + "/" + toAr(STEPS.length);
+}
+function renderProfiles() {
+  const box = $("#profiles"); box.textContent = "";
+  for (const p of profiles) {
+    const b = document.createElement("button"); b.type = "button"; b.setAttribute("role", "radio"); b.setAttribute("aria-checked", p.id === pid);
+    const look = LOOKS[p.look | 0] || LOOKS[0];
+    const im = document.createElement("img"); im.src = url("assets/looks/" + look.id + ".webp"); im.alt = ""; im.onerror = () => im.remove();
+    const n = document.createElement("b"); n.textContent = p.name || "لاعب جديد";
+    const sm = document.createElement("small"); sm.textContent = progressText(p);
+    const tx = document.createElement("span"); tx.append(n, sm); b.append(im, tx);
+    b.onclick = () => selectProfile(p); box.append(b);
+  }
+  const add = document.createElement("button"); add.type = "button"; add.className = "add"; add.textContent = "+ لاعب جديد";
+  add.onclick = () => { if (profiles.length >= 8) { $("#startMsg").textContent = "يكفي ثمانية لاعبين على هذا الجهاز"; return; } const p = { id: newId(), name: "", look: 0 }; profiles.push(p); store.set("profiles", profiles); selectProfile(p); $("#name").focus(); };
+  box.append(add);
+}
 function startScreen() {
   $("#name").value = profile.name || "";
   const box = $("#looks");
   box.innerHTML = LOOKS.map((l, i) => `<button role="radio" aria-checked="${i === profile.look}" data-i="${i}"><img src="${url("assets/looks/" + l.id + ".webp")}" alt="" width="200" height="280" decoding="async"><span>${l.t}</span></button>`).join("");
   box.querySelectorAll("img").forEach(im => { im.onerror = () => im.replaceWith(Object.assign(document.createElement("i"), { style: "background:" + LOOKS[+im.parentElement.dataset.i].c })); });
-  box.onclick = e => { const b = e.target.closest("button"); if (!b) return; profile.look = +b.dataset.i; box.querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", x === b)); };
+  box.onclick = e => { const b = e.target.closest("button"); if (!b) return; profile.look = +b.dataset.i; store.set("profiles", profiles); box.querySelectorAll("button").forEach(x => x.setAttribute("aria-checked", x === b)); renderProfiles(); };
+  $("#name").onchange = () => { profile.name = ($("#name").value || "").trim().slice(0, 14); store.set("profiles", profiles); renderProfiles(); };
+  renderProfiles();
   const last = store.get("lastRoom"); if (last) $("#code").value = last;
   $("#solo").onclick = () => begin(null);
   $("#create").onclick = () => begin(newCode());
@@ -218,7 +259,7 @@ function startScreen() {
 async function begin(code) {
   if (G.started) return; G.started = true;
   sfx.unlock();
-  profile.name = ($("#name").value || "").trim().slice(0, 14) || "ضيف"; store.set("profile", profile);
+  profile.name = ($("#name").value || "").trim().slice(0, 14) || "ضيف"; store.set("profiles", profiles); store.set("cur", pid);
   const look = LOOKS[profile.look] || LOOKS[0];
   $("#startMsg").textContent = code ? "نتصل بالغرفة…" : "";
   if (code) {
@@ -227,7 +268,7 @@ async function begin(code) {
     else toast("اللعب الجماعي غير متاح هنا، ستلعب وحدك الآن");
   }
   // restore progress for this room (or solo)
-  const saved = store.get("save-" + G.roomKey);
+  const saved = store.get(saveKey(G.roomKey));
   if (saved) { mergeWorld(G.world, saved.w); Object.assign(G.inv, saved.inv || {}); }
   me = new Avatar(lib, { kind: look.kind, id: look.id, name: "", color: colorOf(pid) }, { shadows: !!QS.shadows });
   await me.load(); scene.add(me.root); new Gear(me);
@@ -320,8 +361,9 @@ function applyWorld(first = false) {
   save();
 }
 function save(force = false) {
+  if (G.resetting) return;
   const now = performance.now(); if (!force && now - G.saveAt < 2500) return; G.saveAt = now;
-  if (player) store.set("save-" + G.roomKey, { w: G.world, inv: G.inv, pos: [+player.x.toFixed(2), +player.z.toFixed(2), +player.yaw.toFixed(2)] });
+  if (player) store.set(saveKey(G.roomKey), { w: G.world, inv: G.inv, pos: [+player.x.toFixed(2), +player.z.toFixed(2), +player.yaw.toFixed(2)] });
 }
 addEventListener("pagehide", () => save(true));
 document.addEventListener("visibilitychange", () => { if (document.hidden) save(true); });
@@ -503,6 +545,14 @@ $("#menuBtn").onclick = () => { $("#menu").classList.remove("hidden"); if (input
 $("#menuClose").onclick = () => { $("#menu").classList.add("hidden"); if (input && !G.dialog) input.enabled = true; };
 $("#qual").onclick = e => { const b = e.target.closest("button"); if (!b || b.dataset.q === QT) return; store.set("quality", b.dataset.q); save(true); location.reload(); };
 $("#leave").onclick = () => { save(true); G.transport?.leave(); location.reload(); };
+// start over: wipes this player's saves (solo and rooms); a second tap within 6 s confirms
+let resetArm = 0;
+$("#reset").onclick = () => {
+  const b = $("#reset");
+  if (performance.now() - resetArm > 6000) { resetArm = performance.now(); b.textContent = "اضغط مرة أخرى للتأكيد"; b.classList.add("warn"); setTimeout(() => { if (performance.now() - resetArm >= 6000) { b.textContent = "ابدأ من جديد"; b.classList.remove("warn"); } }, 6100); return; }
+  G.resetting = true; for (const k of store.keys("save-" + pid + "-")) store.del(k);
+  G.transport?.leave(); location.reload();
+};
 
 // minimap: north-up, 45 m around the player
 const mini = $("#mini"), mg = mini.getContext("2d");

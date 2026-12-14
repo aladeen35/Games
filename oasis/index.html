@@ -31,6 +31,7 @@
   <div class="card">
     <h1 class="logoH"><img class="logo" src="assets/brand/logo.png" alt="رحلة الواحة" width="1536" height="1024"></h1>
     <p class="sub">بئرٌ وكوخٌ ونارٌ تنتظر أيديكم. ابدأ وحدك أو مع عائلتك.</p>
+    <div class="fld"><span>اللاعبون</span><div id="profiles" class="profiles" role="radiogroup" aria-label="اللاعبون"></div></div>
     <label class="fld"><span>اسمك</span><input id="name" maxlength="14" autocomplete="nickname" placeholder="مثلًا: أثير"></label>
     <div class="fld"><span>شخصيتك</span><div id="looks" class="looks" role="radiogroup" aria-label="شخصيتك"></div></div>
     <div class="modes">
@@ -68,7 +69,9 @@
     <div class="fld"><span>جودة الرسوم</span><div class="seg" id="qual"><button data-q="low">خفيفة</button><button data-q="medium">متوسطة</button><button data-q="high">عالية</button></div></div>
     <p class="note">تغيير الجودة يعيد تحميل الصفحة ويحفظ تقدّمك.</p>
     <p class="note">التحكم: عصا التحكم أو الأسهم/WASD للمشي، اسحب الشاشة للنظر، قرّب بإصبعين أو بعجلة الفأرة، زر الإجراء أو المسافة للتفاعل.</p>
-    <div class="modes"><button id="menuClose" class="btn main">متابعة</button><button id="leave" class="btn">العودة للبداية</button></div>
+    <div class="modes"><button id="menuClose" class="btn main">متابعة</button><button id="leave" class="btn">تبديل اللاعب</button></div>
+    <button id="reset" class="btn reset">ابدأ من جديد</button>
+    <p class="note">«ابدأ من جديد» يمسح تقدّم هذا اللاعب فقط ويعيده إلى بداية اللعبة. في الغرفة الجماعية يعود التقدّم المشترك من اللاعبين الآخرين.</p>
     <p class="credit">رسومات وأصول: Poly Haven (CC0) · شخصيات Microsoft Rocketbox (MIT) · three.js (MIT)</p>
   </section>
 </div>

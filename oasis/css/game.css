@@ -31,6 +31,13 @@ input{font:700 16px Tajawal,sans-serif;min-height:48px;border-radius:14px;border
 @media (prefers-reduced-motion:reduce){.looks button,.looks button img{transition:none}}
 .looks button[aria-checked=true]{border-color:var(--deep);background:#fdf0d2;box-shadow:inset 0 0 0 2px var(--deep)}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.profiles{display:flex;flex-wrap:wrap;gap:8px}
+.profiles button{flex:0 1 auto;min-height:56px;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;border-radius:14px;border:2px solid #ead8b4;background:#fff;color:var(--ink);font:700 14px/1.2 Tajawal,sans-serif;text-align:start}
+.profiles button img{width:34px;height:48px;object-fit:contain}
+.profiles button span{display:flex;flex-direction:column;gap:2px}.profiles small{font-size:12px;color:#7a6a4a;font-weight:700}
+.profiles button[aria-checked=true]{border-color:var(--deep);background:#fdf0d2;box-shadow:inset 0 0 0 2px var(--deep)}
+.profiles .add{border-style:dashed;color:var(--deep);font-weight:800;padding:0 14px}
+.btn.reset{border-color:#b6452f;color:#b6452f;background:#fff4ef}.btn.reset.warn{background:#b6452f;color:#fff}
 .join{display:grid;grid-template-columns:1fr auto;gap:8px}
 .join input{text-align:center;letter-spacing:6px;font-weight:800;direction:ltr}
 .msg{margin:0;min-height:1.4em;font-weight:800;color:#b0461a;text-align:center}
