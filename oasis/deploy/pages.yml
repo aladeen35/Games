@@ -1,0 +1,33 @@
+# Publishes the game to GitHub Pages (journey.albushra.app) on every push to main.
+# Copied to .github/workflows/pages.yml in the aladeen35/oasis-journey repository.
+name: Deploy to GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Keep only the files the game serves
+        run: |
+          mkdir _site
+          cp -r index.html css js vendor assets CNAME .nojekyll _site/
+          printf '{}' > _site/assets/blobs.json
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
