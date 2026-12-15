@@ -12,7 +12,7 @@
       how3: 'ادخل خيمة السوق لتبيع كل الحمولة دفعة واحدة: القافلة الأطول تكسب أكثر بكثير.',
       how4: 'الماء ينقص مع المسير وأسرع مع القافلة الطويلة؛ مُرّ على البئر لتملأه. الكثبان تبطئك، والعقارب تتجوّل!',
       names: ['الواحة', 'الأعمدة', 'الجدار', 'الكثبان', 'الغرف', 'العقرب', 'الحلقة', 'التقاطع', 'الدرج', 'الوديان', 'القلعة', 'العاصفة', 'المتاهة', 'الدرب الطويل', 'سوق أم درمان'],
-      goal: 'بِع {n}', sold: 'بِعت {n}!', crash: 'اصطدمت القافلة!', thirst: 'نفد الماء!', water: 'امتلأت القِرَب', lowWater: 'الماء قليل! ابحث عن البئر',
+      goal: 'باقي للبيع {n}', sold: 'بعت {n}!', crash: 'اصطدمت القافلة!', thirst: 'نفد الماء!', water: 'امتلأت القِرَب', lowWater: 'الماء قليل! ابحث عن البئر',
       gold: 'تمرة ذهبية!', ready: 'استعد…', overMsg: 'بِع القافلة قبل أن تطول كثيرًا'
     },
     en: {
@@ -23,7 +23,7 @@
       how3: 'Enter the market tent to sell the whole load at once: a longer caravan earns much more.',
       how4: 'Water drops as you travel, faster with a long caravan; pass a well to refill. Dunes slow you down and scorpions wander!',
       names: ['Oasis', 'Pillars', 'Wall', 'Dunes', 'Rooms', 'Scorpion', 'Ring', 'Crossroads', 'Stairs', 'Wadis', 'Fort', 'Sandstorm', 'Maze', 'Long Road', 'Omdurman Souq'],
-      goal: 'Sell {n}', sold: 'Sold {n}!', crash: 'The caravan crashed!', thirst: 'Out of water!', water: 'Waterskins full', lowWater: 'Low water! Find a well',
+      goal: 'Left to sell {n}', sold: 'Sold {n}!', crash: 'The caravan crashed!', thirst: 'Out of water!', water: 'Waterskins full', lowWater: 'Low water! Find a well',
       gold: 'Golden date!', ready: 'Ready…', overMsg: 'Sell the caravan before it gets too long'
     }
   };
