@@ -248,6 +248,14 @@
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   function drawBrick(c, br, t) {
     const x = br.x + 2, y = br.y + 2, w = CW - 4, h = CH - 4;
+    const im = S.IMG[brickArt(br)];
+    if (im) { // painted brick (its cracks are part of the art)
+      const wob = br.k === 'j' ? Math.sin(t * 6 + br.c) * 0.6 : 0;
+      c.fillStyle = 'rgba(60,30,10,.28)'; rr(c, x + 2, y + 4, w, h, 6); c.fill();
+      c.drawImage(im, x + wob, y, w, h);
+      if (br.flash > 0) { c.globalAlpha = br.flash * 0.7; c.fillStyle = '#fff'; rr(c, x, y, w, h, 6); c.fill(); c.globalAlpha = 1; }
+      return;
+    }
     let base = br.col;
     if (br.k === '2') base = '#B5502C'; if (br.k === '3') base = '#E8C04A'; if (br.k === '#') base = '#7D8590'; if (br.k === 'p') base = '#6FA34A'; if (br.k === 'j') base = '#C8743E';
     c.fillStyle = 'rgba(60,30,10,.35)'; rr(c, x + 2, y + 4, w, h, 6); c.fill();
@@ -270,15 +278,22 @@
     }
     if (br.flash > 0) { c.fillStyle = `rgba(255,255,255,${br.flash * 0.7})`; rr(c, x, y, w, h, 6); c.fill(); }
   }
+  function brickArt(br) {
+    if (br.k === '1') return 'brick_mud_' + (br.r % 5);
+    if (br.k === '2') return 'brick_fired_' + (br.hp < br.max ? 1 : 0);
+    if (br.k === '3') return 'brick_glazed_' + Math.min(2, br.max - br.hp);
+    return { '#': 'brick_granite', j: 'brick_jar', p: 'brick_palm' }[br.k];
+  }
+  const GIFT = { wide: 0, multi: 1, slow: 2, fire: 3, life: 4 };
   const POWCOL = { wide: '#2A7FE0', multi: '#F2C230', slow: '#3FAE4A', fire: '#E0483B', life: '#FF7AA8' };
   function draw(c) {
     const G = S.G, t = S.time;
-    if (!bg) bg = makeBg();
-    c.drawImage(bg, 0, 0);
+    if (S.IMG.bricks_bg) c.drawImage(S.IMG.bricks_bg, 0, 0, 1280, 720); else { if (!bg) bg = makeBg(); c.drawImage(bg, 0, 0); }
     for (const br of G.bricks) if (br.hp > 0 || br.boom > 0) drawBrick(c, br, t);
     // gifts
     for (const p of G.pows) {
       c.save(); c.translate(p.x, p.y); c.rotate(Math.sin(p.rot) * 0.3);
+      const gi = S.IMG['gifts_' + GIFT[p.k]]; if (gi) { c.drawImage(gi, -24, -25, 48, 50); c.restore(); continue; }
       c.fillStyle = POWCOL[p.k]; rr(c, -24, -13, 48, 26, 13); c.fill(); c.strokeStyle = '#2B1A12'; c.lineWidth = 3; c.stroke();
       c.fillStyle = '#fff'; c.font = 'bold 18px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText({ wide: '↔', multi: '•••', slow: '⌛', fire: '✦', life: '♥' }[p.k], 0, 1); c.restore();
@@ -287,14 +302,18 @@
     const sq = G.squash, w = G.pw * (1 + sq * 0.08), h = PH * (1 - sq * 0.3);
     c.save(); c.translate(G.px, PY + PH / 2 + sq * 3);
     c.fillStyle = 'rgba(60,30,10,.3)'; c.beginPath(); c.ellipse(0, 14, w / 2, 7, 0, 0, 6.28); c.fill();
+    if (S.IMG.tray) { const ti = S.IMG.tray, th = h + 18; if (G.fire > 0) { c.shadowColor = '#FF6A3D'; c.shadowBlur = 16; } c.drawImage(ti, -w / 2 - 6, -th / 2, w + 12, th); c.shadowBlur = 0; c.restore(); }
+    else {
     const g = c.createLinearGradient(0, -h / 2, 0, h / 2); g.addColorStop(0, '#F3D27A'); g.addColorStop(1, '#B07A2E');
     c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, w / 2, h / 2 + 4, 0, 0, 6.28); c.fill();
     c.strokeStyle = 'rgba(120,70,20,.6)'; c.lineWidth = 2; for (let i = -w / 2 + 14; i < w / 2 - 8; i += 12) { c.beginPath(); c.moveTo(i, -h / 2); c.lineTo(i + 6, h / 2); c.stroke(); }
     c.strokeStyle = G.fire > 0 ? '#FF6A3D' : '#7A4A14'; c.lineWidth = 4; c.beginPath(); c.ellipse(0, 0, w / 2, h / 2 + 4, 0, 0, 6.28); c.stroke();
     c.restore();
+    }
     // balls with a short trail
     for (const b of G.balls) {
       for (let i = 0; i < b.trail.length; i += 2) { const k = i / b.trail.length; c.fillStyle = G.fire > 0 ? `rgba(255,120,40,${k * 0.5})` : `rgba(140,80,40,${k * 0.3})`; c.beginPath(); c.arc(b.trail[i], b.trail[i + 1], BR * k, 0, 6.28); c.fill(); }
+      if (S.IMG.clay_ball) { if (G.fire > 0) { c.shadowColor = '#FF5A20'; c.shadowBlur = 18; } c.drawImage(S.IMG.clay_ball, b.x - BR - 1, b.y - BR - 1, BR * 2 + 2, BR * 2 + 2); c.shadowBlur = 0; continue; }
       const bg2 = c.createRadialGradient(b.x - 4, b.y - 4, 2, b.x, b.y, BR);
       bg2.addColorStop(0, G.fire > 0 ? '#FFE08A' : '#E8B482'); bg2.addColorStop(1, G.fire > 0 ? '#E0483B' : '#8C4A22');
       c.fillStyle = bg2; c.beginPath(); c.arc(b.x, b.y, BR, 0, 6.28); c.fill(); c.strokeStyle = '#2B1A12'; c.lineWidth = 2; c.stroke();
@@ -318,6 +337,8 @@
     start, update, draw,
     hud: G => ({ score: G.score, lives: G.lives, prog: 1 - left(G) / Math.max(1, G.total) })
   });
+  S.loadImgs(['bricks_bg', 'tray', 'clay_ball', 'brick_granite', 'brick_jar', 'brick_palm', 'brick_fired_0', 'brick_fired_1', 'brick_glazed_0', 'brick_glazed_1', 'brick_glazed_2',
+    ...[0, 1, 2, 3, 4].map(i => 'brick_mud_' + i), ...[0, 1, 2, 3, 4].map(i => 'gifts_' + i)]);
   S.boot();
   window.__bricks = { S, get G() { return S.G; }, LEVELS, launch: () => launch(S.G), step: dt => S.step(dt) };
 })();

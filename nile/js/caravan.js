@@ -13,7 +13,7 @@
       how4: 'الماء ينقص مع المسير وأسرع مع القافلة الطويلة؛ مُرّ على البئر لتملأه. الكثبان تبطئك، والعقارب تتجوّل!',
       names: ['الواحة', 'الأعمدة', 'الجدار', 'الكثبان', 'الغرف', 'العقرب', 'الحلقة', 'التقاطع', 'الدرج', 'الوديان', 'القلعة', 'العاصفة', 'المتاهة', 'الدرب الطويل', 'سوق أم درمان'],
       goal: 'باقي للبيع {n}', sold: 'بعت {n}!', crash: 'اصطدمت القافلة!', thirst: 'نفد الماء!', water: 'امتلأت القِرَب', lowWater: 'الماء قليل! ابحث عن البئر',
-      gold: 'تمرة ذهبية!', ready: 'استعد…', overMsg: 'بِع القافلة قبل أن تطول كثيرًا'
+      gold: 'تمرة ذهبية!', swipeHint: 'اسحب إصبعك لتوجيه الجمل نحو الأحمال', ready: 'استعد…', overMsg: 'بِع القافلة قبل أن تطول كثيرًا'
     },
     en: {
       title: 'Camel Caravan', subtitle: 'The Forty Days Road', win: 'Goods delivered!',
@@ -24,7 +24,7 @@
       how4: 'Water drops as you travel, faster with a long caravan; pass a well to refill. Dunes slow you down and scorpions wander!',
       names: ['Oasis', 'Pillars', 'Wall', 'Dunes', 'Rooms', 'Scorpion', 'Ring', 'Crossroads', 'Stairs', 'Wadis', 'Fort', 'Sandstorm', 'Maze', 'Long Road', 'Omdurman Souq'],
       goal: 'Left to sell {n}', sold: 'Sold {n}!', crash: 'The caravan crashed!', thirst: 'Out of water!', water: 'Waterskins full', lowWater: 'Low water! Find a well',
-      gold: 'Golden date!', ready: 'Ready…', overMsg: 'Sell the caravan before it gets too long'
+      gold: 'Golden date!', swipeHint: 'Swipe to steer the camel to the bundles', ready: 'Ready…', overMsg: 'Sell the caravan before it gets too long'
     }
   };
   const NC = 28, NR = 14, CS = 40, GX = 80, GY = 94;
@@ -125,7 +125,7 @@
     const G = S.G; if (!G || G.demo) return;
     const last = G.queue.length ? G.queue[G.queue.length - 1] : G.dir;
     if (d === last || (d + 2) % 4 === last || G.queue.length >= 2) return;
-    G.queue.push(d);
+    G.queue.push(d); G.turned = (G.turned || 0) + 1;
   }
   cv.addEventListener('pointerdown', e => { if (S.state !== 'play') return; sw = { id: e.pointerId, x: e.clientX, y: e.clientY }; cv.setPointerCapture(e.pointerId); });
   cv.addEventListener('pointermove', e => {
@@ -251,14 +251,23 @@
   let bgFor = null, bg = null;
   function makeBg(G) {
     const c2 = document.createElement('canvas'); c2.width = 1280; c2.height = 720; const c = c2.getContext('2d');
-    const g = c.createLinearGradient(0, 0, 0, 720); g.addColorStop(0, '#F7DCA0'); g.addColorStop(1, '#E3AE62'); c.fillStyle = g; c.fillRect(0, 0, 1280, 720);
-    // wind ripples in the sand
-    c.strokeStyle = 'rgba(160,100,40,.18)'; c.lineWidth = 2;
-    for (let y = 20; y < 720; y += 26) { c.beginPath(); for (let x = 0; x <= 1280; x += 20) c.lineTo(x, y + Math.sin(x * 0.02 + y) * 5); c.stroke(); }
-    c.strokeStyle = 'rgba(120,70,20,.5)'; c.lineWidth = 4; c.strokeRect(GX - 4, GY - 4, NC * CS + 8, NR * CS + 8);
+    const I = S.IMG;
+    if (I.caravan_bg) c.drawImage(I.caravan_bg, 0, 0, 1280, 720);
+    else {
+      const g = c.createLinearGradient(0, 0, 0, 720); g.addColorStop(0, '#F7DCA0'); g.addColorStop(1, '#E3AE62'); c.fillStyle = g; c.fillRect(0, 0, 1280, 720);
+      // wind ripples in the sand
+      c.strokeStyle = 'rgba(160,100,40,.18)'; c.lineWidth = 2;
+      for (let y = 20; y < 720; y += 26) { c.beginPath(); for (let x = 0; x <= 1280; x += 20) c.lineTo(x, y + Math.sin(x * 0.02 + y) * 5); c.stroke(); }
+      c.strokeStyle = 'rgba(120,70,20,.5)'; c.lineWidth = 4; c.strokeRect(GX - 4, GY - 4, NC * CS + 8, NR * CS + 8);
+    }
     const R = rng(3);
+    // painted dunes first (under everything), then rocks and wells
+    if (I.dune) for (let r = 0; r < NR; r++) for (let q = 0; q < NC; q++) if (G.grid[q + r * NC] === 2) c.drawImage(I.dune, GX + q * CS - CS * 0.2, GY + r * CS + CS * 0.25, CS * 1.4, CS * 0.62);
     for (let r = 0; r < NR; r++) for (let q = 0; q < NC; q++) {
       const v = G.grid[q + r * NC], x = GX + q * CS, y = GY + r * CS;
+      if (v === 2 && I.dune) continue;
+      if (v === 1 && I.rocks_0) { const im = I['rocks_' + ((q * 7 + r * 13) % 3)], s2 = CS * 1.12; c.fillStyle = 'rgba(80,45,20,.25)'; c.beginPath(); c.ellipse(x + CS / 2 + 3, y + CS * 0.85, CS * 0.5, CS * 0.16, 0, 0, 6.28); c.fill(); c.drawImage(im, x + (CS - s2) / 2, y + CS - s2 * im.height / im.width - 1, s2, s2 * im.height / im.width); continue; }
+      if (v === 3 && I.well) { c.drawImage(I.well, x - CS * 0.08, y - CS * 0.1, CS * 1.16, CS * 1.1); continue; }
       if (v === 2) { c.fillStyle = 'rgba(255,236,190,.75)'; c.beginPath(); c.ellipse(x + CS / 2, y + CS * 0.62, CS * 0.62, CS * 0.34, 0, Math.PI, 0); c.fill(); c.fillStyle = 'rgba(190,120,50,.25)'; c.beginPath(); c.ellipse(x + CS * 0.62, y + CS * 0.62, CS * 0.42, CS * 0.18, 0, Math.PI, 0); c.fill(); }
       if (v === 1) {
         c.fillStyle = 'rgba(80,45,20,.3)'; c.beginPath(); c.ellipse(x + CS / 2 + 3, y + CS * 0.8, CS * 0.5, CS * 0.18, 0, 0, 6.28); c.fill();
@@ -273,6 +282,7 @@
     }
     // market tent: striped canopy over 2x2 cells
     const [tc, tr] = G.L.tent, x = GX + tc * CS, y = GY + tr * CS, w = CS * 2;
+    if (I.tent) { const tw = w * 1.25, th = tw * I.tent.height / I.tent.width; c.drawImage(I.tent, x + (w - tw) / 2, y + w - th + 4, tw, th); return c2; }
     c.fillStyle = 'rgba(80,45,20,.3)'; c.fillRect(x + 4, y + w - 8, w, 8);
     for (let i = 0; i < 6; i++) { c.fillStyle = i % 2 ? '#F4EEDC' : '#C8342A'; c.beginPath(); c.moveTo(x + w / 2, y - 14); c.lineTo(x + i * w / 6, y + w * 0.45); c.lineTo(x + (i + 1) * w / 6, y + w * 0.45); c.fill(); }
     c.fillStyle = '#7A3E16'; c.fillRect(x + 4, y + w * 0.45, 5, w * 0.55); c.fillRect(x + w - 9, y + w * 0.45, 5, w * 0.55);
@@ -285,6 +295,16 @@
   function camel(c, x, y, dir, t, k, lead) {
     // a little camel seen from the side, facing its travel direction (up/down keep the last side)
     const f = dir === 2 ? -1 : 1, bob = Math.sin(t) * 2;
+    const fr = S.IMG[(lead ? 'camel_lead_' : 'camel_') + (((Math.floor(t / (Math.PI / 2)) % 4) + 4) % 4)];
+    if (fr) { // painted camel: 4 walking frames facing right, mirrored for left
+      const h = CS * (lead ? 1.55 : 1.4), w = h * fr.width / fr.height;
+      c.save(); c.translate(x, y + CS * 0.5);
+      c.fillStyle = 'rgba(80,45,20,.28)'; c.beginPath(); c.ellipse(0, -2, w * 0.36, 5, 0, 0, 6.28); c.fill();
+      c.scale(f, 1); c.drawImage(fr, -w / 2, -h, w, h);
+      const li = k && S.IMG['loads_' + GOODS.indexOf(k)];
+      if (li) c.drawImage(li, -w * 0.2, -h * 0.98, h * 0.42, h * 0.42);
+      c.restore(); return;
+    }
     c.save(); c.translate(x, y + bob); c.scale(f * 1.12, 1.12);
     c.fillStyle = 'rgba(80,45,20,.28)'; c.beginPath(); c.ellipse(0, 16 - bob, 18, 5, 0, 0, 6.28); c.fill();
     c.strokeStyle = '#7A4A22'; c.lineWidth = 3.4; c.lineCap = 'round';
@@ -312,6 +332,13 @@
   }
   function itemArt(c, it, t) {
     const x = cx(it.c), y = cy(it.r) + Math.sin(t * 3 + it.c) * 2.5, pop = Math.min(1, it.t * 4);
+    const li = S.IMG['loads_' + (it.k === 'gold' ? 4 : GOODS.indexOf(it.k))];
+    if (li) {
+      c.save(); c.translate(x, y); c.scale(pop, pop);
+      c.fillStyle = 'rgba(80,45,20,.25)'; c.beginPath(); c.ellipse(0, CS * 0.42, CS * 0.32, 4, 0, 0, 6.28); c.fill();
+      if (it.k === 'gold') { c.shadowColor = '#FFE08A'; c.shadowBlur = 16; }
+      const s2 = CS * 0.95; c.drawImage(li, -s2 / 2, -s2 / 2, s2, s2 * li.height / li.width); c.restore(); return;
+    }
     c.save(); c.translate(x, y); c.scale(pop, pop);
     c.fillStyle = 'rgba(80,45,20,.25)'; c.beginPath(); c.ellipse(0, 14, 12, 4, 0, 0, 6.28); c.fill();
     if (it.k === 'gold') { c.fillStyle = '#FFD54A'; c.shadowColor = '#FFE08A'; c.shadowBlur = 14; c.beginPath(); c.ellipse(0, 0, 9, 13, 0.3, 0, 6.28); c.fill(); c.shadowBlur = 0; c.strokeStyle = '#A07510'; c.lineWidth = 2; c.stroke(); }
@@ -326,6 +353,8 @@
   }
   function scorpion(c, s, t, k) {
     const x = GX + (s.pc + (s.c - s.pc) * k) * CS + CS / 2, y = GY + (s.pr + (s.r - s.pr) * k) * CS + CS / 2;
+    const si = S.IMG['scorpion_' + (Math.floor(t * 6) % 2)];
+    if (si) { c.save(); c.translate(x, y); if (s.dir === 2) c.scale(-1, 1); else if (s.dir === 1) c.rotate(Math.PI / 2); else if (s.dir === 3) c.rotate(-Math.PI / 2); const w = CS * 1.25, h = w * si.height / si.width; c.drawImage(si, -w / 2, -h / 2, w, h); c.restore(); return; }
     c.save(); c.translate(x, y); c.rotate([0, Math.PI / 2, Math.PI, -Math.PI / 2][s.dir]);
     c.strokeStyle = '#3A2414'; c.lineWidth = 2.2;
     for (const sd of [-1, 1]) for (let i = 0; i < 3; i++) { c.beginPath(); c.moveTo(-4 + i * 5, 0); c.lineTo(-6 + i * 5 + Math.sin(t * 14 + i) * 2, sd * 11); c.stroke(); }
@@ -368,6 +397,19 @@
     camel(c, 1280 - GX - 110, GY + NR * CS + 26, 0, 0, 'cloth', false); c.fillStyle = '#2B1A12'; c.font = 'bold 22px sans-serif'; c.fillText('× ' + S.num(G.body.length), 1280 - GX - 60, GY + NR * CS + 26);
     for (const x of G.texts) { c.globalAlpha = Math.max(0, 1 - x.t / 1.2); c.font = `bold ${x.big ? 30 : 22}px sans-serif`; c.lineWidth = 4; c.strokeStyle = '#2B1A12'; c.strokeText(x.s, x.x, x.y - x.t * 40); c.fillStyle = x.big ? '#FFE07A' : '#fff'; c.fillText(x.s, x.x, x.y - x.t * 40); }
     c.globalAlpha = 1;
+    // first level: a swipe hint until the player has turned twice, and a ring on the nearest bundle for the first pickups
+    if (G.li === 0 && !G.demo && S.state === 'play' && G.ready <= 0) {
+      if ((G.turned || 0) < 2) {
+        const a = 0.6 + 0.4 * Math.sin(t * 4), hx = 640 + Math.sin(t * 2.2) * 60;
+        c.globalAlpha = a; c.font = 'bold 28px sans-serif'; c.lineWidth = 6; c.strokeStyle = '#2B1A12'; c.strokeText(S.t('swipeHint'), 640, 150); c.fillStyle = '#FFE07A'; c.fillText(S.t('swipeHint'), 640, 150);
+        c.fillStyle = '#fff'; c.strokeStyle = '#2B1A12'; c.lineWidth = 3; c.beginPath(); c.arc(hx, 196, 14, 0, 6.28); c.fill(); c.stroke(); c.globalAlpha = 1;
+      }
+      if (G.sold + G.body.length < 3 && G.items.length) {
+        const it = G.items.reduce((m, i) => Math.abs(i.c - G.head.c) + Math.abs(i.r - G.head.r) < Math.abs(m.c - G.head.c) + Math.abs(m.r - G.head.r) ? i : m);
+        c.strokeStyle = `rgba(255,224,122,${0.5 + 0.5 * Math.sin(t * 6)})`; c.lineWidth = 4; c.beginPath(); c.arc(cx(it.c), cy(it.r), CS * 0.7 + Math.sin(t * 6) * 4, 0, 6.28); c.stroke();
+      }
+      if (G.body.length >= 3 && G.sold === 0) { const [tc, tr] = G.L.tent; c.strokeStyle = `rgba(255,224,122,${0.5 + 0.5 * Math.sin(t * 6)})`; c.lineWidth = 5; c.beginPath(); c.arc(GX + (tc + 1) * CS, GY + (tr + 1) * CS, CS * 1.5 + Math.sin(t * 6) * 5, 0, 6.28); c.stroke(); }
+    }
     if (G.ready > 0 && !G.demo && S.state === 'play') { c.font = 'bold 40px sans-serif'; c.lineWidth = 6; c.strokeStyle = '#2B1A12'; c.strokeText(S.t('ready'), 640, 380); c.fillStyle = '#FFE07A'; c.fillText(S.t('ready'), 640, 380); }
   }
 
@@ -376,6 +418,8 @@
     start, update, draw,
     hud: G => ({ score: G.score, lives: G.lives, prog: G.sold / G.L.goal })
   });
+  S.loadImgs(['caravan_bg', 'tent', 'well', 'dune', 'rocks_0', 'rocks_1', 'rocks_2', 'scorpion_0', 'scorpion_1',
+    ...[0, 1, 2, 3].map(i => 'camel_' + i), ...[0, 1, 2, 3].map(i => 'camel_lead_' + i), ...[0, 1, 2, 3, 4].map(i => 'loads_' + i)], () => { bgFor = null; });
   S.boot();
   window.__caravan = { S, get G() { return S.G; }, LEVELS, auto: () => autoSteer(S.G), step: dt => S.step(dt), turn };
 })();

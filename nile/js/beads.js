@@ -906,7 +906,7 @@
   addEventListener('resize', () => { clearTimeout(resize.t); resize.t = setTimeout(resize, 120); });
 
   let last = performance.now(), stopUntil = 0;
-  const REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const REDUCED = !!((window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || localStorage.getItem('nile.calm') === '1');
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
     if (state === 'play' && G) { const n = Math.ceil(dt / (1 / 120)); if (now >= stopUntil) for (let i = 0; i < n && state === 'play'; i++) update(dt / n); }

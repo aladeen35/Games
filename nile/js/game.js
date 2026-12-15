@@ -24,7 +24,7 @@
   let state = 'title';
   let lvl = null, G = null; // static level data / live game
   let time = 0;
-  const REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  let REDUCED = !!((window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || localStorage.getItem('nile.calm') === '1');
 
   /* ================================================================ input */
   const keys = { left: false, right: false, jump: false, run: false, dash: false };
@@ -2052,7 +2052,10 @@
   function refreshToggles() {
     ['btnLang', 'btnLang2'].forEach(id => $(id).textContent = I18N.t('langBtn'));
     ['btnSound', 'btnSound2'].forEach(id => $(id).textContent = I18N.t(SND.enabled ? 'soundOn' : 'soundOff'));
+    if ($('btnCalm')) $('btnCalm').textContent = I18N.t(localStorage.getItem('nile.calm') === '1' ? 'calmOn' : 'calmOff');
   }
+  // calm motion: smaller screen shake in every game (also follows the phone's reduce-motion setting)
+  if ($('btnCalm')) $('btnCalm').onclick = () => { localStorage.setItem('nile.calm', localStorage.getItem('nile.calm') === '1' ? '0' : '1'); REDUCED = !!((window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || localStorage.getItem('nile.calm') === '1'); refreshToggles(); };
   function toggleLang() { I18N.toggle(); refreshToggles(); if (typeof setCard === 'function') setCard(card); updateHud(true); buildMap(); if (G) G.hintKey = '#'; }
   function toggleSound() { SND.toggle(); refreshToggles(); if (SND.enabled && ['play', 'map', 'story'].includes(state)) SND.music(true); }
 
@@ -2276,10 +2279,11 @@
   const splashEl = $('splash'), splashT0 = performance.now();
   let splashReady = false;
   function hideSplash() { if (!splashEl || splashEl.classList.contains('out')) return; splashEl.classList.add('out'); setTimeout(() => splashEl.remove(), 700); }
-  if (splashEl) splashEl.addEventListener('pointerdown', () => { if (splashReady) hideSplash(); });
+  if (splashEl) splashEl.addEventListener('pointerdown', () => { if (splashReady && !splashEl.classList.contains('pre')) hideSplash(); });
+  setTimeout(() => splashEl && splashEl.classList.remove('pre'), 2000); // the intro hands over to the game splash
   ART.loadSprites('img/sprites/').then(() => {
     resize(); splashReady = true; if (splashEl) splashEl.classList.add('ready');
-    setTimeout(hideSplash, Math.max(300, 2600 - (performance.now() - splashT0)));
+    setTimeout(hideSplash, Math.max(300, 4400 - (performance.now() - splashT0)));
   });
   I18N.set(I18N.lang);
   refreshToggles();

@@ -5,7 +5,7 @@ window.MINI = function (cfg) {
   const BW = 1280, BH = 720;
   const $ = id => document.getElementById(id);
   const cv = $('board'), ctx = cv.getContext('2d');
-  const REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const REDUCED = !!((window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || localStorage.getItem('nile.calm') === '1');
   const COMMON = {
     ar: { play: 'العب', levels: 'المراحل', back: 'رجوع', toNile: 'مغامرة النيل', paused: 'استراحة', resume: 'متابعة', restart: 'إعادة المرحلة', menu: 'القائمة',
       next: 'المرحلة التالية', again: 'العب مجددًا', retry: 'حاول مجددًا', score: 'النقاط', best: 'الأفضل', level: 'المرحلة', locked: 'مقفلة', langBtn: 'English',
@@ -156,5 +156,11 @@ window.MINI = function (cfg) {
     requestAnimationFrame(frame);
   };
   S.step = dt => cfg.update(dt, S);
+  /** painted art from img/mini/<name>.webp; drawing code falls back to its own shapes until it arrives */
+  S.IMG = {};
+  S.loadImgs = (names, done) => {
+    let left = names.length;
+    for (const n of names) { const im = new Image(); im.onload = () => { S.IMG[n] = im; if (--left === 0 && done) done(); }; im.onerror = () => { if (--left === 0 && done) done(); }; im.src = 'img/mini/' + n + '.webp'; }
+  };
   return S;
 };

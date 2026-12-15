@@ -10,18 +10,24 @@
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return false;
     ac = new AC();
-    master = ac.createGain(); master.gain.value = enabled ? 0.9 : 0; master.connect(ac.destination);
+    master = ac.createGain(); master.gain.value = enabled ? 0.9 : 0;
+    // a gentle limiter on the master keeps stacked effects from clipping
+    const lim = ac.createDynamicsCompressor(); lim.threshold.value = -8; lim.knee.value = 6; lim.ratio.value = 12; lim.attack.value = 0.003; lim.release.value = 0.2;
+    master.connect(lim); lim.connect(ac.destination);
     sfxGain = ac.createGain(); sfxGain.gain.value = 0.55; sfxGain.connect(master);
     musicGain = ac.createGain(); musicGain.gain.value = 0.22; musicGain.connect(master);
     return true;
   }
 
+  let pv = 1;
+  const lastPlay = {};
   function tone(type, f0, f1, dur, vol, when, dest) {
     if (!ac) return;
     const t = when || ac.currentTime;
     const o = ac.createOscillator(), g = ac.createGain();
-    o.type = type; o.frequency.setValueAtTime(f0, t);
-    if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+    const v = dest ? 1 : pv; // effects get a small random pitch so repeats do not sound identical
+    o.type = type; o.frequency.setValueAtTime(f0 * v, t);
+    if (f1 && f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1 * v, t + dur);
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(vol, t + 0.012);
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -144,7 +150,18 @@
 
   const Audio = {
     unlock() { ensure(); },
-    play(name) { if (!enabled || !ensure()) return; try { SFX[name] && SFX[name](); } catch (e) {} },
+    play(name) {
+      if (!enabled || !ensure()) return;
+      const now = ac.currentTime;
+      if (lastPlay[name] && now - lastPlay[name] < 0.03) return; // the same effect at most every 30 ms (multi-ball, chains)
+      lastPlay[name] = now;
+      pv = 1 + (Math.random() - 0.5) * 0.07;
+      try { SFX[name] && SFX[name](); } catch (e) {}
+      pv = 1;
+      if (name === 'win' || name === 'over') { // duck the music under the jingle, then bring it back
+        for (const g of [musicGain, fileGain]) if (g) { const base = g === musicGain ? 0.22 : 0.42; g.gain.cancelScheduledValues(now); g.gain.setTargetAtTime(base * 0.3, now, 0.05); g.gain.setTargetAtTime(base, now + 1.6, 0.4); }
+      }
+    },
     /** Pick the music: a file name under audio/ (no extension), optionally a second "tense" file. */
     track(a, b) {
       const n = b ? [a, b] : [a];

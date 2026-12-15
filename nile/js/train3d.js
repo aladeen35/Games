@@ -614,7 +614,7 @@
   function resize() { if (!renderer) return; renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
 
   let lastT = performance.now(), chaser = null, boss = null;
-  const REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const REDUCED = !!((window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || localStorage.getItem('nile.calm') === '1');
   const camS = { x: 0, y: 3.4, fov: 62, win: 0 };
   R.frame = function (api) {
     A = api; LWv = () => api.LW;

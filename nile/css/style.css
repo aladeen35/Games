@@ -155,6 +155,14 @@ html[dir=ltr] .sp-bar i { transform-origin: left; }
 @keyframes sp-in { from { opacity: 0; transform: translateY(10px); } }
 @keyframes sp-load { to { transform: scaleX(.92); } }
 @keyframes sp-wave { to { transform: translateX(-120px); } }
+/* "albushra.app presents": a short navy intro over the splash; the splash animations wait for it */
+.sp-intro { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2vh;
+  background: radial-gradient(circle at 50% 42%, #00205E, #00113B 55%, #010A26); color: #fff; animation: sp-intro-out .55s 1.9s ease-in forwards; }
+.sp-intro img { height: min(46vh, 40vw); width: auto; -webkit-mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); mask-image: radial-gradient(closest-side, #000 72%, transparent 100%); animation: sp-pop .8s cubic-bezier(.2,1.5,.4,1) both; }
+.sp-intro b { font-family: system-ui, sans-serif; font-size: clamp(22px, 8vh, 44px); letter-spacing: .5px; color: #5EC8F2; animation: sp-in .5s .35s both; }
+.sp-intro span { font-size: clamp(16px, 5vh, 28px); color: #F2C230; animation: sp-in .5s .6s both; }
+@keyframes sp-intro-out { to { opacity: 0; visibility: hidden; } }
+#splash.pre > :not(.sp-intro), #splash.pre > :not(.sp-intro) * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) { #splash *, #splash *::before { animation: none !important; } .sp-bar i { transform: scaleX(1); } }
 
 /* title: the logo beside the menu card (landscape phones are short) */
