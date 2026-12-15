@@ -1,0 +1,8 @@
+/* Small arcade games (Deffufa Bricks, Camel Caravan): extras on top of beads.css */
+.stars { font-size: clamp(26px, 9vh, 44px); color: #E2A42A; letter-spacing: 4px; text-shadow: 0 2px 0 var(--ink); line-height: 1; }
+.how-panel { max-width: min(760px, 94vw); gap: 8px; }
+.how { margin: 0; padding-inline-start: 1.2em; text-align: start; display: flex; flex-direction: column; gap: 6px; font-size: clamp(13px, 3.8vh, 18px); line-height: 1.45; }
+.ico-bricks, .ico-caravan { display: inline-block; width: 20px; height: 20px; border: 2px solid var(--ink); }
+.ico-bricks { border-radius: 4px; background: linear-gradient(#D9783F, #A64B22); }
+.ico-caravan { border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FFE08A, #C98A2E); }
+#scrMenu { background: radial-gradient(ellipse at 50% 120%, rgba(255,210,120,.35), transparent 60%); }

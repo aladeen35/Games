@@ -572,7 +572,7 @@
   /* ============================================================ quality */
   const Q = { level: +(localStorage.getItem('nile.train.q') || 2), t: 0, n: 0, acc: 0 };
   function applyQuality() {
-    const dpr = Math.min(window.devicePixelRatio || 1, [1, 1.25, 1.75][Q.level]);
+    const dpr = Math.min(window.devicePixelRatio || 1, [1, 1.25, 1.5][Q.level]);
     renderer.setPixelRatio(dpr);
     renderer.shadowMap.enabled = Q.level >= 1; sun.castShadow = Q.level >= 1;
     sun.shadow.mapSize.set(Q.level >= 2 ? 2048 : 1024, Q.level >= 2 ? 2048 : 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; }
@@ -614,6 +614,7 @@
   function resize() { if (!renderer) return; renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
 
   let lastT = performance.now(), chaser = null, boss = null;
+  const REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   const camS = { x: 0, y: 3.4, fov: 62, win: 0 };
   R.frame = function (api) {
     A = api; LWv = () => api.LW;
@@ -624,10 +625,11 @@
     setBackdrop(LOOK[ci].dark ? null : api.backdrop);
 
     // camera: behind and above the hero, following him onto the roofs; it widens with speed
-    camS.x += (P.x * 0.55 - camS.x) * Math.min(1, dt * 8);
-    camS.y += (4.1 + Math.max(0, P.y) * 0.75 - camS.y) * Math.min(1, dt * 6);
-    camS.fov += (58 + Math.min(14, (G.speed - 11) * 0.8) + (G.golden > 0 ? 8 : 0) - camS.fov) * Math.min(1, dt * 2);
-    const sh = G.shake > 0 ? G.shake * 0.25 : 0;
+    camS.x += (P.x * 0.55 - camS.x) * (1 - Math.exp(-dt * 8));
+    camS.y += (4.1 + Math.max(0, P.y) * 0.75 - camS.y) * (1 - Math.exp(-dt * 6));
+    camS.fov += (58 + Math.min(14, (G.speed - 11) * 0.8) + (G.golden > 0 ? 8 : 0) - camS.fov) * (1 - Math.exp(-dt * 2));
+    // trauma shake: squared, summed sines (smooth, no static), added after the follow
+    const tr = Math.min(1, Math.max(0, G.shake) * 2), sh = tr * tr * (REDUCED ? 0.12 : 0.32), st = now / 1000;
     camS.win += ((api.pose === 'dance' ? 1 : 0) - (camS.win || 0)) * Math.min(1, dt * 1.6);
     if (camS.win > 0.01) { // the win: the camera swings round to face the dancing hero
       const a = camS.win * Math.PI * 0.82, r = 6.2 - camS.win * 1.9, hy = P.y + 1.0;
@@ -635,8 +637,9 @@
       const k = Math.min(1, camS.win * 4);
       camera.lookAt(P.x * k + camS.x * 0.7 * (1 - k), hy - 0.1 + (1 - k) * 0.4, -(P.z + 10 * (1 - k)));
     } else {
-      camera.position.set(camS.x + (Math.random() - 0.5) * sh, camS.y + (Math.random() - 0.5) * sh, -(P.z - 6.0));
+      camera.position.set(camS.x + sh * (Math.sin(st * 41) * 0.6 + Math.sin(st * 73) * 0.4), camS.y + sh * (Math.sin(st * 53 + 1) * 0.6 + Math.sin(st * 89) * 0.4), -(P.z - 6.0));
       camera.lookAt(camS.x * 0.7, 0.2 + Math.max(0, P.y) * 0.85, -(P.z + 13));
+      if (sh) camera.rotateZ(sh * 0.12 * Math.sin(st * 31));
     }
     if (Math.abs(camera.fov - camS.fov) > 0.05) { camera.fov = camS.fov; camera.updateProjectionMatrix(); }
     const cz = camera.position.z;

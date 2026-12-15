@@ -582,10 +582,13 @@
   }
   function startGolden() { G.golden = durOf('heart'); G.rheart = 0; toast(t('golden')); SND.play('life'); $('rheart').classList.add('gold'); }
 
+  // hit-stop: hold the world still for a few frames on an impact (shared deadline, real time)
+  let stopUntil = 0;
+  function hitStop(sec) { stopUntil = Math.max(stopUntil, performance.now() + sec * 1000); }
   function stumble(o) {
     const P = G.P;
     if (G.golden > 0 || P.inv > 0) return;
-    SND.play('bump'); G.shake = 0.3;
+    SND.play('bump'); G.shake = 0.3; hitStop(0.06);
     if (o) { P.lane = P.plane; P.laneT = 0; }
     G.runStats.clean = 0;
     if (CH[G.ch].chase || G.final) { G.chase = Math.min(1, G.chase + 0.35); P.inv = 0.8; if (G.chase >= 1) die('caught'); return; }
@@ -596,12 +599,12 @@
     const P = G.P;
     if (G.golden > 0) { if (o.len > 40) return; o.gone = true; burst(o.x, (o.y0 || 0) + 1, o.z, '#FFD45E', 12); SND.play('brick'); return; }
     if (P.inv > 0) return;
-    if (G.shield) { G.shield = false; if (o.len <= 40) o.gone = true; P.inv = 1.2; burst(o.x, 1, o.z, '#9EE6FF', 14); SND.play('brick'); toast(t('shieldBroke')); return; }
+    if (G.shield) { hitStop(0.05); G.shake = 0.3; G.shield = false; if (o.len <= 40) o.gone = true; P.inv = 1.2; burst(o.x, 1, o.z, '#9EE6FF', 14); SND.play('brick'); toast(t('shieldBroke')); return; }
     die(why || 'crash', o);
   }
   function die(why, o) {
     if (G.dead) return;
-    G.dead = { why, t: 0, by: o ? o.t + (o.kind ? ':' + o.kind : '') + (o.oncoming ? ':on' : '') : '' }; G.shake = 0.5;
+    G.dead = { why, t: 0, by: o ? o.t + (o.kind ? ':' + o.kind : '') + (o.oncoming ? ':on' : '') : '' }; G.shake = 0.5; hitStop(0.12);
     SND.play(why === 'fell' ? 'splash' : 'hurt');
     SND.music(false);
   }
@@ -1391,7 +1394,7 @@
     }
     // camera: behind and above the hero, rising onto the roofs with him
     cam.z = P.z - 6; cam.x += (P.x * 0.55 - cam.x) * 0.15; cam.y += (3.4 + Math.max(0, P.y) * 0.6 - cam.y) * 0.12;
-    if (G.shake > 0) { cam.x += (Math.random() - .5) * G.shake * 0.4; }
+    if (G.shake > 0) { const st = performance.now() / 1000; cam.x += G.shake * G.shake * 0.5 * (Math.sin(st * 41) * 0.6 + Math.sin(st * 73) * 0.4); }
     drawSky(c); drawGround(c);
     // painter's order: far to near
     const items = [];
@@ -1666,7 +1669,8 @@
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (state === 'play' && G) {
       const n = Math.ceil(dt / (1 / 120));
-      for (let i = 0; i < n && state === 'play'; i++) update(dt / n);
+      if (now >= stopUntil) for (let i = 0; i < n && state === 'play'; i++) update(dt / n);
+      else G.shake = Math.max(0, G.shake - dt);
       if (G) { hud(); if (G.tut && G.tut.wait && $('tut').classList.contains('hidden')) $('tut').classList.remove('hidden'); }
     }
     if (G && (state === 'play' || state === 'pause' || state === 'revive' || state === 'over')) render();

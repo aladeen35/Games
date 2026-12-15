@@ -10,8 +10,8 @@ ROOT="$(cd "$AND/.." && pwd)"
 REPO="$(cd "$ROOT/.." && pwd)"
 ANDROID_JAR="${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}"
 DX_JAR="${DX_JAR:-$REPO/android/tools/dalvik-dx.jar}"
-VERSION_CODE=21
-VERSION_NAME=1.9
+VERSION_CODE=22
+VERSION_NAME=2.0
 PKG=com.albushra.nile
 KS="${KEYSTORE:-$AND/nile.keystore}"
 KS_PASS="${KEYSTORE_PASS:-nileadventure2026}"
@@ -23,7 +23,7 @@ rm -rf "$OUT"; mkdir -p "$OUT/compiled" "$OUT/gen" "$OUT/classes" "$OUT/assets" 
 
 echo "① copy game files"
 mkdir -p "$OUT/assets/img"
-cp -r "$ROOT/index.html" "$ROOT/beads.html" "$ROOT/train.html" "$ROOT/css" "$ROOT/js" "$ROOT/fonts" "$OUT/assets/"
+cp -r "$ROOT/index.html" "$ROOT/beads.html" "$ROOT/train.html" "$ROOT/bricks.html" "$ROOT/caravan.html" "$ROOT/css" "$ROOT/js" "$ROOT/fonts" "$OUT/assets/"
 cp -r "$ROOT/img/sprites" "$ROOT/img/tiles" "$ROOT/img/ui" "$ROOT/img/bg" "$ROOT/img/beads" "$ROOT/img/map" "$OUT/assets/img/"
 [ -d "$ROOT/img/train" ] && cp -r "$ROOT/img/train" "$OUT/assets/img/"
 cp -r "$ROOT/img/cards" "$OUT/assets/img/"

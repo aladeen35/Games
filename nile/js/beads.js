@@ -320,7 +320,7 @@
     // Pull-back: the whole necklace rolls backwards, clearly faster than it ever moves forward
     if (G.back > 0) target = -Math.max(300, G.L.v * 5);
     // the chain eases into speed changes (no jumps), except the rush at the start and the final swallow
-    G.vel = G.rush ? target : G.vel + (target - G.vel) * Math.min(1, dt * (G.back > 0 ? 8 : 3));
+    G.vel = G.rush ? target : G.vel + (target - G.vel) * (1 - Math.exp(-dt * (G.back > 0 ? 8 : 3)));
     let speed = G.lost ? 900 : G.vel;
     G.slow -= dt; G.back -= dt; G.aimT -= dt;
 
@@ -423,6 +423,9 @@
     const mult = 1 + G.combo;
     const pts = n * 10 * mult;
     G.score += pts;
+    // juice scales with the event: a plain match ticks, chains and big runs shake and hold a beat
+    G.shake = Math.max(G.shake || 0, Math.min(0.5, 0.06 * n + 0.12 * G.combo));
+    if (G.combo > 0 || n >= 5) stopUntil = Math.max(stopUntil, performance.now() + (G.combo > 1 ? 90 : 50));
     const mid = at(G.path, (B[a].s + B[b].s) / 2);
     G.texts.push({ x: mid.x, y: mid.y - 30, s: '+' + num(pts), t: 0, col: COLS[c].l });
     if (G.combo > 0) { G.texts.push({ x: mid.x, y: mid.y - 62, s: t('combo', mult), t: 0, col: '#FFE07A', big: true }); SND.play('combo'); } else SND.play('pop');
@@ -449,7 +452,7 @@
     if (kind === 'aim') { G.aimT = 12; toastText(t('p_aim')); }
     if (kind === 'rain') { G.rain = 2; toastText(t('p_rain')); SND.play('combo'); }
     if (kind === 'blast') {
-      toastText(t('p_blast')); SND.play('brick');
+      toastText(t('p_blast')); SND.play('brick'); G.shake = 0.6;
       const B = G.beads;
       for (let k = B.length - 1; k >= 0; k--) { const q = at(G.path, B[k].s); if (Math.hypot(q.x - p.x, q.y - p.y) < 120) { burst(q.x, q.y, B[k].c, 6); B.splice(k, 1); G.score += 10; } }
       for (let i = 0; i < 18; i++) { const a = Math.random() * 6.28, s = 200 + Math.random() * 200; G.parts.push({ x: p.x, y: p.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 0, life: 0.6, r: 5, col: '#FFD54A', kind: 'spark' }); }
@@ -688,7 +691,9 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (board) ctx.drawImage(board, 0, 0); else { ctx.fillStyle = '#E8C383'; ctx.fillRect(0, 0, W, H); }
     if (!G) return;
-    ctx.setTransform(scale, 0, 0, scale, offX, offY);
+    const tr = Math.min(1, (G.shake || 0) * 1.6), sk = tr * tr * (REDUCED ? 3 : 9) * scale;
+    const sx = sk ? sk * (Math.sin(time * 47) * 0.6 + Math.sin(time * 83) * 0.4) : 0, sy = sk ? sk * (Math.sin(time * 59 + 1) * 0.6 + Math.sin(time * 97) * 0.4) : 0;
+    ctx.setTransform(scale, 0, 0, scale, offX + sx, offY + sy);
     const P = G.path;
 
     // the mist whirlpool at the end of the channel
@@ -719,7 +724,7 @@
       ctx.fillStyle = 'rgba(40,20,5,.28)'; ctx.beginPath(); ctx.ellipse(x + 2, y + 5, R * 0.9, R * 0.55, 0, 0, 6.283); ctx.fill();
       drawBead(ctx, x, y, b.c, b.s / R + p.a, b.power, b.s < 0 ? Math.max(0, 1 + b.s / R) : null);
     }
-    if (cover) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(cover, 0, 0); ctx.setTransform(scale, 0, 0, scale, offX, offY); }
+    if (cover) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(cover, 0, 0); ctx.setTransform(scale, 0, 0, scale, offX + sx, offY + sy); }
     // flying shots with a short trail
     for (const s of G.shots) {
       for (let k = 1; k <= 3; k++) { ctx.globalAlpha = 0.18 / k; ctx.beginPath(); ctx.arc(s.x - s.vx * 0.012 * k, s.y - s.vy * 0.012 * k, R * (1 - k * 0.12), 0, 6.283); ctx.fillStyle = s.rain ? RAIN[k * 2 - 1] : COLS[s.c].l; ctx.fill(); }
@@ -900,10 +905,12 @@
   }
   addEventListener('resize', () => { clearTimeout(resize.t); resize.t = setTimeout(resize, 120); });
 
-  let last = performance.now();
+  let last = performance.now(), stopUntil = 0;
+  const REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
   function frame(now) {
     const dt = Math.min(0.05, (now - last) / 1000); last = now; time += dt;
-    if (state === 'play' && G) { const n = Math.ceil(dt / (1 / 120)); for (let i = 0; i < n && state === 'play'; i++) update(dt / n); }
+    if (state === 'play' && G) { const n = Math.ceil(dt / (1 / 120)); if (now >= stopUntil) for (let i = 0; i < n && state === 'play'; i++) update(dt / n); }
+    if (G && G.shake > 0) G.shake = Math.max(0, G.shake - dt);
     else if (G && state === 'menu') { G.aim = -Math.PI / 2 + Math.sin(time) * 0.6; }
     draw();
     requestAnimationFrame(frame);

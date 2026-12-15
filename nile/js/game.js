@@ -24,6 +24,7 @@
   let state = 'title';
   let lvl = null, G = null; // static level data / live game
   let time = 0;
+  const REDUCED = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   /* ================================================================ input */
   const keys = { left: false, right: false, jump: false, run: false, dash: false };
@@ -386,8 +387,11 @@
     }
     for (const b of G.beads) if (!b.got && Math.abs(b.x - (tx * T + T / 2)) < T / 2 && b.y < ty * T && b.y > ty * T - T) { b.got = true; popBead(b.x, b.y); }
   }
+  // hit-stop: freeze the simulation for a few frames on an impact (one shared deadline, real time)
+  let stopUntil = 0;
+  function hitStop(sec) { stopUntil = Math.max(stopUntil, performance.now() + sec * 1000); }
   function killEnemy(e, flip) {
-    e.alive = false; e.die = 0.45; e.sq = 1; e.flip = !!flip; SND.play('stomp');
+    e.alive = false; e.die = 0.45; e.sq = 1; e.flip = !!flip; SND.play('stomp'); hitStop(0.045);
     for (let i = 0; i < 8; i++) part({ x: e.x + (Math.random() - 0.5) * 30, y: e.y - 16, vx: (Math.random() - 0.5) * 140, vy: -Math.random() * 120, life: 0.6, size: 8 + Math.random() * 6, color: 'rgba(210,216,226,.9)', kind: 'puff' });
   }
 
@@ -478,10 +482,10 @@
     } else if (!canStomp && !harmless) hurt(b.x);
   }
   function bossHit(b) {
-    b.hits++; b.flash = 0.35; G.shake = 0.35; SND.play('stomp'); sparkle(b.x, b.y - b.d.h, 16, '#FFE58A');
+    b.hits++; b.flash = 0.35; G.shake = 0.35; SND.play('stomp'); hitStop(0.07); sparkle(b.x, b.y - b.d.h, 16, '#FFE58A');
     if (b.hits >= b.d.need) {
       b.calm = true; b.st = 'calm'; b.t = 0; b.proj = []; b.y = b.gy;
-      SND.play('win'); toast('calm_' + b.kind); G.shake = 0.6;
+      SND.play('win'); toast('calm_' + b.kind); G.shake = 0.6; hitStop(0.12);
       for (const e of G.enemies) if (e.alive && Math.abs(e.x - b.x) < 900) killEnemy(e);
       if (G.shard) { G.shard.lock = false; sparkle(G.shard.x, G.shard.y, 30, '#9FFFF5'); }
       if (b.kind === 'mking' || b.kind === 'haboob') G.fog = Math.max(0, G.fog - 0.5);
@@ -771,7 +775,7 @@
       return;
     }
     p.zip = null;
-    p.hearts--; SND.play('hurt'); G.shake = 0.25;
+    p.hearts--; SND.play('hurt'); G.shake = 0.25; hitStop(0.06);
     updateHud();
     if (p.hearts <= 0) { loseLife(); return; }
     p.inv = 1.6; p.hurtT = 0.35;
@@ -851,6 +855,12 @@
       let hit = null, best = 1e9;
       for (let tx = l; tx <= r; tx++) {
         if (solid(tileAt(tx, ty))) { const d = Math.abs(tx * T + T / 2 - (p.x + P.w / 2)); if (d < best) { best = d; hit = tx; } }
+      }
+      // corner correction: clipping a ceiling edge by a few pixels slides the hero past it instead of bonking
+      if (hit != null && p === G.p && l !== r) {
+        const lb = solid(tileAt(l, ty)), rb = solid(tileAt(r, ty)), C = 11;
+        if (lb && !rb && (l + 1) * T - (p.x + 2) <= C && !solid(tileAt(r, ty + 1)) && !solid(tileAt(r, ty))) { p.x = (l + 1) * T - 2 + 0.01; hit = null; }
+        else if (rb && !lb && (p.x + P.w - 2) - r * T <= C && !solid(tileAt(l, ty))) { p.x = r * T - P.w + 2 - 0.01; hit = null; }
       }
       if (hit != null) { p.y = (ty + 1) * T; p.vy = 0; hitHead(hit, ty); }
     }
@@ -1039,7 +1049,8 @@
       SND.play('jump'); dust(p.x + P.w / 2, p.y + P.h, 4);
     }
     if (!jumpNow) { if (p.jumpHeld && p.vy < -P.jumpCut) p.vy = -P.jumpCut; p.jumpHeld = false; }
-    const gEff = p.vy < 0 && p.jumpHeld ? P.gravHold : P.grav;
+    // apex hang: a touch less gravity near the top of a held jump makes the peak easy to read and steer
+    const gEff = p.vy < 0 && p.jumpHeld ? P.gravHold * (p.vy > -240 ? 0.7 : 1) : P.grav;
     p.vy = Math.min(P.maxFall, p.vy + gEff * dt);
     }
     // Rock Gloves: hold toward a wall in the air to slide down it, press Jump to kick off upwards
@@ -1335,7 +1346,7 @@
           if (p.vy > 0 && prevBot <= cy0 + 24) {
             p.vy = -P.stompVHold; p.y = cy0 - P.h; p.jumpHeld = inp('jump');
             if (cb.open >= 1 && cb.stun <= 0) {
-              cb.hits++; cb.flash = 0.3; cb.stun = 1.3; SND.play('stomp'); G.shake = 0.3; sparkle(cb.x, cy0, 14, '#FFB08A');
+              cb.hits++; cb.flash = 0.3; cb.stun = 1.3; SND.play('stomp'); G.shake = 0.3; hitStop(0.07); sparkle(cb.x, cy0, 14, '#FFB08A');
               if (cb.hits >= 3) {
                 cb.calm = true; G.gateOpening = true; SND.play('win'); toast('crabCalm'); G.shake = 0.5;
                 for (const e of G.enemies) if (e.alive && Math.abs(e.x - cb.x) < 800) killEnemy(e);
@@ -1582,9 +1593,9 @@
 
     // ---- camera
     const lookTarget = p.dir * T * 2.4 * (Math.abs(p.vx) > 60 ? 1 : 0.4);
-    G.look += (lookTarget - G.look) * Math.min(1, dt * 2.2);
+    G.look += (lookTarget - G.look) * (1 - Math.exp(-dt * 2.2));
     const tx = pcx + G.look - viewW * 0.45;
-    G.camX += (tx - G.camX) * Math.min(1, dt * 7);
+    G.camX += (tx - G.camX) * (1 - Math.exp(-dt * 7));
     G.camX = Math.max(0, Math.min(lvl.W * T - viewW, G.camX));
     // rest on the usual ground framing; follow the hero up when climbing and down when diving
     const rest = lvl.GR * T - SURF;
@@ -1592,7 +1603,7 @@
     let tyRaw = deep ? p.y + P.h / 2 - VIEW_H * 0.5 : Math.min(rest, p.y - VIEW_H * 0.3);
     if (G.won && G.light) tyRaw = Math.min(tyRaw, G.light.y - 390); // keep the lighthouse lamp in view for the finale
     const ty = Math.max(0, Math.min(lvl.H * T - VIEW_H, tyRaw));
-    G.camY += (ty - G.camY) * Math.min(1, dt * 4);
+    G.camY += (ty - G.camY) * (1 - Math.exp(-dt * 4));
     G.shake = Math.max(0, G.shake - dt);
     G.fade = Math.max(0, G.fade - dt * 1.8);
     updateHud();
@@ -1617,8 +1628,10 @@
 
   function drawScene(dt) {
     const W = cv.width, H = cv.height;
-    const camX = G.camX + (G.shake > 0 ? (Math.random() - 0.5) * 10 * G.shake : 0);
-    const camY = G.camY + (G.shake > 0 ? (Math.random() - 0.5) * 10 * G.shake : 0);
+    // trauma shake: summed sines (no buzzing static), squared so small bumps stay gentle
+    const tr = Math.min(1, G.shake * 1.6), sk = tr * tr * (REDUCED ? 4 : 11);
+    const camX = G.camX + (sk ? sk * (Math.sin(time * 47) * 0.6 + Math.sin(time * 83) * 0.4) : 0);
+    const camY = G.camY + (sk ? sk * (Math.sin(time * 59 + 1) * 0.6 + Math.sin(time * 97) * 0.4) : 0);
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const bgi = ART.IMG['bg_' + G.cityLook];
@@ -2175,7 +2188,7 @@
   function gameOver() { state = 'over'; SND.music(false); SND.play('over'); show('scrOver'); }
 
   // title cards: swipe (or tap the arrows/dots) between the three games, then press play
-  const GAMES = ['nile', 'beads', 'train'];
+  const GAMES = ['nile', 'beads', 'train', 'bricks', 'caravan'];
   let card = Math.max(0, GAMES.indexOf(localStorage.getItem('nile.card')));
   const track = document.querySelector('.ctrack'), cardsEl = $('cards'), dots = [...document.querySelectorAll('.cdots i')];
   function setCard(i, drag) {
@@ -2192,6 +2205,8 @@
     const g = GAMES[card];
     if (g === 'beads') location.href = 'beads.html';
     else if (g === 'train') location.href = 'train.html';
+    else if (g === 'bricks') location.href = 'bricks.html';
+    else if (g === 'caravan') location.href = 'caravan.html';
     else save.seenStory ? openMap() : showStory();
   }
   {
@@ -2246,7 +2261,8 @@
     if (state === 'play') {
       // fixed sub-steps keep physics stable on slow frames
       const n = Math.ceil(dt / (1 / 120));
-      for (let i = 0; i < n && state === 'play'; i++) update(dt / n);
+      if (now >= stopUntil) for (let i = 0; i < n && state === 'play'; i++) update(dt / n);
+      else G.shake = Math.max(0, G.shake - dt); // the picture holds still, the shake keeps decaying
     } else if (G && (state === 'title' || state === 'story' || state === 'map')) {
       G.camX = (Math.sin(time * 0.05) * 0.5 + 0.5) * (lvl.W * T - viewW);
       for (const b of G.boats) { b.x = Math.min(b.x1, Math.max(b.x0, b.x + b.vx / 60)); if (b.x <= b.x0 || b.x >= b.x1) b.vx *= -1; }

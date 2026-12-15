@@ -276,6 +276,8 @@ html[dir=ltr] .sp-bar i { transform-origin: left; }
 .g-nile .cart { background-image: url(../img/cards/nile.webp); }
 .g-beads .cart { background-image: url(../img/cards/beads.webp); }
 .g-train .cart { background-image: url(../img/cards/train.webp); }
+.g-bricks .cart { background-image: url(../img/cards/bricks.webp), linear-gradient(160deg, #F4C27A, #B5562E 55%, #4A2414); }
+.g-caravan .cart { background-image: url(../img/cards/caravan.webp), linear-gradient(160deg, #FFE1A0, #E39B45 55%, #7A3E16); }
 .c-hero { position: absolute; height: 52%; bottom: 26%; inset-inline-start: 12%; filter: drop-shadow(0 4px 4px rgba(0,0,0,.4)); }
 html[dir=rtl] .c-hero { transform: scaleX(-1); }
 .c-jar { position: absolute; height: 46%; bottom: 30%; left: 50%; transform: translateX(-50%); filter: drop-shadow(0 4px 5px rgba(0,0,0,.4)); }
