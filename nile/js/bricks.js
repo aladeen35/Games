@@ -6,24 +6,24 @@
     ar: {
       title: 'طوب الدفوفة', subtitle: 'جدران كرمة', win: 'هدمت الجدار!',
       story: 'خبّأ الضباب العاطل نجوم كرمة داخل جدران الطوب اللبِن! ارتدّ بكرة الطين من طبق الفنك واهدم الطوب، والتقط الهدايا التي تسقط.',
-      how1: 'اسحب إصبعك يمينًا ويسارًا لتحريك الطبق، وارفعه لإطلاق الكرة.',
+      how1: 'اسحب إصبعك يمينًا ويسارًا في أي مكان على الشاشة ليتحرك الطبق، وارفعه لإطلاق الكرة.',
       how2: 'مكان ارتطام الكرة بالطبق يحدّد اتجاهها: الطرف يرسلها مائلة، والوسط يرسلها مستقيمة.',
       how3: 'الطوب المحروق يحتاج ضربتين والمزجّج ثلاثًا، وحجر الجرانيت لا ينكسر. جرّة الماء تنفجر وتهدم ما حولها.',
       how4: 'طوبة النخلة تُسقط هدية دائمًا: طبق عريض، كرات إضافية، كرة بطيئة، كرة نارية، أو قلب.',
       names: ['الجدار الأول', 'المثلثات', 'الباب النوبي', 'الهرم', 'الهلال', 'الجرار', 'المعين', 'النخلة', 'الشراع', 'الدرج', 'القلعة', 'الأمواج', 'العين', 'المتاهة', 'النجمة', 'الدفوفة', 'السلسلة', 'الجسر', 'التاج', 'كرمة'],
       p_wide: 'طبق عريض!', p_multi: 'ثلاث كرات!', p_slow: 'كرة هادئة', p_fire: 'كرة نارية!', p_life: 'قلب إضافي!',
-      launch: 'ارفع إصبعك لإطلاق الكرة', lifeLost: 'سقطت الكرة!', combo: 'سلسلة ×{n}', overMsg: 'جرّب الضرب بطرف الطبق لتوجيه الكرة'
+      launch: 'اسحب في أي مكان لتحريك الطبق، وارفع إصبعك للإطلاق', lifeLost: 'سقطت الكرة!', combo: 'سلسلة ×{n}', overMsg: 'جرّب الضرب بطرف الطبق لتوجيه الكرة'
     },
     en: {
       title: 'Deffufa Bricks', subtitle: 'The Walls of Kerma', win: 'Wall broken!',
       story: 'The Idle Mist sealed the stars of Kerma inside mud-brick walls! Bounce the clay ball off the fennec\'s tray, break the bricks and catch the gifts that fall.',
-      how1: 'Drag left and right to move the tray, lift your finger to launch the ball.',
+      how1: 'Drag left and right anywhere on the screen to move the tray, lift your finger to launch the ball.',
       how2: 'Where the ball lands on the tray sets its direction: the edge sends it at an angle, the middle sends it straight.',
       how3: 'Fired bricks take two hits and glazed ones three; granite never breaks. A water jar bursts and breaks everything around it.',
       how4: 'A palm brick always drops a gift: wide tray, extra balls, slow ball, fire ball or a heart.',
       names: ['First Wall', 'Triangles', 'Nubian Door', 'Pyramid', 'Crescent', 'Jars', 'Diamond', 'Palm', 'Sail', 'Stairs', 'Fort', 'Waves', 'Eye', 'Maze', 'Star', 'Deffufa', 'Chain', 'Bridge', 'Crown', 'Kerma'],
       p_wide: 'Wide tray!', p_multi: 'Three balls!', p_slow: 'Calm ball', p_fire: 'Fire ball!', p_life: 'Extra heart!',
-      launch: 'Lift your finger to launch', lifeLost: 'Ball lost!', combo: 'Chain ×{n}', overMsg: 'Hit with the tray\'s edge to steer the ball'
+      launch: 'Drag anywhere to move, lift to launch', lifeLost: 'Ball lost!', combo: 'Chain ×{n}', overMsg: 'Hit with the tray\'s edge to steer the ball'
     }
   };
 
@@ -81,10 +81,21 @@
 
   /* ------------------------------------------------------------ input */
   const cv = document.getElementById('board');
-  let ptr = null;
-  cv.addEventListener('pointerdown', e => { if (S.state !== 'play') return; ptr = e.pointerId; S.G.tx = S.toBoard(e).x; cv.setPointerCapture(e.pointerId); });
-  cv.addEventListener('pointermove', e => { if (S.state !== 'play') return; if (ptr === e.pointerId || e.pointerType === 'mouse') S.G.tx = S.toBoard(e).x; });
+  // relative drag: a finger anywhere on the screen moves the tray from where it is (it never jumps under
+  // the finger, so the finger does not hide the ball); a mouse without a button still follows the cursor
+  let ptr = null, ox = 0, otx = 0;
+  const GAIN = 1.35;
+  cv.addEventListener('pointerdown', e => { if (S.state !== 'play') return; ptr = e.pointerId; ox = S.toBoard(e).x; otx = S.G.px; try { cv.setPointerCapture(e.pointerId); } catch (err) {} });
+  cv.addEventListener('pointermove', e => {
+    if (S.state !== 'play') return; const G = S.G, x = S.toBoard(e).x;
+    if (ptr === e.pointerId) {
+      const lo = FX0 + G.pw / 2, hi = FX1 - G.pw / 2, raw = otx + (x - ox) * GAIN, cl = Math.max(lo, Math.min(hi, raw));
+      if (cl !== raw) { ox = x; otx = cl; } // at a wall: re-anchor so turning back responds at once
+      G.tx = cl;
+    } else if (e.pointerType === 'mouse' && ptr == null) G.tx = x;
+  });
   cv.addEventListener('pointerup', e => { if (S.state !== 'play' || ptr !== e.pointerId) return; ptr = null; launch(S.G); });
+  cv.addEventListener('pointercancel', e => { if (ptr === e.pointerId) ptr = null; });
   addEventListener('keydown', e => {
     if (S.state !== 'play') return; const G = S.G;
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') G.keys.l = 1;
