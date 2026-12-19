@@ -2,6 +2,7 @@ package com.albushra.nile;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -16,6 +17,9 @@ import android.webkit.WebViewClient;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.util.Locale;
 
 /**
@@ -58,7 +62,30 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new AssetClient());
         setContentView(web);
         hideBars();
+        registerBack();
         web.loadUrl(START_URL);
+    }
+
+    /**
+     * Android 13+ with targetSdk 36: the system no longer calls onBackPressed, so the back gesture is
+     * received through an OnBackInvokedCallback, registered by reflection (the app builds against android-23).
+     */
+    private void registerBack() {
+        if (Build.VERSION.SDK_INT < 33) return;
+        try {
+            Class<?> cb = Class.forName("android.window.OnBackInvokedCallback");
+            Object callback = Proxy.newProxyInstance(cb.getClassLoader(), new Class<?>[] { cb }, new InvocationHandler() {
+                @Override public Object invoke(Object proxy, Method m, Object[] args) {
+                    if ("onBackInvoked".equals(m.getName())) handleBack();
+                    else if ("hashCode".equals(m.getName())) return System.identityHashCode(proxy);
+                    else if ("equals".equals(m.getName())) return proxy == args[0];
+                    else if ("toString".equals(m.getName())) return "NileBack";
+                    return null;
+                }
+            });
+            Object dispatcher = Activity.class.getMethod("getOnBackInvokedDispatcher").invoke(this);
+            dispatcher.getClass().getMethod("registerOnBackInvokedCallback", int.class, cb).invoke(dispatcher, 0, callback);
+        } catch (Exception ignored) { }
     }
 
     private class AssetClient extends WebViewClient {
@@ -80,7 +107,13 @@ public class MainActivity extends Activity {
 
         @Override
         public boolean shouldOverrideUrlLoading(WebView view, String url) {
-            return url == null || !url.startsWith("https://" + HOST);
+            if (url == null) return true;
+            if (url.startsWith("https://" + HOST)) return false;
+            // links on the About / Privacy pages (albushra.app, e-mail) open outside the game
+            if (url.startsWith("https://") || url.startsWith("mailto:")) {
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) { }
+            }
+            return true;
         }
     }
 
@@ -100,7 +133,15 @@ public class MainActivity extends Activity {
 
     /** Back: pause the game / go back a screen; exit from the title screen. */
     @Override
-    public void onBackPressed() {
+    public void onBackPressed() { handleBack(); }
+
+    private void handleBack() {
+        if (web == null) { finish(); return; }
+        String u = web.getUrl();
+        if (u != null && (u.contains("/about.html") || u.contains("/privacy.html"))) { // the info pages: back to the game
+            if (web.canGoBack()) web.goBack(); else web.loadUrl(START_URL);
+            return;
+        }
         web.evaluateJavascript("(window.__androidBack ? window.__androidBack() : 'exit')",
             new ValueCallback<String>() {
                 @Override public void onReceiveValue(String value) {

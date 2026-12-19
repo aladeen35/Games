@@ -1,0 +1,41 @@
+App name (max 30):
+Nile Adventure: Sudan Games
+
+Short description (max 80):
+Five Sudanese games in one app: adventure, beads, train, bricks and camels
+
+Full description:
+Nile Adventure is a family game app with a true Sudanese spirit, made by Al-Bushra Technology: five different games that take you from the meeting of the two Niles in Khartoum to the Nuba Mountains, and from the Atbara railway workshops to the markets of Omdurman. Warm hand-painted art, music inspired by the rhythms of Sudan's regions, in Arabic and English.
+
+1. Nile Adventure: The Sudan Trail
+A side-scrolling platformer. Nour and his fennec friend run through 24 Sudanese cities to win back the shards of Nile light stolen by the Idle Mist.
+• Every city has its own mechanic: Red Sea waves, the Taka mountains, cotton bales, quicksand, the Sennar waterwheel, hippos and giraffes, and many more.
+• A night chapter of 10 levels, and five bosses.
+• Abilities learned along the way: dash, diving and swimming, wall climbing.
+• Secret rooms, 3-star ratings, time challenges and a hand-drawn map.
+
+2. Nile Beads: The Mist Necklace
+Shoot decorated Sudanese beads from the fennec's tray at a necklace rolling toward the whirlpool; three or more of a colour break free.
+• 52 levels with varied track shapes.
+• Power beads, river stones, tunnels and chain bonuses.
+
+3. Atbara Train
+A 3D runner on top of moving trains: switch tracks, jump and slide, and collect golden gears before the Fog Locomotive catches you.
+• Eight chapters, five power-ups, changing weather and a final showdown.
+
+4. Deffufa Bricks (new)
+A classic-style ball-and-paddle game: break colourful Nubian brick walls at the Deffufa of Kerma.
+• 20 levels; fired, glazed and granite bricks, bursting water jars, and gifts that fall.
+
+5. Camel Caravan (new)
+Every bundle you pick up adds a camel. Sell the whole load at the market tent: the longer the caravan, the bigger the sale.
+• 15 levels; mind the water, stop at the wells, and watch out for dunes and scorpions.
+
+Features
+• Fully offline.
+• No ads, no in-app purchases, no accounts.
+• Safe for children: no data collected and no permissions requested; progress stays on the device.
+• Arabic and English, regional music and a calm-motion option.
+• Family-friendly, modest content for all ages.
+
+albushra.app presents Nile Adventure, made by Al-Bushra Technology.

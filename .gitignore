@@ -8,3 +8,8 @@ nibras/dist/*.apk
 nile/android/build/
 nile/dist/*.apk
 nile/img/src/v2/cut/
+
+# Google Play upload key: private, never in this public repository
+nile/android/nile-upload.jks
+nile/android/upload-key.properties
+nile/android/build-aab/

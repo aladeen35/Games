@@ -10,8 +10,8 @@ ROOT="$(cd "$AND/.." && pwd)"
 REPO="$(cd "$ROOT/.." && pwd)"
 ANDROID_JAR="${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}"
 DX_JAR="${DX_JAR:-$REPO/android/tools/dalvik-dx.jar}"
-VERSION_CODE=23
-VERSION_NAME=2.0.1
+VERSION_CODE=24
+VERSION_NAME=2.1
 PKG=com.albushra.nile
 KS="${KEYSTORE:-$AND/nile.keystore}"
 KS_PASS="${KEYSTORE_PASS:-nileadventure2026}"
@@ -22,14 +22,7 @@ DIST="$ROOT/dist"
 rm -rf "$OUT"; mkdir -p "$OUT/compiled" "$OUT/gen" "$OUT/classes" "$OUT/assets" "$DIST"
 
 echo "① copy game files"
-mkdir -p "$OUT/assets/img"
-cp -r "$ROOT/index.html" "$ROOT/beads.html" "$ROOT/train.html" "$ROOT/bricks.html" "$ROOT/caravan.html" "$ROOT/css" "$ROOT/js" "$ROOT/fonts" "$OUT/assets/"
-cp -r "$ROOT/img/sprites" "$ROOT/img/tiles" "$ROOT/img/ui" "$ROOT/img/bg" "$ROOT/img/beads" "$ROOT/img/map" "$OUT/assets/img/"
-[ -d "$ROOT/img/train" ] && cp -r "$ROOT/img/train" "$OUT/assets/img/"
-cp -r "$ROOT/img/cards" "$ROOT/img/mini" "$OUT/assets/img/"
-[ -d "$ROOT/models" ] && cp -r "$ROOT/models" "$OUT/assets/"
-mkdir -p "$OUT/assets/img/brand"; cp "$ROOT/img/brand/logo.webp" "$ROOT/img/brand/albushra-mark.webp" "$OUT/assets/img/brand/"
-cp -r "$ROOT/audio" "$OUT/assets/"
+source "$AND/copy-assets.sh"
 
 echo "② compile resources"
 aapt2 compile --dir "$AND/res" -o "$OUT/compiled/res.zip"
@@ -38,7 +31,7 @@ echo "③ link"
 aapt2 link -o "$OUT/base.apk" -I "$ANDROID_JAR" \
   --manifest "$AND/AndroidManifest.xml" -R "$OUT/compiled/res.zip" --auto-add-overlay \
   -A "$OUT/assets" --java "$OUT/gen" \
-  --min-sdk-version 21 --target-sdk-version 34 \
+  --min-sdk-version 21 --target-sdk-version 36 \
   --version-code $VERSION_CODE --version-name $VERSION_NAME --replace-version
 
 echo "④ javac + dex"
