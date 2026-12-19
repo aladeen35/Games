@@ -32,14 +32,14 @@ aapt2 compile --dir "$AND/res" -o "$OUT/compiled/res.zip"
 aapt2 link --proto-format -o "$OUT/proto.apk" -I "$ANDROID_JAR" \
   --manifest "$AND/AndroidManifest.xml" -R "$OUT/compiled/res.zip" --auto-add-overlay \
   -A "$OUT/assets" --java "$OUT/gen" \
-  --min-sdk-version 21 --target-sdk-version 36 \
+  --min-sdk-version 24 --target-sdk-version 36 \
   --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" --replace-version
 
 echo "③ javac + dex"
 javac -nowarn -source 8 -target 8 -encoding UTF-8 \
   -bootclasspath "$ANDROID_JAR" -classpath "$ANDROID_JAR" -d "$OUT/classes" \
   $(find "$AND/java" "$OUT/gen" -name '*.java')
-java -cp "$DX_JAR" com.android.dx.command.Main --dex --min-sdk-version=21 --output="$OUT/classes.dex" "$OUT/classes"
+java -cp "$DX_JAR" com.android.dx.command.Main --dex --min-sdk-version=24 --output="$OUT/classes.dex" "$OUT/classes"
 
 echo "④ base module"
 ( cd "$OUT/base" && unzip -q "$OUT/proto.apk" \

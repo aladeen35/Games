@@ -10,8 +10,8 @@ ROOT="$(cd "$AND/.." && pwd)"
 REPO="$(cd "$ROOT/.." && pwd)"
 ANDROID_JAR="${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}"
 DX_JAR="${DX_JAR:-$REPO/android/tools/dalvik-dx.jar}"
-VERSION_CODE=24
-VERSION_NAME=2.1
+VERSION_CODE=25
+VERSION_NAME=2.1.1
 PKG=com.albushra.nile
 KS="${KEYSTORE:-$AND/nile.keystore}"
 KS_PASS="${KEYSTORE_PASS:-nileadventure2026}"
@@ -31,14 +31,14 @@ echo "③ link"
 aapt2 link -o "$OUT/base.apk" -I "$ANDROID_JAR" \
   --manifest "$AND/AndroidManifest.xml" -R "$OUT/compiled/res.zip" --auto-add-overlay \
   -A "$OUT/assets" --java "$OUT/gen" \
-  --min-sdk-version 21 --target-sdk-version 36 \
+  --min-sdk-version 24 --target-sdk-version 36 \
   --version-code $VERSION_CODE --version-name $VERSION_NAME --replace-version
 
 echo "④ javac + dex"
 javac -nowarn -source 8 -target 8 -encoding UTF-8 \
   -bootclasspath "$ANDROID_JAR" -classpath "$ANDROID_JAR" -d "$OUT/classes" \
   $(find "$AND/java" "$OUT/gen" -name '*.java')
-java -cp "$DX_JAR" com.android.dx.command.Main --dex --min-sdk-version=21 --output="$OUT/classes.dex" "$OUT/classes"
+java -cp "$DX_JAR" com.android.dx.command.Main --dex --min-sdk-version=24 --output="$OUT/classes.dex" "$OUT/classes"
 ( cd "$OUT" && zip -q -X base.apk classes.dex )
 
 echo "⑤ align + sign"
