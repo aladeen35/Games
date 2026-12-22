@@ -94,3 +94,25 @@ describe('fairness', () => {
     expect(measure(rug).stress).toBeLessThan(0.01);
   });
 });
+
+describe('squeegee technique', () => {
+  const wetDirty = () => { const rug = createRug(spec()); sweep(rug, TOOLS.bucket, 2); sweep(rug, TOOLS.chem, 1, { chem: 'shampoo' }); sweep(rug, TOOLS.brush, 2); return rug; };
+  it('pushes dirty water ahead of the blade instead of making it vanish', () => {
+    const rug = wetDirty(), dt = 1 / 30, y = rug.spec.h / 2;
+    const at = (x) => rug.slurry[Math.round(y * 28) * rug.W + Math.round(x * 28)];
+    const ahead0 = at(0.6);
+    for (let x = 0.1; x < 0.4; x += 0.01) applyTool(rug, TOOLS.squeegee, x, y, dt, { dx: 1, dy: 0, pressure: 0.6 });
+    expect(at(0.6) + at(0.65)).toBeGreaterThan(ahead0 * 2); // the wave of dirty water builds up in front
+    expect(rug.stats.drainL).toBe(0);                          // nothing left the rug yet
+  });
+  it('drains the water off the edge onto the floor when pushed all the way', () => {
+    const rug = wetDirty(), before = measure(rug);
+    sweep(rug, TOOLS.squeegee, 3);
+    expect(rug.stats.drainL).toBeGreaterThan(0); expect(rug.drain.length).toBeGreaterThan(0);
+    expect(measure(rug).slurry).toBeLessThan(before.slurry * 0.6);
+  });
+  it('the wet vac sucks water up without pushing any', () => {
+    const rug = wetDirty(); sweep(rug, TOOLS.wetvac, 2);
+    expect(rug.stats.drainL).toBe(0); expect(measure(rug).wet).toBeLessThan(0.3);
+  });
+});

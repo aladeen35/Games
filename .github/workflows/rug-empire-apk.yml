@@ -44,8 +44,8 @@ jobs:
         run: |
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           BT="$(ls -d "$SDK"/build-tools/*/ | sort -V | tail -n1)"; BT="${BT%/}"
-          if [ -f "$SDK/platforms/android-34/android.jar" ]; then
-            JAR="$SDK/platforms/android-34/android.jar"
+          if [ -f "$SDK/platforms/android-36/android.jar" ]; then
+            JAR="$SDK/platforms/android-36/android.jar"
           else
             JAR="$(ls "$SDK"/platforms/android-*/android.jar | sort -V | tail -n1)"
           fi
@@ -55,7 +55,12 @@ jobs:
           echo "ANDROID_JAR=$JAR"  >> "$GITHUB_ENV"
           echo "build-tools: $BT"; echo "android.jar: $JAR"
 
-      - name: Build signed APK
+      - name: Download bundletool (for the Google Play .aab)
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/bundletool.jar" https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
+          echo "BUNDLETOOL=$RUNNER_TEMP/bundletool.jar" >> "$GITHUB_ENV"
+
+      - name: Build signed APK + App Bundle
         run: bash rug-empire/android/build-apk.sh
 
       - name: Upload APK
@@ -66,15 +71,23 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+      - name: Upload Google Play bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: RugEmpire-aab-google-play
+          path: rug-empire/dist/RugEmpire-*.aab
+          if-no-files-found: error
+          retention-days: 90
+
       - name: Summary
         run: |
           {
             echo "### Rug Empire APK"
             echo ""
-            echo "Download **RugEmpire-apk** from the *Artifacts* section at the bottom of this run page (zip containing the APK)."
+            echo "Download **RugEmpire-apk** (install on a phone) or **RugEmpire-aab-google-play** (upload to Play Console) from the *Artifacts* section at the bottom of this run page."
             echo ""
             echo '```'
             ls -l rug-empire/dist/
-            sha256sum rug-empire/dist/RugEmpire-*.apk
+            sha256sum rug-empire/dist/RugEmpire-*.apk rug-empire/dist/RugEmpire-*.aab
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"

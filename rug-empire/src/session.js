@@ -58,6 +58,14 @@ function recFrame(p) {
   else if (typeof ev[ev.length - 1] === 'number') ev[ev.length - 1]++; else ev.push(1);
 }
 
+// Dirty water the squeegee pushed off the rug becomes a puddle (and a few splashes) on the floor.
+function flushDrain(sc, rug) {
+  if (!rug.drain.length) return;
+  const { w, h } = rug.spec;
+  for (const [mx, my, litres, dirt] of rug.drain) { sc.addPuddle(mx - w / 2, my - h / 2, litres, dirt); if (Math.random() < 0.3) sc.emit(mx - w / 2, my - h / 2, 'drip', 1); }
+  rug.drain.length = 0;
+}
+
 // ---- HUD ----------------------------------------------------------------------------------------
 function buildHud() {
   const ui = $('#ui'); ui.replaceChildren();
@@ -109,6 +117,7 @@ function selectSlot(slot) {
     })));
   }
   if (def.kind === 'dry' || def.kind === 'groom') o.append(h('div.hint', t('hint.' + def.kind)));
+  if (def.kind === 'extract' && def.push) o.append(h('div.hint', t('hint.squeegee')));
 }
 function pickChem(c) {
   const other = mixConflict(ses.rug, c);
@@ -166,17 +175,18 @@ export function frame(dt) {
       simTick(ses.rug, ses.c, p); recFrame(p);
       ses.active = !!p;
     }
+    flushDrain(sc, ses.rug);
     sc.updateMasks();
   }
   // visuals + sound follow the pointer every frame
   if (ses.pt && app.mode === 'clean') {
     const pr = ses.prev || ses.pt, on = ses.down && ses.active;
-    sc.setTool(ses.c.slot, ses.pt.x, ses.pt.z, on, ses.pt.x - pr.x, ses.pt.z - pr.z, on ? (ses.c.set.fast ? 0.9 : 0.55) : 0);
+    sc.setTool(def.id, ses.pt.x, ses.pt.z, on, ses.pt.x - pr.x, ses.pt.z - pr.z, on ? (ses.c.set.fast ? 0.9 : 0.55) : 0, ses.c.set.pressure);
     if (on) {
       const k = def.kind, i = cellAt(ses.pt.mx, ses.pt.my), wet = i < 0 ? 0 : Math.min(1, ses.rug.wet[i]), foam = i < 0 ? 0 : ses.rug.foam[i];
-      if (k === 'spray') sc.emit(ses.pt.x, ses.pt.z, 'water', 4); else if (k === 'chem') sc.emit(ses.pt.x, ses.pt.z, 'chem', 2);
+      if (k === 'spray') { sc.emit(ses.pt.x, ses.pt.z, 'water', 4); if (i < 0) sc.addPuddle(ses.pt.x, ses.pt.z, 0.004, 0); } else if (k === 'chem') sc.emit(ses.pt.x, ses.pt.z, 'chem', 2);
       else if (k === 'dry' && i >= 0 && ses.rug.dust[i] > 0.05) sc.emit(ses.pt.x, ses.pt.z, 'dust', 2);
-      else if (k === 'agitate' && foam > 0.3) sc.emit(ses.pt.x + (Math.random() - 0.5) * def.radius, ses.pt.z + (Math.random() - 0.5) * def.radius, 'foam', 1);
+      else if (k === 'agitate' && foam > 0.3 && (def.machine || Math.random() < 0.5)) sc.emit(ses.pt.x + (Math.random() - 0.5) * def.radius, ses.pt.z + (Math.random() - 0.5) * def.radius, 'foam', 1);
       toolSound(k === 'spray' || k === 'chem' ? 'water' : def.machine ? 'motor' : k === 'extract' ? 'squeegee' : 'scrub', wet, foam);
       if (k === 'agitate' && wet < 0.15 && i >= 0 && ses.rug.soil[i] + ses.rug.stain[i] > 0.2) liveWarn('dry');
       if (def.machine && app.settings.haptics !== false && window.AndroidBridge && Math.random() < 0.1) try { window.AndroidBridge.vibrate(15); } catch { /* optional */ }
@@ -396,7 +406,8 @@ export function frameTimelapse() {
   if (tl.i >= ev.length) {
     if (tl.rec.dry && tl.dryK < 24) { if (tl.dryK >= 0 && tl.hold++ % 4 === 0) dryStep(tl.rug, tl.rec.dry, tl.dryK, 24); if (tl.hold % 4 === 1 || tl.dryK < 0) tl.dryK++; sc.setTool(null); }
     else if (tl.recorder && tl.hold++ > 150) stopRecording();
-  } else if (tl.pt) { const w = tl.spec.w, hh = tl.spec.h; sc.setTool(tl.c.slot, tl.pt[0] - w / 2, tl.pt[1] - hh / 2, true, 0, 0, 0.8); }
+  } else if (tl.pt) { const w = tl.spec.w, hh = tl.spec.h; sc.setTool(tl.c.tools[tl.c.slot].id, tl.pt[0] - w / 2, tl.pt[1] - hh / 2, true, 0, 0, 0.8, tl.c.set.pressure); }
+  flushDrain(sc, tl.rug);
   sc.updateMasks();
   const b = $('.tl-bar i'); if (b) b.style.width = Math.min(100, tl.done / Math.max(1, tl.total) * 100) + '%';
 }

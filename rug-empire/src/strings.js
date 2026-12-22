@@ -18,6 +18,7 @@ export const STR = {
   'intro.go': ['هيا بنا', 'يلا', "Let's go"],
   'set.ui': ['لغة الواجهة', null, 'Interface language'], 'set.dlg': ['لغة الحوار', null, 'Dialogue language'], 'set.sub': ['ترجمة سفلية للحوار', null, 'Dialogue subtitles'],
   'set.digits': ['الأرقام', null, 'Digits'], 'set.sound': ['الصوت', null, 'Sound'], 'set.quality': ['جودة الرسوم', null, 'Graphics quality'], 'set.on': ['مفعّل', null, 'On'], 'set.off': ['بدون', null, 'Off'],
+  'set.privacy': ['سياسة الخصوصية', null, 'Privacy policy'],
   'set.q0': ['خفيفة', null, 'Low'], 'set.q1': ['متوسطة', null, 'Medium'], 'set.q2': ['عالية', null, 'High'], 'set.sample': ['مثال على الحوار:', null, 'Dialogue sample:'],
 
   'hub.day': ['اليوم', null, 'Day'], 'hub.endday': ['إنهاء اليوم', 'نقفل اليوم', 'End the day'], 'hub.endq': ['تُدفع الأجور ويبدأ يوم جديد بطلبات جديدة.', null, 'Wages are paid and a new day starts with new bookings.'],
@@ -37,6 +38,7 @@ export const STR = {
   'hud.dirtview': ['خريطة الأوساخ', null, 'Dirt map'], 'hud.wetview': ['خريطة الرطوبة', null, 'Moisture map'], 'hud.soapview': ['بقايا المنظف', null, 'Detergent residue'], 'hud.camera': ['الكاميرا', null, 'Camera'], 'hud.coach': ['نصائح الأسطى', null, 'Master tips'],
   'opt.pressure': ['الضغط', null, 'Pressure'], 'opt.light': ['خفيف', null, 'Light'], 'opt.medium': ['متوسط', null, 'Medium'], 'opt.hard': ['قوي', null, 'Hard'], 'opt.speed': ['السرعة', null, 'Speed'], 'opt.slow': ['هادئة', null, 'Low'], 'opt.fast': ['عالية', null, 'High'],
   'opt.heat': ['حرارة المحرك', null, 'Motor heat'], 'opt.temp': ['حرارة الماء', 'حرارة الموية', 'Water'], 'opt.cold': ['بارد', null, 'Cold'], 'opt.warm': ['دافئ', null, 'Warm'], 'opt.hot': ['حار', null, 'Hot'],
+  'hint.squeegee': ['ادفع المسّاحة في خطوط متوازية حتى تخرج الماء المتسخ من حافة السجادة.', 'ادفر المسّاحة لحدي ما الموية الوسخانة تطلع برّه السجادة.', 'Push the squeegee in parallel lines until the dirty water runs off the edge.'],
   'hint.dry': ['اسحب على السجادة وهي جافة لإخراج الغبار.', null, 'Drag over the dry rug to lift loose dust.'], 'hint.groom': ['مشّط الوبر كله في اتجاه واحد للّمسة الأخيرة.', null, 'Comb the whole pile one way for the finish.'],
   'tool.locked': ['{name}: تُشترى من المتجر.', null, '{name}: buy it in the store.'],
   'slot.dry': ['نفض', null, 'Dust'], 'slot.spray': ['ماء', 'موية', 'Water'], 'slot.chem': ['منظف', null, 'Detergent'], 'slot.brush': ['فرشاة', null, 'Brush'], 'slot.rotary': ['الماكينة', 'المكنة', 'Rotary'], 'slot.extract': ['سحب', null, 'Extract'], 'slot.groom': ['تمشيط', null, 'Groom'],

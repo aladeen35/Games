@@ -1,7 +1,7 @@
 // App shell: boot, settings, menus, business hub, showroom. Cleaning itself lives in session.js.
 import { ECON, TOOLS, GEAR, CHEMS, CHEM_IDS, ARCHETYPES, NAMES, MATERIALS, SKILLS, RANKS, BRAND_PALETTES, SIZES } from './content.js';
 import * as G from './state.js';
-import { createRug } from './sim.js';
+import { createRug, applyTool, step } from './sim.js';
 import { createScene } from './scene.js';
 import { rugCanvas, logoCanvas, LOGO_ICONS } from './patterns.js';
 import { t, d, num, sdg, L, setLang, dateStr, plural, LANGS } from './i18n.js';
@@ -84,6 +84,8 @@ export function boot() {
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
+  // test hook for screenshot scripts (tools/look.mjs); only with ?debug in the URL
+  if (/[?&]debug/.test(location.search)) window.__dbg = { app, G, startJob, applyTool, step, TOOLS, activeSession };
   app.settings.first ? langScreen() : menu();
 }
 
@@ -129,6 +131,7 @@ function settings() {
     sel(t('set.sound'), 'sound', [[true, t('set.on')], [false, t('set.off')]]),
     sel(t('set.quality'), 'quality', [[0, t('set.q0')], [1, t('set.q1')], [2, t('set.q2')]]),
     h('p.muted', t('set.sample')), speech({ g: 'f', name: 0 }, d('dlg.ask')),
+    h('a.btn.ghost', { href: 'privacy.html', style: { textAlign: 'center', textDecoration: 'none' } }, t('set.privacy')),
     h('button.btn', { onclick: back }, t('back'))), h('div#toasts.toasts'));
 }
 

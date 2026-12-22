@@ -25,7 +25,8 @@ export function createRug(spec) {
   const n = W * H;
   const rug = { spec, W, H, n, mat: MATERIALS[spec.material], time: 0, shrink: 0, diffuseT: 0,
     stainType: new Uint8Array(n), chem: new Uint8Array(n),
-    stats: { waterL: 0, spillL: 0, chemMl: {}, strokes: 0, hot: false, harshChem: false } };
+    stats: { waterL: 0, spillL: 0, drainL: 0, chemMl: {}, strokes: 0, hot: false, harshChem: false },
+    drain: [] }; // water pushed off the rug this frame: [x, y, litres, dirt] in metres; read and cleared by the scene
   for (const l of LAYERS) rug[l] = new Float32Array(n);
   const rnd = mulberry32(spec.seed);
   const n1 = valueNoise(rnd, 6, 8), n2 = valueNoise(rnd, 14, 18);
@@ -130,6 +131,7 @@ export function applyTool(rug, tool, mx, my, dt, opts = {}) {
   } else if (tool.kind === 'agitate') {
     const speed = opts.fast ? 1.3 : 1;
     const harsh = tool.harsh * (opts.fast ? 1.2 : 1) * (0.4 + pressure * 0.6);
+    let spray = 0;
     forDisc(rug, cx, cy, r, (i, f, x, y) => {
       const wet = Math.min(1, rug.wet[i] * 2), soap = Math.min(1, rug.soap[i] * 1.6);
       const c = rug.chem[i] ? CHEMS[CHEM_IDS[rug.chem[i] - 1]] : null;
@@ -154,6 +156,7 @@ export function applyTool(rug, tool, mx, my, dt, opts = {}) {
       const over = harsh - mat.tolerance * (wet > 0.25 ? 1 : 0.6);
       if (over > 0) rug.stress[i] = Math.min(1, rug.stress[i] + over * f * dt * 1.2);
       rug.pass[i] += f * dt;
+      if (tool.machine && f < 0.25 && rug.foam[i] > 0.2) spray += rug.foam[i] * dt; // the spinning pad throws suds off its rim
       if (tool.machine) { // rotary leaves a swirl
         const ax = x - cx, ay = y - cy, al = Math.hypot(ax, ay) || 1;
         rug.napX[i] += (-ay / al - rug.napX[i]) * Math.min(1, f * dt * 6);
@@ -163,15 +166,42 @@ export function applyTool(rug, tool, mx, my, dt, opts = {}) {
         rug.napY[i] += (dy - rug.napY[i]) * Math.min(1, f * dt * 8);
       }
     });
+    if (spray > 0) { // fling a ring of suds just outside the pad
+      const k = Math.min(0.5, spray / (r * r) * 2);
+      forDisc(rug, cx, cy, r * 1.45, (i, f) => { if (f < 0.52) rug.foam[i] = Math.min(1, rug.foam[i] + k * (0.52 - f)); });
+    }
   } else if (tool.kind === 'extract') {
-    forDisc(rug, cx, cy, r, (i, f) => {
+    // A squeegee does not make water vanish: it shoves a wave of dirty water ahead of the blade
+    // until it runs off the rug's edge. A wet vac sucks it up instead.
+    const push = tool.push && dl > 1e-6 ? tool.push : 0;
+    let mW = 0, mS = 0, mF = 0;
+    forDisc(rug, cx, cy, r, (i, f, x, y) => {
+      if (push && (x - cx) * dx + (y - cy) * dy > r * 0.55) return; // the wave in front of the blade is not scraped yet
       const before = rug.wet[i]; if (before <= tool.floor) { setNap(rug, i, dx, dy, f, dt, dl); return; }
       const after = Math.max(tool.floor, before - tool.rate * (0.5 + pressure * 0.7) * f * dt);
       const k = (before - after) / before;
+      mW += before - after; mS += rug.slurry[i] * k; mF += rug.foam[i] * Math.min(1, k * 2.5);
       rug.wet[i] = after; rug.slurry[i] *= 1 - k; rug.soap[i] *= 1 - k * 0.85; rug.foam[i] *= 1 - Math.min(1, k * 2.5);
       if (rug.bleed[i] < 0.3) rug.bleed[i] *= 1 - k * 0.6; // fresh dye bleed can still be rinsed out
       setNap(rug, i, dx, dy, f, dt, dl);
     });
+    if (push && mW > 0) {
+      const lx = cx + dx * (r + 1.5), ly = cy + dy * (r + 1.5), n = Math.max(1, Math.round(r * 1.6));
+      let off = 0;
+      for (let t = -n; t <= n; t++) {
+        const x = Math.round(lx - dy * t * r / n), y = Math.round(ly + dx * t * r / n), share = 1 / (2 * n + 1);
+        if (x < 0 || y < 0 || x >= rug.W || y >= rug.H) { off += share; continue; }
+        const i = y * rug.W + x;
+        rug.wet[i] = Math.min(1.5, rug.wet[i] + mW * push * share);
+        rug.slurry[i] = Math.min(1, rug.slurry[i] + mS * push * share);
+        rug.foam[i] = Math.min(1, rug.foam[i] + mF * 0.5 * share);
+      }
+      if (off > 0) { // ran off the edge onto the floor
+        const litres = mW * push * off * 0.02;
+        rug.stats.drainL += litres;
+        rug.drain.push([lx / RES, ly / RES, litres, Math.min(1, mS / Math.max(1e-6, mW) * 2)]);
+      }
+    }
   } else if (tool.kind === 'groom') {
     forDisc(rug, cx, cy, r, (i, f) => setNap(rug, i, dx, dy, f * 1.5, dt, dl));
   }

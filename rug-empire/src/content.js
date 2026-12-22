@@ -53,7 +53,7 @@ export const TOOLS = {
   brush: { slot: 'brush', kind: 'agitate', radius: 0.13, power: 0.55, harsh: 0.55, deep: 0.25, price: 0, tier: 0 },
   softbrush: { slot: 'brush', kind: 'agitate', radius: 0.15, power: 0.6, harsh: 0.25, deep: 0.25, price: 40000, tier: 1 },
   rotary: { slot: 'rotary', kind: 'agitate', radius: 0.24, power: 1.5, harsh: 0.85, deep: 1, price: 180000, tier: 1, electric: true, machine: true },
-  squeegee: { slot: 'extract', kind: 'extract', radius: 0.2, rate: 1.6, floor: 0.38, price: 0, tier: 0 },
+  squeegee: { slot: 'extract', kind: 'extract', radius: 0.2, rate: 1.6, floor: 0.38, push: 0.7, price: 0, tier: 0 }, // pushes dirty water ahead of the blade
   wetvac: { slot: 'extract', kind: 'extract', radius: 0.2, rate: 2.4, floor: 0.14, price: 150000, tier: 1, electric: true },
   comb: { slot: 'groom', kind: 'groom', radius: 0.22, price: 0, tier: 0 },
 };

@@ -15,7 +15,12 @@ import android.os.Vibrator;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.util.Log;
+import android.view.DisplayCutout;
 import android.view.View;
+import android.view.WindowInsets;
+import android.widget.FrameLayout;
+import android.window.OnBackInvokedCallback;
+import android.window.OnBackInvokedDispatcher;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -162,7 +167,27 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new WebChromeClient());
         web.addJavascriptInterface(new Bridge(), "AndroidBridge");
 
-        setContentView(web);
+        // Android 15+ draws apps edge to edge (under the camera cutout). Pad the game by the cutout so the HUD stays visible.
+        final FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(0xFF14234B);
+        root.addView(web, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        root.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+            @Override public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
+                int l = 0, t = 0, r = 0, b = 0;
+                if (Build.VERSION.SDK_INT >= 28) {
+                    DisplayCutout c = insets.getDisplayCutout();
+                    if (c != null) { l = c.getSafeInsetLeft(); t = c.getSafeInsetTop(); r = c.getSafeInsetRight(); b = c.getSafeInsetBottom(); }
+                }
+                v.setPadding(l, t, r, b);
+                return insets;
+            }
+        });
+        setContentView(root);
+        // Android 13+ predictive back; from Android 16 (target 36) onBackPressed() is no longer called at all.
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+                new OnBackInvokedCallback() { @Override public void onBackInvoked() { handleBack(); } });
+        }
         applyImmersive();
         if (state == null || web.restoreState(state) == null) web.loadUrl(START_URL);
     }
@@ -417,8 +442,11 @@ public class MainActivity extends Activity {
     // ───────────────────────── back button ─────────────────────────
 
     @Override
-    public void onBackPressed() {
+    public void onBackPressed() { handleBack(); } // Android 12 and older
+
+    private void handleBack() {
         if (web == null) { finish(); return; }
+        if (web.canGoBack() && !String.valueOf(web.getUrl()).endsWith("/index.html")) { web.goBack(); return; } // e.g. back from the privacy page
         web.evaluateJavascript(
             "(function(){try{return !!(window.onAndroidBack&&window.onAndroidBack());}catch(e){return false;}})()",
             new ValueCallback<String>() {

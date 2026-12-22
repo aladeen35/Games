@@ -7,6 +7,10 @@
 - **الويب:** مجلد `www/` ملفات ثابتة جاهزة. يكفي رفعه إلى أي استضافة HTTPS فيصير PWA قابلاً للتثبيت ويعمل بلا إنترنت.
 - **أندرويد:** ملف `dist/RugEmpire-<الإصدار>.apk`. مع كل دفع إلى GitHub يبني سير العمل `Rug Empire APK` ملفاً جديداً، وتجده في صفحة التشغيل تحت **Artifacts** (يُحمَّل من متصفح الجوال).
 
+## Google Play
+
+كل ما يلزم للرفع في `store/`: ملف `PLAY_UPLOAD_AR.md` (الخطوات من الجوال)، ونصوص البطاقة، والأيقونة، وصورة الميزة، ولقطات الشاشة. ملف المتجر `dist/RugEmpire-<الإصدار>.aab` يبنيه `build-apk.sh` عند ضبط `BUNDLETOOL`، ويبنيه سير العمل تلقائياً.
+
 ## التطوير
 
 ```bash
@@ -18,6 +22,8 @@ npm run balance      # محاكي التوازن: لاعبون آليون لمئ
 npm run build        # يولّد www/game.js (ملف واحد يعمل داخل WebView)
 bash android/build-apk.sh   # APK موقّع (التفاصيل في android/README.md)
 node tools/smoke.mjs        # اختبار شامل في متصفح حقيقي مع لقطات شاشة (والخادم يعمل)
+node tools/look.mjs         # لقطات قريبة لكل أداة على السجادة
+node tools/store-shots.mjs ar store   # لقطات المتجر بإطار وعنوان (ar أو en)
 ```
 
 `py serve.py` بديل بلا Node يخدم `www/` كما هو.

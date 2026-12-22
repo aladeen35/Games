@@ -9,12 +9,13 @@
 #   BUILD_TOOLS   مجلد build-tools (الافتراضي: أحدث مجلد داخل $ANDROID_SDK/build-tools)
 #   ANDROID_JAR   مسار android.jar (الافتراضي: platforms/android-34 ثم أحدث منصة موجودة)
 #   WWW_DIR · KEYSTORE · KEYSTORE_PASS · KEY_ALIAS · DX_JAR
+#   BUNDLETOOL  مسار bundletool-all.jar لبناء ملف ‎.aab‎ لمتجر Google Play (بدونه يُبنى الـAPK فقط)
 set -euo pipefail
 
-VERSION_CODE="${VERSION_CODE:-1}"
-VERSION_NAME="${VERSION_NAME:-1.0}"
+VERSION_CODE="${VERSION_CODE:-2}"
+VERSION_NAME="${VERSION_NAME:-1.1}"
 MIN_SDK=24
-TARGET_SDK=34
+TARGET_SDK=36   # Google Play: new apps and updates must target API 36 from 31 Aug 2026
 PKG=com.rugempire.game
 OUTNAME=RugEmpire
 
@@ -124,3 +125,27 @@ echo "⑥ التحقق"
 "$APKSIGNER" verify --print-certs "$APK" | grep -m1 'SHA-256'
 "$AAPT2" dump badging "$APK" | grep -E "^(package|sdkVersion|targetSdkVersion|launchable-activity)"
 echo "✅ $APK ($(du -h "$APK" | cut -f1))"
+
+# ── ⑦ حزمة Google Play ‎(.aab)‎: الموارد بصيغة proto ثم bundletool ثم توقيع jarsigner بمفتاح الرفع ──
+BUNDLETOOL="${BUNDLETOOL:-}"
+if [ -z "$BUNDLETOOL" ] || [ ! -f "$BUNDLETOOL" ]; then
+  echo "ℹ️  لم يُبنَ ملف ‎.aab‎: اضبط BUNDLETOOL على مسار bundletool-all.jar"
+  exit 0
+fi
+echo "⑦ بناء App Bundle لمتجر Google Play"
+AAB="$DIST/$OUTNAME-$VERSION_NAME.aab"
+rm -rf "$OUT/aab" && mkdir -p "$OUT/aab/base/manifest" "$OUT/aab/base/dex"
+"$AAPT2" link --proto-format -o "$OUT/proto.apk" -I "$ANDROID_JAR" \
+  --manifest "$AND/AndroidManifest.xml" \
+  -R "$OUT/compiled/res.zip" --auto-add-overlay -A "$OUT/assets" \
+  --min-sdk-version $MIN_SDK --target-sdk-version $TARGET_SDK \
+  --version-code "$VERSION_CODE" --version-name "$VERSION_NAME" --replace-version
+( cd "$OUT/aab/base" && unzip -q "$OUT/proto.apk" && mv AndroidManifest.xml manifest/ && cp "$OUT/dex/classes.dex" dex/ \
+  && zip -q -r -X -0 ../base.zip . -i 'assets/*.png' 'assets/*.webp' 'assets/*.woff2' && zip -q -r -X ../base.zip . -x 'assets/*.png' 'assets/*.webp' 'assets/*.woff2' )
+rm -f "$AAB"
+java -jar "$BUNDLETOOL" build-bundle --modules="$OUT/aab/base.zip" --output="$AAB" 2>&1 | grep -v JAVA_OPTIONS || true
+[ -f "$AAB" ] || die "فشل bundletool في بناء ‎.aab‎"
+jarsigner -keystore "$KEYSTORE" -storepass "$KEYSTORE_PASS" -keypass "$KEYSTORE_PASS" -sigalg SHA256withRSA -digestalg SHA-256 "$AAB" "$KEY_ALIAS" >/dev/null
+jarsigner -verify "$AAB" 2>/dev/null | grep -q "jar verified" || die "توقيع ‎.aab‎ غير سليم"
+java -jar "$BUNDLETOOL" validate --bundle="$AAB" >/dev/null 2>&1 || die "bundletool validate فشل"
+echo "✅ $AAB ($(du -h "$AAB" | cut -f1)) — جاهز للرفع إلى Google Play"
