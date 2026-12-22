@@ -324,14 +324,22 @@ class AppStore extends ChangeNotifier {
 
   /// معرّفات القنوات المكررة التي تُخفى لأن نسختها من مزود آخر أفضل.
   /// التكرار داخل القائمة الواحدة يبقى كما هو (قد تكون القناة في مجموعتين).
+  String _uniSig = '';
   Set<String> _dupHidden() {
+    // ما يُخفى يتبع الملف والقفل والإعدادات؛ أي تغيير فيها يعيد الحساب
+    final sig = '${profile.id}|${profile.kidsOnly}|$parentalUnlocked|${settings.hideBroken}|${settings.parentalPin != null}|${settings.lockedGroups.join(',')}';
+    if (sig != _uniSig) {
+      _uniSig = sig;
+      _uni = null;
+    }
     final cached = _uni;
     if (cached != null) return cached;
     final score = <String, Map<String, double>>{}; // مفتاح القناة ← مصدر ← نقاط
     final order = {for (final (i, id) in sources.keys.indexed) id: i};
     final keyOf = <String, String>{};
     for (final c in allChannels) {
-      if (!c.isLive) continue;
+      // المخفي في هذا الملف لا يُعد نسخة أفضل وإلا اختفت القناة كليًا
+      if (!c.isLive || _hidden(c)) continue;
       final t = c.tvgId?.trim().toLowerCase();
       final n = epgNameKey(c.name);
       // الاسم أولًا (المزودون يختلفون في معرّفات الدليل غالبًا)، ومعرّف الدليل للأسماء القصيرة جدًا
@@ -927,12 +935,13 @@ class AppStore extends ChangeNotifier {
     }
     return const JsonEncoder.withIndent(' ').convert({
       'app': 'bushra', 'v': 1, 'at': DateTime.now().toIso8601String(),
-      'settings': settings.toJson()..remove('pin'),
+      // بلا أسرار: لا الرمز الأبوي ولا رمز ريموت الجوال
+      'settings': settings.toJson()..remove('pin')..remove('rtok')..remove('remote'),
       'sources': srcs,
       'favorites': [for (final f in favorites.values) f.toJson()],
       'history': [for (final h in history) h.toJson()],
       'reminders': [for (final r in reminders) r.toJson()],
-      'profiles': [for (final p in profiles) p.toJson()],
+      'profiles': [for (final p in profiles) p.toJson()..remove('pin')],
       'intro': intro,
       'alerts': alertWords,
     });
@@ -943,8 +952,11 @@ class AppStore extends ChangeNotifier {
     final j = jsonDecode(text);
     if (j is! Map || j['app'] != 'bushra') throw const FormatException('not a bushra backup');
     final pin = settings.parentalPin;
+    final tok = settings.remoteToken, remoteOn = settings.remoteOn;
     settings.load(Map<String, dynamic>.from(j['settings'] ?? {}));
     settings.parentalPin = pin;
+    settings.remoteToken = tok;
+    settings.remoteOn = remoteOn;
     _settingsBox.put('s', settings.toJson());
     var n = 0;
     for (final e in (j['sources'] as List? ?? const [])) {
@@ -1081,6 +1093,8 @@ class AppStore extends ChangeNotifier {
     _saveProfiles();
     if (profile.id == p.id) {
       selectProfile(profiles.first);
+      // لا ندخل ملفًا آخر (قد يكون محميًا برمز) دون أن يختاره المستخدم
+      profileChosen = false;
     } else {
       notifyListeners();
     }

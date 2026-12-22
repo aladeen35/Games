@@ -82,13 +82,19 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                       onTap: () => _choose(pr),
                     ),
                   if (s.profiles.length < 8)
-                    _AddTile(size: size, onTap: () => _edit(null)),
+                    _AddTile(size: size, onTap: () async {
+                      if (AppStore.I.isKids && !await requirePin(context)) return;
+                      _edit(null);
+                    }),
                 ],
               )),
             ),
             SizedBox(height: tv ? 46 : 34),
             OutlinedButton.icon(
-              onPressed: () => setState(() => manage = !manage),
+              onPressed: () async {
+                if (!manage && AppStore.I.isKids && !await requirePin(context)) return;
+                setState(() => manage = !manage);
+              },
               icon: Icon(manage ? Icons.check_rounded : Icons.edit_outlined),
               label: Text(manage ? 'تم' : 'إدارة الملفات'),
             ),
@@ -349,7 +355,17 @@ class _ProfileEditorState extends State<ProfileEditor> {
     final s = AppStore.I;
     final n = name.text.trim().isEmpty ? (kids ? 'الأطفال' : 'ملف ${s.profiles.length + 1}') : name.text.trim();
     final img = avatar < 0 ? image : null;
-    final wasKids = widget.profile?.kids ?? false;
+    // ملف الأطفال بلا رمز أبوي لا يحمي شيئًا: الرمز شرط لحفظه
+    if (kids && s.settings.parentalPin == null) {
+      final code = await askNewCode(context, title: 'رمز أبوي لملف الأطفال',
+          hint: 'يُطلب عند الخروج من ملف الأطفال، ولوقت المشاهدة الإضافي، ولفتح المجموعات المقفلة.');
+      if (code == null) {
+        if (mounted) toast(context, 'ملف الأطفال يحتاج رمزًا أبويًا', icon: Icons.lock_outline_rounded);
+        return;
+      }
+      s.settings.parentalPin = code;
+      s.saveSettings();
+    }
     if (widget.profile == null) {
       final p = s.addProfile(n, avatar: avatar, image: img, kids: kids);
       p.kidsOnly = kidsOnly;
@@ -372,15 +388,6 @@ class _ProfileEditorState extends State<ProfileEditor> {
       s.saveProfile(p);
     }
     // ملف أطفال جديد بلا رمز أبوي: نقترح ضبطه ليُطلب عند الخروج منه
-    final limited = kids && (daily != null || fromH != null);
-    if ((kids && !wasKids || limited) && s.settings.parentalPin == null && mounted) {
-      final code = await askNewCode(context, title: 'رمز أبوي للخروج من ملف الأطفال',
-          hint: 'يُطلب هذا الرمز عند التبديل من ملف الأطفال إلى ملف آخر، ولفتح المجموعات المقفلة.');
-      if (code != null) {
-        s.settings.parentalPin = code;
-        s.saveSettings();
-      }
-    }
     if (mounted) Navigator.of(context).pop();
   }
 

@@ -123,7 +123,12 @@ class CastSession extends ChangeNotifier {
     c._ping = Timer.periodic(const Duration(seconds: 5), (_) => c._send('receiver-0', _nsBeat, {'type': 'PING'}));
     c._launch = Completer();
     c._send('receiver-0', _nsRecv, {'type': 'LAUNCH', 'appId': _appId, 'requestId': c._req++});
-    await c._launch!.future.timeout(const Duration(seconds: 15));
+    try {
+      await c._launch!.future.timeout(const Duration(seconds: 15));
+    } catch (_) {
+      await c.close();
+      rethrow;
+    }
     return c;
   }
 

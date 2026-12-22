@@ -274,8 +274,10 @@ class _Preview extends StatelessWidget {
           child: Row(children: [
             Icon(i, size: 20, color: ok ? c.accent : c.text3),
             const SizedBox(width: 12),
-            Expanded(child: Text(k, style: t.bodyLarge)),
-            Text(v, style: t.titleSmall),
+            Text(k, style: t.bodyLarge),
+            const SizedBox(width: 12),
+            // القيم الطويلة (مثل ملاحظة الاشتراك) تلتف بدل أن تخرج عن الشاشة
+            Expanded(child: Text(v, style: t.titleSmall, textAlign: TextAlign.end, maxLines: 3, overflow: TextOverflow.ellipsis)),
           ]),
         );
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

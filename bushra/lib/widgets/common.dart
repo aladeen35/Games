@@ -326,6 +326,15 @@ Future<bool> askPin(BuildContext context, {String title = 'أدخل الرمز �
 }
 
 
+/// مثل askPin لكنه يرفض حين لا يوجد رمز أبوي (لما يجب ألا يُمنح بلا والدين: الوقت الإضافي وإدارة الملفات).
+Future<bool> requirePin(BuildContext context, {String title = 'أدخل الرمز الأبوي'}) async {
+  if (AppStore.I.settings.parentalPin == null) {
+    toast(context, 'يحتاج رمزًا أبويًا: اضبطه من الإعدادات ← الرقابة الأبوية', icon: Icons.lock_outline_rounded);
+    return false;
+  }
+  return askPin(context, title: title);
+}
+
 /// يطلب رمزًا ويقارنه بالمتوقع.
 Future<bool> askCode(BuildContext context, {required String title, required String expected}) async {
   final c = TextEditingController();

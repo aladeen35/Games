@@ -13,9 +13,10 @@ import '../player/session.dart';
 import '../widgets/common.dart';
 
 /// يفتح العرض المتعدد (2 أو 4 قنوات معًا) بالقنوات المعطاة.
-Future<void> openMultiView(BuildContext context, {List<Channel> initial = const []}) {
+Future<void> openMultiView(BuildContext context, {List<Channel> initial = const []}) async {
+  if (!await screenTimeGate(context) || !context.mounted) return;
   PlayerSession.I.close();
-  return Navigator.of(context).push(PageRouteBuilder(
+  await Navigator.of(context).push(PageRouteBuilder(
     opaque: true,
     transitionDuration: BMotion.page,
     pageBuilder: (_, _, _) => MultiViewScreen(initial: initial),
@@ -39,7 +40,7 @@ class _MultiViewScreenState extends State<MultiViewScreen> {
   bool chrome = true;
   /// ما جُرّب لكل خانة من الروابط البديلة.
   final List<Set<String>> _tried = [for (var i = 0; i < 4; i++) <String>{}];
-  Timer? _hide;
+  Timer? _hide, _minute;
 
   @override
   void initState() {
@@ -52,6 +53,15 @@ class _MultiViewScreenState extends State<MultiViewScreen> {
     }
     if (widget.initial.length > 2) layout = 4;
     _poke();
+    _minute = Timer.periodic(const Duration(minutes: 1), (_) {
+      if (!mounted) return;
+      if (engines.any((e) => e != null && (e.phase == Phase.playing || e.phase == Phase.buffering))) AppStore.I.addUsageMinute();
+      final b = AppStore.I.screenTimeBlock();
+      if (b != null) {
+        toast(context, b, icon: Icons.bedtime_rounded);
+        Navigator.of(context).maybePop();
+      }
+    });
   }
 
   void _poke() {
@@ -142,6 +152,7 @@ class _MultiViewScreenState extends State<MultiViewScreen> {
   @override
   void dispose() {
     _hide?.cancel();
+    _minute?.cancel();
     for (final e in engines) {
       e?.dispose();
     }

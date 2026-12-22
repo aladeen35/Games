@@ -77,22 +77,28 @@ void _onRemote(RemoteCmd c) {
 }
 
 /// فتح عنصر من الشاشة الرئيسية لـ Android TV (تابع المشاهدة أو المفضلة).
+/// عنصر طُلب من شاشة التلفاز الرئيسية قبل اختيار الملف؛ يُفتح بعد الاختيار.
+String? _pendingKey;
+
 void _openKey(String key) {
   final s = AppStore.I;
-  if (!s.profileChosen && s.profile.pin == null) {
-    s.profileChosen = true;
-    s.notifyListeners();
+  if (!s.profileChosen && (s.settings.askProfile || s.profile.pin != null)) {
+    _pendingKey = key;
+    return;
   }
   WidgetsBinding.instance.addPostFrameCallback((_) {
     final ctx = navigatorKey.currentContext;
     if (ctx == null) return;
     final h = s.historyOf(key);
+    final cid = h?.item.channelId ?? key;
+    final c = s.channelById(cid);
+    // ملف الأطفال والمجموعات المقفلة: لا يُفتح ما لا يظهر في هذا الملف
+    if (c != null && !s.allowed(c)) return;
     if (h != null) {
       openPlayer(ctx, h.item);
-      return;
+    } else if (c != null) {
+      openChannel(ctx, c, [c]);
     }
-    final c = s.channelById(key);
-    if (c != null) openChannel(ctx, c, [c]);
   });
 }
 
@@ -211,6 +217,11 @@ class _RootState extends State<_Root> {
     // من أنهى الترحيب الآن لا يُسأل «من يشاهد؟» في الجلسة نفسها
     if (_screen == 0 && _which == 1) AppStore.I.profileChosen = true;
     _screen = _which;
+    if (_screen == 2 && _pendingKey != null) {
+      final k = _pendingKey!;
+      _pendingKey = null;
+      _openKey(k);
+    }
     final s = AppStore.I;
     if (!s.settings.onboarded && s.sources.isEmpty) return Onboarding(onDone: () => setState(() {}));
     // «من يشاهد الآن؟» عند الفتح (أو إن كان الملف الأخير مقفلًا برمز)

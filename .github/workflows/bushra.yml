@@ -49,6 +49,15 @@ jobs:
           cp build/app/outputs/flutter-apk/app-release.apk "dist/AlBushra-$VERSION.apk"
           ls -la dist
 
+      # حزمة Google Play (AAB) موقّعة بمفتاح الرفع، مع ملف فك التشويش لتقارير الأعطال
+      - name: Build Play bundle (AAB)
+        run: |
+          flutter build appbundle --release --obfuscate --split-debug-info=build/symbols
+          cp build/app/outputs/bundle/release/app-release.aab "dist/AlBushra-$VERSION-GooglePlay.aab"
+          if [ -f build/app/outputs/mapping/release/mapping.txt ]; then cp build/app/outputs/mapping/release/mapping.txt "dist/AlBushra-$VERSION-mapping.txt"; fi
+          (cd build && zip -qr "../dist/AlBushra-$VERSION-debug-symbols.zip" symbols)
+          ls -la dist
+
       - name: Build web
         run: |
           flutter build web --release --base-href /Games/bushra/app/
@@ -71,5 +80,6 @@ jobs:
             • `-arm64.apk`: أصغر حجمًا، لمعظم الجوالات الحديثة.
             • `-armv7.apk`: لأجهزة التلفاز والرسيفرات والجوالات القديمة (32-bit).
             • بلا لاحقة: الملف الشامل لكل الأجهزة.
+            • `-GooglePlay.aab`: حزمة الرفع إلى Google Play Console (مع `-mapping.txt` و`-debug-symbols.zip`).
             التزم بنوع واحد على الجهاز نفسه حتى تُثبَّت التحديثات فوقه.
           files: bushra/dist/*

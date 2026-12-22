@@ -340,9 +340,9 @@ class _PlayerScreenState extends State<PlayerScreen> {
     _preAt = null;
     old.dispose();
     e.addListener(_onEngine);
-    e.setVolume(vol == 0 ? 1 : vol);
+    e.setVolume(vol);
     e.play();
-    _last = e.phase;
+    _last = Phase.connecting;
     _open(target, swapped: true);
   }
 
@@ -469,10 +469,12 @@ class _PlayerScreenState extends State<PlayerScreen> {
 
   // ———————————————————— وقت الشاشة ————————————————————
   void _countMinute() {
-    if (!mounted || _castDev != null) return;
-    if (e.phase == Phase.playing || e.phase == Phase.buffering) s.addUsageMinute();
+    if (!mounted) return;
+    final casting = _castDev != null;
+    if (casting ? (_cast?.playing ?? false) : (e.phase == Phase.playing || e.phase == Phase.buffering)) s.addUsageMinute();
     final b = s.screenTimeBlock();
     if (b != null && _blocked == null) {
+      if (casting) _stopCast(resume: false);
       e.pause();
       setState(() => _blocked = b);
     }
@@ -500,7 +502,7 @@ class _PlayerScreenState extends State<PlayerScreen> {
             ),
             OutlinedButton.icon(
               onPressed: () async {
-                if (!await askPin(context, title: 'الرمز الأبوي لوقت إضافي')) return;
+                if (!await requirePin(context, title: 'الرمز الأبوي لوقت إضافي')) return;
                 s.grantExtra(const Duration(minutes: 30));
                 setState(() => _blocked = null);
                 e.play();
@@ -1891,7 +1893,7 @@ Future<bool> screenTimeGate(BuildContext context) async {
     ],
   ));
   if (more != true || !context.mounted) return false;
-  if (!await askPin(context, title: 'الرمز الأبوي لوقت إضافي')) return false;
+  if (!await requirePin(context, title: 'الرمز الأبوي لوقت إضافي')) return false;
   s.grantExtra(const Duration(minutes: 30));
   return true;
 }
