@@ -8,7 +8,12 @@
 #   ANDROID_SDK   جذر الـ SDK (الافتراضي: $ANDROID_HOME ثم $ANDROID_SDK_ROOT ثم /opt/android-sdk)
 #   BUILD_TOOLS   مجلد build-tools (الافتراضي: أحدث مجلد داخل $ANDROID_SDK/build-tools)
 #   ANDROID_JAR   مسار android.jar (الافتراضي: platforms/android-34 ثم أحدث منصة موجودة)
-#   WWW_DIR · KEYSTORE · KEYSTORE_PASS · KEY_ALIAS · DX_JAR
+#   WWW_DIR · DX_JAR
+#   مفتاح التوقيع (لا يُحفظ في المستودع أبداً):
+#     KEYSTORE_B64   محتوى ملف المفتاح بترميز base64 (هكذا يمرَّر من أسرار GitHub)، أو
+#     KEYSTORE       مسار ملف المفتاح على هذا الجهاز (الافتراضي android/upload.keystore، وهو مستثنى من git)
+#     KEYSTORE_PASS  كلمة السر (مطلوبة) · KEY_ALIAS الاسم المستعار (الافتراضي upload)
+#     ALLOW_NEW_KEY=1  ينشئ مفتاحاً جديداً إن لم يوجد (للإعداد الأول فقط؛ مفتاح جديد = تطبيق لا يحدّث النسخ القديمة)
 #   BUNDLETOOL  مسار bundletool-all.jar لبناء ملف ‎.aab‎ لمتجر Google Play (بدونه يُبنى الـAPK فقط)
 set -euo pipefail
 
@@ -25,12 +30,20 @@ REPO="$(cd "$ROOT/.." && pwd)"
 WWW_DIR="${WWW_DIR:-$ROOT/www}"
 DIST="$ROOT/dist"
 OUT="$AND/build"
-KEYSTORE="${KEYSTORE:-$AND/rugempire.keystore}"
-KEYSTORE_PASS="${KEYSTORE_PASS:-rugempire2026}"
-KEY_ALIAS="${KEY_ALIAS:-rugempire}"
+KEYSTORE="${KEYSTORE:-$AND/upload.keystore}"
+KEY_ALIAS="${KEY_ALIAS:-upload}"
 DX_JAR="${DX_JAR:-$REPO/android/tools/dalvik-dx.jar}"
 
 die() { echo "❌ $*" >&2; exit 1; }
+
+# ── مفتاح التوقيع: من KEYSTORE_B64 (أسرار GitHub) إلى ملف مؤقت يُحذف عند الخروج ──
+if [ -n "${KEYSTORE_B64:-}" ]; then
+  KEYSTORE="$(mktemp "${TMPDIR:-/tmp}/upload.XXXXXX.keystore")"
+  trap 'rm -f "$KEYSTORE"' EXIT
+  printf '%s' "$KEYSTORE_B64" | base64 -d > "$KEYSTORE" 2>/dev/null || die "KEYSTORE_B64 ليس base64 صالحاً."
+fi
+[ -n "${KEYSTORE_PASS:-}" ] || die "KEYSTORE_PASS غير مضبوط. في GitHub أضف السر RUGEMPIRE_KEYSTORE_PASS (راجع android/README.md)."
+export KEYSTORE_PASS
 
 # ── ⓪ التحقق من المدخلات والأدوات ───────────────────────────────────────────
 [ -f "$WWW_DIR/index.html" ] || die "الملف $WWW_DIR/index.html غير موجود — ابنِ اللعبة أولًا (npm run build) ثم أعد المحاولة."
@@ -107,15 +120,16 @@ fi
 
 echo "⑤ محاذاة وتوقيع (v1 + v2 + v3)"
 if [ ! -f "$KEYSTORE" ]; then
+  [ "${ALLOW_NEW_KEY:-0}" = 1 ] || die "مفتاح التوقيع غير موجود ($KEYSTORE). اضبط KEYSTORE_B64 أو KEYSTORE، أو ALLOW_NEW_KEY=1 لإنشاء مفتاح جديد."
   echo "   إنشاء مفتاح توقيع جديد: $KEYSTORE"
   keytool -genkeypair -keystore "$KEYSTORE" -storetype PKCS12 \
-    -storepass "$KEYSTORE_PASS" -keypass "$KEYSTORE_PASS" \
-    -alias "$KEY_ALIAS" -keyalg RSA -keysize 2048 -validity 10950 \
+    -storepass:env KEYSTORE_PASS -keypass:env KEYSTORE_PASS \
+    -alias "$KEY_ALIAS" -keyalg RSA -keysize 4096 -validity 10950 \
     -dname "CN=Rug Empire, OU=Games, O=Rug Empire, L=Riyadh, C=SA" >/dev/null 2>&1
 fi
 "$ZIPALIGN" -f -p 4 "$OUT/base.apk" "$OUT/aligned.apk"
 "$APKSIGNER" sign --ks "$KEYSTORE" --ks-key-alias "$KEY_ALIAS" \
-  --ks-pass "pass:$KEYSTORE_PASS" --key-pass "pass:$KEYSTORE_PASS" \
+  --ks-pass env:KEYSTORE_PASS --key-pass env:KEYSTORE_PASS \
   --min-sdk-version $MIN_SDK \
   --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false \
   --out "$APK" "$OUT/aligned.apk"
@@ -145,7 +159,7 @@ rm -rf "$OUT/aab" && mkdir -p "$OUT/aab/base/manifest" "$OUT/aab/base/dex"
 rm -f "$AAB"
 java -jar "$BUNDLETOOL" build-bundle --modules="$OUT/aab/base.zip" --output="$AAB" 2>&1 | grep -v JAVA_OPTIONS || true
 [ -f "$AAB" ] || die "فشل bundletool في بناء ‎.aab‎"
-jarsigner -keystore "$KEYSTORE" -storepass "$KEYSTORE_PASS" -keypass "$KEYSTORE_PASS" -sigalg SHA256withRSA -digestalg SHA-256 "$AAB" "$KEY_ALIAS" >/dev/null
+jarsigner -keystore "$KEYSTORE" -storepass:env KEYSTORE_PASS -keypass:env KEYSTORE_PASS -sigalg SHA256withRSA -digestalg SHA-256 "$AAB" "$KEY_ALIAS" >/dev/null
 jarsigner -verify "$AAB" 2>/dev/null | grep -q "jar verified" || die "توقيع ‎.aab‎ غير سليم"
 java -jar "$BUNDLETOOL" validate --bundle="$AAB" >/dev/null 2>&1 || die "bundletool validate فشل"
 echo "✅ $AAB ($(du -h "$AAB" | cut -f1)) — جاهز للرفع إلى Google Play"

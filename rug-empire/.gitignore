@@ -1,3 +1,9 @@
 node_modules/
 shots/
 android/build/
+
+# signing keys never go in git (they live in GitHub Actions secrets)
+*.keystore
+*.jks
+*.p12
+keystore-base64.txt

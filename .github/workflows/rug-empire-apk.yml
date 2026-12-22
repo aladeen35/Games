@@ -60,7 +60,20 @@ jobs:
           curl -sSfL -o "$RUNNER_TEMP/bundletool.jar" https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
           echo "BUNDLETOOL=$RUNNER_TEMP/bundletool.jar" >> "$GITHUB_ENV"
 
+      - name: Check the signing secrets
+        env:
+          HAS_KEY: ${{ secrets.RUGEMPIRE_KEYSTORE_B64 != '' && secrets.RUGEMPIRE_KEYSTORE_PASS != '' }}
+        run: |
+          if [ "$HAS_KEY" != "true" ]; then
+            echo "::error::Missing repository secrets RUGEMPIRE_KEYSTORE_B64 and/or RUGEMPIRE_KEYSTORE_PASS (Settings > Secrets and variables > Actions). See rug-empire/android/README.md."
+            exit 1
+          fi
+
       - name: Build signed APK + App Bundle
+        env:
+          KEYSTORE_B64: ${{ secrets.RUGEMPIRE_KEYSTORE_B64 }}
+          KEYSTORE_PASS: ${{ secrets.RUGEMPIRE_KEYSTORE_PASS }}
+          KEY_ALIAS: upload
         run: bash rug-empire/android/build-apk.sh
 
       - name: Upload APK

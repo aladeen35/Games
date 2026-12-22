@@ -20,7 +20,7 @@ npm test             # اختبارات Vitest: المحاكاة، الاقتص�
 npm run i18n:check   # مفاتيح ترجمة ناقصة
 npm run balance      # محاكي التوازن: لاعبون آليون لمئات الأيام بلا رسوميات
 npm run build        # يولّد www/game.js (ملف واحد يعمل داخل WebView)
-bash android/build-apk.sh   # APK موقّع (التفاصيل في android/README.md)
+KEYSTORE_PASS=... bash android/build-apk.sh   # APK و AAB موقّعان (المفتاح: android/README.md)
 node tools/smoke.mjs        # اختبار شامل في متصفح حقيقي مع لقطات شاشة (والخادم يعمل)
 node tools/look.mjs         # لقطات قريبة لكل أداة على السجادة
 node tools/store-shots.mjs ar store   # لقطات المتجر بإطار وعنوان (ar أو en)
@@ -42,7 +42,7 @@ node tools/store-shots.mjs ar store   # لقطات المتجر بإطار وع�
 | `src/patterns.js` | نقوش السجاد والأوراق النقدية الخيالية والشعار، مرسومة بالكود |
 | `src/audio.js` | صوت إجرائي وموسيقى طبقية بـ WebAudio |
 | `tests/`, `tools/` | الاختبارات، البناء، محاكي التوازن، فحص الترجمة، الاختبار الشامل |
-| `android/` | غلاف WebView وسكربت بناء الـAPK ومفتاح التوقيع |
+| `android/` | غلاف WebView وسكربت بناء الـAPK والـAAB (مفتاح التوقيع في أسرار GitHub، لا في المستودع) |
 
 ## قرارات تقنية
 
