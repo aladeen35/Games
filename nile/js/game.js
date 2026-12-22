@@ -2191,7 +2191,7 @@
   function gameOver() { state = 'over'; SND.music(false); SND.play('over'); show('scrOver'); }
 
   // title cards: swipe (or tap the arrows/dots) between the three games, then press play
-  const GAMES = ['nile', 'beads', 'train', 'bricks', 'caravan'];
+  const GAMES = ['nile', 'beads', 'train', 'bricks', 'caravan', 'souq'];
   let card = Math.max(0, GAMES.indexOf(localStorage.getItem('nile.card')));
   const track = document.querySelector('.ctrack'), cardsEl = $('cards'), dots = [...document.querySelectorAll('.cdots i')];
   function setCard(i, drag) {
@@ -2210,6 +2210,7 @@
     else if (g === 'train') location.href = 'train.html';
     else if (g === 'bricks') location.href = 'bricks.html';
     else if (g === 'caravan') location.href = 'caravan.html';
+    else if (g === 'souq') location.href = 'souq.html';
     else save.seenStory ? openMap() : showStory();
   }
   {

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#13294B">
+<title>النور في سوق أم درمان</title>
+<link rel="stylesheet" href="css/souq.css">
+</head>
+<body>
+<div id="game-wrap">
+  <canvas id="game" aria-label="النور في سوق أم درمان"></canvas>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-row">
+      <div class="hud-group">
+        <div class="hud-pill"><div class="hud-hearts" id="hud-hearts"></div></div>
+        <div class="hud-pill"><span class="ico-star"></span><span id="hud-score">0</span></div>
+        <div class="hud-pill"><span class="ico-bead"></span><span id="hud-coins">0</span></div>
+        <div class="hud-pill"><span class="ico-date"></span><span id="hud-dates">0</span></div>
+      </div>
+      <div class="hud-title-badge" data-t="title"></div>
+      <div class="hud-group">
+        <button class="hud-btn" id="btn-mute" type="button"><span id="mute-text"></span></button>
+        <button class="hud-btn" id="btn-pause" type="button" aria-label="pause"><span>❚❚</span></button>
+      </div>
+    </div>
+    <div class="progress-wrap" dir="ltr">
+      <span class="progress-label" data-t="souq"></span>
+      <div class="progress-track" id="progress-track">
+        <div class="progress-nile" id="progress-nile"></div>
+        <div class="progress-fill" id="progress-fill"></div>
+        <div class="progress-hero" id="progress-hero"></div>
+      </div>
+      <span class="progress-flag"></span>
+    </div>
+  </div>
+
+  <div class="zone-banner" id="zone-banner"></div>
+
+  <!-- touch controls (the same layout as Nile Adventure: move on the left, act on the right) -->
+  <div id="touch-controls" dir="ltr">
+    <div class="touch-cluster">
+      <button class="t-btn" id="t-left" type="button" aria-label="left"><span class="arr arr-l"></span></button>
+      <button class="t-btn" id="t-right" type="button" aria-label="right"><span class="arr arr-r"></span></button>
+    </div>
+    <div class="touch-cluster">
+      <button class="t-btn attack" id="t-attack" type="button" aria-label="staff"><span class="staff"></span><span class="t-sub" data-t="staffBtn"></span></button>
+      <button class="t-btn jump" id="t-jump" type="button" aria-label="jump"><span class="arr arr-u"></span><span class="t-sub" data-t="jumpBtn"></span></button>
+    </div>
+  </div>
+
+  <!-- START -->
+  <div class="overlay" id="screen-start">
+    <div class="card">
+      <img class="title-logo" src="img/brand/logo.webp" alt="">
+      <h1 class="game-title" data-t="title"></h1>
+      <div class="game-subtitle" data-t="subtitle"></div>
+      <p class="intro-text" data-t="story"></p>
+      <div class="controls-grid">
+        <div class="ctrl-item"><span data-t="c1"></span></div>
+        <div class="ctrl-item"><span data-t="c2"></span></div>
+        <div class="ctrl-item"><span data-t="c3"></span></div>
+        <div class="ctrl-item"><span data-t="c4"></span></div>
+      </div>
+      <p class="best-line" id="best-line"></p>
+      <div class="btn-row">
+        <button class="btn-primary" id="btn-start" type="button" data-t="start"></button>
+      </div>
+      <div class="btn-row small">
+        <button class="btn-secondary" id="btn-home" type="button" data-t="home"></button>
+        <button class="btn-secondary" id="btn-lang" type="button"></button>
+        <button class="btn-secondary" id="btn-sound" type="button"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAUSE -->
+  <div class="overlay hidden" id="screen-pause">
+    <div class="card">
+      <h2 class="game-title" data-t="paused"></h2>
+      <div class="btn-row">
+        <button class="btn-primary" id="btn-resume" type="button" data-t="resume"></button>
+        <button class="btn-secondary" id="btn-restart-pause" type="button" data-t="restart"></button>
+        <button class="btn-secondary" id="btn-home-pause" type="button" data-t="home"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER -->
+  <div class="overlay hidden" id="screen-gameover">
+    <div class="card">
+      <h2 class="game-title" data-t="overTitle"></h2>
+      <p class="intro-text" data-t="overText"></p>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-val" id="go-score">0</div><div class="stat-lbl" data-t="score"></div></div>
+        <div class="stat-box"><div class="stat-val" id="go-progress">0%</div><div class="stat-lbl" data-t="progress"></div></div>
+        <div class="stat-box"><div class="stat-val" id="go-coins">0</div><div class="stat-lbl" data-t="beads"></div></div>
+        <div class="stat-box"><div class="stat-val" id="go-dates">0</div><div class="stat-lbl" data-t="dates"></div></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" id="btn-restart-go" type="button" data-t="again"></button>
+        <button class="btn-secondary" id="btn-home-go" type="button" data-t="home"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- WIN -->
+  <div class="overlay hidden" id="screen-win">
+    <div class="card">
+      <h2 class="game-title" data-t="winTitle"></h2>
+      <p class="intro-text" data-t="winText"></p>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-val" id="win-score">0</div><div class="stat-lbl" data-t="total"></div></div>
+        <div class="stat-box"><div class="stat-val" id="win-time">00:00</div><div class="stat-lbl" data-t="time"></div></div>
+        <div class="stat-box"><div class="stat-val" id="win-collect">0</div><div class="stat-lbl" data-t="collect"></div></div>
+        <div class="stat-box"><div class="stat-val" id="win-enemies">0</div><div class="stat-lbl" data-t="calmed"></div></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-primary" id="btn-restart-win" type="button" data-t="again"></button>
+        <button class="btn-secondary" id="btn-home-win" type="button" data-t="home"></button>
+      </div>
+    </div>
+  </div>
+  <div class="rotate-note" data-t="rotate"></div>
+</div>
+
+<script src="js/audio.js"></script>
+<script src="js/three-lib.js"></script>
+<script src="js/nour3d.js"></script>
+<script src="img/sprites/meta.js"></script>
+<script src="js/art.js"></script>
+<script src="js/souq.js"></script>
+</body>
+</html>
