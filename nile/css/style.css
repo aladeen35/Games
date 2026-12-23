@@ -170,8 +170,8 @@ html[dir=ltr] .sp-bar i { transform-origin: left; }
 
 /* title: the logo beside the menu card (landscape phones are short) */
 .sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-#scrTitle { flex-direction: row; gap: 3vw; }
-.title-logo { height: min(70vh, 44vw); width: auto; filter: drop-shadow(0 8px 10px rgba(30,20,10,.4)); animation: sp-float 3.4s ease-in-out infinite; }
+#scrTitle { flex-direction: row; gap: 2vw; }
+.title-logo { height: auto; width: auto; max-height: 70vh; max-width: min(40vw, calc(100vw - min(46vw, 460px) - 2vw - 40px - var(--sl) - var(--sr))); flex: 0 1 auto; min-width: 0; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(30,20,10,.4)); animation: sp-float 3.4s ease-in-out infinite; }
 .title-card h2 { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) { .title-logo { animation: none; } }
 #scrTitle .title-card { gap: 1.6vh; }
@@ -273,7 +273,7 @@ html[dir=ltr] .sp-bar i { transform-origin: left; }
   background: radial-gradient(circle at 70% 38%, transparent 42%, #F2C230 44%); filter: drop-shadow(0 0 3px rgba(255,240,180,.9)); }
 
 /* 1.8: the title menu is a row of swipeable game cards beside the logo */
-.title-side { display: flex; flex-direction: column; align-items: center; gap: 1.6vh; width: min(46vw, 460px); }
+.title-side { display: flex; flex-direction: column; align-items: center; gap: 1.6vh; width: min(46vw, 460px); flex: 0 0 auto; max-width: calc(100vw - 32px - var(--sl) - var(--sr)); }
 .cards { position: relative; width: 100%; height: min(50vh, 40vw); overflow: hidden; border-radius: 22px; touch-action: pan-y;
   box-shadow: 0 0 0 4px var(--ink), 0 8px 0 4px rgba(43,26,18,.45); background: var(--ink); }
 .ctrack { display: flex; height: 100%; transition: transform .35s cubic-bezier(.2,.8,.3,1); will-change: transform; }
