@@ -104,7 +104,6 @@ function paintHub(){
   const nm = names.me.trim(), L = stats.last && GAMES[stats.last.g] ? stats.last : null;
   $('hubAva').src = shapeByKey(myShape).img;
   $('hubHi').innerHTML = nm ? 'حبابك، <b>'+esc(nm)+'</b>' : 'حبابك عشرة';
-  $('qPlays').textContent = sum(stats.plays); $('qWins').textContent = sum(stats.wins);
   const g = L ? L.g : 'ludo';
   $('lcImg').src = GAMES[g].logo; $('lcName').textContent = GAMES[g].name;
   $('lcTop').textContent = L ? 'آخر لعبة' : 'ابدأ من هنا';
@@ -114,6 +113,7 @@ function paintHub(){
   $('lastCard').onclick = () => {
     openGameMenu(g);
     if(!L || L.kind==='ai'){
+      if(!L) pg.quick = true;                    // أول تجربة: مباراة سريعة
       if(L){ aiSetLevel(L.lvl||2); aiFoes = L.foes||1; if(L.dice) pg.nDice = L.dice; aiRenderLevel(); }
       aiStart();
     } else if(L.kind==='online') $('onlineBtn').click();
@@ -243,9 +243,11 @@ function enterRoom(g, code){
 $('jGo').onclick = () => enterRoom(jGame, $('jCode').value);
 
 /* ---------- البداية ---------- */
+let wantDaily = false;
 paintGrid(); showScreen('hubScreen');
 (() => {
-  const q = new URLSearchParams(location.search), g = q.get('g'), r = cleanCode(q.get('r')||'');
+  const q = new URLSearchParams(location.search); wantDaily = q.has('d');
+  const g = q.get('g'), r = cleanCode(q.get('r')||'');
   if(!UI_GAMES[g]) return;
   try{ history.replaceState(history.state, '', location.pathname); }catch(e){}
   if(r.length!==4) return openGameMenu(g);

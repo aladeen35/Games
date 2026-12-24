@@ -230,3 +230,36 @@ footer .maker{background:var(--glass);box-shadow:none;text-shadow:none;font-weig
 #mnTurn{text-shadow:none;box-shadow:none} #mnTurn.me{background:var(--gold);color:var(--gold-ink)}
 .wbField input{min-width:0;width:100%} .paper .btn.gold{width:100%}
 #controls .btn.red{background:none;box-shadow:inset 0 0 0 1.5px rgba(240,140,120,.6);color:#ffc9bd} #endChainBtn.btn.red{background:var(--gold);color:var(--gold-ink)}
+
+/* =============== إضافات 2.1 =============== */
+.hubQuick span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.45;text-align:start} .hubQuick small{font-size:12px;color:#ffd98a}
+#dailyBtn{flex:1.35} #dailyBtn svg{color:var(--gold)}
+.fxHit{animation:fxHit .34s} @keyframes fxHit{0%{transform:scale(1)}18%,34%{transform:scale(.975) translateX(3px)}52%{transform:translateX(-5px)}72%{transform:translateX(4px)}100%{transform:none}}
+#conf{position:fixed;inset:0;z-index:95;pointer-events:none}
+#aiExtra details{margin-top:10px;border-radius:16px;background:rgba(12,36,67,.05);padding:0 12px} #aiExtra details[open]{padding-bottom:12px}
+#aiExtra summary{list-style:none;min-height:48px;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13.5px} #aiExtra summary::-webkit-details-marker{display:none}
+#aiExtra summary span{flex:1;text-align:end;color:var(--s-dim);font-size:12.5px} #aiExtra summary::after{content:"";width:8px;height:8px;border:solid var(--s-dim);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px)}
+.optP{font-size:13.5px;font-weight:700!important;margin:12px 0 4px;color:var(--brass-hi)}
+.luBoard.quick .luP[data-id$="-2"],.luBoard.quick .luP[data-id$="-3"]{display:none}
+/* الشرح */
+#coach{position:fixed;inset:0;z-index:85;display:none} #coach.show{display:block}
+#coachRing{position:absolute;border-radius:22px;box-shadow:0 0 0 3px var(--gold),0 0 0 200vmax rgba(3,14,30,.74);transition:all .3s var(--ease-out)}
+#coachCard{position:absolute;inset-inline:18px;max-width:420px;margin-inline:auto;padding:18px;border-radius:24px;background:var(--sheet);color:var(--s-ink);transition:top .3s var(--ease-out)}
+#coachCard p{font-size:16.5px;line-height:1.75;margin:2px 0 14px} #coachCard small{color:var(--s-dim)} #coachCard div{display:flex;gap:10px} #coachNext{flex:1}
+#coachSkip{color:var(--s-ink);box-shadow:none}
+/* تفاعلات */
+#tbEmo{display:none;font-size:20px} .isNet #tbEmo{display:grid}
+#emo{position:fixed;inset:0;z-index:82;display:none;background:rgba(3,14,30,.45)} #emo.show{display:block}
+#emoBox{position:absolute;inset-inline:14px;top:calc(68px + env(safe-area-inset-top));max-width:460px;margin-inline:auto;padding:12px;border-radius:24px;background:var(--sheet);display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#emoBox button{min-height:54px;border:0;border-radius:16px;background:#fff;color:var(--s-ink);font:700 14.5px Alexandria,sans-serif}
+.emoB{position:fixed;z-index:88;top:calc(74px + env(safe-area-inset-top));left:50%;translate:-50% 0;padding:10px 20px;border-radius:22px;background:#fff;color:var(--s-ink);font-size:18px;font-weight:800;text-align:center;box-shadow:var(--shadow-lift);pointer-events:none;animation:emoIn 2.6s both} .emoB small{display:block;font-size:12px;font-weight:600;color:var(--s-dim)}
+@keyframes emoIn{0%{opacity:0;transform:translateY(-14px) scale(.8)}9%{opacity:1;transform:scale(1.05)}14%,86%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px)}}
+/* تحدي اليوم */
+.dHead{width:100%;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:4px 0 14px} .dHead span{padding:8px 4px;border-radius:16px;background:var(--glass);text-align:center;font-size:12px;color:var(--cream-dim);display:flex;flex-direction:column;justify-content:center} .dHead b{font-size:19px;color:#fff;font-weight:800;line-height:1.3} #dNo{color:#ffd98a;font-weight:700;font-size:13px}
+#dBoard{width:100%;max-width:min(480px,calc(100dvh - 330px));aspect-ratio:1;display:grid;direction:ltr;grid-template:repeat(5,1fr)/repeat(5,1fr);gap:3px;padding:10px;border-radius:22px;background:url(../sand.jpg) center/cover;box-shadow:0 18px 44px rgba(2,10,24,.5),inset 0 0 0 3px rgba(88,46,12,.5)}
+#dBoard button{border:0;min-width:0;min-height:0;padding:7%;border-radius:16%;background:none;box-shadow:inset 0 0 0 1.5px rgba(88,46,12,.42),inset 2px 2px 5px rgba(255,228,180,.2);position:relative} #dBoard img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 3px 3px rgba(30,12,0,.4));transition:transform .16s}
+#dBoard .sel img{transform:translateY(-6%) scale(1.14);filter:drop-shadow(0 8px 7px rgba(30,12,0,.45)) drop-shadow(0 0 10px rgba(255,225,130,.95))}
+#dBoard .to::after{content:"";position:absolute;inset:32%;border-radius:50%;background:#ffe7a8;box-shadow:0 0 12px #ffd98a} #dBoard .eat::after{background:#ff7a5c;box-shadow:0 0 14px #ff9a7c}
+#dMsg{margin:14px 0 4px;font-size:14.5px} #dPlay{width:100%;flex-wrap:nowrap} #dPlay .btn{flex:1;padding-inline:8px} #dPlay[hidden],#dWin[hidden]{display:none}
+#dWin{text-align:center} #dStars{font-size:36px;line-height:1.3} #dWin h2{font-size:18px;font-weight:800} #dNext{font-size:13.5px;color:var(--s-dim)}
+#optCoach[hidden]{display:none} .optTogs{grid-template-columns:repeat(3,1fr)} .sw{flex-direction:column;justify-content:center;gap:6px;padding:12px 6px;min-height:92px} .sw span{flex:none;font-size:13px}
