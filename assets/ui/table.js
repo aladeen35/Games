@@ -277,11 +277,12 @@ let T = null, tbSel = [], tbSeen = -1, tbWait = 0, tbSort = 0, tbTap = 0;
 const tbLocal = () => !pg.online && !pg.ai;
 const tbMe = () => tbLocal() ? T.turn : pg.myIdx;
 const tbBot = p => (pg.ai && p!==0) || !!(pg.players[p]||{}).bot;
-const tbMine = () => T && T.phase==='play' && (tbLocal() ? tbSeen===T.turn : T.turn===pg.myIdx);
+const tbMine = () => T && T.phase==='play' && (tbLocal() ? TB[T.g].open || tbSeen===T.turn : T.turn===pg.myIdx);
 
 function tbOptions(box, redraw){
   const g = pg.game, o = tbo(g), set = (k,v) => { (prefs.tb[g] = prefs.tb[g]||{})[k] = v; keep('aj_ui', prefs); redraw(); };
   const mk = (title, vals, k, fmt, cur = o[k]) => { const p = document.createElement('p'); p.className = 'optP'; p.textContent = title; const c = document.createElement('div'); c.className = 'wbChips'; box.append(p,c); wbChips(c, vals, cur, fmt, v=>set(k,v)); };
+  if(TB[g].opts) return TB[g].opts(mk, o);
   if(g==='domino'){
     const n = pg.ai || currentScreenId()==='gameMenuScreen' ? aiFoes+1 : currentScreenId()==='pgSetupScreen' ? pg.count : 4;
     if(n===4) mk('أربعة لاعبين:', [true,false], 'team', v=>v?'شراكة 2 ضد 2':'كل واحد براه');
@@ -318,6 +319,7 @@ function tbAct(p, a){
   tbSel = []; tbPush('pstate', fx); tbAfter(fx); return true;
 }
 function tbAfter(fx){
+  if(TB[T.g].after) return TB[T.g].after(fx);
   const s = fx && fx.snd;
   if(s==='tile'){ SND.wood(); vib(12); } else if(s==='lock'){ SND.wood(); fxHit(); toast('قفلت! 🔒'); }
   else if(s==='down'){ SND.card(); setTimeout(()=>SND.pop(), 90); vib([15,30,15]); } else if(s==='pass') SND.pop(); else if(s) SND.card();
@@ -329,7 +331,7 @@ function tbTick(){
   const p = T.turn, q = T.seq;
   aiLater(() => {
     if(pg.phase!=='play' || !T || T.seq!==q || T.phase!=='play') return;
-    if(!tbAct(p, TB[T.g].ai(T,p))) tbAct(p, {a:T.g==='domino' ? 'pass' : T.drew ? 'disc' : 'draw', c:T.hands[p][0]});
+    if(!tbAct(p, TB[T.g].ai(T,p))) tbAct(p, {a:T.g==='marfain' ? 'roll' : T.g==='domino' ? 'pass' : T.drew ? 'disc' : 'draw', c:T.hands[p][0]});
   }, T.g==='hareeg' && T.drew ? 650 : 820);
 }
 /* «خمسين»: تصميم أبو جنان يملأ الشاشة */
@@ -359,7 +361,7 @@ function tbFinish(){
   if(pg.phase==='end') return; pg.phase = 'end'; aiStop();
   const order = TB[T.g].rank(T), D = T.g==='domino', md = ['🥇','🥈','🥉','🏅'], won = tbLocal() || (D ? DO.mate(T,order[0],pg.myIdx) : order[0]===pg.myIdx);
   recordWin(won); clearSave();
-  $('pgMedals').innerHTML = order.map((p,k)=>`<div class="kMedal"><span class="rank">${md[D&&T.o.team ? k>>1 : k]}</span><img src="${pgColor(pg.players[p].seat).img}" alt="" style="width:26px;height:26px;object-fit:contain"><span>${esc(tbNm(p))}</span><span class="pts" dir="ltr">${T.score[p]}</span></div>`).join('');
+  $('pgMedals').innerHTML = order.map((p,k)=>`<div class="kMedal"><span class="rank">${md[D&&T.o.team ? k>>1 : k]}</span><img src="${pgColor(pg.players[p].seat).img}" alt="" style="width:26px;height:26px;object-fit:contain"><span>${esc(tbNm(p))}</span>${TB[T.g].pts ? `<span class="pts">${TB[T.g].pts(T,p)}</span>` : `<span class="pts" dir="ltr">${T.score[p]}</span>`}</div>`).join('');
   $('pgResTitle').textContent = won && !tbLocal() ? 'فزت بالمباراة! 🎉' : 'انتهت المباراة';
   $('pgResMsg').textContent = 'الفائز: '+(D && T.o.team ? tbNm(order[0])+' و'+tbNm(order[1]) : tbNm(order[0]))+' 🏆';
   $('pgResHint').textContent = pg.online ? (pg.isHost ? 'اضغط «جولة جديدة» لمباراة أخرى مع نفس اللاعبين' : 'المضيف يبدأ المباراة التالية') : '';
@@ -388,7 +390,7 @@ function pgDropped(i){                              // لاعب انقطع: ال
     f(); if(!TB[currentGame]) return; pg.game = currentGame;
     const ex = $('aiExtra'), open = ex.dataset.open==='1', o = tbo(currentGame); tbOptions(ex, aiRenderLevel);
     const d = document.createElement('details'); d.open = open; d.ontoggle = () => ex.dataset.open = d.open ? '1' : '';
-    d.innerHTML = '<summary><b>خيارات المباراة</b><span>'+[aiFoes===1?'خصم واحد':aiFoes+' خصوم', ...(currentGame==='domino' ? [aiFoes===3 && o.team && 'شراكة', 'من '+o.target] : ['يتحرق عند '+tbLim(o)])].filter(Boolean).join(' · ')+'</span></summary>';
+    d.innerHTML = '<summary><b>خيارات المباراة</b><span>'+[aiFoes===1?'خصم واحد':aiFoes+' خصوم', ...(currentGame==='domino' ? [aiFoes===3 && o.team && 'شراكة', 'من '+o.target] : TB[currentGame].sum ? [TB[currentGame].sum(o)] : ['يتحرق عند '+tbLim(o)])].filter(Boolean).join(' · ')+'</span></summary>';
     d.append(...ex.childNodes); ex.append(d);
   }; }
 { const f = snapshot; snapshot = () => {
@@ -450,6 +452,7 @@ COACH.hareeg = [['#tbPiles','كل دور يبدأ بـ<b>سحب ورقة</b>. و
 
 function tbPaint(){
   if(!T || currentScreenId()!=='tbPlayScreen') return;
+  if(TB[T.g].paint) return TB[T.g].paint();
   const D = T.g==='domino';
   $('tbPs').innerHTML = pg.players.map((p,i)=>{
     const n = T.hands[i].length, out = !D && !HQ.live(T,i), s = T.say[i];

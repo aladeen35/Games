@@ -10,14 +10,18 @@ const UI_GAMES = {
   snake: {tag:'اصعد بالسلّم واحذر الثعبان',               min:2, max:4, ai:1, same:1},
   domino:{tag:'ركّب أحجارك وقفّل على خصمك',             min:2, max:4, ai:1, same:1},
   hareeg:{tag:'كوّن مجموعاتك وانزل قبل ما تتحرق',        min:2, max:4, ai:1, same:1},
+  marfain:{tag:'أمك تمشي البير وترجع قبل المرفعين',      min:2, max:4, ai:1, same:1},
+  gh   : {tag:'كلكم عندكم نفس الكلمة، إلا واحد',          min:3, max:8, own:1, same:1},
+  solo : {tag:'رتّب الكشتينة من الآس للشايب',             min:1, max:1, own:1},
+  gl   : {tag:'حجيتكم ما بجيتكم! غلوتية جديدة كل يوم',    min:1, max:8, own:1},
   mn   : {tag:'اسأل، استبعد، وخمّن شخصية خصمك',           min:2, max:2, ai:1},
   sija : {tag:'ثلاث قطع على خط واحد',                     min:2, max:2, ai:1, same:1},
   seega: {tag:'حاصر حجر خصمك بين حجرين',                  min:2, max:2, ai:1, same:1},
   kz   : {tag:'مرّر البطاقات واجمع أربعاً متطابقة',       min:3, max:4, ai:1},
   wbjn : {tag:'حرف واحد، ست فئات، وستوب!',                min:2, max:5, same:1},
 };
-const RULES_ID = {nut:'rulesNut', sija:'rulesSija', seega:'rulesSeega', wbjn:'rulesWbjn', kz:'rulesKz', mn:'rulesMino', ludo:'rulesLudo', snake:'rulesSnake', domino:'rulesDomino', hareeg:'rulesHareeg'};
-const plText = g => g.min===g.max ? (g.min===2 ? 'لاعبان' : g.min+' لاعبين') : g.min+' إلى '+g.max+' لاعبين';
+const RULES_ID = {nut:'rulesNut', sija:'rulesSija', seega:'rulesSeega', wbjn:'rulesWbjn', kz:'rulesKz', mn:'rulesMino', ludo:'rulesLudo', snake:'rulesSnake', domino:'rulesDomino', hareeg:'rulesHareeg', marfain:'rulesMarfain', gh:'rulesGh', solo:'rulesSolo', gl:'rulesGl'};
+const plText = g => g.max===1 ? 'لاعب واحد' : g.min===1 ? 'براك أو مع اللمّة' : g.min===g.max ? (g.min===2 ? 'لاعبان' : g.min+' لاعبين') : g.min+' إلى '+g.max+' لاعبين';
 
 /* ---------- الذاكرة المحلية ---------- */
 const load = (k, d) => { try{ return Object.assign(d, JSON.parse(localStorage.getItem(k)||'{}')); }catch(e){ return d; } };
@@ -73,7 +77,7 @@ function openOptions(){
   const id = currentScreenId(), inGame = !TABS[id];
   $('optRules').hidden = !inGame;
   if(inGame){
-    $('optTitle').textContent = 'كيف نلعب '+GAMES[currentGame].name+'؟';
+    $('optTitle').textContent = 'كيف نلعب '+GAMES[currentGame].name.replace('؟','')+'؟';
     $('optList').innerHTML = $(RULES_ID[currentGame]).innerHTML;
   }
   $('optCard').scrollTop = 0;
@@ -90,15 +94,15 @@ document.addEventListener('keydown', e => { if(e.key==='Escape') closeOptions();
 
 /* ---------- الرئيسية ---------- */
 const FILTERS = [
-  ['all','الكل', ()=>true], ['solo','لوحدي', g=>g.ai], ['duo','اتنين', g=>g.min===2],
-  ['crew','لمّة', g=>g.max>2], ['off','بلا نت', g=>g.ai||g.same],
+  ['all','الكل', ()=>true], ['solo','لوحدي', g=>g.ai||g.min===1], ['duo','اتنين', g=>g.min===2],
+  ['crew','لمّة', g=>g.max>2], ['off','بلا نت', g=>g.ai||g.same||g.own],
 ];
 let filter = 'all';
 function paintGrid(){
   const f = FILTERS.find(x=>x[0]===filter), ids = Object.keys(UI_GAMES).filter(k=>f[2](UI_GAMES[k]));
   $('filters').innerHTML = FILTERS.map(x=>`<button aria-pressed="${x[0]===filter}" data-f="${x[0]}">${x[1]}</button>`).join('');
   $('filters').querySelectorAll('button').forEach(b => b.onclick = () => { filter=b.dataset.f; paintGrid(); });
-  $('shCount').textContent = ids.length===2 ? 'لعبتان' : ids.length+' ألعاب';
+  $('shCount').textContent = ids.length===2 ? 'لعبتان' : ids.length+(ids.length>10?' لعبة':' ألعاب');
   $('gamesGrid').innerHTML = ids.map(k=>`<button class="gameCard" data-game="${k}"><img src="${GAMES[k].logo}" alt="" loading="lazy"><b>${GAMES[k].name}</b><small>${plText(UI_GAMES[k])}</small></button>`).join('');
   $('gamesGrid').querySelectorAll('button').forEach(b => b.onclick = () => openGameMenu(b.dataset.game));
 }
@@ -110,7 +114,7 @@ function paintHub(){
   $('lcImg').src = GAMES[g].logo; $('lcName').textContent = GAMES[g].name;
   $('lcTop').textContent = L ? 'آخر لعبة' : 'ابدأ من هنا';
   $('lcSub').textContent = !L ? 'جولة سريعة ضد الجهاز'
-    : L.kind==='ai' ? 'ضد الجهاز · '+AI_NAMES[L.lvl||2] : L.kind==='online' ? 'أونلاين' : L.kind==='bt' ? 'بلوتوث' : 'على نفس الجهاز';
+    : L.kind==='ai' ? 'ضد الجهاز · '+AI_NAMES[L.lvl||2] : L.kind==='online' ? 'أونلاين' : L.kind==='bt' ? 'بلوتوث' : L.kind==='own' ? plText(UI_GAMES[g]) : 'على نفس الجهاز';
   $('lcCta').textContent = L ? 'العب تاني' : 'العب الآن';
   $('lastCard').onclick = () => {
     openGameMenu(g);
@@ -128,7 +132,7 @@ function paintHub(){
 function uiPaintGame(g){
   const G = UI_GAMES[g];
   $('logoTop').src = GAMES[g].logo; $('gameMenuTitle').textContent = GAMES[g].name; $('gTag').textContent = G.tag;
-  $('gMeta').innerHTML = '<span>'+plText(G)+'</span>' + (G.ai||G.same ? '<span>تعمل بلا إنترنت</span>' : '');
+  $('gMeta').innerHTML = '<span>'+plText(G)+'</span>' + (G.ai||G.same||G.own ? '<span>تعمل بلا إنترنت</span>' : '');
   $('aiBox').hidden = !G.ai; $('modesT').textContent = G.ai ? 'أو مع أصحابك' : 'مع أصحابك';
   $('localBtn').style.display = G.same ? 'flex' : 'none';
   $('localBtnTxt').innerHTML = '<b>على نفس الجهاز</b><small>'+(G.max>2 ? 'حتى '+G.max+' لاعبين على شاشة واحدة' : 'تناوبا على شاشة واحدة')+'</small>';
@@ -191,6 +195,7 @@ $('nameMe').oninput = () => { names.me = $('nameMe').value.trim().slice(0,18); s
 /* ---------- الإحصاءات: من نقاط النهاية الأصلية لكل لعبة ---------- */
 function gameKind(){
   const g = currentGame;
+  if(UI_GAMES[g].own) return 'own';
   const st = g==='mn' ? {ai:mn.vsAI, on:mn.online} : g==='kz' ? {ai:kz.ai, on:!kz.ai} : g==='wbjn' ? {on:wb.online}
     : PG_GAMES.includes(g) ? {ai:pg.ai, on:pg.online} : {ai:mode==='ai', on:mode==='online'};
   return st.ai ? 'ai' : st.on ? (NET_TRANSPORT==='bt' ? 'bt' : 'online') : 'local';
@@ -209,7 +214,7 @@ const _kzFinish = kzFinish;  kzFinish = function(){ recordWin(kz.totals[kz.myIdx
 
 /* ---------- الدعوة برابط ---------- */
 const PLAY_URL = 'https://aladeen35.github.io/Games/nut-alkalb/';
-const ONLINE_IDS = {nut:'', sija:'', seega:'', wbjn:'wb', kz:'kz', mn:'mn', ludo:'pg', snake:'pg', domino:'pg', hareeg:'pg'};
+const ONLINE_IDS = {nut:'', sija:'', seega:'', wbjn:'wb', kz:'kz', mn:'mn', ludo:'pg', snake:'pg', domino:'pg', hareeg:'pg', marfain:'pg'};
 function shareRoom(code){
   const url = PLAY_URL+'?g='+currentGame+'&r='+code;
   const text = 'تعال نلعب '+GAMES[currentGame].name+'! ادخل الغرفة مباشرة من الرابط، أو بالرمز '+code;
@@ -227,14 +232,14 @@ function shareRoom(code){
 let jGame = null;
 const cleanCode = v => v.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);
 function paintJoin(){
-  $('jGames').innerHTML = Object.keys(UI_GAMES).map(k=>`<button role="radio" aria-checked="${k===jGame}" data-g="${k}"><img src="${GAMES[k].logo}" alt=""><span>${GAMES[k].name}</span></button>`).join('');
+  $('jGames').innerHTML = Object.keys(ONLINE_IDS).map(k=>`<button role="radio" aria-checked="${k===jGame}" data-g="${k}"><img src="${GAMES[k].logo}" alt=""><span>${GAMES[k].name}</span></button>`).join('');
   $('jGames').querySelectorAll('button').forEach(b => b.onclick = () => { jGame=b.dataset.g; paintJoin(); });
   $('jGo').disabled = !(jGame && $('jCode').value.length===4);
 }
 $('jCode').oninput = () => { $('jCode').value = cleanCode($('jCode').value); $('jGo').disabled = !(jGame && $('jCode').value.length===4); };
 $('jCode').onpaste = e => {                       // لصق رابط الدعوة كاملاً
   const m = /[?&]g=(\w+)&r=(\w{4})/.exec((e.clipboardData||{getData:()=>''}).getData('text'));
-  if(m && UI_GAMES[m[1]]){ e.preventDefault(); $('jCode').value = cleanCode(m[2]); jGame = m[1]; paintJoin(); }
+  if(m && m[1] in ONLINE_IDS){ e.preventDefault(); $('jCode').value = cleanCode(m[2]); jGame = m[1]; paintJoin(); }
 };
 function enterRoom(g, code){
   openGameMenu(g); $('onlineBtn').click();
@@ -248,11 +253,11 @@ $('jGo').onclick = () => enterRoom(jGame, $('jCode').value);
 let wantDaily = false;
 paintGrid(); showScreen('hubScreen');
 (() => {
-  const q = new URLSearchParams(location.search); wantDaily = q.has('d');
+  const q = new URLSearchParams(location.search); wantDaily = q.get('d');
   const g = q.get('g'), r = cleanCode(q.get('r')||'');
   if(!UI_GAMES[g]) return;
   try{ history.replaceState(history.state, '', location.pathname); }catch(e){}
-  if(r.length!==4) return openGameMenu(g);
+  if(r.length!==4 || !(g in ONLINE_IDS)) return openGameMenu(g);
   // ننتظر تحميل خدمة الاتصال، وإن تأخرت نكمل بخادم الغرف وحده
   let n = 0; const t = setInterval(() => { if(window.sbCreateClient || ++n>30){ clearInterval(t); enterRoom(g, r); } }, 100);
 })();

@@ -217,7 +217,7 @@ function resumeSaved(){
 { const f = recordPlay; recordPlay = () => { if(!resuming) f(); }; }
 { const f = showConfirm;
   showConfirm = (t, m, y, fn) => {
-    if(isPlay(currentScreenId()) && fn && ['local','ai'].includes(gameKind())){ autosave();
+    if(isPlay(currentScreenId()) && fn && ['local','ai','own'].includes(gameKind())){ autosave();
       if(saved && saved.g===currentGame){ t = 'الخروج من المباراة؟'; m = 'مباراتك محفوظة، وتلقاها في الرئيسية متى ما رجعت.'; y = 'نعم، اخرج'; } }
     f(t, m, y, fn);
   }; }
@@ -226,7 +226,7 @@ function resumeSaved(){
     f(); paintDailyBtn();
     if(!saved) return;
     $('lcImg').src = GAMES[saved.g].logo; $('lcName').textContent = GAMES[saved.g].name;
-    $('lcTop').textContent = 'مباراة لم تكتمل'; $('lcSub').textContent = saved.ai ? 'ضد الجهاز · '+AI_NAMES[saved.lvl||2] : 'على نفس الجهاز';
+    $('lcTop').textContent = 'مباراة لم تكتمل'; $('lcSub').textContent = saved.ai ? 'ضد الجهاز · '+AI_NAMES[saved.lvl||2] : UI_GAMES[saved.g].max===1 ? 'لاعب واحد' : 'على نفس الجهاز';
     $('lcCta').textContent = 'كمّلها'; $('lastCard').onclick = resumeSaved;
   }; }
 
@@ -265,7 +265,7 @@ $('optCoach').onclick = coachStart;
     const from = currentScreenId(); f(id);
     document.body.classList.toggle('isNet', isPlay(id) && ['online','bt'].includes(gameKind()));
     if(coachOn() && id!==from) $('coach').classList.remove('show');
-    if(isPlay(id) && !isPlay(from) && !resuming && !(prefs.seen||{})[currentGame] && ['local','ai'].includes(gameKind()))
+    if(isPlay(id) && !isPlay(from) && !resuming && !(prefs.seen||{})[currentGame] && ['local','ai','own'].includes(gameKind()))
       setTimeout(() => { if(currentScreenId()===id && !coachOn()) coachStart(); }, 750);
   }; }
 { const f = openOptions; openOptions = () => { f(); $('optCoach').hidden = !(isPlay(currentScreenId()) && COACH[currentGame]); $('vibTog').classList.toggle('off', !prefs.vib); }; $('tbOpt').onclick = $('hubOpt').onclick = openOptions; }
@@ -393,4 +393,4 @@ $('dShare').onclick = () => {
 $('dailyBtn').onclick = openDaily;
 
 paintHub();
-if(wantDaily) openDaily();
+if(wantDaily && wantDaily!=='2') openDaily();

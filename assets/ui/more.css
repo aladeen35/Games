@@ -1,0 +1,47 @@
+/* المرفعين، سوليتير، الغلوتيات، ومنو الغريب */
+.hubQuick{flex-wrap:wrap} .hubQuick button,.hubQuick #dailyBtn{flex:1 1 calc(50% - 5px);padding-inline:10px} .hubQuick .slim{flex-basis:100%;min-height:46px} .hubQuick svg{flex:none}
+#ownBox h2{font-size:17px;font-weight:800} #ownGo{margin-top:16px} #ownEx .btn{margin-top:10px}
+#ownBox .wbChips .chip{padding:0 3px} .optP{margin:14px 0 4px;font-weight:700;font-size:14.5px}
+/* ---------- المرفعين ---------- */
+[data-g=marfain] #tbFelt{height:auto;width:100%;max-width:min(560px,calc(100dvh - 372px));aspect-ratio:1;margin-inline:auto;border-radius:26px;background:url(../sand.jpg) center/cover;box-shadow:inset 0 0 0 4px rgba(88,46,12,.55),0 14px 30px rgba(2,10,24,.45)}
+[data-g=marfain] #tbHand{display:none} [data-g=marfain] #tbSay{min-height:62px;margin-bottom:-4px} [data-g=marfain] #tbSay p{flex:1}
+[data-g=marfain] .die{transition-duration:.7s} [data-g=marfain] .dieWrap.toss{animation-duration:.7s} [data-g=marfain] #tbBone{perspective:900px;padding-inline-end:6px}
+.mrB{position:absolute;inset:0;direction:ltr} .mrB>svg{width:100%;height:100%;display:block} #mrT{position:absolute;inset:0}
+.mrK{position:absolute;width:9.6%;transform:translate(-50%,-86%);transition:left .13s linear,top .13s linear,opacity .5s,transform .5s} .mrK svg{display:block;width:100%;overflow:visible;filter:drop-shadow(0 2px 2px rgba(50,22,0,.4))}
+.mrK.on svg{animation:mrHop .7s infinite alternate var(--ease-out)} @keyframes mrHop{to{transform:translateY(-9%)}}
+.mrK.dead{opacity:0;transform:translate(-50%,-86%) scale(.2) rotate(80deg)}
+.mrH{width:18%;transform:translate(-50%,-82%);transition:left .085s linear,top .085s linear} .mrH.flip svg{transform:scaleX(-1)} .mrH.on.flip svg,.mrH.on svg{animation:none}
+.mrH[hidden]{display:none}
+.mrBag{display:flex!important;justify-content:center;gap:3px;min-height:18px;align-items:center} .mrBag i{width:5px;height:15px;border-radius:3px;background:linear-gradient(90deg,#8a4f1c,#f0c27a 45%,#a8682c);transform:rotate(14deg)} .mrBag s{font:500 11px Alexandria;color:var(--cream-dim);text-decoration:none;opacity:.75}
+/* ---------- سوليتير ---------- */
+#soPlayScreen .panel{display:flex;flex-direction:column;gap:9px} #soPlayScreen [hidden]{display:none!important}
+#soHead{margin:0} #soHead .ok{font-size:13px;color:#8fe0b8} #soHead span{padding:6px 4px}
+#soB{position:relative;direction:ltr;width:100%;height:calc(100dvh - 226px);min-height:330px;touch-action:none;user-select:none;-webkit-user-select:none}
+#soB .slots i{position:absolute;width:var(--w);aspect-ratio:5/7;border-radius:calc(var(--w)*.1);background:rgba(4,30,60,.34);box-shadow:inset 0 0 0 1.5px rgba(200,222,248,.2)} #soB .slots .f{display:grid;place-items:center;font:700 calc(var(--w)*.5)/1 Alexandria,sans-serif;color:rgba(200,222,248,.32);font-style:normal;cursor:pointer}
+.sk{position:absolute;left:0;top:0;width:var(--w);aspect-ratio:5/7;transition:transform .2s var(--ease-out);cursor:pointer} .still .sk,.sk.drag{transition:none}
+.sc{position:absolute;inset:0;background:url(../tb/solo.webp) 0 0/1300% 500%;border-radius:calc(var(--w)*.1);box-shadow:0 1px 3px rgba(0,0,0,.42)} .sk .bk{opacity:0;transition:opacity .12s} .sk.dn .bk{opacity:1}
+.sk.drag{filter:drop-shadow(0 12px 14px rgba(0,0,0,.45))} .sk.tip .sc{box-shadow:0 0 0 3px var(--gold),0 0 16px rgba(243,179,62,.8)} .sk.nah .sc{animation:soNah .26s} @keyframes soNah{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+#soBtns{display:flex;gap:8px} #soBtns .btn{flex:1;min-height:48px;padding-inline:6px;font-size:14px;white-space:nowrap} #soBtns .btn.gold{flex:1.5}
+.mdl{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:18px;background:rgba(3,14,30,.62);animation:scrIn .25s} .mdl p{margin:10px 0 16px;font-size:16px} .mdl .btn+.btn{margin-top:9px} .tbResC .btn:not(.gold){background:var(--s-ink);color:#fff}
+/* ---------- الغلوتيات ---------- */
+#glScreen [hidden]{display:none!important}
+#glHead{width:100%;display:flex;align-items:center;justify-content:space-between;font-size:15px} #glHead button{width:46px;height:46px;border:0;border-radius:15px;background:var(--glass);color:#fff;font-size:26px;line-height:1}
+#glCard{position:relative;width:100%;margin-top:96px;padding:34px 18px 26px;border-radius:28px;background:var(--sheet);color:var(--s-ink);text-align:center;box-shadow:0 18px 44px rgba(2,10,24,.4)}
+#glCard img{position:absolute;bottom:calc(100% - 20px);left:50%;transform:translateX(-50%);height:118px;-webkit-mask:linear-gradient(#000 84%,transparent);mask:linear-gradient(#000 84%,transparent)}
+#glCard small{font-size:13.5px;color:#9a6a10;font-weight:700} #glQ{margin-top:8px;font-size:clamp(19px,5.9vw,25px);font-weight:800;line-height:1.75;text-wrap:balance}
+#glOpts{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px} #glOpts button:not(.btn){min-height:64px;padding:8px;border:0;border-radius:20px;background:var(--glass2);box-shadow:inset 0 0 0 1px var(--line);color:#fff;font:700 16.5px/1.5 Alexandria,sans-serif;transition:transform .14s} #glOpts button:active{transform:scale(.97)} #glOpts button:disabled{opacity:.38;text-decoration:line-through} #glOpts .btn{grid-column:1/-1}
+#glAns{text-align:center} #glStars{font-size:30px;letter-spacing:4px} #glStars:empty{display:none} #glA{font-size:27px;font-weight:800} #glWhy{font-size:15px;margin-top:4px} #glSrc{display:block;margin:10px 0 14px;font-size:12px;color:var(--s-dim)} #glAns .btn+.btn{margin-top:9px}
+/* ---------- منو الغريب ---------- */
+.ghNames{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px} .ghNames input{min-width:0;width:100%;min-height:46px;padding:0 13px;border:0;border-radius:14px;background:#fff;color:var(--s-ink);box-shadow:inset 0 0 0 1.5px rgba(12,36,67,.16);font:600 16px Alexandria,sans-serif}
+.ghCats{display:flex;flex-wrap:wrap;gap:7px} .ghCats button{min-height:44px;padding:0 14px;border:0;border-radius:14px;background:#cfdbec;color:var(--s-dim);font:700 14px Alexandria,sans-serif} .ghCats [aria-pressed=true]{background:var(--s-ink);color:#fff}
+#ghP{display:flex;flex-direction:column;gap:12px;min-height:calc(100dvh - 130px)} .ghTop{display:flex;justify-content:space-between;font-size:14.5px;color:var(--cream-dim);padding-inline:6px} .ghTop b{color:#fff}
+.ghCard{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:26px 18px;border-radius:32px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--line);text-align:center;min-height:210px} .ghCard small{font-size:16px;font-weight:600;color:var(--cream-dim)} #ghP .ghCard h2{font-size:clamp(29px,9.5vw,44px);line-height:1.45;font-weight:800;overflow-wrap:anywhere} .ghCard p{font-size:15.5px;max-width:320px} .ghCard h2 em{display:block;font-style:normal;font-size:.5em;color:#ffd98a}
+.ghCard.see{background:linear-gradient(170deg,#2a6bb0,#123a63)} .ghCard.see small{color:#ffd98a} .ghCard.ok{background:linear-gradient(170deg,#1f8a5b,#0c4a35)} .ghCard.x{background:linear-gradient(170deg,#b23a2a,#5e1413)} .ghCard.ok small,.ghCard.x small{color:#fff} #ghP .ghCard.q h2{font-size:clamp(23px,7.2vw,32px)}
+.ghDots{display:flex;justify-content:center;gap:8px;min-height:10px} .ghDots i{width:10px;height:10px;border-radius:50%;background:var(--glass2)} .ghDots .on{background:var(--gold)} .ghDots .d{background:#37b27c}
+.ghPick{display:grid;grid-template-columns:1fr 1fr;gap:9px} .ghPick button{min-height:56px;padding:6px 8px;border:0;border-radius:18px;background:var(--sheet);color:var(--s-ink);font:700 16px/1.4 Alexandria,sans-serif;overflow-wrap:anywhere} .ghPick button:active{transform:scale(.97)}
+.ghScore{display:grid;gap:6px} .ghScore div{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:15px;background:var(--glass)} .ghScore b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .ghScore small{color:#8fe0b8;font-weight:700} .ghScore em{font:800 19px Alexandria;color:#ffd98a} .ghScore .w{box-shadow:inset 0 0 0 2px var(--gold)}
+#ghP[data-s=end] .ghCard{flex:none;min-height:0;padding:20px 16px}
+@media (max-height:700px){[data-g=marfain] #tbFelt{max-width:calc(100dvh - 318px)} [data-g=marfain] #tbSay{min-height:52px} [data-g=marfain] .dieWrap{zoom:.86} #soB{height:calc(100dvh - 204px)} #soHead b{font-size:16px} #glCard{margin-top:70px;padding-block:28px 18px} #glCard img{height:88px} .ghPick button{min-height:48px} .ghScore div{padding:4px 14px} #ghP{gap:8px} #ghP[data-s=end] .ghCard{padding:12px 14px} #glAns{padding-block:14px} #glWhy{margin:0} #glSrc{margin:5px 0 9px}}
+@media (min-width:600px){#glScreen,#ghPlayScreen{max-width:560px;margin-inline:auto} #soB{height:calc(100dvh - 230px)}}
+@media (prefers-reduced-motion:reduce){.mrK.on svg{animation:none}}
+.sk[data-at=s] .sc,.sk[data-at=x] .sc{box-shadow:0 0 0 .5px rgba(0,0,0,.35)}

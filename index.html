@@ -845,6 +845,7 @@ footer .credit{
 </style>
 <link rel="stylesheet" href="assets/ui/ui.css">
 <link rel="stylesheet" href="assets/ui/table.css">
+<link rel="stylesheet" href="assets/ui/more.css">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -899,8 +900,8 @@ footer .credit{
     </button>
     <div class="hubQuick">
       <button id="dailyBtn"><svg><use href="#i-bulb"/></svg><span><b>تحدي اليوم</b><small id="dailySub"></small></span></button>
-      <button data-go="join"><svg><use href="#i-key"/></svg><b>انضم برمز</b></button>
-
+      <button id="glBtn"><svg><use href="#i-scroll"/></svg><span><b>غلوتية اليوم</b><small id="glSub"></small></span></button>
+      <button data-go="join" class="slim"><svg><use href="#i-key"/></svg><b>انضم برمز</b></button>
     </div>
     <div class="sheet">
       <div class="shHead"><h2>الألعاب</h2><span id="shCount"></span></div>
@@ -940,7 +941,7 @@ footer .credit{
       <div class="shHead"><h2>إحصاءاتك</h2><span>على هذا الجهاز</span></div>
       <div id="meStats"></div>
     </div>
-    <footer>ألعاب أبو جنان 🇸🇩 · إنتاج أبو جنان<br><span class="maker"><img src="assets/bushra-logo.png" alt="">من إنتاج <b>البشرى للتكنولوجيا</b></span><br><span id="verTag">الإصدار 2.2</span></footer>
+    <footer>ألعاب أبو جنان 🇸🇩 · إنتاج أبو جنان<br><span class="maker"><img src="assets/bushra-logo.png" alt="">من إنتاج <b>البشرى للتكنولوجيا</b></span><br><span id="verTag">الإصدار 2.3</span></footer>
   </section>
 
   <!-- ===================== لاعبان على نفس الجهاز ===================== -->
@@ -1643,8 +1644,12 @@ const GAMES = {
   snake: {name:'السلم والثعبان',      logo:'assets/ui/snake.webp',peerPrefix:'snake-sd-'},
   domino:{name:'الضمنة',             logo:'assets/ui/domino.webp',peerPrefix:'domino-sd-'},
   hareeg:{name:'الحريق',             logo:'assets/ui/hareeg.webp',peerPrefix:'hareeg-sd-'},
+  marfain:{name:'المرفعين',          logo:'assets/ui/marfain.webp',peerPrefix:'marfain-sd-'},
+  gh   : {name:'منو الغريب؟',        logo:'assets/ui/gh.webp',   peerPrefix:'gh-sd-'},
+  solo : {name:'سوليتير',            logo:'assets/ui/solo.webp', peerPrefix:'solo-sd-'},
+  gl   : {name:'الغلوتيات',          logo:'assets/ui/gl.webp',   peerPrefix:'gl-sd-'},
 };
-const PG_GAMES = ['ludo','snake','domino','hareeg'];      // ألعاب الغرف الجماعية المشتركة
+const PG_GAMES = ['ludo','snake','domino','hareeg','marfain'];      // ألعاب الغرف الجماعية المشتركة
 /* ---------- unified game bus over Supabase Realtime (NET_IMPL override for tests) ---------- */
 const SB_URL = 'https://gqjoyzjejyeibbmejcoo.supabase.co';
 const SB_KEY = 'sb_publishable_cudHlqS-PCF2-z3kFrai6w_pI6h3RtU';
@@ -5985,7 +5990,7 @@ const AI_HINTS = {
   2:'خصم متوازن يفكّر قبل أن يلعب',
   3:'الجهاز يلعب بأقصى قوّته — استعدّ جيداً',
 };
-const AI_GAMES = ['nut','sija','seega','ludo','snake','kz','mn','domino','hareeg'];
+const AI_GAMES = ['nut','sija','seega','ludo','snake','kz','mn','domino','hareeg','marfain'];
 let aiFoes = 1;                                   // عدد خصوم الجهاز في الألعاب الجماعية
 
 function aiRenderLevel(){
@@ -6358,5 +6363,7 @@ if('serviceWorker' in navigator && !(window.Capacitor && window.Capacitor.isNati
 <script src="assets/ui/ui.js"></script>
 <script src="assets/ui/play.js"></script>
 <script src="assets/ui/table.js"></script>
+<script src="assets/ui/riddles.js"></script>
+<script src="assets/ui/more.js"></script>
 </body>
 </html>

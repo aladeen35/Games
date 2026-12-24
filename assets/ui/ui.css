@@ -233,7 +233,7 @@ footer .maker{background:var(--glass);box-shadow:none;text-shadow:none;font-weig
 
 /* =============== إضافات 2.1 =============== */
 .hubQuick span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.45;text-align:start} .hubQuick small{font-size:12px;color:#ffd98a}
-#dailyBtn{flex:1.35} #dailyBtn svg{color:var(--gold)}
+#dailyBtn svg{color:var(--gold)}
 .fxHit{animation:fxHit .34s} @keyframes fxHit{0%{transform:scale(1)}18%,34%{transform:scale(.975) translateX(3px)}52%{transform:translateX(-5px)}72%{transform:translateX(4px)}100%{transform:none}}
 #conf{position:fixed;inset:0;z-index:95;pointer-events:none}
 #aiExtra details{margin-top:10px;border-radius:16px;background:rgba(12,36,67,.05);padding:0 12px} #aiExtra details[open]{padding-bottom:12px}
