@@ -1,0 +1,9 @@
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1100,height:1500}});await p.goto('http://localhost:8412/design/batch1/sheet.html');fs.mkdirSync('kit',{recursive:true});
+const put=async(name,html,w,h)=>{await p.evaluate(x=>{document.body.innerHTML='<div id="o" style="display:inline-block;position:relative">'+x+'</div>';document.body.style.background='transparent';document.documentElement.style.background='transparent'},html);await p.addStyleTag({content:'svg{filter:none!important}'});await p.waitForTimeout(150);await p.screenshot({path:'kit/'+name+'.png',clip:{x:await p.evaluate(()=>document.getElementById('o').getBoundingClientRect().x),y:0,width:w,height:h},omitBackground:true});if(!/قالب/.test(name)){let s=html.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ');if(!s.includes('<image'))fs.writeFileSync('kit/'+name+'.svg',s)}};
+const G=(n,...a)=>p.evaluate(([n,a])=>window.eval(n)(...a),[n,a]);
+await put('حجر-فاضي',await G('tile',0,0,'ivory',500),500,1040);await put('حجر-مثال-5-3',await G('tile',5,3,'ivory',500),500,1040);await put('حجر-ظهر',await G('tile',null,null,'navy',500),500,1040);
+await put('ورقة-ظهر',await G('card','back',null,1000),1000,1400);await put('ورقة-جوكر',await G('card','joker',null,1000),1000,1400);
+for(const [r,s,n] of [['K','s','شايب'],['Q','h','بنت'],['J','c','ولد']])await put('ورقة-مثال-'+n,await G('card',r,s,1000),1000,1400);
+const guide=(x,y,w,h,t)=>`<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;border:5px dashed #12805a;background:rgba(18,128,90,.1);display:grid;place-items:center;font:700 40px AJ;color:#0a5239;text-align:center;line-height:1.5;direction:rtl">${t}</div>`;
+await put('قالب-صورة-الورقة',await G('card','K','s',1000,false)+guide(216,136,568,540,'ارسم الشخصية هنا<br>568×540<br>النصف التحت ينعكس وحده'),1000,1400);
+await b.close()})()
