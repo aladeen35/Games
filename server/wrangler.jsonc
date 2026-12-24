@@ -1,0 +1,8 @@
+{
+  "name": "abujanan-rooms",
+  "main": "src/index.js",
+  "compatibility_date": "2026-09-01",
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
+  // sqlite مطلوبة في الخطة المجانية — ولا نكتب فيها شيئاً
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }]
+}

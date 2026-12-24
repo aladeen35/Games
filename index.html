@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#2b1a0e">
+<meta name="theme-color" content="#0b2747">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -16,12 +16,6 @@
 /* =====================================================================
    Sudanese heritage games hub — skeuomorphic design system
 ===================================================================== */
-@font-face{
-  font-family:'Noto Kufi Arabic';
-  src:url('assets/font-kufi.ttf') format('truetype');
-  font-weight:100 900;
-  font-display:swap;
-}
 :root{
   --clay-hi:#e0a866; --clay-mid:#c37f3c; --clay-lo:#8f5423;
   --clay-line:rgba(88,46,12,.5);
@@ -43,9 +37,9 @@
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{
-  font-family:'Noto Kufi Arabic','Cairo','Segoe UI',Tahoma,sans-serif;
+  font-family:Tahoma,sans-serif;
   color:var(--ink);
-  background:#79441c url('assets/backdrop.jpg') center/cover fixed no-repeat;
+  background:#0b2747;
   min-height:100%;
   display:flex;flex-direction:column;align-items:center;
 }
@@ -63,24 +57,6 @@ main{position:relative;z-index:1;width:100%;max-width:640px;padding:14px 12px ca
 
 button{cursor:pointer;font-family:inherit}
 button:focus-visible, input:focus-visible{outline:3px solid var(--brass-hi);outline-offset:2px}
-
-/* ---------- header ---------- */
-header{position:relative;display:flex;align-items:center;justify-content:center;width:100%;margin:0 0 2px}
-#logoTop{
-  height:200px;max-width:94%;object-fit:contain;display:block;
-  filter:drop-shadow(0 12px 24px rgba(20,8,0,.6)) drop-shadow(0 0 34px rgba(255,190,90,.3));
-}
-.sndToggles{position:absolute;top:2px;inset-inline-start:0;display:flex;flex-direction:column;gap:8px}
-.tog{
-  width:46px;height:46px;border:none;border-radius:14px;display:flex;align-items:center;justify-content:center;color:var(--brass-hi);
-  background:linear-gradient(165deg, #6b3f1c 0%, #573113 18%, #4a2810 45%, #3a1f0b 78%, #2e180a 100%);
-  box-shadow:var(--shadow-rest), inset 0 1px 0 rgba(255,220,160,.28), inset 0 0 0 1.5px rgba(201,141,78,.45);
-  transition:transform .2s var(--ease-out), box-shadow .2s;
-}
-.tog:hover{transform:translateY(-1px)}
-.tog:active{transform:translateY(2px) scale(.96);box-shadow:var(--shadow-press), inset 0 1px 0 rgba(255,220,160,.28)}
-.tog.off{opacity:.45;filter:grayscale(1)}
-.tog svg{width:22px;height:22px}
 
 /* ---------- screens ---------- */
 .screen{display:none;width:100%;flex-direction:column;align-items:center}
@@ -108,27 +84,6 @@ header{position:relative;display:flex;align-items:center;justify-content:center;
   text-align:center;color:var(--brass-hi);font-size:22px;font-weight:900;margin-bottom:14px;
   text-shadow:0 -1px 0 rgba(0,0,0,.9), 0 1px 1px rgba(255,225,160,.28), 0 3px 8px rgba(0,0,0,.5);
 }
-
-/* ---------- hub game cards (2-column grid) ---------- */
-.gamesGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.gamesGrid .gameCard{margin:0}
-.gameCard.wide{grid-column:1 / -1}
-.gameCard{
-  display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;padding:12px 10px 13px;margin:9px 0;border:none;border-radius:20px;
-  color:var(--cream);
-  background:
-    radial-gradient(120% 80% at 50% 0%, rgba(190,120,55,.4) 0%, rgba(190,120,55,0) 60%),
-    linear-gradient(168deg,#8a5427 0%,#6a3d1a 55%,#512c10 100%);
-  box-shadow:var(--shadow-rest), inset 0 1.5px 0 rgba(255,222,165,.35), inset 0 -3px 6px rgba(30,12,0,.45), inset 0 0 0 1.5px rgba(242,181,68,.4);
-  transition:transform .2s var(--ease-out), box-shadow .2s;
-}
-.gameCard:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift), inset 0 1.5px 0 rgba(255,222,165,.35), inset 0 0 0 1.5px rgba(242,181,68,.55)}
-.gameCard:active{transform:translateY(2px) scale(.99);box-shadow:var(--shadow-press)}
-.gameCard img{height:92px;max-width:100%;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(20,8,0,.5))}
-.gameCard.wide img{height:110px}
-.gameCard .gname{font-size:16.5px;font-weight:900;color:var(--brass-hi);text-shadow:0 -1px 0 rgba(0,0,0,.9), 0 1px 1px rgba(255,225,160,.28)}
-.gameCard.wide .gname{font-size:19px}
-.gameCard small{font-size:11.5px;font-weight:600;opacity:.85;line-height:1.5}
 
 /* ---------- buttons ---------- */
 .bigbtn{
@@ -163,22 +118,6 @@ header{position:relative;display:flex;align-items:center;justify-content:center;
 .btn.red{background:linear-gradient(168deg,#d4553f 0%,#b5432f 45%,#8f2f1e 85%,#7d2417 100%)}
 .btn.ghost{background:rgba(0,0,0,.18);box-shadow:inset 0 0 0 2px rgba(242,181,68,.5)}
 
-/* badges */
-.badges{display:flex;gap:10px;justify-content:center;margin-top:16px;width:100%}
-.badge{
-  flex:1;max-width:150px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 6px 9px;
-  border-radius:16px 16px 20px 20px;
-  background:linear-gradient(170deg,#7a4820 0%,#63381a 40%,#4a2810 100%);
-  box-shadow:var(--shadow-rest), inset 0 1.5px 0 rgba(255,222,165,.3), inset 0 0 0 1.5px rgba(242,181,68,.4);
-  color:var(--cream);font-weight:800;font-size:14px;
-}
-.badge .bic{
-  width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#5d3414;
-  background:radial-gradient(circle at 38% 30%, #ffe9bd, #dfae62 70%, #c8944c);
-  box-shadow:inset 0 -3px 6px rgba(120,70,20,.55), inset 0 2px 3px rgba(255,245,215,.8), 0 3px 6px rgba(30,12,0,.4);
-}
-.badge .bic svg{width:24px;height:24px}
-
 /* ---------- rules ---------- */
 .rulesList{padding-right:20px;line-height:2;font-size:15px}
 .rulesList li::marker{font-weight:900;color:var(--brass-hi)}
@@ -193,26 +132,6 @@ header{position:relative;display:flex;align-items:center;justify-content:center;
   background:linear-gradient(180deg,#fdf3e0,#f2e2c4);
   box-shadow:inset 0 2px 6px rgba(90,50,15,.4), inset 0 -1px 0 rgba(255,255,255,.7), 0 1px 0 rgba(255,230,180,.25);
 }
-
-/* ---------- shape picker ---------- */
-#shapeGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.shapeCard{
-  position:relative;border:none;border-radius:18px;padding:13px 6px 9px;min-height:120px;
-  background:
-    radial-gradient(120% 80% at 50% 0%, rgba(190,120,55,.5) 0%, rgba(190,120,55,0) 60%),
-    linear-gradient(170deg, rgba(130,78,35,.75), rgba(58,32,14,.9));
-  box-shadow:var(--shadow-rest), inset 0 1.5px 0 rgba(255,222,165,.25), inset 0 0 0 1.5px rgba(201,141,78,.5);
-  display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--cream);
-  transition:transform .25s var(--ease-spring), box-shadow .25s;
-}
-.shapeCard img{width:72px;height:72px;object-fit:contain;filter:drop-shadow(0 6px 6px rgba(20,8,0,.55));transition:transform .25s var(--ease-spring)}
-.shapeCard .nm{font-size:14px;font-weight:800}
-.shapeCard:not(.taken):hover{transform:translateY(-4px)}
-.shapeCard:not(.taken):hover img{transform:scale(1.08) rotate(-4deg)}
-.shapeCard:not(.taken):active{transform:translateY(1px) scale(.97)}
-.shapeCard.taken{opacity:.35;cursor:not-allowed}
-.shapeCard.taken::after{content:"محجوز";position:absolute;inset:auto 0 36px 0;text-align:center;font-size:12px;font-weight:900;color:var(--brass-hi)}
-#shapeHint{text-align:center;font-size:14px;opacity:.9;margin-top:12px;color:var(--brass-hi);font-weight:700}
 
 /* ---------- online ---------- */
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;margin:8px 0}
@@ -921,13 +840,10 @@ footer .credit{
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
 }
 @media (max-width:420px){
-  #logoTop{height:150px}
-  .gameCard img{height:96px}
-  .shapeCard img{width:58px;height:58px}
   .playerBadge .name{font-size:12.5px}
-  .badge{font-size:12.5px}
 }
 </style>
+<link rel="stylesheet" href="assets/ui/ui.css">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -950,116 +866,97 @@ footer .credit{
   <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M11 18h2"/></symbol>
   <symbol id="i-pen" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></symbol>
   <symbol id="i-save" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2zM17 21v-8H7v8M7 3v5h8"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 7h9M17 7h3M4 17h3M11 17h9"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 15V3m0 0L8 7m4-4 4 4M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 8h16v8H4zM8 12h.01M12 12h.01M16 12h.01"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 7h10v10H7zM10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/></symbol>
+  <symbol id="i-me" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4.5 20.5c1-4 4-5.5 7.5-5.5s6.500 1.500 7.500 5.500"/></symbol>
 </svg>
 
 <main>
-  <header>
-    <img id="logoTop" src="assets/logo-main.png" alt="ألعاب أبو جنان">
-    <div class="sndToggles">
-      <button class="tog" id="musicTog" aria-label="تشغيل أو كتم الموسيقى"><svg><use href="#i-music"/></svg></button>
-      <button class="tog" id="sfxTog" aria-label="تشغيل أو كتم المؤثرات الصوتية"><svg><use href="#i-sound"/></svg></button>
-    </div>
-  </header>
+  <!-- شريط علوي واحد لكل الشاشات الداخلية والمباريات -->
+  <div id="topbar">
+    <button class="tbBtn" id="tbBack" aria-label="رجوع"><svg><use href="#i-back"/></svg></button>
+    <h1 id="tbTitle"></h1>
+    <button class="tbBtn" id="tbOpt" aria-label="القوانين والصوت"><svg><use href="#i-sliders"/></svg></button>
+  </div>
 
-  <!-- ===================== HUB ===================== -->
+  <!-- ===================== الرئيسية ===================== -->
   <section id="hubScreen" class="screen active">
-    <div class="panel">
-      <h2>اختر لعبتك</h2>
-      <div class="gamesGrid">
-        <button class="gameCard" data-game="nut">
-          <img src="assets/logo.png" alt="نط الكلب">
-          <span class="gname">نط الكلب</span>
-          <small>نُط فوق كلاب خصمك — 5×5</small>
-        </button>
-        <button class="gameCard" data-game="sija">
-          <img src="assets/sufraget-logo.png" alt="صفرجت">
-          <span class="gname">صفرجت</span>
-          <small>كوّن خطاً مستقيماً — 3×3</small>
-        </button>
-        <button class="gameCard" data-game="seega">
-          <img src="assets/seega-logo.png" alt="السيجة الكبرى">
-          <span class="gname">السيجة الكبرى</span>
-          <small>حاصر وكُل بالساندوتش — 5×5</small>
-        </button>
-        <button class="gameCard" data-game="wbjn">
-          <img src="assets/wbjn-logo.png" alt="ولد بنت جماد نبات">
-          <span class="gname">ولد بنت جماد نبات</span>
-          <small>كل حرف له عالم! — 2 إلى 5</small>
-        </button>
-        <button class="gameCard" data-game="kz">
-          <img src="assets/kz-logo.png" alt="كوز جوز لوز موز">
-          <span class="gname">كوز جوز لوز موز</span>
-          <small>مرّر البطاقات واجمع 4 متطابقة — أونلاين 3-4</small>
-        </button>
-        <button class="gameCard" data-game="mn">
-          <img src="assets/mino-logo.png" alt="أنا مِنو">
-          <span class="gname">أنا مِنو</span>
-          <small>اسأل واستبعد وخمّن الشخصية — لاعبان</small>
-        </button>
-        <button class="gameCard" data-game="ludo">
-          <img src="assets/ludo-logo.png" alt="ليدو">
-          <span class="gname">ليدو</span>
-          <small>ليدو سوداني: 1-4 زهرات ودبل وحواجز — 2 إلى 4</small>
-        </button>
-        <button class="gameCard" data-game="snake">
-          <img src="assets/snake-logo.png" alt="السلم والثعبان">
-          <span class="gname">السلم والثعبان</span>
-          <small>اصعد بالسلّم واحذر الثعبان — 2 إلى 4</small>
-        </button>
-      </div>
-      <div class="row" style="margin-top:10px">
-        <button class="btn" id="namesBtn"><svg><use href="#i-pen"/></svg>أسماء اللاعبين</button>
-      </div>
+    <div class="hubHead">
+      <button class="hubMe" data-go="me" aria-label="حسابي"><img id="hubAva" src="" alt=""></button>
+      <p class="hubHi" id="hubHi"></p>
+      <button class="tbBtn" id="hubOpt" aria-label="الصوت"><svg><use href="#i-sliders"/></svg></button>
     </div>
-    <div class="badges">
-      <div class="badge"><div class="bic"><svg><use href="#i-users"/></svg></div>لاعبان</div>
-      <div class="badge"><div class="bic"><svg><use href="#i-bulb"/></svg></div>ذكاء وتكتيك</div>
-      <div class="badge"><div class="bic"><svg><use href="#i-paw"/></svg></div>نط واقفز</div>
+    <h1 class="hubAsk">نلعب شنو <b>الليلة؟</b></h1>
+    <button class="lastCard" id="lastCard">
+      <span class="lcTxt"><small id="lcTop"></small><b id="lcName"></b><span id="lcSub"></span><i class="lcGo"><svg><use href="#i-paw"/></svg><span id="lcCta"></span></i></span>
+      <img id="lcImg" src="" alt="">
+    </button>
+    <div class="hubQuick">
+      <button data-go="join"><svg><use href="#i-key"/></svg><b>انضم برمز</b></button>
+      <button data-go="me" class="qStat"><span>لعبت<b id="qPlays">0</b></span><span>فزت<b id="qWins">0</b></span></button>
+    </div>
+    <div class="sheet">
+      <div class="shHead"><h2>الألعاب</h2><span id="shCount"></span></div>
+      <div class="filters" id="filters" role="group" aria-label="صنّف الألعاب"></div>
+      <div class="gamesGrid" id="gamesGrid"></div>
+    </div>
+  </section>
+
+  <!-- ===================== انضم برمز ===================== -->
+  <section id="joinScreen" class="screen">
+    <h1 class="tabTitle">انضم <b>لأصحابك</b></h1>
+    <p class="tabSub">اكتب الرمز الذي وصلك، ثم اختر نفس اللعبة. ولو وصلك رابط فاضغطه فقط وستدخل الغرفة مباشرة.</p>
+    <input type="text" id="jCode" maxlength="4" placeholder="····" inputmode="latin" autocomplete="off" autocapitalize="characters" aria-label="رمز الغرفة">
+    <div class="jGames" id="jGames" role="radiogroup" aria-label="اللعبة"></div>
+    <button class="btn gold wideBtn" id="jGo" disabled>ادخل الغرفة</button>
+  </section>
+
+  <!-- ===================== حسابي ===================== -->
+  <section id="meScreen" class="screen">
+    <h1 class="tabTitle">حسابي</h1>
+    <div class="meCard">
+      <img id="meAva" src="" alt="">
+      <div class="field"><label for="nameMe">اسمك كما يراه أصحابك</label><input type="text" id="nameMe" maxlength="18" placeholder="اكتب اسمك"></div>
+    </div>
+    <h2 class="secT">حجرك المفضّل</h2>
+    <div class="shapeRow" id="meShapes" role="radiogroup" aria-label="حجرك المفضّل"></div>
+    <div class="sheet">
+      <div class="shHead"><h2>إحصاءاتك</h2><span>على هذا الجهاز</span></div>
+      <div id="meStats"></div>
+    </div>
+    <footer>ألعاب أبو جنان 🇸🇩 · إنتاج أبو جنان<br><span class="maker"><img src="assets/bushra-logo.png" alt="">من إنتاج <b>البشرى للتكنولوجيا</b></span><br><span id="verTag">الإصدار 2.0 — تجريبي</span></footer>
+  </section>
+
+  <!-- ===================== لاعبان على نفس الجهاز ===================== -->
+  <section id="duoScreen" class="screen">
+    <div class="panel">
+      <p class="tabSub">كل لاعب يكتب اسمه ويختار حجره.</p>
+      <div class="duoP"><div class="field"><label for="nameP1">اللاعب الأول — يبدأ</label><input type="text" id="nameP1" maxlength="18" placeholder="اللاعب الأول"></div><div class="shapeRow" id="duoS1"></div></div>
+      <div class="duoP"><div class="field"><label for="nameP2">اللاعب الثاني</label><input type="text" id="nameP2" maxlength="18" placeholder="اللاعب الثاني"></div><div class="shapeRow" id="duoS2"></div></div>
+      <button class="btn gold wideBtn" id="duoGo"><svg><use href="#i-paw"/></svg>ابدأ اللعب</button>
     </div>
   </section>
 
   <!-- ===================== per-game menu ===================== -->
   <section id="gameMenuScreen" class="screen">
-    <div class="panel">
-      <h2 id="gameMenuTitle">نط الكلب</h2>
-      <button class="bigbtn" id="localBtn">
-        <span class="ic"><svg><use href="#i-users"/></svg></span>
-        <span id="localBtnTxt">لاعبان على نفس الجهاز<small>تناوبا الأدوار على شاشة واحدة</small></span>
-      </button>
-      <button class="bigbtn" id="aiBtn">
-        <span class="ic"><svg><use href="#i-bulb"/></svg></span>
-        <span id="aiBtnTxt">العب ضد الجهاز<small>خصم ذكي بثلاثة مستويات — بلا إنترنت</small></span>
-      </button>
-      <button class="bigbtn" id="onlineBtn">
-        <span class="ic"><svg><use href="#i-globe"/></svg></span>
-        <span>اللعب أونلاين<small>أنشئ غرفة وشارك الرمز مع خصمك</small></span>
-      </button>
-      <button class="bigbtn" id="btBtn" style="display:none">
-        <span class="ic"><svg><use href="#i-bt"/></svg></span>
-        <span>بلوتوث — بلا إنترنت<small>العبوا وأنتم متقاربون دون أي شبكة</small></span>
-      </button>
-      <button class="bigbtn" id="rulesBtn">
-        <span class="ic"><svg><use href="#i-scroll"/></svg></span>
-        <span>قوانين اللعبة<small>طريقة اللعب والفوز</small></span>
-      </button>
-      <div class="row" style="margin-top:10px">
-        <button class="btn ghost" data-back="hub"><svg><use href="#i-exit"/></svg>رجوع</button>
+    <div class="gHero"><img id="logoTop" src="" alt=""><h1 id="gameMenuTitle"></h1><p id="gTag"></p><div class="gMeta" id="gMeta"></div></div>
+    <div class="sheet">
+      <div class="aiBox" id="aiBox">
+        <h2>العب ضد الجهاز</h2>
+        <div class="seg" id="aiLevelChips"></div>
+        <p class="hint" id="aiLevelHint" aria-live="polite"></p>
+        <div id="aiExtra"></div>
+        <button class="btn gold wideBtn" id="aiStartBtn"><svg><use href="#i-paw"/></svg>ابدأ اللعب</button>
       </div>
-    </div>
-  </section>
-
-  <!-- ===================== العب ضد الجهاز ===================== -->
-  <section id="aiScreen" class="screen">
-    <div class="panel">
-      <h2 id="aiTitle">العب ضد الجهاز</h2>
-      <p style="font-weight:900;margin:8px 0 2px;color:var(--brass-hi)">مستوى الجهاز:</p>
-      <div class="wbChips" id="aiLevelChips"></div>
-      <p class="hint" id="aiLevelHint"></p>
-      <div id="aiExtra"></div>
-      <div class="row" style="margin-top:14px">
-        <button class="btn gold" id="aiStartBtn"><svg><use href="#i-paw"/></svg>ابدأ اللعب</button>
-        <button class="btn ghost" data-back="gamemenu"><svg><use href="#i-exit"/></svg>رجوع</button>
-      </div>
+      <h2 class="modesT" id="modesT">أو مع أصحابك</h2>
+      <button class="mode" id="onlineBtn"><i><svg><use href="#i-globe"/></svg></i><span><b>أونلاين</b><small>أنشئ غرفة وأرسل الرابط</small></span></button>
+      <button class="mode" id="localBtn"><i><svg><use href="#i-users"/></svg></i><span id="localBtnTxt"></span></button>
+      <button class="mode" id="btBtn" style="display:none"><i><svg><use href="#i-bt"/></svg></i><span><b>بلوتوث</b><small>متقاربون وبلا إنترنت</small></span></button>
+      <button class="mode quiet" id="rulesBtn"><i><svg><use href="#i-scroll"/></svg></i><span><b>كيف نلعبها؟</b></span></button>
     </div>
   </section>
 
@@ -1120,9 +1017,7 @@ footer .credit{
   </section>
 
   <!-- ===================== rules ===================== -->
-  <section id="rulesScreen" class="screen">
-    <div class="panel">
-      <h2 id="rulesTitle">قوانين اللعبة</h2>
+  <div id="rulesStore" hidden>
       <ol class="rulesList" id="rulesNut">
         <li>اللوحة شبكة من <b>25 مربعاً</b> (5×5)، ولكل لاعب <b>12 كلباً</b> بشكله المميز، ويبدأ مربع الوسط فارغاً.</li>
         <li>يتحرك اللاعب في دوره <b>خطوة واحدة</b> إلى مربع مجاور فارغ: <b>أماماً أو خلفاً أو يميناً أو يساراً</b> فقط — لا حركة قطرية.</li>
@@ -1192,47 +1087,9 @@ footer .credit{
         <li><b>صفرجت!</b> يفوز فوراً من يرتّب قطعه الثلاث في <b>خط مستقيم واحد</b>: أفقي أو عمودي أو قطري عبر المركز.</li>
         <li><b>الحصر:</b> من حوصرت قطعه كلها فلم يجد أي خانة فارغة مجاورة يتحرك إليها يخسر الجولة.</li>
       </ol>
-      <div class="row" style="margin-top:14px">
-        <button class="btn ghost" data-back="gamemenu"><svg><use href="#i-exit"/></svg>رجوع</button>
-      </div>
-    </div>
-  </section>
+  </div>
 
   <!-- ===================== player names ===================== -->
-  <section id="namesScreen" class="screen">
-    <div class="panel">
-      <h2>أسماء اللاعبين</h2>
-      <div class="field">
-        <label for="nameP1">اسم اللاعب الأول (نفس الجهاز)</label>
-        <input type="text" id="nameP1" maxlength="18" placeholder="اللاعب الأول">
-      </div>
-      <div class="field">
-        <label for="nameP2">اسم اللاعب الثاني (نفس الجهاز)</label>
-        <input type="text" id="nameP2" maxlength="18" placeholder="اللاعب الثاني">
-      </div>
-      <div class="field">
-        <label for="nameMe">اسمك في اللعب أونلاين (يظهر لخصمك)</label>
-        <input type="text" id="nameMe" maxlength="18" placeholder="اكتب اسمك">
-      </div>
-      <div class="row" style="margin-top:12px">
-        <button class="btn gold" id="saveNamesBtn"><svg><use href="#i-save"/></svg>حفظ</button>
-        <button class="btn ghost" data-back="hub"><svg><use href="#i-exit"/></svg>رجوع</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ===================== shape picker ===================== -->
-  <section id="shapeScreen" class="screen">
-    <div class="panel">
-      <h2 id="shapeTitle">اختر شكل كلبك</h2>
-      <div id="shapeGrid"></div>
-      <p id="shapeHint">اختر الشكل واللون وابدأ اللعب!</p>
-      <div class="row" style="margin-top:12px">
-        <button class="btn ghost" data-back="gamemenu"><svg><use href="#i-exit"/></svg>رجوع</button>
-      </div>
-    </div>
-  </section>
-
   <!-- ===================== online setup ===================== -->
   <section id="onlineScreen" class="screen">
     <div class="panel" id="onlineMenu">
@@ -1666,9 +1523,24 @@ footer .credit{
     </div>
   </section>
 
-  <footer>ألعاب أبو جنان 🇸🇩<br><span class="credit">إنتاج أبو جنان</span><br><span class="maker"><img src="assets/bushra-logo.png" alt="البشرى للتكنولوجيا">من إنتاج <b>البشرى للتكنولوجيا</b></span><br><span class="credit" id="verTag" style="opacity:.55;font-size:11px">الإصدار 1.5.1</span></footer>
 </main>
 
+<nav id="nav" aria-label="التنقل">
+  <button data-go="hub"><svg><use href="#i-grid"/></svg>الألعاب</button>
+  <button data-go="join"><svg><use href="#i-key"/></svg>انضم</button>
+  <button data-go="me"><svg><use href="#i-me"/></svg>حسابي</button>
+</nav>
+<div id="opt" role="dialog" aria-modal="true" aria-label="القوانين والصوت">
+  <div id="optCard">
+    <div class="optGrab"></div>
+    <div class="optTogs">
+      <button class="sw" id="musicTog"><svg><use href="#i-music"/></svg><span>الموسيقى</span><i></i></button>
+      <button class="sw" id="sfxTog"><svg><use href="#i-sound"/></svg><span>الأصوات</span><i></i></button>
+    </div>
+    <div id="optRules"><h2 id="optTitle"></h2><ol id="optList"></ol></div>
+    <button class="btn wideBtn" id="optClose">تم</button>
+  </div>
+</div>
 <div id="overlay">
   <div id="overlayCard">
     <img id="overlayImg" src="" alt="" style="display:none">
@@ -1731,6 +1603,7 @@ footer .credit{
     .then(m => { window.Board3D = m.default; window.dispatchEvent(new Event('board3d-ready')); })
     .catch(e => { console.warn('3D غير متاح', e); });
 </script>
+<script src="assets/ui/net.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -1742,14 +1615,14 @@ footer .credit{
 const REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const GAMES = {
-  nut  : {name:'نط الكلب',      logo:'assets/logo.png',          peerPrefix:'nut-alkalb-sd-'},
-  sija : {name:'صفرجت',         logo:'assets/sufraget-logo.png', peerPrefix:'sufraget-sd-'},
-  seega: {name:'السيجة الكبرى', logo:'assets/seega-logo.png',    peerPrefix:'seega-sd-'},
-  wbjn : {name:'ولد بنت جماد نبات', logo:'assets/wbjn-logo.png', peerPrefix:'wbjn-sd-'},
-  kz   : {name:'كوز جوز لوز موز',   logo:'assets/kz-logo.png',   peerPrefix:'kz-sd-'},
-  mn   : {name:'أنا مِنو',            logo:'assets/mino-logo.png', peerPrefix:'mino-sd-'},
-  ludo : {name:'ليدو',              logo:'assets/ludo-logo.png', peerPrefix:'ludo-sd-'},
-  snake: {name:'السلم والثعبان',      logo:'assets/snake-logo.png',peerPrefix:'snake-sd-'},
+  nut  : {name:'نط الكلب',      logo:'assets/ui/nut.webp',          peerPrefix:'nut-alkalb-sd-'},
+  sija : {name:'صفرجت',         logo:'assets/ui/sija.webp', peerPrefix:'sufraget-sd-'},
+  seega: {name:'السيجة الكبرى', logo:'assets/ui/seega.webp',    peerPrefix:'seega-sd-'},
+  wbjn : {name:'ولد بنت جماد نبات', logo:'assets/ui/wbjn.webp', peerPrefix:'wbjn-sd-'},
+  kz   : {name:'كوز جوز لوز موز',   logo:'assets/ui/kz.webp',   peerPrefix:'kz-sd-'},
+  mn   : {name:'أنا مِنو',            logo:'assets/ui/mn.webp', peerPrefix:'mino-sd-'},
+  ludo : {name:'ليدو',              logo:'assets/ui/ludo.webp', peerPrefix:'ludo-sd-'},
+  snake: {name:'السلم والثعبان',      logo:'assets/ui/snake.webp',peerPrefix:'snake-sd-'},
 };
 /* ---------- unified game bus over Supabase Realtime (NET_IMPL override for tests) ---------- */
 const SB_URL = 'https://gqjoyzjejyeibbmejcoo.supabase.co';
@@ -1761,7 +1634,7 @@ function peerAvailable(){
     toast('البلوتوث متاح في نسخة التطبيق فقط');
     return false;
   }
-  if(window.NET_IMPL || window.sbCreateClient) return true;
+  if(window.NET_IMPL || ROOMS_URL || window.sbCreateClient) return true;
   toast('خدمة الاتصال لم تُحمّل بعد — تأكد من الإنترنت وأعد المحاولة');
   return false;
 }
@@ -1856,38 +1729,7 @@ function btGameOf(roomId){
 function netJoin(roomId){
   if(window.NET_IMPL) return window.NET_IMPL(roomId);
   if(NET_TRANSPORT==='bt') return btJoin(btGameOf(roomId));
-  if(!sbClient) sbClient = window.sbCreateClient(SB_URL, SB_KEY);
-  const myId = Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6);
-  const ch = sbClient.channel('g-'+roomId, {config:{broadcast:{self:false}, presence:{key:myId}}});
-  const dataFns=[], joinFns=[], leaveFns=[];
-  const seen = new Set();
-  const noteJoin = key => {
-    if(key===myId || seen.has(key)) return;
-    seen.add(key); joinFns.forEach(f=>f(key));
-  };
-  ch.on('broadcast', {event:'m'}, msg => {
-    const p = msg && msg.payload; if(!p || p.from===myId) return;
-    if(p.to && p.to!==myId) return;
-    dataFns.forEach(f=>f(p.d, p.from));
-  });
-  ch.on('presence', {event:'sync'}, () => {
-    Object.keys(ch.presenceState()).forEach(noteJoin);
-  });
-  ch.on('presence', {event:'join'}, ({key}) => noteJoin(key));
-  ch.on('presence', {event:'leave'}, ({key}) => {
-    if(seen.delete(key)) leaveFns.forEach(f=>f(key));
-  });
-  ch.subscribe(status => {
-    if(status==='SUBSCRIBED') ch.track({at:Date.now()});
-    else if(status==='CHANNEL_ERROR' || status==='TIMED_OUT') toast('تعذّر الاتصال بخادم اللعب — تحقق من الإنترنت');
-  });
-  return {
-    send:(obj,id)=>{ try{ ch.send({type:'broadcast', event:'m', payload:{from:myId, to:id||null, d:obj}}); }catch(e){} },
-    onData:f=>dataFns.push(f),
-    onJoin:f=>joinFns.push(f),
-    onLeave:f=>leaveFns.push(f),
-    leave:()=>{ try{ ch.untrack(); }catch(e){} try{ sbClient.removeChannel(ch); }catch(e){} },
-  };
+  return multiJoin(roomId);                      // assets/ui/net.js
 }
 let currentGame = 'nut';
 
@@ -2090,6 +1932,7 @@ const boardWrap = document.getElementById('boardWrap');
 
 function baseName(p){
   if(mode==='online') return p===myColor ? (names.me.trim()||'أنت') : (oppName||'الخصم');
+  if(mode==='ai') return p===AI_SIDE ? 'الجهاز' : (names.me.trim()||'أنت');
   return p==='G' ? (names.p1.trim()||'اللاعب الأول') : (names.p2.trim()||'اللاعب الثاني');
 }
 function nameOf(p){
@@ -2776,46 +2619,6 @@ function endRound(winner, why, extra){
 /* =====================================================================
    SHAPE PICKER
 ===================================================================== */
-let pickPhase = null;
-function openShapeScreen(phase){
-  pickPhase = phase;
-  const grid=document.getElementById('shapeGrid');
-  const title=document.getElementById('shapeTitle');
-  grid.innerHTML='';
-  const noun = 'اختر شكل قطعتك';
-  if(phase==='local1') title.textContent=(names.p1.trim()||'اللاعب الأول')+' — '+noun;
-  else if(phase==='local2') title.textContent=(names.p2.trim()||'اللاعب الثاني')+' — '+noun;
-  else title.textContent=noun;
-  SHAPES.forEach((s,i)=>{
-    const b=document.createElement('button');
-    b.className='shapeCard';
-    const taken = (phase==='local2' && s.key===shapeSel.G);
-    if(taken) b.classList.add('taken');
-    b.innerHTML=`<img src="${s.img}" alt="${s.name}"><span class="nm">${i+1}. ${s.name}</span>`;
-    b.onclick=()=>{
-      if(taken) return;
-      if(!playClip(SFX.mine[Math.floor(Math.random()*SFX.mine.length)])) sndBark();
-      if(phase==='local1'){
-        shapeSel.G=s.key;
-        openShapeScreen('local2');
-      } else if(phase==='local2'){
-        shapeSel.B=s.key;
-        startLocalGame();
-      } else if(phase==='bt'){
-        myShape=s.key;
-        openBtScreen();
-      } else {
-        myShape=s.key;
-        showScreen('onlineScreen');
-        document.getElementById('onlineMenu').style.display='block';
-        document.getElementById('waitingCard').style.display='none';
-      }
-    };
-    grid.appendChild(b);
-  });
-  showScreen('shapeScreen');
-}
-
 function setupBoardForGame(){
   setTimeout(()=>{ d3Apply(); d3Sync(); }, 30);
   boardWrap.classList.toggle('stone', currentGame==='sija');
@@ -3901,7 +3704,7 @@ function btAfterPerms(){
   NET_TRANSPORT='bt';
   // الألعاب الثنائية تحتاج اختيار شكل القطعة قبل فتح الغرفة
   if(['wbjn','kz','mn','ludo','snake'].includes(currentGame)) openBtScreen();
-  else openShapeScreen('bt');
+  else openBtScreen();
 }
 function openPermGate(){
   const BT=BTP();
@@ -6025,7 +5828,6 @@ function startAiGame(){
   showScreen('gameScreen'); setupBoardForGame();
   newRoundForGame();
   startMusic();
-  toast('ضد الجهاز — المستوى ' + AI_NAMES[AI_LEVEL]);
 }
 /* يُستدعى من updateHud بعد كل تغيّر في الحالة */
 function aiMaybeMove(){
@@ -6158,11 +5960,6 @@ const AI_HINTS = {
 const AI_GAMES = ['nut','sija','seega','ludo','snake','kz','mn'];
 let aiFoes = 1;                                   // عدد خصوم الجهاز في الألعاب الجماعية
 
-function openAiScreen(){
-  document.getElementById('aiTitle').textContent = 'العب ضد الجهاز — ' + GAMES[currentGame].name;
-  aiRenderLevel();
-  showScreen('aiScreen');
-}
 function aiRenderLevel(){
   wbChips(document.getElementById('aiLevelChips'), [1,2,3], AI_LEVEL,
           v => AI_NAMES[v], v => { aiSetLevel(v); aiRenderLevel(); });
@@ -6206,7 +6003,6 @@ function aiStart(){
     pg.players = [{name: names.me.trim() || 'أنت', seat: seats[0]}];
     for(let i=1;i<n;i++) pg.players.push({name: 'الجهاز ' + i, seat: seats[i]});
     pgStartMatch();
-    toast('ضد الجهاز — المستوى ' + AI_NAMES[AI_LEVEL]);
     return;
   }
   if(g === 'kz'){ kzStartAi(); return; }
@@ -6221,18 +6017,16 @@ function kzStartAi(){
   kz.totals = kz.players.map(() => 0);
   kz.rounds = kz.rounds || 3;
   kzStartMatch();
-  toast('ضد الجهاز — المستوى ' + AI_NAMES[AI_LEVEL]);
 }
-document.getElementById('aiBtn').onclick = openAiScreen;
 document.getElementById('aiStartBtn').onclick = aiStart;
 
 /* =====================================================================
    زر/إيماءة الرجوع — تأكيد في الرئيسية، رجوع منظّم، ومعطّل أثناء اللعب
 ===================================================================== */
 const BACK_MAP = {
-  gameMenuScreen:'hub', rulesScreen:'gamemenu', namesScreen:'hub',
+  gameMenuScreen:'hub', joinScreen:'hub', meScreen:'hub', duoScreen:'gamemenu',
   shapeScreen:'gamemenu', onlineScreen:'gamemenu', btScreen:'gamemenu',
-  permScreen:'gamemenu', wbSetupScreen:'gamemenu', aiScreen:'gamemenu',
+  permScreen:'gamemenu', wbSetupScreen:'gamemenu',
   wbLobbyScreen:'gamemenu', kzLobbyScreen:'gamemenu', mnLobbyScreen:'gamemenu',
   pgLobbyScreen:'gamemenu', pgSetupScreen:'gamemenu',
 };
@@ -6265,6 +6059,7 @@ function exitApp(){
   else window.close();
 }
 function handleBackPress(){
+  if(closeOptions()) return;
   // نافذة تأكيد مفتوحة؟ أغلقها فقط
   if(document.getElementById('confirmOverlay').classList.contains('show')){ hideConfirm(); return; }
   // شاشة نتيجة مفتوحة؟ لا شيء
@@ -6398,26 +6193,14 @@ function goHub(){
   wb.phase='idle'; wb.online=false; kz.phase='end';
   document.getElementById('kzResp').classList.remove('show');
   hideOverlay(); mode='local'; myColor=null; oppName='';
-  document.getElementById('logoTop').src='assets/logo-main.png';
   showScreen('hubScreen');
 }
 function openGameMenu(game){
   currentGame = game;
   NET_TRANSPORT='sb';
-  document.getElementById('gameMenuTitle').textContent = GAMES[game].name;
-  document.getElementById('logoTop').src = GAMES[game].logo;
-  document.getElementById('localBtn').style.display = (game==='kz' || game==='mn') ? 'none' : 'flex';
-  document.getElementById('localBtnTxt').innerHTML = game==='mn'
-    ? 'العب ضد الجهاز<small>جولة سريعة بلا إنترنت ولا شريك</small>'
-    : (game==='ludo' || game==='snake'
-        ? 'العبوا على نفس الجهاز<small>من لاعبَين إلى أربعة على شاشة واحدة</small>'
-        : 'لاعبان على نفس الجهاز<small>تناوبا الأدوار على شاشة واحدة</small>');
-  if(game==='ludo' || game==='snake') pg.game = (game==='ludo' ? 'ludo' : 'snake');
+  if(game==='ludo' || game==='snake') pg.game = game;
   document.getElementById('btBtn').style.display = isNativeApp() ? 'flex' : 'none';
-  document.getElementById('aiBtn').style.display = AI_GAMES.includes(game) ? 'flex' : 'none';
-  document.getElementById('aiBtnTxt').innerHTML = game==='mn'
-    ? 'العب ضد الجهاز<small>خصم يسأل ويستبعد بذكاء — بلا إنترنت</small>'
-    : 'العب ضد الجهاز<small>خصم ذكي بثلاثة مستويات — بلا إنترنت</small>';
+  uiPaintGame(game);                             // assets/ui/ui.js
   showScreen('gameMenuScreen');
 }
 function showOverlay(title,msg){
@@ -6433,11 +6216,10 @@ function toast(msg){
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),3200);
 }
 
-document.querySelectorAll('.gameCard').forEach(b => b.onclick = () => openGameMenu(b.dataset.game));
 document.getElementById('localBtn').onclick =()=>{
   if(currentGame==='wbjn'){ wbRenderSetup(); showScreen('wbSetupScreen'); return; }
   if(currentGame==='ludo' || currentGame==='snake'){ pgRenderSetup(); showScreen('pgSetupScreen'); return; }
-  openShapeScreen('local1');
+  openDuo();
 };
 document.getElementById('onlineBtn').onclick=()=>{
   if(currentGame==='wbjn'){
@@ -6461,40 +6243,15 @@ document.getElementById('onlineBtn').onclick=()=>{
     document.getElementById('pgWaitCard').style.display='none';
     showScreen('pgLobbyScreen'); return;
   }
-  openShapeScreen('online');
+  document.getElementById('onlineMenu').style.display='block';
+  document.getElementById('waitingCard').style.display='none';
+  showScreen('onlineScreen');
 };
-document.getElementById('rulesBtn').onclick =()=> {
-  document.getElementById('rulesTitle').textContent='قوانين '+GAMES[currentGame].name;
-  document.getElementById('rulesNut').style.display = currentGame==='nut'?'block':'none';
-  document.getElementById('rulesSija').style.display = currentGame==='sija'?'block':'none';
-  document.getElementById('rulesSeega').style.display = currentGame==='seega'?'block':'none';
-  document.getElementById('rulesWbjn').style.display = currentGame==='wbjn'?'block':'none';
-  document.getElementById('rulesKz').style.display = currentGame==='kz'?'block':'none';
-  document.getElementById('rulesMino').style.display = currentGame==='mn'?'block':'none';
-  document.getElementById('rulesLudo').style.display = currentGame==='ludo'?'block':'none';
-  document.getElementById('rulesSnake').style.display = currentGame==='snake'?'block':'none';
-  showScreen('rulesScreen');
-};
+document.getElementById('rulesBtn').onclick = () => openOptions();
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{
   destroyPeer();
   b.dataset.back==='hub' ? goHub() : showScreen('gameMenuScreen');
 });
-
-/* names */
-document.getElementById('namesBtn').onclick = () => {
-  document.getElementById('nameP1').value=names.p1;
-  document.getElementById('nameP2').value=names.p2;
-  document.getElementById('nameMe').value=names.me;
-  showScreen('namesScreen');
-};
-document.getElementById('saveNamesBtn').onclick = () => {
-  names.p1=document.getElementById('nameP1').value.trim().slice(0,18);
-  names.p2=document.getElementById('nameP2').value.trim().slice(0,18);
-  names.me=document.getElementById('nameMe').value.trim().slice(0,18);
-  try{ localStorage.setItem('na_names', JSON.stringify(names)); }catch(e){}
-  toast('تم حفظ الأسماء ✔');
-  goHub();
-};
 
 document.getElementById('createRoomBtn').onclick=createRoom;
 document.getElementById('joinRoomBtn').onclick=joinRoom;
@@ -6570,5 +6327,6 @@ if('serviceWorker' in navigator && !(window.Capacitor && window.Capacitor.isNati
   });
 }
 </script>
+<script src="assets/ui/ui.js"></script>
 </body>
 </html>
