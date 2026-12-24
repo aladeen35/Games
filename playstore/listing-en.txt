@@ -15,7 +15,7 @@ FULL DESCRIPTION (max 4000 chars)
 ═══════════════════════════════════════════════════════
 Eight traditional Sudanese games in one app — fully in Arabic, no ads, no account.
 
-Play with friends online using a four-character room code, over Bluetooth with no internet at all, on one device taking turns, or on your own against the computer at three difficulty levels.
+Play with friends online using a four-character room code, over Bluetooth with no internet at all, on one device taking turns, or on your own against the computer at four difficulty levels.
 
 THE GAMES
 
@@ -40,7 +40,7 @@ FOUR WAYS TO PLAY
 • Online — create a room, share a four-character code. No sign-up, no account.
 • Bluetooth, no internet — play side by side with no network at all. Each game has its own channel, so you only ever see players who opened the same game.
 • One device — pass and play, up to five players.
-• Versus the computer — seven games with a computer opponent at three levels. The hard level searches several turns ahead before it moves a single piece.
+• Versus the computer — seven games with a computer opponent at four levels. The hard level searches several turns ahead before it moves a single piece.
 
 WHY THIS APP
 
@@ -59,8 +59,10 @@ Produced by Al-Bushra Technology
 ═══════════════════════════════════════════════════════
 RELEASE NOTES (max 500 chars)
 ═══════════════════════════════════════════════════════
-• Ana Minu: your question pops up for your opponent, who answers yes or no themselves; you hide cards by hand, and any wrong answer is revealed at the end.
-• Play against the computer in seven games, at three levels.
-• Ludo: your own pieces stack freely, and a movable piece lifts forward.
-• Bigger boards across all the board games.
-• Bluetooth is per-game: you only see players who opened the same game.
+• A completely new look: one tap and you are playing.
+• Daily challenge: one puzzle a day, the same for everyone.
+• Resume your match: it is saved on your device.
+• Quick Ludo with two pieces, and a guaranteed six after three dry turns.
+• New sounds and vibration for every game, plus a short first-time guide.
+• A fourth computer level.
+• Ready-made reactions while playing online.

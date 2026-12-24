@@ -14,15 +14,15 @@ playstore/
 └─ out/
    ├─ app-icon-512.png     ← أيقونة التطبيق 512×512
    ├─ feature-graphic.png  ← الصورة المميزة 1024×500
-   ├─ phone/               ← 10 لقطات JPEG بمقاس 1080×1920
-   ├─ tablet7/             ← 10 لقطات JPEG بمقاس 1200×1920
-   └─ tablet10/            ← 10 لقطات JPEG بمقاس 1440×2304
+   ├─ phone/               ← 8 لقطات JPEG بمقاس 1080×1920
+   ├─ tablet7/             ← 8 لقطات JPEG بمقاس 1200×1920
+   └─ tablet10/            ← 8 لقطات JPEG بمقاس 1440×2304
 ```
 
 ## ملف AAB والدليل الكامل
 
 - **دليل الرفع خطوة بخطوة، وكل الإجابات:** [`GOOGLE-PLAY.md`](GOOGLE-PLAY.md)
-- **الحزمة:** `release/AbuJanan-Games-1.5.1-PlayStore.aab` (خارج git — تُرسل وتُولَّد بالأوامر أدناه)
+- **الحزمة:** `release/AbuJanan-Games-2.1.0-PlayStore.aab` (خارج git — تُرسل وتُولَّد بالأوامر أدناه)
 
 طريقتان لبناء الحزمة:
 

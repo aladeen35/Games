@@ -1,20 +1,18 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <title>لقطة متجر</title>
 <style>
-@font-face{font-family:'Kufi';src:url('../assets/font-kufi.ttf') format('truetype');font-weight:100 900}
+@font-face{font-family:'Kufi';src:url('../assets/ui/font-ar.woff2');font-weight:100 900;unicode-range:U+0600-06FF,U+FB50-FEFF}
+@font-face{font-family:'Kufi';src:url('../assets/ui/font-la.woff2');font-weight:100 900;unicode-range:U+0000-00FF,U+2000-206F}
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{width:100%;height:100%;overflow:hidden;background:#2b1708}
-body{font-family:'Kufi',sans-serif;color:#f6e3c2}
+html,body{width:100%;height:100%;overflow:hidden;background:#0c2443}
+body{font-family:'Kufi',sans-serif;color:#fff}
 /* التصميم مرسوم على مسرح ثابت 1080×1920 ثم يُكبَّر ليملأ أي مقاس يطلبه المتجر */
 .stage{position:absolute;top:50%;left:50%;width:1080px;height:1920px;
   transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:center}
 
 /* ===== الخلفية: جلد سوداني غامق بنقش هندسي نوبي ===== */
 .bg{position:absolute;inset:0;
-  background:
-    radial-gradient(120% 70% at 50% -8%, rgba(214,146,58,.34) 0%, rgba(214,146,58,0) 58%),
-    radial-gradient(90% 60% at 50% 108%, rgba(120,52,14,.55) 0%, rgba(120,52,14,0) 60%),
-    linear-gradient(168deg,#6b3a16 0%,#50290f 26%,#3a1c0a 60%,#2a1406 100%);}
+  background:radial-gradient(110% 60% at 50% 0%,#2a66a8 0%,rgba(42,102,168,0) 65%),linear-gradient(170deg,#14406f 0%,#0c2443 55%,#06152b 100%);}
 .bg::after{content:"";position:absolute;inset:0;opacity:.14;
   background-image:var(--pat);background-size:150px 130px;mix-blend-mode:overlay}
 
@@ -26,21 +24,21 @@ body{font-family:'Kufi',sans-serif;color:#f6e3c2}
 
 /* ===== العنوان ===== */
 header{position:absolute;top:96px;left:0;right:0;text-align:center;padding:0 70px}
-h1{font-size:82px;font-weight:900;line-height:1.14;letter-spacing:-1px;
-  color:#ffe6ad;text-shadow:0 3px 0 #70400f, 0 7px 22px rgba(0,0,0,.6)}
-h1 em{font-style:normal;color:#ffd069}
-p.sub{margin-top:22px;font-size:35px;font-weight:600;line-height:1.5;color:#e4c89a;opacity:.95}
+h1{font-size:82px;font-weight:900;line-height:1.14;letter-spacing:0;
+  color:#fff}
+h1 em{font-style:normal;color:#f3b33e}
+p.sub{margin-top:22px;font-size:35px;font-weight:600;line-height:1.5;color:#c9dbf2;opacity:.95}
 
 /* زخرفة بين العنوان والنص */
 .orn{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:26px}
-.orn span{height:3px;width:120px;background:linear-gradient(90deg,rgba(226,170,86,0),#e2aa56,rgba(226,170,86,0))}
+.orn span{height:3px;width:120px;background:linear-gradient(90deg,rgba(243,179,62,0),#f3b33e,rgba(243,179,62,0))}
 .orn b{width:16px;height:16px;transform:rotate(45deg);background:#e2aa56;box-shadow:0 0 0 5px rgba(226,170,86,.22)}
 
 /* ===== إطار الهاتف ===== */
 .phone{position:absolute;left:50%;top:470px;transform:translateX(-50%);
-  width:604px;height:1178px;border-radius:58px;padding:15px;
-  background:linear-gradient(160deg,#e9c483 0%,#a9762f 36%,#6d4315 70%,#c9a160 100%);
-  box-shadow:0 28px 70px rgba(0,0,0,.62), 0 6px 0 rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,236,196,.45)}
+  width:588px;height:1178px;border-radius:58px;padding:15px;
+  background:#071a33;
+  box-shadow:0 28px 70px rgba(0,0,0,.62), 0 6px 0 rgba(0,0,0,.35), inset 0 0 0 2px rgba(255,255,255,.18)}
 .phone .scr{width:100%;height:100%;border-radius:48px;overflow:hidden;background:#000;
   box-shadow:inset 0 0 0 3px rgba(40,20,4,.9)}
 .phone .scr img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
@@ -49,16 +47,16 @@ p.sub{margin-top:22px;font-size:35px;font-weight:600;line-height:1.5;color:#e4c8
 footer{position:absolute;bottom:56px;left:0;right:0;display:flex;align-items:center;justify-content:center;gap:22px}
 footer img{width:96px;height:96px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
 footer .nm{text-align:right}
-footer .nm b{display:block;font-size:40px;font-weight:900;color:#ffdf9f;line-height:1.1}
-footer .nm i{display:block;font-style:normal;font-size:25px;color:#d8b887;margin-top:4px}
+footer .nm b{display:block;font-size:40px;font-weight:900;color:#fff;line-height:1.1}
+footer .nm i{display:block;font-style:normal;font-size:25px;color:#c9dbf2;margin-top:4px}
 .maker{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);
   display:flex;align-items:center;gap:9px;font-size:19px;font-weight:800;color:#c6d9f5;opacity:.92}
 .maker img{width:26px;height:26px;border-radius:7px;object-fit:cover}
 
 .badge{position:absolute;top:1676px;left:50%;transform:translateX(-50%);
   display:flex;gap:14px;align-items:center}
-.badge i{font-style:normal;font-size:25px;font-weight:700;color:#3a2206;background:linear-gradient(180deg,#f3d08a,#d6a24c);
-  border-radius:999px;padding:11px 26px;box-shadow:0 4px 0 rgba(0,0,0,.3)}
+.badge i{white-space:nowrap;font-style:normal;font-size:25px;font-weight:700;color:#3a2206;background:#f3b33e;
+  border-radius:999px;padding:11px 26px;box-shadow:none}
 </style></head><body>
 <div class="stage" id="stage">
 <div class="bg" id="bg"></div>

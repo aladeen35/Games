@@ -1,14 +1,14 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>الصورة المميزة</title>
 <style>
-@font-face{font-family:'Kufi';src:url('../assets/font-kufi.ttf') format('truetype');font-weight:100 900}
+@font-face{font-family:'Kufi';src:url('../assets/ui/font-ar.woff2');font-weight:100 900;unicode-range:U+0600-06FF,U+FB50-FEFF}
+@font-face{font-family:'Kufi';src:url('../assets/ui/font-la.woff2');font-weight:100 900;unicode-range:U+0000-00FF,U+2000-206F}
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{width:100%;height:100%;overflow:hidden;background:#2b1708}
+html,body{width:100%;height:100%;overflow:hidden;background:#0c2443}
 body{font-family:'Kufi',sans-serif;color:#f6e3c2}
 .stage{position:absolute;top:50%;left:50%;width:1024px;height:500px;transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:center}
 .bg{position:absolute;inset:0;
   background:
-    radial-gradient(85% 150% at 82% 50%, rgba(226,166,70,.38) 0%, rgba(226,166,70,0) 62%),
-    linear-gradient(105deg,#2a1406 0%,#3d1e0a 30%,#5a3113 62%,#7b4418 100%)}
+    radial-gradient(85% 150% at 82% 50%,#2a66a8 0%,rgba(42,102,168,0) 65%),linear-gradient(105deg,#06152b 0%,#0c2443 45%,#14406f 100%)}
 .bg::after{content:"";position:absolute;inset:0;opacity:.13;background-image:var(--pat);background-size:118px 102px;mix-blend-mode:overlay}
 .flag{position:absolute;left:0;right:0;height:7px;display:flex}
 .flag i{flex:1}.flag.t{top:0}.flag.b{bottom:0}
@@ -18,12 +18,11 @@ body{font-family:'Kufi',sans-serif;color:#f6e3c2}
   display:flex;align-items:center;gap:24px;width:700px}
 .hero > img{width:196px;height:196px;flex:0 0 196px;object-fit:contain;filter:drop-shadow(0 10px 26px rgba(0,0,0,.65))}
 .txt{text-align:right;flex:1;min-width:0}
-.txt h1{font-size:57px;font-weight:900;line-height:1.06;color:#ffe3a4;white-space:nowrap;
-  text-shadow:0 3px 0 #6d3d0e,0 8px 20px rgba(0,0,0,.6)}
-.txt .tag{margin-top:12px;font-size:23px;font-weight:700;line-height:1.45;color:#eed2a2}
+.txt h1{font-size:57px;font-weight:900;line-height:1.06;color:#fff;white-space:nowrap}
+.txt .tag{margin-top:12px;font-size:23px;font-weight:700;line-height:1.45;color:#c9dbf2}
 .txt .chips{margin-top:16px;display:flex;gap:9px;justify-content:flex-end;flex-wrap:nowrap}
 .txt .chips i{font-style:normal;font-size:17px;font-weight:800;color:#3a2206;white-space:nowrap;
-  background:linear-gradient(180deg,#f5d692,#d9a751);border-radius:999px;padding:7px 15px;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+  background:#f3b33e;border-radius:999px;padding:7px 15px}
 
 /* شعارات الألعاب على الطرف المقابل */
 .games{position:absolute;left:34px;top:50%;transform:translateY(-50%);
@@ -47,7 +46,7 @@ body{font-family:'Kufi',sans-serif;color:#f6e3c2}
     <img src="../assets/logo-main.png" alt="">
     <div class="txt">
       <h1>ألعاب أبو جنان</h1>
-      <div class="tag">ثماني ألعاب سودانية تراثية في تطبيق واحد<br>أونلاين • بلوتوث بلا إنترنت • أو وحدك ضدّ الجهاز</div>
+      <div class="tag">ثماني ألعاب سودانية تراثية في تطبيق واحد<br>أونلاين • بلوتوث بلا إنترنت • ضد الجهاز</div>
       <div class="chips"><i>بلا إعلانات</i><i>بلا حسابات</i><i>مجاناً بالكامل</i></div>
     </div>
   </div>

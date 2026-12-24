@@ -8,10 +8,10 @@
 
 | الملف | الاستخدام |
 |---|---|
-| `AbuJanan-Games-1.5.1-PlayStore.aab` | **حزمة التطبيق** التي ترفعها (versionCode 11 · الإصدار 1.5.1) |
+| `AbuJanan-Games-2.1.0-PlayStore.aab` | **حزمة التطبيق** التي ترفعها (versionCode 12 · الإصدار 2.1.0) |
 | `out/app-icon-512.png` | أيقونة المتجر 512×512 |
 | `out/feature-graphic.png` | الصورة المميزة 1024×500 |
-| `out/phone/*.jpg` | لقطات الهاتف 1080×1920 (عشر لقطات) |
+| `out/phone/*.jpg` | لقطات الهاتف 1080×1920 (ثماني لقطات) |
 | `out/tablet7/*.jpg` و `out/tablet10/*.jpg` | لقطات اللوحي ٧ و١٠ بوصات |
 | `listing-ar.txt` / `listing-en.txt` | الاسم والوصف المختصر والكامل وملاحظات الإصدار |
 | رابط الخصوصية | `https://aladeen35.github.io/Games/abujanan/privacy.html` |
@@ -137,7 +137,7 @@
 | Do you provide a way for users to request data deletion? | **No** — لا يُخزَّن شيء أصلاً (اكتب ذلك في الحقل النصّي) |
 
 نوع بيانات واحد فقط: **Personal info ← Name**
-- Collected: **No** · Shared: **Yes** (يصل للاعبين الآخرين في الغرفة عبر Supabase)
+- Collected: **No** · Shared: **Yes** (يصل للاعبين الآخرين في الغرفة عبر Supabase أو Cloudflare)
 - Optional: **Yes** (الاسم من اختيار اللاعب، وبقية الأوضاع بلا أي إرسال)
 - Purpose: **App functionality** فقط
 
@@ -159,8 +159,8 @@
 
 1. **Create new release**.
 2. عند سؤال مفتاح التوقيع: **Use Google-generated key** (انظر ١-ب).
-3. ارفع `AbuJanan-Games-1.5.1-PlayStore.aab`.
-4. Release name: `1.5.1`
+3. ارفع `AbuJanan-Games-2.1.0-PlayStore.aab`.
+4. Release name: `2.1.0`
 5. Release notes: انسخ «ملاحظات الإصدار» من الملفين، كلٌّ في وسم لغته:
    ```
    <ar>
@@ -218,7 +218,7 @@
 
 - **رابط التطبيق** سيكون: `https://play.google.com/store/apps/details?id=sd.abujanan.games`
   — ضعه في الموقع والمنشورات بدل رابط APK أو بجانبه.
-- **التحديثات القادمة**: ارفع AAB جديداً برقم `versionCode` أكبر من السابق (12 فما فوق).
+- **التحديثات القادمة**: ارفع AAB جديداً برقم `versionCode` أكبر من السابق (13 فما فوق).
 - **APK للموقع بعد اعتماد المتجر**: لتكون نسخة الموقع ونسخة المتجر قابلتين للتحديث فوق بعضهما،
   نزّل الـ APK الموقّع من **App bundle explorer ← Downloads ← Signed, universal APK** وضعه في الموقع.
 

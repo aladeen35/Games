@@ -880,6 +880,7 @@ footer .credit{
   <div id="topbar">
     <button class="tbBtn" id="tbBack" aria-label="رجوع"><svg><use href="#i-back"/></svg></button>
     <h1 id="tbTitle"></h1>
+    <button class="tbBtn" id="tbEmo" aria-label="أرسل تفاعلاً">👋</button>
     <button class="tbBtn" id="tbOpt" aria-label="القوانين والصوت"><svg><use href="#i-sliders"/></svg></button>
   </div>
 
@@ -896,14 +897,24 @@ footer .credit{
       <img id="lcImg" src="" alt="">
     </button>
     <div class="hubQuick">
+      <button id="dailyBtn"><svg><use href="#i-bulb"/></svg><span><b>تحدي اليوم</b><small id="dailySub"></small></span></button>
       <button data-go="join"><svg><use href="#i-key"/></svg><b>انضم برمز</b></button>
-      <button data-go="me" class="qStat"><span>لعبت<b id="qPlays">0</b></span><span>فزت<b id="qWins">0</b></span></button>
+
     </div>
     <div class="sheet">
       <div class="shHead"><h2>الألعاب</h2><span id="shCount"></span></div>
       <div class="filters" id="filters" role="group" aria-label="صنّف الألعاب"></div>
       <div class="gamesGrid" id="gamesGrid"></div>
     </div>
+  </section>
+
+  <!-- ===================== تحدي اليوم ===================== -->
+  <section id="dailyScreen" class="screen">
+    <div class="dHead"><span id="dNo"></span><span>نقلاتك <b id="dN">0</b></span><span>الأفضل <b id="dMin"></b></span><span>باقي <b id="dLeft"></b></span></div>
+    <div id="dBoard"></div>
+    <p class="hint" id="dMsg"></p>
+    <div class="row" id="dPlay"><button class="btn" id="dUndo">رجوع نقلة</button><button class="btn" id="dReset"><svg><use href="#i-refresh"/></svg>من البداية</button></div>
+    <div class="sheet" id="dWin" hidden><div id="dStars"></div><h2 id="dRes"></h2><p id="dNext"></p><button class="btn gold wideBtn" id="dShare"><svg><use href="#i-share"/></svg>تحدَّ أصحابك</button><button class="btn wideBtn" id="dAgain">حاول مرة أخرى</button></div>
   </section>
 
   <!-- ===================== انضم برمز ===================== -->
@@ -928,7 +939,7 @@ footer .credit{
       <div class="shHead"><h2>إحصاءاتك</h2><span>على هذا الجهاز</span></div>
       <div id="meStats"></div>
     </div>
-    <footer>ألعاب أبو جنان 🇸🇩 · إنتاج أبو جنان<br><span class="maker"><img src="assets/bushra-logo.png" alt="">من إنتاج <b>البشرى للتكنولوجيا</b></span><br><span id="verTag">الإصدار 2.0</span></footer>
+    <footer>ألعاب أبو جنان 🇸🇩 · إنتاج أبو جنان<br><span class="maker"><img src="assets/bushra-logo.png" alt="">من إنتاج <b>البشرى للتكنولوجيا</b></span><br><span id="verTag">الإصدار 2.1</span></footer>
   </section>
 
   <!-- ===================== لاعبان على نفس الجهاز ===================== -->
@@ -1036,6 +1047,8 @@ footer .credit{
       <ol class="rulesList" id="rulesLudo" style="display:none">
         <li><b>من لاعبَين إلى أربعة</b>، لكل لاعب لون و<b>4 أحجار</b>، والهدف إيصال أحجارك الأربعة إلى بيت لونك في المنتصف.</li>
         <li><b>الخروج من الساحة:</b> لا يدخل الحجر المسار إلا بظهور <b>٦</b> — وعند رمي عدة زهرات يكفي أن يظهر ٦ في إحداها.</li>
+        <li><b>رحمة الستة:</b> لو ما عندك كلب على المسار ومرّت عليك 3 أدوار بلا ستة، تجيك الستة في الرمية التالية. وتقدر تقفل هذا الخيار قبل المباراة.</li>
+        <li><b>ليدو سريع:</b> كلبان لكل لاعب بدل أربعة، والمباراة تنتهي بأول فائز. تختاره من خيارات المباراة.</li>
         <li><b>عدد الزهر:</b> في بداية دورك تختار <b>1 أو 2 أو 3 أو 4</b> زهرات. كل زهر مستقل، وتوزّع نتائجه كيف تشاء على أحجارك — لكن <b>لا يجوز تقسيم نتيجة زهر واحد</b>: زهر ٤ يتحرّك به حجر واحد أربع خانات كاملة.</li>
         <li><b>منطقة الأمان:</b> خانة انطلاق لونك وحدها آمنة لك. أما خانات انطلاق الألوان الأخرى فتمرّ عليها عادياً ولا تحميك.</li>
         <li><b>الدبل:</b> إذا اجتمع حجران من لونك في خانة واحدة تكوّن <b>دبل</b>، ولك في أي دور لاحق خياران:
@@ -1536,11 +1549,15 @@ footer .credit{
     <div class="optTogs">
       <button class="sw" id="musicTog"><svg><use href="#i-music"/></svg><span>الموسيقى</span><i></i></button>
       <button class="sw" id="sfxTog"><svg><use href="#i-sound"/></svg><span>الأصوات</span><i></i></button>
+      <button class="sw" id="vibTog"><svg><use href="#i-phone"/></svg><span>الاهتزاز</span><i></i></button>
     </div>
+    <button class="btn wideBtn" id="optCoach" hidden><svg><use href="#i-bulb"/></svg>شاهد الشرح السريع</button>
     <div id="optRules"><h2 id="optTitle"></h2><ol id="optList"></ol></div>
     <button class="btn wideBtn" id="optClose">تم</button>
   </div>
 </div>
+<div id="coach" role="dialog" aria-modal="true" aria-label="شرح سريع"><div id="coachRing"></div><div id="coachCard"><small id="coachNo"></small><p id="coachTxt" aria-live="polite"></p><div><button class="btn gold" id="coachNext"></button><button class="btn ghost" id="coachSkip">تخطَّ</button></div></div></div>
+<div id="emo" role="dialog" aria-modal="true" aria-label="تفاعلات"><div id="emoBox"></div></div>
 <div id="overlay">
   <div id="overlayCard">
     <img id="overlayImg" src="" alt="" style="display:none">
@@ -1835,7 +1852,7 @@ function jingle(freqs){
     o.connect(g).connect(c.destination); o.start(t); o.stop(t+0.4);
   });
 }
-const sndWin  = () => jingle([523,659,784,1047]);
+let sndWin  = () => jingle([523,659,784,1047]);
 const sndLose = () => jingle([440,349,262]);
 
 /* synth dallūka loop — music fallback */
@@ -4922,7 +4939,7 @@ function luPaintPlayers(){
     d.className = 'pgWho' + (pi===lu.turn ? ' turn' : '') + (lu.done.indexOf(pi)>=0 ? ' done' : '');
     d.innerHTML = '<img src="'+col.img+'" alt="">' +
       '<span class="pgN">'+esc(pgName(pi))+(pg.online && pi===pg.myIdx ? ' (أنت)' : '')+'</span>' +
-      '<span class="pgK">'+home+'/4</span>';
+      '<span class="pgK">'+(lu.quick ? home-2+'/2' : home+'/4')+'</span>';
     box.appendChild(d);
   });
 }
@@ -5023,7 +5040,7 @@ function luShowRoll(){
   lu.dice.forEach((d,i) => setTimeout(() => dieRoll(row.children[i], d.v), i*90));
   luBusy = true;
   document.getElementById('luRollBtn').style.display='none';
-  playClip(SFX.mine[Math.floor(Math.random()*SFX.mine.length)], 0.5) || sndBark();
+  SND.dice();
   clearTimeout(pgTimer);
   pgTimer = setTimeout(() => { luBusy = false; luAutoSelect(); luPaint(); luCheckStuck(); }, 1250 + lu.dice.length*90);
 }
@@ -5036,6 +5053,7 @@ function luHostRoll(pi){
   if(lu.turn !== pi || lu.rolled) return;
   const n = Math.max(1, Math.min(4, lu.nDice|0)) || 1;
   lu.dice = Array.from({length:n}, () => ({v: 1 + Math.floor(Math.random()*6), used:false}));
+  luMercy(lu);                                   // assets/ui/play.js
   lu.rolled = true;
   luSelDie = -1; luSelPiece = -1; luHints = [];
   pgPush({roll:true});
@@ -5051,13 +5069,17 @@ function luHostMove(pi, mv){
 }
 function luAfterMove(fx){
   luBusy = false;
-  if(fx && fx.kills && fx.kills.length) playClip(SFX.die, 0.9) || sndBark();
-  else playClip(SFX.opp[Math.floor(Math.random()*SFX.opp.length)], 0.55) || sndBark();
+  luFxSound(fx);
   luAutoSelect();
   luPaint();
-  if(fx && fx.kills && fx.kills.length) toast('أكلت ' + fx.kills.length + ' حجراً! 💥');
+  if(fx && fx.kills && fx.kills.length) toast(pgName(lu.turn) + ' أكل ' + (fx.kills.length>1 ? fx.kills.length+' أحجار' : 'حجراً') + '! 💥');
   if(fx && fx.goal) toast('حجر وصل البيت 🏠');
   luCheckStuck();
+}
+function luFxSound(fx){
+  if(fx && fx.kills && fx.kills.length){ SND.hit(); fxHit(); }
+  else if(fx && fx.goal){ SND.home(); vib(35); }
+  else SND.wood();
 }
 function luCheckStuck(){
   if(luFinished(lu)){ pgFinish(); return; }
@@ -5258,7 +5280,7 @@ function snAnimate(fx){
   if(!row.children.length){ const w = dieEl(); row.appendChild(w); }
   const w = row.children[0];
   dieRoll(w, fx.v);
-  playClip(SFX.mine[Math.floor(Math.random()*SFX.mine.length)], 0.5) || sndBark();
+  SND.dice();
   const pi = sn.turn;
   const box = document.getElementById('snPieces');
   clearTimeout(pgTimer);
@@ -5275,7 +5297,7 @@ function snAnimate(fx){
         sn.pos[pi] = tmp;
         snPaint();
         toast(fx.jump > fx.landed ? 'سلّم! صعدت إلى ' + fx.jump + ' 🪜' : 'ثعبان! نزلت إلى ' + fx.jump + ' 🐍');
-        playClip(fx.jump > fx.landed ? SFX.opp[0] : SFX.die, 0.85) || sndBark();
+        if(fx.jump > fx.landed) SND.ladder(); else { SND.snake(); fxHit(); }
       } else if(fx.landed === fx.from && fx.v){
         toast('تحتاج الرقم بالضبط للوصول إلى ١٠٠');
       }
@@ -5341,7 +5363,7 @@ function pgApplyState(state, fx){
     if(fx && fx.roll){ luPaint(); luShowRoll(); return; }
     luSelDie = -1; luSelPiece = -1; luHints = [];
     luAutoSelect();
-    if(fx && fx.fx && fx.fx.kills && fx.fx.kills.length) playClip(SFX.die, 0.9);
+    if(fx && fx.fx) luFxSound(fx.fx);
     luPaint();
     if(luFinished(lu)) pgFinish();
   } else {
@@ -5375,7 +5397,7 @@ function pgFinish(){
     const col = pgColor(st.seats[pi]);
     const d = document.createElement('div'); d.className = 'kMedal';
     const val = pg.game === 'ludo'
-      ? lu.pos[pi].filter(p => p === LU_GOAL).length + '/4'
+      ? lu.pos[pi].filter(p => p === LU_GOAL).length - (lu.quick ? 2 : 0) + (lu.quick ? '/2' : '/4')
       : sn.pos[pi];
     d.innerHTML = '<span class="rank">'+medals[k]+'</span>' +
       '<img src="'+col.img+'" alt="" style="width:26px;height:26px;object-fit:contain">' +
@@ -5423,10 +5445,10 @@ document.getElementById('pgHomeBtn').onclick = () => { pgLeaveAll(); goHub(); };
    محرّكات البحث نقيّة: تعمل على نسخ من اللوح ولا تمسّ الواجهة إطلاقاً.
 ===================================================================== */
 let AI_ON = false, AI_LEVEL = 2;
-try{ const v = +localStorage.getItem('aj_ai_level'); if(v>=1 && v<=3) AI_LEVEL = v; }catch(e){}
-const AI_NAMES = {1:'سهل', 2:'متوسط', 3:'صعب'};
+try{ const v = +localStorage.getItem('aj_ai_level'); if([1,1.5,2,3].includes(v)) AI_LEVEL = v; }catch(e){}
+const AI_NAMES = {1:'سهل', 1.5:'عادي', 2:'متوسط', 3:'صعب'};
 function aiSetLevel(v){
-  AI_LEVEL = Math.max(1, Math.min(3, v|0)) || 2;
+  AI_LEVEL = [1,1.5,2,3].includes(+v) ? +v : 2;
   try{ localStorage.setItem('aj_ai_level', AI_LEVEL); }catch(e){}
 }
 /* تأخير تفكير يبدو طبيعياً */
@@ -5954,6 +5976,7 @@ function kzAiRespond(){
 ===================================================================== */
 const AI_HINTS = {
   1:'الجهاز يخطئ أحياناً — مناسب للأطفال والمبتدئين',
+  1.5:'يلعب كويس ويغلط مرات — للجولة الخفيفة',
   2:'خصم متوازن يفكّر قبل أن يلعب',
   3:'الجهاز يلعب بأقصى قوّته — استعدّ جيداً',
 };
@@ -6024,7 +6047,7 @@ document.getElementById('aiStartBtn').onclick = aiStart;
    زر/إيماءة الرجوع — تأكيد في الرئيسية، رجوع منظّم، ومعطّل أثناء اللعب
 ===================================================================== */
 const BACK_MAP = {
-  gameMenuScreen:'hub', joinScreen:'hub', meScreen:'hub', duoScreen:'gamemenu',
+  gameMenuScreen:'hub', dailyScreen:'hub', joinScreen:'hub', meScreen:'hub', duoScreen:'gamemenu',
   shapeScreen:'gamemenu', onlineScreen:'gamemenu', btScreen:'gamemenu',
   permScreen:'gamemenu', wbSetupScreen:'gamemenu',
   wbLobbyScreen:'gamemenu', kzLobbyScreen:'gamemenu', mnLobbyScreen:'gamemenu',
@@ -6328,5 +6351,6 @@ if('serviceWorker' in navigator && !(window.Capacitor && window.Capacitor.isNati
 }
 </script>
 <script src="assets/ui/ui.js"></script>
+<script src="assets/ui/play.js"></script>
 </body>
 </html>
