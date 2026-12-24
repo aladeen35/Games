@@ -1,0 +1,26 @@
+<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><style>
+@font-face{font-family:AJ;src:url(/assets/ui/font-ar.woff2);font-weight:100 900;unicode-range:U+0600-06FF,U+FB50-FEFF}@font-face{font-family:AJ;src:url(/assets/ui/font-la.woff2);font-weight:100 900;unicode-range:U+0000-00FF,U+2000-206F}
+*{margin:0;box-sizing:border-box}body{background:transparent;direction:ltr;font-family:AJ}svg{display:block}.sp{display:grid;width:max-content}
+.logo{width:720px;height:720px;position:relative}.logo>*{position:absolute}.disc{left:50px;top:40px;width:620px;height:620px;border-radius:50%;overflow:hidden;border:16px solid #f3b33e;box-shadow:0 0 0 9px #0c2443,0 18px 34px rgba(4,14,30,.45)}
+.disc>*{position:absolute}.ttl{direction:rtl;left:0;right:0;bottom:26px;text-align:center;font-weight:900;line-height:1;color:#ffd24a;-webkit-text-stroke:26px #3a1a08;paint-order:stroke fill;filter:drop-shadow(0 9px 0 #1d0c03) drop-shadow(0 14px 12px rgba(0,0,0,.4))}
+</style><div id="cards" class="sp" style="grid-template-columns:repeat(13,200px)"></div><div id="tiles" class="sp" style="grid-template-columns:repeat(8,160px)"></div>
+<div id="l1" class="logo"></div><div id="l2" class="logo"></div><script src="sets.js"></script><script>
+const S='src/',NM={s:'spades',h:'hearts',c:'clubs',d:'diamonds'},FN={K:'king',Q:'queen',J:'jack'};
+// ألوان النقشات الأربع كما في نماذج المصمم: تمييز أسرع في الجوال
+Object.assign(SUIT.s,{c:'#161b24'});SUIT.c.c='#0f6b45';SUIT.d.c='#c4541a';SUIT.h.c='#b3142f';
+const TINT={s:['#e6e6e8','#161b24'],h:['#f7e3e8','#9d2440'],c:['#e1efe8','#1c5b3f'],d:['#f5e6da','#a8502a']};
+function fcard(r,s,w){const [bg,ln]=TINT[s],col=SUIT[s].c,id='f'+(++_id),im=`<image href="${S}${FN[r]}-${NM[s]}-upper.png" x="54" y="40" width="142" height="135"/>`;
+ const idx=`<text x="29" y="50" font-family="AJ" font-weight="800" font-size="46" text-anchor="middle" fill="${col}">${r}</text>${sym(s,29,79,30)}`;
+ return `<svg width="${w}" height="${w*1.4}" viewBox="0 0 250 350">${CARD0}<defs><clipPath id="${id}"><rect x="54" y="34" width="142" height="141"/></clipPath></defs><rect x="54" y="34" width="142" height="282" rx="8" fill="${bg}"/>${[0,180].map(a=>`<g transform="rotate(${a} 125 175)"><g clip-path="url(#${id})">${im}</g>${idx}</g>`).join('')}<path d="M54 175H196" stroke="${ln}" stroke-width="4"/><path d="M54 175H196" stroke="#f0c25a" stroke-width="1.6"/><rect x="54" y="34" width="142" height="282" rx="8" fill="none" stroke="${ln}" stroke-width="3"/></svg>`}
+const pic=(f,w)=>`<img src="${S}${f}.png" style="display:block;width:${w}px;height:${w*1.4}px">`;
+const C=(r,s,w)=>FN[r]?fcard(r,s,w):card(r,s,w);
+function T(a,b,w){const k=w/500,p=(n,dy)=>PIPS[n].map(([x,y])=>`<img src="${S}domino-pip.png" style="position:absolute;width:${105*k}px;left:${(x*4.6+20-52)*k}px;top:${(y*4.55+dy-52)*k}px">`).join('');
+ return `<div style="position:relative;width:${w}px;height:${w*2.08}px"><img src="${S}domino-front-blank.png" style="width:100%;height:100%;display:block">${p(a,22)}${p(b,508)}</div>`}
+$=i=>document.getElementById(i);
+$('cards').innerHTML=['s','h','c','d'].map(s=>RANKS.map(r=>C(r,s,200)).join('')).join('')+pic('joker',200)+pic('card-back-original',200);
+let h='';for(let a=0;a<7;a++)for(let b=a;b<7;b++)h+=T(a,b,160);$('tiles').innerHTML=h+`<img src="${S}domino-back.png" style="width:160px;height:333px">`;
+const at=(x,y,r,s)=>`<div style="left:${x}px;top:${y}px;transform:rotate(${r}deg);filter:drop-shadow(0 8px 9px rgba(0,0,0,.45))">${s}</div>`;
+$('l1').innerHTML=`<div class="disc" style="background:radial-gradient(circle at 50% 30%,#2f74bd,#0f3158 72%)"><img src="${S}domino-host.png" style="width:640px;left:-26px;top:22px"></div>`+at(36,360,-20,T(6,6,112))+at(566,352,18,T(5,3,112))+`<div class="ttl" style="font-size:170px">الضمنة</div>`;
+const flame='<svg width="560" height="600" viewBox="0 0 100 110"><path d="M50 2C58 22 84 34 86 66c1 24-16 42-36 42S13 90 14 66c1-16 10-24 14-36 5 6 7 10 8 16C44 36 50 22 50 2Z" fill="#e2491a"/><path d="M52 26c4 16 22 24 22 46 0 18-11 30-24 30S26 90 26 73c0-10 6-16 9-24 4 5 5 8 6 12 6-8 11-20 11-35Z" fill="#f79a1f"/><path d="M50 56c3 9 13 14 13 27 0 10-6 17-13 17s-14-6-14-16c0-6 4-10 6-14 2 2 3 4 4 6 2-5 4-11 4-20Z" fill="#ffe07a"/></svg>';
+$('l2').innerHTML=`<div class="disc" style="background:radial-gradient(circle at 50% 65%,#7a1d12,#1c0a16 75%)"><div style="left:14px;top:-24px;opacity:.97">${flame}</div></div>`+at(92,180,-22,C('K','s',210))+at(412,180,22,C('Q','h',210))+at(243,120,0,C('J','c',230))+`<div class="ttl" style="font-size:150px;bottom:66px">الحريق</div>`;
+</script></html>

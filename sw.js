@@ -1,5 +1,5 @@
 /* نط الكلب — service worker: يجعل اللعبة تعمل بلا إنترنت (الوضع المحلي) */
-const CACHE = 'abujanan-v22';
+const CACHE = 'abujanan-v23';
 const PRECACHE = [
   './',
   'index.html',
@@ -8,6 +8,11 @@ const PRECACHE = [
   'assets/ui/ui.js',
   'assets/ui/net.js',
   'assets/ui/play.js',
+  'assets/ui/table.js',
+  'assets/ui/table.css',
+  'assets/tb/cards.webp',
+  'assets/tb/tiles.webp',
+  'assets/tb/host.webp',
   'assets/ui/font-ar.woff2',
   'assets/ui/font-la.woff2',
   'assets/ui/nut.webp',
@@ -18,6 +23,8 @@ const PRECACHE = [
   'assets/ui/mn.webp',
   'assets/ui/ludo.webp',
   'assets/ui/snake.webp',
+  'assets/ui/domino.webp',
+  'assets/ui/hareeg.webp',
   'assets/bushra-logo.png',
   'assets/favicon.png',
   'assets/icon-192.png',

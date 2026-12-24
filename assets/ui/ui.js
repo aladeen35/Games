@@ -8,13 +8,15 @@ const UI_GAMES = {
   ludo : {tag:'ليدو سوداني: دبل وحواجز وحتى أربع زهرات', min:2, max:4, ai:1, same:1},
   nut  : {tag:'نُط فوق كلاب خصمك حتى آخر كلب',           min:2, max:2, ai:1, same:1},
   snake: {tag:'اصعد بالسلّم واحذر الثعبان',               min:2, max:4, ai:1, same:1},
+  domino:{tag:'ركّب أحجارك وقفّل على خصمك',             min:2, max:4, ai:1, same:1},
+  hareeg:{tag:'كوّن مجموعاتك وانزل قبل ما تتحرق',        min:2, max:4, ai:1, same:1},
   mn   : {tag:'اسأل، استبعد، وخمّن شخصية خصمك',           min:2, max:2, ai:1},
   sija : {tag:'ثلاث قطع على خط واحد',                     min:2, max:2, ai:1, same:1},
   seega: {tag:'حاصر حجر خصمك بين حجرين',                  min:2, max:2, ai:1, same:1},
   kz   : {tag:'مرّر البطاقات واجمع أربعاً متطابقة',       min:3, max:4, ai:1},
   wbjn : {tag:'حرف واحد، ست فئات، وستوب!',                min:2, max:5, same:1},
 };
-const RULES_ID = {nut:'rulesNut', sija:'rulesSija', seega:'rulesSeega', wbjn:'rulesWbjn', kz:'rulesKz', mn:'rulesMino', ludo:'rulesLudo', snake:'rulesSnake'};
+const RULES_ID = {nut:'rulesNut', sija:'rulesSija', seega:'rulesSeega', wbjn:'rulesWbjn', kz:'rulesKz', mn:'rulesMino', ludo:'rulesLudo', snake:'rulesSnake', domino:'rulesDomino', hareeg:'rulesHareeg'};
 const plText = g => g.min===g.max ? (g.min===2 ? 'لاعبان' : g.min+' لاعبين') : g.min+' إلى '+g.max+' لاعبين';
 
 /* ---------- الذاكرة المحلية ---------- */
@@ -190,7 +192,7 @@ $('nameMe').oninput = () => { names.me = $('nameMe').value.trim().slice(0,18); s
 function gameKind(){
   const g = currentGame;
   const st = g==='mn' ? {ai:mn.vsAI, on:mn.online} : g==='kz' ? {ai:kz.ai, on:!kz.ai} : g==='wbjn' ? {on:wb.online}
-    : (g==='ludo'||g==='snake') ? {ai:pg.ai, on:pg.online} : {ai:mode==='ai', on:mode==='online'};
+    : PG_GAMES.includes(g) ? {ai:pg.ai, on:pg.online} : {ai:mode==='ai', on:mode==='online'};
   return st.ai ? 'ai' : st.on ? (NET_TRANSPORT==='bt' ? 'bt' : 'online') : 'local';
 }
 function recordPlay(){
@@ -207,7 +209,7 @@ const _kzFinish = kzFinish;  kzFinish = function(){ recordWin(kz.totals[kz.myIdx
 
 /* ---------- الدعوة برابط ---------- */
 const PLAY_URL = 'https://aladeen35.github.io/Games/nut-alkalb/';
-const ONLINE_IDS = {nut:'', sija:'', seega:'', wbjn:'wb', kz:'kz', mn:'mn', ludo:'pg', snake:'pg'};
+const ONLINE_IDS = {nut:'', sija:'', seega:'', wbjn:'wb', kz:'kz', mn:'mn', ludo:'pg', snake:'pg', domino:'pg', hareeg:'pg'};
 function shareRoom(code){
   const url = PLAY_URL+'?g='+currentGame+'&r='+code;
   const text = 'تعال نلعب '+GAMES[currentGame].name+'! ادخل الغرفة مباشرة من الرابط، أو بالرمز '+code;

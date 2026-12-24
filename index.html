@@ -844,6 +844,7 @@ footer .credit{
 }
 </style>
 <link rel="stylesheet" href="assets/ui/ui.css">
+<link rel="stylesheet" href="assets/ui/table.css">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -939,7 +940,7 @@ footer .credit{
       <div class="shHead"><h2>إحصاءاتك</h2><span>على هذا الجهاز</span></div>
       <div id="meStats"></div>
     </div>
-    <footer>ألعاب أبو جنان 🇸🇩 · إنتاج أبو جنان<br><span class="maker"><img src="assets/bushra-logo.png" alt="">من إنتاج <b>البشرى للتكنولوجيا</b></span><br><span id="verTag">الإصدار 2.1</span></footer>
+    <footer>ألعاب أبو جنان 🇸🇩 · إنتاج أبو جنان<br><span class="maker"><img src="assets/bushra-logo.png" alt="">من إنتاج <b>البشرى للتكنولوجيا</b></span><br><span id="verTag">الإصدار 2.2 — تجريبي</span></footer>
   </section>
 
   <!-- ===================== لاعبان على نفس الجهاز ===================== -->
@@ -1640,7 +1641,10 @@ const GAMES = {
   mn   : {name:'أنا مِنو',            logo:'assets/ui/mn.webp', peerPrefix:'mino-sd-'},
   ludo : {name:'ليدو',              logo:'assets/ui/ludo.webp', peerPrefix:'ludo-sd-'},
   snake: {name:'السلم والثعبان',      logo:'assets/ui/snake.webp',peerPrefix:'snake-sd-'},
+  domino:{name:'الضمنة',             logo:'assets/ui/domino.webp',peerPrefix:'domino-sd-'},
+  hareeg:{name:'الحريق',             logo:'assets/ui/hareeg.webp',peerPrefix:'hareeg-sd-'},
 };
+const PG_GAMES = ['ludo','snake','domino','hareeg'];      // ألعاب الغرف الجماعية المشتركة
 /* ---------- unified game bus over Supabase Realtime (NET_IMPL override for tests) ---------- */
 const SB_URL = 'https://gqjoyzjejyeibbmejcoo.supabase.co';
 const SB_KEY = 'sb_publishable_cudHlqS-PCF2-z3kFrai6w_pI6h3RtU';
@@ -3720,7 +3724,7 @@ window.btReDiscoverable = btReDiscoverable;
 function btAfterPerms(){
   NET_TRANSPORT='bt';
   // الألعاب الثنائية تحتاج اختيار شكل القطعة قبل فتح الغرفة
-  if(['wbjn','kz','mn','ludo','snake'].includes(currentGame)) openBtScreen();
+  if(['wbjn','kz','mn',...PG_GAMES].includes(currentGame)) openBtScreen();
   else openBtScreen();
 }
 function openPermGate(){
@@ -4402,7 +4406,7 @@ let pgTimer=null;
 /* ---------- إعداد اللعب على جهاز واحد ---------- */
 function pgRenderSetup(){
   document.getElementById('pgSetupTitle').textContent =
-    (pg.game==='ludo' ? 'ليدو' : 'السلم والثعبان') + ' — نفس الجهاز';
+    GAMES[pg.game].name + ' — نفس الجهاز';
   wbChips(document.getElementById('pgCountChips'), [2,3,4], pg.count, v => v+' لاعبين',
           v => { pg.count=v; pgRenderSetup(); });
   document.getElementById('pgDiceOpt').style.display = pg.game==='ludo' ? 'block' : 'none';
@@ -4500,7 +4504,7 @@ function pgCreateRoom(){
     if(pg.phase==='lobby'){
       pPeerIds.splice(i,1); pg.players.splice(i+1,1); pgRenderLobby(); toast('غادر أحد اللاعبين');
     } else {
-      toast(pgName(i+1)+' انقطع اتصاله');
+      if(!pgDropped(i+1)) toast(pgName(i+1)+' انقطع اتصاله');
     }
   });
 }
@@ -4548,6 +4552,7 @@ function pgJoinRoom(){
     }
     if(d.t==='plobby'){ pg.players = d.names.map(n => ({name:n})); if(d.nDice) pg.nDice = d.nDice; pgRenderLobby(); return; }
     if(d.t==='pstart'){ pg.players = d.players; pgBeginFromState(d.state); return; }
+    if(d.t==='pend'){ tbFinish(); return; }
     if(d.t==='pstate'){ pgApplyState(d.state, d.fx); return; }
   });
   pnet.onLeave(id => { if(id===pHostId && pg.phase!=='end'){ toast('انقطع الاتصال بالمضيف'); goHub(); } });
@@ -5980,7 +5985,7 @@ const AI_HINTS = {
   2:'خصم متوازن يفكّر قبل أن يلعب',
   3:'الجهاز يلعب بأقصى قوّته — استعدّ جيداً',
 };
-const AI_GAMES = ['nut','sija','seega','ludo','snake','kz','mn'];
+const AI_GAMES = ['nut','sija','seega','ludo','snake','kz','mn','domino','hareeg'];
 let aiFoes = 1;                                   // عدد خصوم الجهاز في الألعاب الجماعية
 
 function aiRenderLevel(){
@@ -5990,7 +5995,7 @@ function aiRenderLevel(){
   const ex = document.getElementById('aiExtra');
   ex.innerHTML = '';
   const g = currentGame;
-  if(g === 'ludo' || g === 'snake' || g === 'kz'){
+  if(PG_GAMES.includes(g) || g === 'kz'){
     const min = g === 'kz' ? 2 : 1, max = 3;
     if(aiFoes < min) aiFoes = min;
     const p1 = document.createElement('p');
@@ -6016,9 +6021,9 @@ function aiStart(){
   const g = currentGame;
   if(g === 'nut' || g === 'sija' || g === 'seega'){ startAiGame(); return; }
   if(g === 'mn'){ mnStartAI(); return; }
-  if(g === 'ludo' || g === 'snake'){
+  if(PG_GAMES.includes(g)){
     pgLeaveAll();
-    pg.game = (g === 'ludo') ? 'ludo' : 'snake';
+    pg.game = g;
     pg.ai = true; pg.online = false; pg.isHost = true; pg.myIdx = 0;
     const n = aiFoes + 1;
     const seats = PG_SEATS[n] || PG_SEATS[4];
@@ -6138,7 +6143,7 @@ function btStartAsHost(){
   if(currentGame==='wbjn') wbCreateRoom();
   else if(currentGame==='kz') kzCreateRoom();
   else if(currentGame==='mn') mnCreateRoom();
-  else if(currentGame==='ludo' || currentGame==='snake') pgCreateRoom();
+  else if(PG_GAMES.includes(currentGame)) pgCreateRoom();
   else createRoom();
 }
 function btRenderDevices(list){
@@ -6193,7 +6198,7 @@ function btConnectTo(id, name){
   if(currentGame==='wbjn') wbJoinRoom();
   else if(currentGame==='kz') kzJoinRoom();
   else if(currentGame==='mn') mnJoinRoom();
-  else if(currentGame==='ludo' || currentGame==='snake') pgJoinRoom();
+  else if(PG_GAMES.includes(currentGame)) pgJoinRoom();
   else joinRoom();
 }
 document.getElementById('btBtn').onclick=openPermGate;
@@ -6221,7 +6226,7 @@ function goHub(){
 function openGameMenu(game){
   currentGame = game;
   NET_TRANSPORT='sb';
-  if(game==='ludo' || game==='snake') pg.game = game;
+  if(PG_GAMES.includes(game)) pg.game = game;
   document.getElementById('btBtn').style.display = isNativeApp() ? 'flex' : 'none';
   uiPaintGame(game);                             // assets/ui/ui.js
   showScreen('gameMenuScreen');
@@ -6241,7 +6246,7 @@ function toast(msg){
 
 document.getElementById('localBtn').onclick =()=>{
   if(currentGame==='wbjn'){ wbRenderSetup(); showScreen('wbSetupScreen'); return; }
-  if(currentGame==='ludo' || currentGame==='snake'){ pgRenderSetup(); showScreen('pgSetupScreen'); return; }
+  if(PG_GAMES.includes(currentGame)){ pgRenderSetup(); showScreen('pgSetupScreen'); return; }
   openDuo();
 };
 document.getElementById('onlineBtn').onclick=()=>{
@@ -6260,7 +6265,7 @@ document.getElementById('onlineBtn').onclick=()=>{
     document.getElementById('mnWaitCard').style.display='none';
     showScreen('mnLobbyScreen'); return;
   }
-  if(currentGame==='ludo' || currentGame==='snake'){
+  if(PG_GAMES.includes(currentGame)){
     document.getElementById('pgLobbyTitle').textContent = GAMES[currentGame].name + ' — أونلاين';
     document.getElementById('pgLobbyMenu').style.display='block';
     document.getElementById('pgWaitCard').style.display='none';
@@ -6352,5 +6357,6 @@ if('serviceWorker' in navigator && !(window.Capacitor && window.Capacitor.isNati
 </script>
 <script src="assets/ui/ui.js"></script>
 <script src="assets/ui/play.js"></script>
+<script src="assets/ui/table.js"></script>
 </body>
 </html>
