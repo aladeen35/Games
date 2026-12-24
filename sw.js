@@ -1,5 +1,5 @@
 /* نط الكلب — service worker: يجعل اللعبة تعمل بلا إنترنت (الوضع المحلي) */
-const CACHE = 'abujanan-v23';
+const CACHE = 'abujanan-v24';
 const PRECACHE = [
   './',
   'index.html',
@@ -13,6 +13,7 @@ const PRECACHE = [
   'assets/tb/cards.webp',
   'assets/tb/tiles.webp',
   'assets/tb/host.webp',
+  'assets/tb/fifty.webp',
   'assets/ui/font-ar.woff2',
   'assets/ui/font-la.woff2',
   'assets/ui/nut.webp',

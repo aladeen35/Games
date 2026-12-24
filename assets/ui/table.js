@@ -173,9 +173,9 @@ function bestMelds(ids, need, force = -1){
   return {m:best.map(m=>meldOf(m.t.map(x=>by[x].pop())).c), v:best.v, n:best.n};
 }
 const HQ = {
-  defs:{need:51, rise:true, count:true, lim:31, jok:2},
+  defs:{lim:31},
   create(players, o){
-    const st = {g:'hareeg', n:players.length, o:{need:o.need, rise:o.rise, count:o.count, lim:o.lim, jok:o.jok}, score:players.map(()=>0), out:[], round:0, starter:Math.floor(Math.random()*players.length), say:players.map(()=>''), seq:0};
+    const st = {g:'hareeg', n:players.length, o:{need:51, lim:o.lim, jok:players.length===4 ? 4 : 2}, score:players.map(()=>0), out:[], round:0, starter:Math.floor(Math.random()*players.length), say:players.map(()=>''), seq:0};
     HQ.deal(st); return st;
   },
   live: (st,p) => !st.out.includes(p),
@@ -183,7 +183,7 @@ const HQ = {
   deal(st){
     const d = shuf(Array.from({length:104+st.o.jok}, (_,i)=>i));
     st.hands = st.say.map((_,p)=>HQ.live(st,p) ? d.splice(0,14) : []); st.disc = [d.pop()]; st.stock = d;
-    st.melds = []; st.down = st.say.map(()=>false); st.top = st.o.need; st.drew = false; st.must = -1; st.got = -1; st.flip = 0;
+    st.melds = []; st.down = st.say.map(()=>false); st.top = st.o.need; st.drew = false; st.must = -1; st.got = -1; st.flip = 0; st.by = -1; st.took = -1;
     st.say = st.say.map(()=>''); st.phase = 'play'; st.round++; st.res = null; st.turn = st.starter;
   },
   need: (st,p) => st.down[p] ? 0 : st.top,
@@ -202,39 +202,40 @@ const HQ = {
       if(!st.stock.length){ if(st.flip || st.disc.length<2){ HQ.end(st,-1); return {snd:'pass'}; } const t = st.disc.pop(); st.stock = shuf(st.disc); st.disc = [t]; st.flip = 1; }
       st.got = st.stock.pop(); h.push(st.got); st.drew = true; st.say[p] = 'سحب'; return {snd:'card'};
     }
-    if(a.a==='take'){ if(!HQ.canTake(st,p)) return null; st.must = st.got = st.disc.pop(); h.push(st.must); st.drew = true; st.say[p] = 'شال المرمية'; return {snd:'card'}; }
+    if(a.a==='take'){ if(!HQ.canTake(st,p)) return null; st.must = st.got = st.disc.pop(); st.took = st.by; h.push(st.must); st.drew = true; st.say[p] = 'شال المرمية'; return {snd:'card'}; }
     if(!st.drew) return null;
-    if(a.a==='untake'){ if(st.must<0) return null; drop(st.must); st.disc.push(st.must); st.must = st.got = -1; st.drew = false; st.say[p] = ''; return {snd:'card'}; }
+    if(a.a==='untake'){ if(st.must<0) return null; drop(st.must); st.disc.push(st.must); st.must = st.got = st.took = -1; st.drew = false; st.say[p] = ''; return {snd:'card'}; }
     if(a.a==='down'){
       if(!Array.isArray(a.m) || !a.m.length) return null;
       const all = a.m.flat(); if(new Set(all).size!==all.length || !all.every(held)) return null;
       if(st.must>=0 && !all.includes(st.must)) return null;
       const M = a.m.map(meldOf); if(!M.every(Boolean)) return null;
       const v = M.reduce((s,m)=>s+m.v, 0); if(v<HQ.need(st,p)) return null;
-      if(!st.down[p]){ if(st.o.rise && !st.down.some(Boolean)) st.top = v; st.down[p] = true; st.say[p] = 'نزل بـ '+v; } else st.say[p] = 'نزّل مجموعة';
+      if(!st.down[p]){ st.top = v+1; st.down[p] = true; st.say[p] = 'نزل بـ '+v; } else st.say[p] = 'نزّل مجموعة';
       all.forEach(drop); st.must = -1; M.forEach(m=>st.melds.push({p, c:m.c}));
-      if(!h.length) HQ.end(st,p); return {snd:'down'};
+      if(!h.length) HQ.end(st,p,st.took); return {snd:'down'};
     }
     if(a.a==='lay'){
       const m = st.melds[a.m]; if(!m || !st.down[p] || !held(a.c) || (st.must>=0 && a.c!==st.must)) return null;
       const x = meldOf([...m.c,a.c]); if(!x) return null;
       m.c = x.c; drop(a.c); st.must = -1; st.say[p] = 'ركّب ورقة';
-      if(!h.length) HQ.end(st,p); return {snd:'card'};
+      if(!h.length) HQ.end(st,p,st.took); return {snd:'card'};
     }
     if(a.a==='disc'){
       if(!held(a.c) || st.must>=0) return null;
-      drop(a.c); st.disc.push(a.c); st.say[p] = '';
+      drop(a.c); st.disc.push(a.c); st.by = p; st.took = -1; st.say[p] = '';
       if(!h.length) HQ.end(st,p); else { st.turn = HQ.next(st,p); st.drew = false; st.got = -1; }
       return {snd:'card'};
     }
     return null;
   },
-  pen: (st, h) => st.o.count ? h.length : h.reduce((s,c)=>s+(c>=104?10:cV(cT(c)%13)), 0),
-  end(st, w){
-    const pen = st.hands.map((h,p)=>w<0 || p===w || !HQ.live(st,p) ? 0 : HQ.pen(st,h));
+  pen: h => h.reduce((s,c)=>s+(c>=104 ? 3 : 1), 0),   // الورقة بنقطة والجوكر بثلاث
+  /* الفائز تنقص منه نقطة. ومن خلّص بالتنزيل من ورقة رماها زميله فهي «خمسين»: الرامي يزيد 3 */
+  end(st, w, from = -1){
+    const pen = st.hands.map((h,p)=>w<0 || !HQ.live(st,p) ? 0 : p===w ? -1 : HQ.pen(h)+(p===from ? 3 : 0));
     pen.forEach((v,p)=>st.score[p] += v);
     const burnt = pen.map((_,p)=>p).filter(p=>HQ.live(st,p) && st.score[p]>=st.o.lim).sort((a,b)=>st.score[b]-st.score[a]);
-    st.out.push(...burnt); st.res = {w, pen, burnt};
+    st.out.push(...burnt); st.res = {w, pen, burnt, fifty:w>=0 && from>=0 ? from : -1};
     if(st.n-st.out.length<=1) st.phase = 'end';
     else { st.starter = w>=0 && HQ.live(st,w) ? w : HQ.next(st, st.starter); st.phase = 'round'; }
   },
@@ -255,7 +256,7 @@ const HQ = {
       for(let q=0;q<4;q++) if(q!==s && has(q*13+r)) for(let z=0;z<4;z++) if(z!==s && z!==q) v += L>=3 ? left(z*13+r)*1.2 : 1.6;
       for(const d of [-2,-1,1,2]){ const q = r+d; if(q<0 || q>13 || (r===0 && d<0)) continue; const x = s*13+q%13; if(!has(x)) continue;
         const need = Math.abs(d)===2 ? [r+d/2] : [r-d, r+2*d]; need.forEach(w => { if(w>=0 && w<=13) v += L>=3 ? left(s*13+w%13)*1.3 : 1.8; }); }
-      if(!st.down[p]) v += cV(r)*.12; else if(!st.o.count) v -= cV(r)*.4;
+      if(!st.down[p]) v += cV(r)*.12;
       if(L>=3 && st.melds.some(m=>meldOf([...m.c,c]))) v += st.down[p] ? 0 : 3;
       return v;
     };
@@ -279,7 +280,7 @@ const tbBot = p => (pg.ai && p!==0) || !!(pg.players[p]||{}).bot;
 const tbMine = () => T && T.phase==='play' && (tbLocal() ? tbSeen===T.turn : T.turn===pg.myIdx);
 
 function tbOptions(box, redraw){
-  const g = pg.game, o = tbo(g), set = (k,v) => { (prefs.tb[g] = prefs.tb[g]||{})[k] = v; if(k==='count') delete prefs.tb[g].lim; keep('aj_ui', prefs); redraw(); };
+  const g = pg.game, o = tbo(g), set = (k,v) => { (prefs.tb[g] = prefs.tb[g]||{})[k] = v; keep('aj_ui', prefs); redraw(); };
   const mk = (title, vals, k, fmt, cur = o[k]) => { const p = document.createElement('p'); p.className = 'optP'; p.textContent = title; const c = document.createElement('div'); c.className = 'wbChips'; box.append(p,c); wbChips(c, vals, cur, fmt, v=>set(k,v)); };
   if(g==='domino'){
     const n = pg.ai || currentScreenId()==='gameMenuScreen' ? aiFoes+1 : currentScreenId()==='pgSetupScreen' ? pg.count : 4;
@@ -287,15 +288,10 @@ function tbOptions(box, redraw){
     mk('الفوز عند:', [51,101,151], 'target', v=>v);
     mk('ما عندك حجر مناسب:', [true,false], 'draw', v=>v?'اسحب':'باص');
   } else {
-    mk('أقل نزول:', [41,51,75], 'need', v=>v);
-    mk('نزول البعدك:', [true,false], 'rise', v=>v?'قدر أول نزول':'نفس الحد');
-    mk('حساب الورق الباقي:', [true,false], 'count', v=>v?'بالعدد':'بالقيمة');
-    const L = o.count ? [21,31,51] : [101,201,301];
-    mk('يتحرق عند:', L, 'lim', v=>v, tbLim(o));
-    mk('الجوكر:', [0,2,4], 'jok', v=>v||'بدون');
+    mk('يتحرق عند:', [21,31,51], 'lim', v=>v, tbLim(o));
   }
 }
-const tbLim = o => (o.count ? [21,31,51] : [101,201,301]).includes(o.lim) ? o.lim : o.count ? 31 : 201;
+const tbLim = o => [21,31,51].includes(o.lim) ? o.lim : 31;
 function tbOptsIn(host, redraw){ let b = host.querySelector('.tbMore'); if(!b){ b = document.createElement('div'); b.className = 'tbMore'; host.prepend(b); } b.innerHTML = ''; if(TB[pg.game]) tbOptions(b, redraw); }
 
 function tbNew(){
@@ -326,7 +322,7 @@ function tbAfter(fx){
   if(s==='tile'){ SND.wood(); vib(12); } else if(s==='lock'){ SND.wood(); fxHit(); toast('قفلت! 🔒'); }
   else if(s==='down'){ SND.card(); setTimeout(()=>SND.pop(), 90); vib([15,30,15]); } else if(s==='pass') SND.pop(); else if(s) SND.card();
   tbPaint();
-  if(T.phase!=='play'){ clearSave(); setTimeout(tbResult, 900, T.seq); } else tbTick();
+  if(T.phase!=='play'){ if(T.phase==='end') clearSave(); const f = T.res.fifty>=0; if(f) setTimeout(tbFifty, 450, T.seq); setTimeout(tbResult, f ? 3300 : 900, T.seq); } else tbTick();
 }
 function tbTick(){
   if(!T || pg.phase!=='play' || (pg.online && !pg.isHost) || T.phase!=='play' || !tbBot(T.turn)) return;
@@ -336,14 +332,22 @@ function tbTick(){
     if(!tbAct(p, TB[T.g].ai(T,p))) tbAct(p, {a:T.g==='domino' ? 'pass' : T.drew ? 'disc' : 'draw', c:T.hands[p][0]});
   }, T.g==='hareeg' && T.drew ? 650 : 820);
 }
+/* «خمسين»: تصميم أبو جنان يملأ الشاشة */
+function tbFifty(seq){
+  if(!T || T.seq!==seq || currentScreenId()!=='tbPlayScreen') return;
+  const d = document.createElement('div'); d.className = 'tb50'; d.setAttribute('role','status');
+  d.innerHTML = '<img src="assets/tb/fifty.webp" alt="خمسين"><b>'+esc(tbNm(T.res.w))+(tbNm(T.res.w)==='أنت' ? ' خلّصت' : ' خلّص')+' بالخمسين!</b><span>الورقة رماها '+(tbNm(T.res.fifty)==='أنت' ? 'أنت' : esc(tbNm(T.res.fifty)))+': +3</span>';
+  $('tbPlayScreen').append(d); SND.win(); vib([60,40,60,40,160]); if(tbLocal() || T.res.w===pg.myIdx) confetti();
+  setTimeout(()=>d.remove(), 2850);
+}
 function tbResult(seq){
   if(!T || T.seq!==seq || T.phase==='play' || currentScreenId()!=='tbPlayScreen') return;
   const r = T.res, end = T.phase==='end', D = T.g==='domino', w = r.w;
   const mine = !tbLocal() && w>=0 && (D ? DO.mate(T,w,pg.myIdx) : w===pg.myIdx);
   $('tbResT').textContent = w<0 ? (D ? 'قفلت وتعادل!' : 'خلص الورق') : mine ? 'كسبت الجولة!' : D && T.o.team ? tbNm(w)+' وشريكه كسبوا' : tbNm(w)+' كسب الجولة';
-  $('tbResS').textContent = w<0 ? 'لا نقاط في هذه الجولة' : D ? (r.locked ? 'قفلت، وأقل نقاط تكسب: ' : '')+'+'+r.pts+' نقطة' : r.burnt.length ? r.burnt.map(tbNm).join(' و')+(r.burnt.length>1?' اتحرقوا 🔥':r.burnt[0]===pg.myIdx && !tbLocal() ? ' اتحرقت 🔥':' اتحرق 🔥') : 'الباقون يحسبون ورقهم';
+  $('tbResS').textContent = w<0 ? 'لا نقاط في هذه الجولة' : D ? (r.locked ? 'قفلت، وأقل نقاط تكسب: ' : '')+'+'+r.pts+' نقطة' : (r.fifty>=0 ? 'خمسين! الورقة من '+(r.fifty===pg.myIdx && !tbLocal() ? 'عندك' : 'عند '+tbNm(r.fifty))+' (+3). ' : '')+(r.burnt.length ? r.burnt.map(tbNm).join(' و')+(r.burnt.length>1?' اتحرقوا 🔥':r.burnt[0]===pg.myIdx && !tbLocal() ? ' اتحرقت 🔥':' اتحرق 🔥') : r.fifty>=0 ? '' : 'الباقون يحسبون ورقهم');
   $('tbResL').innerHTML = T.score.map((v,p)=>{
-    const h = T.hands[p]; return `<div class="${p===w||(D&&w>=0&&DO.mate(T,p,w))?'w':''}"><img src="${pgColor(pg.players[p].seat).img}" alt=""><b>${esc(tbNm(p))}</b><span class="mini">${h.map(c=>D?tileH(c):cardH(c)).join('')}</span><em>${v}<small>${D?(p===w||(w>=0&&DO.mate(T,p,w))?'+'+r.pts:''):r.pen[p]?'+'+r.pen[p]:''}</small></em></div>`; }).join('');
+    const h = T.hands[p]; return `<div class="${p===w||(D&&w>=0&&DO.mate(T,p,w))?'w':''}"><img src="${pgColor(pg.players[p].seat).img}" alt=""><b>${esc(tbNm(p))}</b><span class="mini">${h.map(c=>D?tileH(c):cardH(c)).join('')}</span><em dir="ltr">${v}<small>${D?(p===w||(w>=0&&DO.mate(T,p,w))?'+'+r.pts:''):r.pen[p] ? (r.pen[p]>0?'+':'')+r.pen[p] : ''}</small></em></div>`; }).join('');
   $('tbResN').textContent = D ? 'الفوز عند '+T.o.target : 'يتحرق من يصل '+T.o.lim;
   const b = $('tbNext'), can = !pg.online || pg.isHost; b.disabled = !can;
   b.textContent = !can ? 'بانتظار المضيف…' : end ? 'النتيجة النهائية' : 'الجولة التالية';
@@ -355,7 +359,7 @@ function tbFinish(){
   if(pg.phase==='end') return; pg.phase = 'end'; aiStop();
   const order = TB[T.g].rank(T), D = T.g==='domino', md = ['🥇','🥈','🥉','🏅'], won = tbLocal() || (D ? DO.mate(T,order[0],pg.myIdx) : order[0]===pg.myIdx);
   recordWin(won); clearSave();
-  $('pgMedals').innerHTML = order.map((p,k)=>`<div class="kMedal"><span class="rank">${md[D&&T.o.team ? k>>1 : k]}</span><img src="${pgColor(pg.players[p].seat).img}" alt="" style="width:26px;height:26px;object-fit:contain"><span>${esc(tbNm(p))}</span><span class="pts">${T.score[p]}</span></div>`).join('');
+  $('pgMedals').innerHTML = order.map((p,k)=>`<div class="kMedal"><span class="rank">${md[D&&T.o.team ? k>>1 : k]}</span><img src="${pgColor(pg.players[p].seat).img}" alt="" style="width:26px;height:26px;object-fit:contain"><span>${esc(tbNm(p))}</span><span class="pts" dir="ltr">${T.score[p]}</span></div>`).join('');
   $('pgResTitle').textContent = won && !tbLocal() ? 'فزت بالمباراة! 🎉' : 'انتهت المباراة';
   $('pgResMsg').textContent = 'الفائز: '+(D && T.o.team ? tbNm(order[0])+' و'+tbNm(order[1]) : tbNm(order[0]))+' 🏆';
   $('pgResHint').textContent = pg.online ? (pg.isHost ? 'اضغط «جولة جديدة» لمباراة أخرى مع نفس اللاعبين' : 'المضيف يبدأ المباراة التالية') : '';
@@ -384,7 +388,7 @@ function pgDropped(i){                              // لاعب انقطع: ال
     f(); if(!TB[currentGame]) return; pg.game = currentGame;
     const ex = $('aiExtra'), open = ex.dataset.open==='1', o = tbo(currentGame); tbOptions(ex, aiRenderLevel);
     const d = document.createElement('details'); d.open = open; d.ontoggle = () => ex.dataset.open = d.open ? '1' : '';
-    d.innerHTML = '<summary><b>خيارات المباراة</b><span>'+[aiFoes===1?'خصم واحد':aiFoes+' خصوم', ...(currentGame==='domino' ? [aiFoes===3 && o.team && 'شراكة', 'من '+o.target] : ['نزول '+o.need, 'حريق '+tbLim(o)])].filter(Boolean).join(' · ')+'</span></summary>';
+    d.innerHTML = '<summary><b>خيارات المباراة</b><span>'+[aiFoes===1?'خصم واحد':aiFoes+' خصوم', ...(currentGame==='domino' ? [aiFoes===3 && o.team && 'شراكة', 'من '+o.target] : ['يتحرق عند '+tbLim(o)])].filter(Boolean).join(' · ')+'</span></summary>';
     d.append(...ex.childNodes); ex.append(d);
   }; }
 { const f = snapshot; snapshot = () => {
@@ -427,15 +431,16 @@ const cardN = c => c>=104 ? 'جوكر' : ['آس','2','3','4','5','6','7','8','9'
     <li><b>قفلت؟</b> إذا ما بقي لأحد حجر يركب، يكسب صاحب أقل نقاط. ولو تعادل خصمان فلا نقاط لأحد.</li>
     <li><b>المباراة</b> لأول من يصل 101 نقطة (أو 51 أو 151 حسب اختياركم).</li></ol>
   <ol class="rulesList" id="rulesHareeg" style="display:none">
-    <li><b>من لاعبَين إلى أربعة</b>، بكشتينتين وجوكرين، ولكل لاعب <b>14 ورقة</b>. اللعب للتسلية فقط بلا أي رهان.</li>
+    <li><b>من لاعبَين إلى أربعة</b>، بكشتينتين، ولكل لاعب <b>14 ورقة</b>. الجواكر <b>اتنين</b> لو كنتم 2 أو 3، و<b>أربعة</b> لو كنتم 4. اللعب للتسلية بلا أي رهان.</li>
     <li><b>في دورك:</b> اسحب ورقة، ثم نزّل ما تقدر عليه، ثم ارمِ ورقة واحدة.</li>
     <li><b>المجموعات:</b> 3 أو 4 أوراق بنفس الرقم من نقشات مختلفة، أو 3 فأكثر <b>متسلسلة</b> من نقشة واحدة. الآس يجي قبل الاتنين أو بعد الشايب.</li>
-    <li><b>أول نزول:</b> مجموع مجموعاتك <b>51 فأكثر</b>، ومن ينزل بعدك لازم يساوي أول نزول على الطاولة أو يزيد. الصور والآس بعشرة، والباقي بقيمته.</li>
+    <li><b>أول نزول:</b> مجموع مجموعاتك <b>51 فأكثر</b>. ومن ينزل بعدك لازم يكون <b>أعلى من أعلى لاعب نزل</b>. الصور والآس بعشرة، والباقي بقيمته.</li>
     <li><b>الجوكر</b> يحل محل أي ورقة، وواحد فقط في كل مجموعة.</li>
     <li><b>بعد نزولك</b> تركّب أوراقك على أي مجموعة في الطاولة، لك أو لغيرك.</li>
-    <li><b>الورقة المرمية</b> تشيلها فقط لو بتنزّلها في نفس الدور.</li>
-    <li>من يخلّص ورقه يكسب الجولة، والباقون يُحسب عليهم <b>عدد أوراقهم</b> (أو قيمتها حسب الاختيار).</li>
-    <li><b>من يصل 31 يتحرق</b> ويطلع من المباراة، وآخر واحد يبقى هو الفائز.</li>
+    <li><b>الورقة المرمية</b> تشيلها فقط لو بتنزّلها في نفس الدور، أو بتكمّل بيها نزولك.</li>
+    <li><b>نهاية الجولة:</b> من يخلّص ورقه <b>تنقص منه نقطة</b>. والباقون: كل ورقة <b>بنقطة</b> والجوكر <b>بثلاث</b>.</li>
+    <li><b>الخمسين:</b> لو نزّلت كل ورقك من ورقة رماها زميلك القبلك، يزيد هو <b>3 نقاط</b> فوق ورقه.</li>
+    <li><b>من يصل 31 يتحرق</b> ويطلع، وآخر واحد يبقى هو الفائز.</li>
     <li>لو خلص ورق السحب يُخلط المرمي مرة واحدة، وإن خلص تاني تنتهي الجولة بلا حساب.</li></ol>`);
 }
 PLAY_SCREENS.push('tbPlayScreen'); EXITS.tbPlayScreen = ['tbQuitBtn',1]; BOARDS.tbPlayScreen = '#tbFelt';
@@ -448,7 +453,7 @@ function tbPaint(){
   const D = T.g==='domino';
   $('tbPs').innerHTML = pg.players.map((p,i)=>{
     const n = T.hands[i].length, out = !D && !HQ.live(T,i), s = T.say[i];
-    return `<div class="tbP${T.phase==='play'&&T.turn===i?' on':''}${out?' out':''}${D&&T.o.team?' t'+i%2:''}">${s?`<u>${s}</u>`:''}<span><img src="${pgColor(p.seat).img}" alt=""><b>${esc(tbNm(i))}</b></span><small>${out?'محروق 🔥':D?arN(n,'حجر','حجران','أحجار','حجراً'):arN(n,'ورقة','ورقتان','ورقات','ورقة')}</small><em>${T.score[i]}</em></div>`;
+    return `<div class="tbP${T.phase==='play'&&T.turn===i?' on':''}${out?' out':''}${D&&T.o.team?' t'+i%2:''}">${s?`<u>${s}</u>`:''}<span><img src="${pgColor(p.seat).img}" alt=""><b>${esc(tbNm(i))}</b></span><small>${out?'محروق 🔥':D?arN(n,'حجر','حجران','أحجار','حجراً'):arN(n,'ورقة','ورقتان','ورقات','ورقة')}</small><em dir="ltr">${T.score[i]}</em></div>`;
   }).join('');
   $('tbMsg').innerHTML = tbMsg(); $('tbSay').classList.toggle('me', tbMine());
   D ? doPaint() : hqPaint();
@@ -467,7 +472,7 @@ function tbMsg(){
   if(!T.drew) return HQ.canTake(T,tbMe()) ? 'دورك: اسحب، أو شيل المرمية' : 'دورك: اسحب ورقة';
   if(T.must>=0) return 'نزّل '+cardN(T.must)+' أو رجّعها';
   if(T.down[tbMe()]) return tbSel.length===1 ? 'ارمها، أو ركّبها على مجموعة' : 'نزّل وركّب، ثم ارمِ ورقة';
-  return tbSel.length===1 ? 'ارمِ الورقة لإنهاء دورك' : 'لأول نزول تحتاج <b>'+T.top+'</b> نقطة';
+  return tbSel.length===1 ? 'ارمِ الورقة لإنهاء دورك' : 'لأول نزول تحتاج <b>'+T.top+'</b> أو أكثر';
 }
 /* نفس الجهاز: الأوراق مغطّاة حتى يستلم صاحب الدور الجوال */
 function tbCurtain(){
