@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>لعبة — ألعاب أبو جنان</title>
-<meta name="description" content="قوانين اللعبة ولقطاتها وآراء اللاعبين — من ألعاب أبو جنان، ثماني ألعاب سودانية تراثية.">
+<meta name="description" content="قوانين اللعبة ولقطاتها وآراء اللاعبين — من ألعاب أبو جنان، 14 لعبة من السودان.">
 <meta name="theme-color" content="#2b1a0e">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
@@ -49,7 +49,7 @@
       <div class="ctaRow" style="margin:18px 0 4px">
         <a class="cta green" id="gApk" href="#" target="_blank" rel="noopener" onclick="ajLogDownload('android')">
           <span class="ic"><svg><use href="#i-android"/></svg></span>
-          <span>حمّل تطبيق أندرويد<small>APK · الإصدار 1.4.1 · كل الألعاب الثماني</small></span>
+          <span>حمّل تطبيق أندرويد<small>APK · الإصدار 2.3.1 · كل الألعاب الـ14</small></span>
         </a>
         <a class="cta gold" href="https://aladeen35.github.io/Games/nut-alkalb/" target="_blank" rel="noopener">
           <span class="ic"><svg><use href="#i-play"/></svg></span>
@@ -93,7 +93,7 @@
   </section>
 
   <footer>
-    ألعاب أبو جنان 🇸🇩 — ثماني ألعاب سودانية تراثية<br>
+    ألعاب أبو جنان 🇸🇩 — 14 لعبة من السودان<br>
     <span class="credit">إنتاج أبو جنان</span><br>
     <span class="maker"><img src="assets/bushra-logo.png" alt="البشرى للتكنولوجيا">من إنتاج <b>البشرى للتكنولوجيا</b></span><br>
     <a class="plain" href="index.html">الصفحة الرئيسية</a> &nbsp;·&nbsp;
@@ -108,7 +108,7 @@
 <script src="track.js"></script>
 <script>
 'use strict';
-const APK = 'files/AbuJanan-Games-2.1.0.apk';
+const APK = 'files/AbuJanan-Games-2.3.1.apk';
 const key = (new URLSearchParams(location.search).get('g') || '').trim();
 const G = GAMES[key];
 
@@ -129,7 +129,7 @@ if(!G){
     G.shots.map(s => '<figure class="shot"><div class="phone"><img src="assets/shots/' + s + '.jpg" alt="' + ajEsc(G.name) + '"></div>' +
                      '<figcaption>' + ajEsc(G.name) + '<i>من داخل اللعبة</i></figcaption></figure>').join('') +
     '<figure class="shot"><div class="phone"><img src="assets/shots/hub.jpg" alt="الشاشة الرئيسية"></div>' +
-    '<figcaption>الشاشة الرئيسية<i>ثماني ألعاب في مكان واحد</i></figcaption></figure>';
+    '<figcaption>الشاشة الرئيسية<i>14 لعبة في مكان واحد</i></figcaption></figure>';
 
   /* ---------- النجوم ---------- */
   let picked = 5;
