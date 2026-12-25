@@ -36,6 +36,7 @@
 <div id="tut" class="hidden"><i class="hand"></i><b id="tutText"></b></div>
 <div id="meter" class="hidden"><div class="mbar"><i class="mzone"></i><i class="mneedle" id="mNeedle"></i></div><b data-t="meterTap"></b><div class="mhits" id="mHits"></div></div>
 <div id="toast" class="hidden"></div>
+<div id="perks" class="hidden"></div>
 
 <section id="scrMenu" class="screen">
   <div class="tmenu">
@@ -51,6 +52,7 @@
     </div>
     <div class="equip"><span data-t="equip"></span><div id="equipRow"></div></div>
     <div class="row">
+      <button class="btn small primary" id="btnStation"><span data-t="station"></span><i class="dot"></i></button>
       <button class="btn small" id="btnShop" data-t="shop"></button>
       <button class="btn small" id="btnMissions" data-t="missions"></button>
       <button class="btn small" id="btnCodex" data-t="codex"></button>
@@ -60,6 +62,21 @@
     </div>
   </div>
   <div class="rotate-note" data-t="rotate"></div>
+</section>
+
+<section id="scrStation" class="screen hidden">
+  <div class="st-view">
+    <canvas id="stPano" aria-hidden="true"></canvas>
+    <div class="st-top">
+      <button class="btn small" id="btnStationBack" data-t="back"></button>
+      <div class="bank"><span class="gico"></span><b id="stGears">0</b></div>
+    </div>
+    <div class="st-title"><h2 data-t="stTitle"></h2><div class="st-prog"><span><i id="stProg"></i></span><b id="stProgN"></b></div></div>
+    <button id="stGift" class="ready"><canvas id="stGiftIco" width="80" height="80"></canvas><b id="stGiftTxt"></b></button>
+  </div>
+  <div id="stInfo" aria-live="polite"></div>
+  <div id="stCards"></div>
+  <div id="stParty" class="hidden"><div class="panel"><h2 data-t="stDoneT"></h2><p data-t="stDoneP"></p><button class="btn primary" id="btnParty" data-t="stDoneOk"></button></div></div>
 </section>
 
 <section id="scrStations" class="screen dim hidden">
@@ -129,6 +146,7 @@
   <div class="panel">
     <h2 id="ovTitle"></h2>
     <p id="ovMsg"></p>
+    <p class="note hidden" id="ovStation"></p>
     <div class="stats">
       <div><span data-t="dist"></span> <b id="ovDist"></b></div>
       <div><span class="gico"></span> <b id="ovGears"></b></div>

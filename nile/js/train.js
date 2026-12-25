@@ -34,6 +34,16 @@
       taskDone: 'مهمة! +{n} ترس', taskProg: '{n} من {g} · {s} ث', missionDone: 'اكتملت المهام! المضاعف ×{n}',
       msLevel: 'مضاعف النقاط الدائم: ×{n} · أكمل المهام الثلاث لترفعه', newSet: 'مهام جديدة',
       locked: 'مقفل', open: 'مفتوحة', start: 'ابدأ هنا', unlockFor: 'تشغيل', reachFirst: 'لم تصلها بعد',
+      station: 'المحطة', stTitle: 'محطة عطبرة', stProg: '{a} من ١٨',
+      stN: { workshop: 'ورشة القاطرات', water: 'برج الماء', canopy: 'مظلة الرصيف', cafe: 'مقهى المحطة', clock: 'برج الساعة', signal: 'كشك الإشارات' },
+      stL: { workshop: 'مدة المغناطيس', water: 'جولات تبدأ بدرع', canopy: 'انطلاقة ذهبية', cafe: 'هدية الناظر', clock: 'مدة ساعة التباطؤ', signal: 'تروس إضافية' },
+      stLvN: ['أرض للبناء', 'تحت الإنشاء', 'مبنى جاهز', 'مزيّن بالأضواء'],
+      stE: { workshop: 'المغناطيس النحاسي يدوم {a} بدل {b}', water: 'تبدأ الجري بدرع في {a} من كل ٥ جولات · في الخزان الآن {b}', canopy: 'كل جولة تبدأ بالسرعة الذهبية {a}', cafe: 'هدية الناظر اليومية {a} ترسًا بدل {b}', clock: 'ساعة التباطؤ تدوم {a} بدل {b}', signal: 'كل ١٠٠ ترس تجمعها تصير {a}' },
+      stIf: 'عند البناء:', stNext: 'التالي:', stMaxN: 'المستوى الأقصى', stBuild: 'بناء', stUp: 'ترقية', stMax: 'مكتمل', stNeed: 'ينقصك {a} ترسًا لـ{b} · اجمعها في الجري',
+      pct: '+{a}٪', pctP: '{a}٪', secU: '{a} ث', of5: '{a} من ٥',
+      gift: 'هدية اليوم', giftGot: 'أعطاك ناظر المحطة {a} ترسًا!', giftWait: 'هدية الناظر القادمة بعد {a}', giftHint: 'ناظر المحطة عنده هدية لك اليوم! انقرها', hm: '{h} س {m} د',
+      stDoneT: 'اكتملت محطة عطبرة!', stDoneP: 'صارت محطتك أجمل محطة على النيل: اكتست القاطرة بالذهب، ورُفعت رايات القاطرة الذهبية. شكرًا يا نور!', stDoneOk: 'رائع!',
+      perkShield: 'برج الماء: درع جاهز!', perkHead: 'مظلة الرصيف: انطلاقة ذهبية {a}', ovStation: 'منها +{a} من كشك الإشارات',
       ab: { magnet: 'المغناطيس النحاسي', shoe: 'حذاء السكة', clock: 'ساعة التباطؤ', whistle: 'صافرة القاطرة', shield: 'درع الورشة', heart: 'قلب السكة' },
       abD: { magnet: 'يجذب التروس من المسارات كلها', shoe: 'قفزة أعلى وقفزة ثانية في الهواء', clock: 'يبطئ القطار والعوائق', whistle: 'تزيح الصناديق والعربات الخفيفة وتفتح صناديق الهدايا', shield: 'يحميك من اصطدام واحد', heart: 'السرعة الذهبية: لا شيء يوقفك' },
       fit: { nour: 'نور', worker: 'عامل الورشة', driver: 'سائق القطار', festive: 'عطبرة الاحتفالي' },
@@ -49,7 +59,8 @@
         ['العوائق', 'اقفز فوق الصناديق والحواجز، وانزلق تحت الأسلاك، واصعد المنحدرات إلى أسطح العربات. القطار القادم نحوك لا يتوقف! بوابة الورشة تحتاج ترس مفتاح.'],
         ['قاطرة الضباب', 'إذا تعثرت بشيء جانبي اقتربت القاطرة منك، وإن تعثرت مرة ثانية بسرعة لحقت بك. في فصل المطاردة تقترب دائمًا: اجمع التروس الزرقاء ومرّ تحت الإشارات لتبعدها.'],
         ['الطقس', 'على الجسر تدفعك الريح بين المسارات، وفي الصحراء تحجب العاصفة الرؤية، والمطر يجعل أسطح العربات زلقة، والنفق مظلم إلا عند المصابيح.'],
-        ['قلب السكة', 'كل ترس يملأ شريط قلب السكة. عند امتلائه تنطلق بالسرعة الذهبية ولا يوقفك شيء لثوانٍ.']
+        ['قلب السكة', 'كل ترس يملأ شريط قلب السكة. عند امتلائه تنطلق بالسرعة الذهبية ولا يوقفك شيء لثوانٍ.'],
+        ['محطة عطبرة', 'من زر «المحطة» تبني ستة مبانٍ بالتروس وترقّيها حتى المستوى الثالث: ورشة القاطرات تطيل المغناطيس، وبرج الساعة يطيل ساعة التباطؤ، وكشك الإشارات يزيد التروس، وبرج الماء يمنحك درعًا في بداية بعض الجولات، ومظلة الرصيف انطلاقة ذهبية، ومقهى المحطة يكبّر هدية الناظر اليومية.']
       ],
       codexItems: [
         ['عطبرة', 'مدينة في ولاية نهر النيل عند ملتقى نهر عطبرة بالنيل، وتُلقّب بمدينة الحديد والنار لأنها مركز السكة الحديد في السودان.'],
@@ -86,6 +97,16 @@
       taskDone: 'Task! +{n} gears', taskProg: '{n} of {g} · {s}s', missionDone: 'Missions complete! Multiplier ×{n}',
       msLevel: 'Permanent score multiplier: ×{n} · finish all three missions to raise it', newSet: 'New missions',
       locked: 'Locked', open: 'Open', start: 'Start here', unlockFor: 'Power up', reachFirst: 'Not reached yet',
+      station: 'Station', stTitle: 'Atbara Station', stProg: '{a} of 18',
+      stN: { workshop: 'Loco Workshop', water: 'Water Tower', canopy: 'Platform Canopy', cafe: 'Station Café', clock: 'Clock Tower', signal: 'Signal Box' },
+      stL: { workshop: 'magnet time', water: 'runs with a shield', canopy: 'golden start', cafe: 'daily gift', clock: 'slow-clock time', signal: 'bonus gears' },
+      stLvN: ['Empty plot', 'Under construction', 'Built', 'Decorated'],
+      stE: { workshop: 'the Copper Magnet lasts {a} instead of {b}', water: 'you start with a shield in {a} of every 5 runs · tank now {b}', canopy: 'every run starts with {a} of golden speed', cafe: "the stationmaster's daily gift is {a} gears instead of {b}", clock: 'the Slow Clock lasts {a} instead of {b}', signal: 'every 100 gears you collect become {a}' },
+      stIf: 'When built:', stNext: 'Next:', stMaxN: 'Top level', stBuild: 'Build', stUp: 'Upgrade', stMax: 'Complete', stNeed: 'You need {a} more gears for the {b} · collect them in a run',
+      pct: '+{a}%', pctP: '{a}%', secU: '{a} s', of5: '{a} of 5',
+      gift: "Today's gift", giftGot: 'The stationmaster gave you {a} gears!', giftWait: "The stationmaster's next gift in {a}", giftHint: 'The stationmaster has a gift for you today! Tap it', hm: '{h} h {m} min',
+      stDoneT: 'Atbara Station is complete!', stDoneP: 'Your station is the finest on the Nile: the locomotive is golden and the Golden Locomotive banners are up. Thank you, Nour!', stDoneOk: 'Wonderful!',
+      perkShield: 'Water Tower: shield ready!', perkHead: 'Platform Canopy: golden start {a}', ovStation: 'including +{a} from the Signal Box',
       ab: { magnet: 'Copper Magnet', shoe: 'Rail Shoes', clock: 'Slow Clock', whistle: 'Engine Whistle', shield: 'Workshop Shield', heart: 'Rail Heart' },
       abD: { magnet: 'Pulls gears from every lane', shoe: 'Higher jump plus a second jump in the air', clock: 'Slows the train and obstacles', whistle: 'Blows away crates and light carts, opens gift crates', shield: 'Saves you from one crash', heart: 'Golden speed: nothing stops you' },
       fit: { nour: 'Nour', worker: 'Workshop worker', driver: 'Train driver', festive: 'Atbara festive' },
@@ -101,7 +122,8 @@
         ['Obstacles', 'Jump crates and barriers, slide under wires, run up ramps onto wagon roofs. Oncoming trains do not stop! A workshop gate needs a key gear.'],
         ['Fog Locomotive', 'If you stumble against something from the side the locomotive closes in; stumble again quickly and it catches you. In the chase chapter it keeps coming: blue gears and signals push it back.'],
         ['Weather', 'On the bridge the wind pushes you across lanes, in the desert the sandstorm hides the track, rain makes roofs slippery and the tunnel is dark except near the lamps.'],
-        ['Rail Heart', 'Every gear fills the Rail Heart bar. When it is full you get golden speed and nothing can stop you for a few seconds.']
+        ['Rail Heart', 'Every gear fills the Rail Heart bar. When it is full you get golden speed and nothing can stop you for a few seconds.'],
+        ['Atbara Station', 'From the Station button you build six buildings with gears and upgrade them to level 3: the Loco Workshop makes the magnet last longer, the Clock Tower the slow clock, the Signal Box adds gears, the Water Tower gives you a shield at the start of some runs, the Platform Canopy a golden start, and the Station Café makes the stationmaster\'s daily gift bigger.']
       ],
       codexItems: [
         ['Atbara', 'A city in River Nile State where the Atbara River meets the Nile. It is called the city of iron and fire because it is the home of Sudan\'s railways.'],
@@ -127,6 +149,16 @@
     document.title = t('title');
   }
 
+  /* ============================================================ station data */
+  // the six station buildings, left to right in the panorama; levels 0-3 (the screen is further down)
+  const ST_IDS = ['workshop', 'water', 'canopy', 'cafe', 'clock', 'signal'];
+  const ST_COST = [300, 900, 2000]; // gears for levels 1, 2, 3; a casual 60-second run earns about 150-200
+  // per level: workshop/clock = magnet/slow-clock duration +%, water = % of the tank per run (a full tank
+  // starts the run with a shield), canopy = seconds of golden speed at the start, cafe = daily gift +%, signal = collected gears +%
+  const ST_FX = { workshop: [0, 10, 20, 30], water: [0, 20, 40, 60], canopy: [0, 2, 3, 4], cafe: [0, 25, 50, 75], clock: [0, 10, 20, 30], signal: [0, 5, 10, 15] };
+  const GIFT_BASE = 100;
+  const stLv = id => (save.station && save.station.lv[id]) || 0, stFx = id => ST_FX[id][stLv(id)];
+
   /* ============================================================ save */
   const SAVE_KEY = 'nile.train';
   const save = Object.assign({
@@ -136,6 +168,18 @@
     daily: { day: '', best: 0, done: false }, tut: false
   }, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'));
   const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {} };
+  // the station: building levels, the water tower tank (percent) and the completion flag; old saves start at zero
+  if (!save.station || typeof save.station !== 'object') save.station = {};
+  if (!save.station.lv || typeof save.station.lv !== 'object') save.station.lv = {};
+  for (const id of ST_IDS) save.station.lv[id] = Math.max(0, Math.min(3, Math.floor(+save.station.lv[id]) || 0));
+  save.station.water = Math.max(0, Math.min(99, Math.floor(+save.station.water) || 0)); save.station.done = !!save.station.done;
+  if (!save.daily || typeof save.daily !== 'object') save.daily = { day: '', best: 0, done: false };
+  // one daily record serves the daily challenge and the stationmaster's gift (gift = the day it was last collected,
+  // so moving the phone's clock back does not give a second gift)
+  function rollDaily() { const d = today(); if (save.daily.day !== d) { save.daily.day = d; save.daily.best = 0; save.daily.done = false; } }
+  const giftReady = () => today() > String(save.daily.gift || '');
+  const giftAmount = () => Math.round(GIFT_BASE * (1 + stFx('cafe') / 100));
+  function claimGift() { if (!giftReady()) return 0; rollDaily(); const n = giftAmount(); save.daily.gift = today(); save.gears += n; persist(); return n; }
 
   /* ============================================================ art */
   // Any of these images under img/train/ replaces the drawn placeholder (art arrives separately)
@@ -178,7 +222,9 @@
     festive: { cost: 3000, robe: '#FFFFFF', robeS: '#E6E0D2', vest: '#B8322A', trim: '#FFD45E', turban: '#FFF4D6', skin: '#8A5A3C', bag: '#B8322A', sash: true }
   };
   const UP_COST = [120, 300, 700, 1500, 3000];
-  const durOf = p => ({ magnet: 9, shoe: 9, clock: 5, heart: 5, whistle: 0 })[p] + (save.up[p] || 0) * (p === 'clock' || p === 'heart' ? 1 : 2);
+  const durBase = p => ({ magnet: 9, shoe: 9, clock: 5, heart: 5, whistle: 0 })[p] + (save.up[p] || 0) * (p === 'clock' || p === 'heart' ? 1 : 2);
+  // the station's locomotive workshop lengthens the magnet and its clock tower the slow clock
+  const durOf = p => durBase(p) * (p === 'magnet' ? 1 + stFx('workshop') / 100 : p === 'clock' ? 1 + stFx('clock') / 100 : 1);
   const STATION_COST = [0, 1, 2, 3, 4, 5, 6, 8];
 
   /* ============================================================ rng */
@@ -205,7 +251,7 @@
     if (G && G.mode === 'endless' && d >= CH[6].at + 900) { // endless: after the chase the line loops through chapters 2-7, 800 m each
       const k = Math.floor((d - CH[6].at - 900) / 800) % 6; return 1 + k;
     }
-    if (G && G.mode === 'daily') return Math.min(6, Math.floor(d / 330));
+    if (G && G.mode === 'daily') return Math.max(0, Math.min(6, Math.floor(d / 330))); // props start 10 m behind the hero (d < 0)
     let i = 0; while (i < CH.length - 1 && d >= CH[i + 1].at) i++;
     if (G && G.mode !== 'story' && i === 7) i = 6;
     return i;
@@ -222,6 +268,7 @@
       keys: 0, tasks: null, taskNext: z0 + 260, heartNext: z0 + 300 + rnd() * 150, fx: [], toasts: [],
       wind: { t: 8, warn: 0, dir: 0 }, sand: 0, sandT: 10, rain: 0, rainT: 6, blur: 0, shake: 0,
       runStats: { jumps: 0, slides: 0, lanes: 0, roof: 0, clean: 0, cleanBest: 0, chains: 0, ability: 0, secrets: 0, hearts: 0, tasks: 0 },
+      gearAcc: 0, stGears: 0, stFlash: 0, stShield: false, stHead: 0, // station bonuses: signal box gears, water tower shield, canopy start
       revives: 0, final: null, secret: 0, dead: null, slowmo: 1, tut: (mode === 'story' && !save.tut && !startCh) ? { step: 0 } : null,
       won: false, bestFlag: mode === 'endless' && save.best > 200 ? save.best : 0, dailyLen: 2400
     };
@@ -549,6 +596,8 @@
       SND.play('shield'); burst(o.x, o.y, o.z, '#5ACBFF', 10); return;
     }
     G.gears += m; G.score += 5 * multNow();
+    const sb = stFx('signal'); // the signal box: +5% per level, counted in whole percent so it never drifts
+    if (sb) { G.gearAcc += m * sb; if (G.gearAcc >= 100) { G.gearAcc -= 100; G.gears++; G.stGears++; G.stFlash = 0.35; } }
     G.ability = Math.min(1, G.ability + 0.02);
     G.rheart = Math.min(1, G.rheart + (G.golden > 0 ? 0 : 0.006));
     if (G.t - G.chainT < 0.65) G.chain++; else G.chain = 1;
@@ -710,6 +759,7 @@
     // timers
     for (const k in G.pw) { G.pw[k] -= dt; if (G.pw[k] <= 0) delete G.pw[k]; }
     if (G.x2 > 0) G.x2 -= dt;
+    if (G.stFlash > 0) G.stFlash -= dt;
     if (G.chainBoostT > 0) { G.chainBoostT -= dt; if (G.chainBoostT <= 0) G.chainBoost = 0; }
     if (G.golden > 0) { G.golden -= dt; if (G.golden <= 0) { P.inv = 1; $('rheart').classList.remove('gold'); } }
     else if (G.rheart >= 1) startGolden();
@@ -1419,7 +1469,7 @@
   function hud() {
     const P = G.P;
     $('hDist').textContent = num(Math.floor(G.dist));
-    $('hGears').textContent = num(G.gears);
+    $('hGears').textContent = num(G.gears); $('hGears').classList.toggle('bonus', G.stFlash > 0);
     $('hScore').textContent = num(Math.floor(G.score));
     $('hHearts').textContent = num(save.hearts + G.hearts);
     const m = multNow(); const me = $('hMult'); me.textContent = '×' + num(m); me.classList.toggle('hot', G.x2 > 0 || G.chainBoost > 0);
@@ -1447,12 +1497,13 @@
   }
 
   /* ============================================================ flow */
-  const SCREENS = ['scrMenu', 'scrStations', 'scrShop', 'scrMissions', 'scrCodex', 'scrHelp', 'scrPause', 'scrRevive', 'scrOver', 'scrWin'];
+  const SCREENS = ['scrMenu', 'scrStation', 'scrStations', 'scrShop', 'scrMissions', 'scrCodex', 'scrHelp', 'scrPause', 'scrRevive', 'scrOver', 'scrWin'];
   function show(id) {
     SCREENS.forEach(s => $(s).classList.toggle('hidden', s !== id));
+    SP.open = id === 'scrStation';
     const playing = id == null || id === 'scrPause' || id === 'scrRevive';
     $('hud').classList.toggle('hidden', !playing); $('hudLow').classList.toggle('hidden', !playing);
-    if (!playing) { $('lamps').classList.add('hidden'); $('meter').classList.add('hidden'); $('tut').classList.add('hidden'); $('hTask').classList.add('hidden'); }
+    if (!playing) { $('perks').classList.add('hidden'); $('lamps').classList.add('hidden'); $('meter').classList.add('hidden'); $('tut').classList.add('hidden'); $('hTask').classList.add('hidden'); }
   }
   function startRun(mode, ch) {
     SND.unlock();
@@ -1461,6 +1512,7 @@
     onChapter(G.ch);
     SND.music(true); SND.play('whistle');
     lampsUi();
+    stationPerks();
     if (G.tut) setTimeout(() => G && G.tut && !G.tut.wait && toast(t('tutLR'), 2400), 600);
   }
   function pause() { if (state !== 'play') return; state = 'pause'; show('scrPause'); SND.music(false); }
@@ -1497,7 +1549,7 @@
     let note = '';
     if (G.mode === 'endless' || G.mode === 'story') { if (d > save.best) { save.best = d; note = t('newBest'); } else note = t('best', save.best); }
     if (G.mode === 'daily') {
-      if (save.daily.day !== today()) save.daily = { day: today(), best: 0, done: false };
+      rollDaily();
       save.daily.best = Math.max(save.daily.best, sc);
       if (completed && !save.daily.done) { save.daily.done = true; save.gears += 100; note = t('dailyDone'); }
     }
@@ -1509,6 +1561,7 @@
     $('ovMsg').textContent = t('overMsg', G.gears);
     $('ovDist').textContent = num(d) + ' ' + t('m'); $('ovGears').textContent = num(G.gears); $('ovScore').textContent = num(sc);
     $('ovBest').textContent = note;
+    $('ovStation').textContent = G.stGears ? tf('ovStation', { a: num(G.stGears) }) : ''; $('ovStation').classList.toggle('hidden', !G.stGears);
     show('scrOver');
   }
 
@@ -1552,6 +1605,7 @@
   function refreshMenu() {
     applyLang();
     $('mGears').textContent = num(save.gears); $('mHearts').textContent = num(save.hearts);
+    $('btnStation').classList.toggle('gift', giftReady()); $('btnStation').title = giftReady() ? t('giftHint') : t('stTitle');
     $('mStoryInfo').textContent = save.storyDone ? t('storyDone') : t('storyInfo', save.reached + 1) + ' · ' + chName(save.reached);
     $('mEndlessInfo').textContent = t('endlessInfo', save.best);
     $('mDailyInfo').textContent = t('dailyInfo', save.daily.day === today() ? save.daily.best : 0);
@@ -1635,6 +1689,645 @@
     t('helpItems').forEach(([h, p]) => { const d = document.createElement('div'); d.className = 'cx'; d.innerHTML = `<div><b>${h}</b><p>${p}</p></div>`; L.appendChild(d); });
     show('scrHelp');
   }
+  /* ============================================================ the station screen */
+  // «محطة عطبرة»: six buildings on a drawn panorama of Atbara station. Levels: 0 an empty plot
+  // with stakes, 1 scaffolding, 2 the finished building, 3 decorated with lights and flags.
+  // The bonuses live in durOf (magnet, clock), collectGear (signal box), stationPerks (water
+  // tower, canopy) and giftAmount (café). Painted art is optional: img/train/st_bg.webp and
+  // st_<id>_<1-3>.webp replace the drawn placeholders (loaded the first time the screen opens).
+  const CALM = !!((window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) || localStorage.getItem('nile.calm') === '1');
+  const TAU = Math.PI * 2;
+  const easeBack = k => { const c = 1.70158; return 1 + (c + 1) * Math.pow(k - 1, 3) + c * Math.pow(k - 1, 2); };
+  const easeOut = k => 1 - Math.pow(1 - k, 3), easeIO = k => k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+  const SPAL = { ink: '#2B1A12', cream: '#F4E3C3', creamS: '#E3CBA2', creamL: '#FBF0DA', brick: '#B5562E', brickS: '#8E3F22', brickL: '#D9875A', roof: '#C0503A', roofS: '#963A28',
+    navy: '#2A3F66', navyS: '#1C2C4C', gold: '#E2B33C', goldL: '#FFE07A', wood: '#B07A44', woodS: '#7A4E28', plank: '#D8A866', steel: '#6E7C88', steelS: '#4C5662',
+    glass: '#A8DDF2', green: '#3E7A4A', teal: '#2FA39B', red: '#D8483B', slate: '#55606E', slateS: '#3C4550', stone: '#EBD3A6', stoneS: '#D2B482', dark: '#2B2230', white: '#FFF8EA', tank: '#7FA0AA' };
+  const BUNT = ['#D8483B', '#FFF6E4', '#2EA046', '#E2B33C', '#2E7FD0'], BULB = ['#FFEDA8', '#FF9A84', '#A6EFA8', '#9AD6FF', '#FFD45E'];
+  const SP = { open: false, cv: $('stPano'), g: null, w: 0, h: 0, dpr: 1, hz: 0, by: 0, gy: 0, ry: 0, u: 1, lu: 1, plots: [], sky: null, mid: null, front: null, spr: {}, fx: [],
+    t: 0, sel: null, pop: {}, wob: {}, loco: { k: 1, x: 0, x0: 0, x1: 0, v: 0, d: 0, toot: 0 }, shown: 0, hold: 0, party: 0, rocketT: 0, info: '', infoT: 0, art: null, dirty: false, relayout: false, clouds: null, clock: null, clockT: -1, giftT: 0 };
+  SP.g = SP.cv.getContext('2d');
+  const GLOW = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    r.addColorStop(0, 'rgba(255,238,170,1)'); r.addColorStop(0.3, 'rgba(255,206,110,.55)'); r.addColorStop(1, 'rgba(255,180,80,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); return c; })();
+  function mkCanvas(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * SP.dpr)); c.height = Math.max(1, Math.round(h * SP.dpr)); return c; }
+
+  /* -------- painter helpers: they draw on `sg` in building units (x across, y up is negative, 0 = ground) -------- */
+  let sg = null, LWU = 1.4;
+  function sPath(p) { sg.beginPath(); sg.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) sg.lineTo(p[i], p[i + 1]); sg.closePath(); }
+  function sFill(f, k) { if (f) { sg.fillStyle = f; sg.fill(); } if (k !== false) { sg.lineWidth = LWU * (k || 1); sg.strokeStyle = SPAL.ink; sg.lineJoin = 'round'; sg.stroke(); } }
+  const sP = (p, f, k) => { sPath(p); sFill(f, k); };
+  const sR = (x, y, w, h, f, k) => { sg.beginPath(); sg.rect(x, y, w, h); sFill(f, k); };
+  const sC = (x, y, r, f, k) => { sg.beginPath(); sg.arc(x, y, r, 0, TAU); sFill(f, k); };
+  const sE = (x, y, rx, ry, f, k) => { sg.beginPath(); sg.ellipse(x, y, rx, ry, 0, 0, TAU); sFill(f, k); };
+  function sL(p, col, w) { sg.beginPath(); sg.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) sg.lineTo(p[i], p[i + 1]); sg.strokeStyle = col || SPAL.ink; sg.lineWidth = (w || 1) * LWU; sg.lineCap = 'round'; sg.stroke(); }
+  // an arched opening; x, y is its bottom-left corner, h includes the round top
+  function sArch(x, y, w, h, f, k) { const r = w / 2; sg.beginPath(); sg.moveTo(x, y); sg.lineTo(x, y - h + r); sg.arc(x + r, y - h + r, r, Math.PI, 0); sg.lineTo(x + w, y); sg.closePath(); sFill(f, k); }
+  function sBricks(p) { // mortar lines inside a polygon
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let i = 0; i < p.length; i += 2) { x0 = Math.min(x0, p[i]); x1 = Math.max(x1, p[i]); y0 = Math.min(y0, p[i + 1]); y1 = Math.max(y1, p[i + 1]); }
+    sg.save(); sPath(p); sg.clip(); sg.strokeStyle = 'rgba(255,226,196,.32)'; sg.lineWidth = 0.5; sg.beginPath();
+    for (let y = y1 - 4, r = 0; y > y0; y -= 4, r++) { sg.moveTo(x0, y); sg.lineTo(x1, y); for (let x = x0 + (r % 2) * 4; x < x1; x += 8) { sg.moveTo(x, y); sg.lineTo(x, y + 4); } }
+    sg.stroke(); sg.restore();
+  }
+  const sQ = (x1, y1, cx, cy, x2, y2, t) => [(1 - t) * (1 - t) * x1 + 2 * (1 - t) * t * cx + t * t * x2, (1 - t) * (1 - t) * y1 + 2 * (1 - t) * t * cy + t * t * y2];
+  function sLights(dyn, x1, y1, x2, y2, sag, n) { // a string of bulbs; the bulbs themselves twinkle in drawDyn
+    const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2 + sag;
+    sg.beginPath(); sg.moveTo(x1, y1); sg.quadraticCurveTo(cx, cy, x2, y2); sg.strokeStyle = '#3A2A20'; sg.lineWidth = LWU * 0.55; sg.stroke();
+    for (let i = 0; i < n; i++) { const [x, y] = sQ(x1, y1, cx, cy, x2, y2, (i + 0.5) / n); sg.fillStyle = '#4A3A2E'; sg.fillRect(x - 0.7, y - 0.3, 1.4, 1.5); dyn.push({ k: 'bulb', x, y: y + 2, n: dyn.length }); }
+  }
+  function sBunting(x1, y1, x2, y2, sag, n) {
+    const cx = (x1 + x2) / 2, cy = (y1 + y2) / 2 + sag;
+    sg.beginPath(); sg.moveTo(x1, y1); sg.quadraticCurveTo(cx, cy, x2, y2); sg.strokeStyle = '#5A4030'; sg.lineWidth = LWU * 0.5; sg.stroke();
+    for (let i = 0; i < n; i++) { const [x, y] = sQ(x1, y1, cx, cy, x2, y2, (i + 0.5) / n); sP([x - 2.3, y, x + 2.3, y, x, y + 5.4], BUNT[i % 5], 0.45); }
+  }
+  function sScaffold(x0, x1, top, rows) {
+    const n = Math.max(1, Math.round((x1 - x0) / 22)), dx = (x1 - x0) / n;
+    for (let r = 1; r <= rows; r++) for (let i = 0; i < n; i++) { const ya = top * (r - 1) / rows, yb = top * r / rows; sL((i + r) % 2 ? [x0 + i * dx, ya, x0 + (i + 1) * dx, yb] : [x0 + i * dx, yb, x0 + (i + 1) * dx, ya], SPAL.woodS, 0.8); }
+    for (let i = 0; i <= n; i++) sR(x0 + i * dx - 1.3, top, 2.6, -top, SPAL.wood, 0.6);
+    for (let r = 1; r <= rows; r++) sR(x0 - 3, top * r / rows - 1.4, x1 - x0 + 6, 2.8, SPAL.plank, 0.6);
+  }
+  function sPile(x) { // bricks and planks waiting on the site
+    sR(x, -2.6, 16, 2.6, SPAL.plank, 0.5); sR(x + 1, -5.2, 14, 2.6, SPAL.plank, 0.5);
+    for (let i = 0; i < 3; i++) sR(x + 18 + i * 4.2, -3.4, 4, 3.4, SPAL.brickL, 0.5); for (let i = 0; i < 2; i++) sR(x + 20 + i * 4.2, -6.8, 4, 3.4, SPAL.brickL, 0.5);
+  }
+  function sPalm(x, y, h, k) { // a date palm; k scales it
+    sg.save(); sg.translate(x, y); sg.scale(k || 1, k || 1);
+    sP([-2.2, 0, 2.2, 0, 3.2, -h * 0.5, 1.4, -h, -1, -h, 0.6, -h * 0.5], '#8A5A36', 0.7);
+    for (let i = 1; i < 7; i++) sL([-1.6 + i * 0.4, -h * i / 7, 2 + i * 0.3, -h * i / 7 - 1], '#6A4428', 0.4);
+    const fr = [[-16, -6], [-12, 4], [-4, 8], [6, 7], [13, 3], [16, -5], [0, -10]];
+    for (const [fx, fy] of fr) { sg.beginPath(); sg.moveTo(0.4, -h); sg.quadraticCurveTo(fx * 0.5, -h + fy - 7, fx, -h + fy); sg.quadraticCurveTo(fx * 0.45, -h + fy - 2, 0.4, -h + 1.5); sFill(fy < 0 ? '#5E9A44' : '#4A8236', 0.6); }
+    sC(-1.6, -h + 2.6, 1.3, '#E08A2E', 0.4); sC(1.8, -h + 3, 1.3, '#E08A2E', 0.4);
+    sg.restore();
+  }
+
+  /* -------- the six buildings: PAINT[id](level, dyn) for levels 1-3 -------- */
+  const PAINT = {
+    workshop(lv, dyn) {
+      if (lv === 1) {
+        const a = [-44, 0, -44, -22, -36, -22, -36, -27, -27, -27, -27, -20, -24, -20, -24, 0], b = [16, 0, 16, -25, 24, -25, 24, -29, 30, -29, 30, -19, 36, -19, 36, 0];
+        sP(a, SPAL.brick); sBricks(a); sP(b, SPAL.brick); sBricks(b);
+        sScaffold(-48, 40, -50, 2); sPile(-10);
+        sL([-30, 0, -26, -50], SPAL.woodS, 1); sL([-25, 0, -21, -50], SPAL.woodS, 1); for (let y = -6; y > -50; y -= 7) sL([-30 + 4 * y / -50, y, -25 + 4 * y / -50, y], SPAL.woodS, 0.7);
+        dyn.push({ k: 'top', y: -52 }); return;
+      }
+      const f = [-44, 0, -44, -42, -4, -62, 36, -42, 36, 0];
+      sR(22, -88, 8, 42, SPAL.brickS); sR(20, -91, 12, 4, SPAL.slateS);
+      sP(f, SPAL.brick); sBricks(f);
+      sR(-46, -44, 6, 44, SPAL.brickS); sR(32, -44, 6, 44, SPAL.brickS);
+      sP([-50, -40, -4, -67, 42, -40, 42, -35, -4, -61, -50, -35], SPAL.slate);
+      sArch(-27, 0, 46, 44, SPAL.brickL); sArch(-24, 0, 40, 40, SPAL.dark);
+      sL([-16, 0, -12, -9], '#6A6E78', 0.8); sL([8, 0, 4, -9], '#6A6E78', 0.8);
+      sC(-4, -16, 11, SPAL.navy); sC(-4, -16, 7.5, SPAL.navyS); sC(-4, -27, 2.6, SPAL.goldL, 0.7);
+      sR(-17, -7, 26, 4, '#B8322A'); sR(-20, -6.5, 3, 3, SPAL.steelS, 0.6); sR(9, -6.5, 3, 3, SPAL.steelS, 0.6);
+      sArch(-39, -14, 9, 16, SPAL.glass); sArch(23, -14, 9, 16, SPAL.glass); sL([-34.5, -14, -34.5, -28], SPAL.ink, 0.5); sL([27.5, -14, 27.5, -28], SPAL.ink, 0.5);
+      dyn.push({ k: 'smoke', x: 26, y: -93, s: 1 }, { k: 'gear', x: -4, y: -50, r: 6.5, spin: lv === 3 }, { k: 'top', y: lv === 3 ? -82 : -92 });
+      if (lv === 3) {
+        sL([-4, -66, -4, -80], SPAL.ink, 0.8); dyn.push({ k: 'flag', x: -4, y: -80, w: 10, h: 7 });
+        sLights(dyn, -48, -37, -4, -63, 3, 6); sLights(dyn, -4, -63, 40, -37, 3, 6); sBunting(-44, -35, 36, -35, 6, 11);
+        for (const x of [-30, 20]) { sR(x, -31, 3.6, 5, SPAL.goldL, 0.6); dyn.push({ k: 'glow', x: x + 1.8, y: -28.5, r: 7 }); }
+        for (const x of [-33, 21]) { sR(x, -4, 7, 4, SPAL.roof, 0.6); sC(x + 3.5, -6.5, 3.4, SPAL.green, 0.6); sC(x + 2, -7.5, 0.9, '#FF7A9A', false); sC(x + 5, -6, 0.9, '#FFD45E', false); }
+      }
+    },
+    water(lv, dyn) {
+      const leg = (x0, x1, col) => sP([x0 - 2, 0, x0 + 2, 0, x1 + 1.6, -70, x1 - 1.6, -70], col, 0.8);
+      const xl = y => -30 + 10 * y / -70;
+      leg(-12, -8, SPAL.steelS); leg(12, 8, SPAL.steelS);
+      for (const [a, b] of [[0, -35], [-35, -70]]) { sL([xl(a), a, -xl(b), b], SPAL.steelS, 0.8); sL([-xl(a), a, xl(b), b], SPAL.steelS, 0.8); sL([xl(b), b, -xl(b), b], SPAL.steelS, 0.9); }
+      leg(-30, -20, SPAL.steel); leg(30, 20, SPAL.steel);
+      sL([16, 0, 14, -70], SPAL.steelS, 0.7); sL([20, 0, 18, -70], SPAL.steelS, 0.7); for (let y = -6; y > -70; y -= 6) sL([16 - 2 * y / -70, y, 20 - 2 * y / -70, y], SPAL.steelS, 0.5);
+      sR(-31, -73, 62, 3, SPAL.steelS, 0.7); for (let x = -30; x <= 30; x += 10) sL([x, -73, x, -79], SPAL.steelS, 0.6); sL([-30, -79, 30, -79], SPAL.steelS, 0.6);
+      if (lv === 1) {
+        sE(0, -73, 26, 4, SPAL.steelS); sR(-26, -84, 52, 11, SPAL.tank); sE(0, -84, 26, 4, '#9DBAC2');
+        sR(-31.3, -106, 2.6, 33, SPAL.wood, 0.6); sR(28.7, -106, 2.6, 33, SPAL.wood, 0.6); sR(-33, -95, 66, 2.6, SPAL.plank, 0.6);
+        sL([24, -106, 24, -116], SPAL.woodS, 1.2); sL([24, -114, -8, -114], SPAL.woodS, 1.1); sL([-6, -114, -6, -100], SPAL.ink, 0.5); sR(-12, -100, 12, 8, '#9DBAC2', 0.7);
+        sPile(-44); dyn.push({ k: 'top', y: -117 }); return;
+      }
+      sE(0, -73, 26, 5, SPAL.steelS); sR(-26, -106, 52, 33, SPAL.tank, false);
+      sR(10, -106, 16, 33, 'rgba(30,50,60,.2)', false); sR(-19, -105, 5, 31, 'rgba(255,255,255,.28)', false);
+      sL([-26, -95, 26, -95], 'rgba(30,40,50,.45)', 0.6); sL([-26, -84, 26, -84], 'rgba(30,40,50,.45)', 0.6); sR(-26, -106, 52, 33, null);
+      sE(0, -106, 26, 4.5, '#9DBAC2'); sP([-29, -106, 0, -125, 29, -106], SPAL.roof); sP([0, -125, 29, -106, 9, -106], SPAL.roofS, false); sC(0, -127, 2.2, SPAL.gold, 0.7);
+      sL([24, -78, 40, -78], SPAL.steelS, 2.2); sL([40, -78, 40, -66], SPAL.steelS, 2.2); sR(38, -66, 4, 3, SPAL.steelS, 0.6);
+      const fill = 25 * Math.min(1, (save.station.water || 0) / 100); // the gauge shows how full the tank is
+      sR(5, -102, 7, 25, '#E4F3F8', 0.7); if (fill) sR(5, -77 - fill, 7, fill, '#2E9BE0', false); sR(5, -102, 7, 25, null, 0.7);
+      dyn.push({ k: 'top', y: lv === 3 ? -138 : -128 });
+      if (lv === 3) {
+        sL([0, -127, 0, -138], SPAL.ink, 0.8); dyn.push({ k: 'flag', x: 0, y: -138, w: 10, h: 7 });
+        sLights(dyn, -27, -105, 27, -105, 4, 8); sLights(dyn, -27, -72, 27, -72, 4, 8); sBunting(-1, -124, -31, -74, 9, 7); sBunting(1, -124, 31, -74, 9, 7);
+        for (const x of [-30, 30]) { sC(x, -3, 3.2, SPAL.green, 0.6); sC(x - 1, -4.2, 0.9, '#FF7A9A', false); }
+      }
+    },
+    canopy(lv, dyn) {
+      const col = x => { sR(x - 3.2, -3, 6.4, 3, SPAL.navyS, 0.7); sR(x - 1.6, -36, 3.2, 33, SPAL.navy, 0.7); sR(x - 3, -38.5, 6, 2.6, SPAL.gold, 0.6); };
+      if (lv === 1) {
+        col(-38); col(38); sR(-42, -41, 84, 3.5, SPAL.navy, 0.7);
+        sL([-46, -52, 46, -52], SPAL.woodS, 1); for (let x = -40; x <= 40; x += 16) { sL([x, -41, x + 8, -52], SPAL.woodS, 0.8); sL([x + 8, -52, x + 16, -41], SPAL.woodS, 0.8); }
+        sScaffold(-10, 10, -44, 2); sR(-32, -4, 22, 3.6, SPAL.navy, 0.7);
+        for (let i = 0; i < 3; i++) sR(16, -2.2 - i * 2.2, 22, 2.2, i % 2 ? SPAL.roofS : SPAL.roof, 0.5);
+        dyn.push({ k: 'top', y: -54 }); return;
+      }
+      sR(-24, -15, 20, 2.2, SPAL.wood, 0.6); sR(-24, -9.6, 20, 2.6, SPAL.wood, 0.6); sR(-22.5, -7, 1.6, 7, SPAL.navyS, 0.5); sR(-7.5, -7, 1.6, 7, SPAL.navyS, 0.5); sR(-23, -15, 1.4, 6, SPAL.navyS, 0.4); sR(-6.6, -15, 1.4, 6, SPAL.navyS, 0.4);
+      sR(-1, -7, 8, 7, '#8A5A3A', 0.6); sL([1.5, -7, 1.5, -9, 4.5, -9, 4.5, -7], SPAL.ink, 0.5);
+      sR(19, -6, 8, 6, SPAL.roof, 0.6); for (const [fx, fy] of [[-7, -6], [7, -6], [-4, -11], [5, -11], [0, -13]]) { sg.beginPath(); sg.moveTo(23, -6); sg.quadraticCurveTo(23 + fx * 0.4, -6 + fy, 23 + fx, -6 + fy * 0.7); sg.strokeStyle = '#4A8236'; sg.lineWidth = LWU * 1.6; sg.stroke(); }
+      for (const x of [-38, 0, 38]) { col(x); for (const s of [-1, 1]) { sg.beginPath(); sg.arc(x + s * 8, -30, 8, s < 0 ? -Math.PI / 2 : Math.PI, s < 0 ? 0 : -Math.PI / 2); sg.strokeStyle = SPAL.navy; sg.lineWidth = LWU * 0.9; sg.stroke(); } }
+      sR(-50, -41, 100, 3.5, SPAL.navy, 0.7);
+      sP([-50, -41, -44, -54, 44, -54, 50, -41], SPAL.roof); for (let x = -46; x <= 46; x += 4) sL([x, -42, x * 0.88, -53], 'rgba(90,30,20,.35)', 0.5); sR(-45, -56, 90, 2.6, SPAL.roofS, 0.6);
+      sg.beginPath(); sg.moveTo(-50, -38); for (let x = -50; x < 50; x += 5) { sg.lineTo(x + 2.5, -33.5); sg.lineTo(x + 5, -38); } sg.lineTo(50, -41); sg.lineTo(-50, -41); sg.closePath(); sFill(SPAL.cream, 0.6);
+      sL([0, -38, 0, -31], SPAL.ink, 0.6); sP([-2.6, -31, 2.6, -31, 1.8, -26, -1.8, -26], SPAL.navyS, 0.6); sR(-1.5, -30, 3, 3, SPAL.goldL, 0.4);
+      sL([-26, -38, -26, -34], SPAL.ink, 0.4); sL([-14, -38, -14, -34], SPAL.ink, 0.4); sR(-28, -34, 16, 6, SPAL.navyS, 0.6); sL([-26, -32, -16, -32], '#FFFFFF', 0.5); sL([-26, -30, -19, -30], '#FFE07A', 0.5);
+      dyn.push({ k: 'top', y: -56 });
+      if (lv === 3) {
+        sLights(dyn, -50, -33, 50, -33, 2.5, 10); sBunting(-36, -25, -2, -25, 4, 5); sBunting(2, -25, 36, -25, 4, 5);
+        for (const x of [-38, 38]) { sL([x, -36, x + (x < 0 ? 4 : -4), -30], SPAL.ink, 0.4); sC(x + (x < 0 ? 4 : -4), -27, 3.4, SPAL.green, 0.6); sC(x + (x < 0 ? 3 : -3), -28, 1, '#FF6FA0', false); sC(x + (x < 0 ? 5.4 : -5.4), -26.4, 1, '#FFD45E', false); }
+        dyn.push({ k: 'glow', x: 0, y: -28, r: 10 });
+      }
+    },
+    cafe(lv, dyn) {
+      if (lv === 1) {
+        const a = [-34, 0, -34, -22, -28, -22, -28, -12, 6, -12, 6, -21, 14, -21, 14, 0], b = [24, 0, 24, -19, 26, -19, 26, 0];
+        sP(a, SPAL.brickL); sBricks(a); sP(b, SPAL.brickL);
+        sScaffold(-38, 30, -46, 2); sL([-32, -34, 12, -34], SPAL.steelS, 0.8); sL([-32, -34, -32, -28], SPAL.steelS, 0.7); sL([12, -34, 12, -28], SPAL.steelS, 0.7);
+        sR(30, -6, 7, 6, SPAL.steel, 0.6); sL([30.5, -6, 33.5, -10, 36.5, -6], SPAL.ink, 0.5); sPile(-48);
+        dyn.push({ k: 'top', y: -48 }); return;
+      }
+      sR(-34, -38, 60, 38, SPAL.creamL); sR(-34, -5, 60, 5, SPAL.teal, 0.7); sR(20, -38, 6, 38, 'rgba(120,80,40,.12)', false);
+      sR(-37, -42, 66, 4, SPAL.creamS, 0.8);
+      sR(-20, -57, 32, 15, SPAL.navy); sg.strokeStyle = SPAL.gold; sg.lineWidth = LWU * 0.7; sg.strokeRect(-18.3, -55.3, 28.6, 11.6);
+      sP([-8, -52.5, 0, -52.5, -1, -47.5, -7, -47.5], SPAL.white, 0.5); sg.beginPath(); sg.arc(0.3, -50.5, 1.8, -Math.PI / 2, Math.PI / 2); sg.strokeStyle = SPAL.white; sg.lineWidth = LWU * 0.6; sg.stroke(); sL([-9.5, -47, 1.5, -47], SPAL.white, 0.6);
+      sL([-5.5, -53.5, -4.5, -55, -5.5, -56.5], SPAL.goldL, 0.5); sL([-2.5, -53.5, -1.5, -55, -2.5, -56.5], SPAL.goldL, 0.5); sC(5, -50, 2.4, SPAL.gold, 0.5);
+      sR(-28, -28, 34, 16, '#6A4430'); sL([-27, -21, 5, -21], '#8E6040', 0.8);
+      ['#E2B33C', '#D8483B', '#7ABF6A', '#F4E3C3', '#E2B33C', '#9AD6FF'].forEach((c, i) => sR(-26 + i * 5, -25.5, 3, 4.3, c, 0.4));
+      sR(-28, -28, 34, 16, null); sR(-30, -12.5, 38, 3, SPAL.wood, 0.7);
+      sC(0, -15, 2.6, '#3A2A22', 0.6); sR(-0.8, -19.4, 1.6, 3.2, '#3A2A22', 0.5); sL([2, -15.6, 4.6, -18.4], '#3A2A22', 0.9);
+      sL([-25, -12.6, -14, -12.6], SPAL.gold, 0.8); sR(-23.4, -15.6, 2.4, 3, '#F2A93B', 0.4); sR(-19, -15.6, 2.4, 3, '#F2A93B', 0.4);
+      for (let i = 0; i < 9; i++) sR(-32 + i * 5, -36, 5, 7, i % 2 ? SPAL.white : SPAL.red, false);
+      for (let i = 0; i < 9; i++) { sg.beginPath(); sg.arc(-29.5 + i * 5, -29, 2.5, 0, Math.PI); sFill(i % 2 ? SPAL.white : SPAL.red, 0.5); }
+      sR(-32, -36, 45, 7, null, 0.8);
+      sR(14, -26, 10, 26, '#2E7FD0'); sR(15.6, -23.5, 6.8, 9, 'rgba(255,255,255,.18)', false); sC(22, -12.5, 0.9, SPAL.gold, 0.4);
+      sE(37, -9, 7, 1.6, SPAL.wood, 0.6); sR(36.3, -8, 1.4, 8, SPAL.woodS, 0.5); sR(31, -5, 3.4, 1.4, SPAL.woodS, 0.4); sR(40.5, -5, 3.4, 1.4, SPAL.woodS, 0.4); sR(36, -12.2, 2, 2.6, '#F2A93B', 0.4);
+      dyn.push({ k: 'top', y: -57 });
+      if (lv === 3) {
+        sLights(dyn, -32, -27, 13, -27, 2, 8); sLights(dyn, -37, -42, 29, -42, 2.5, 9); sBunting(-20, -56, -36, -42, 3, 3); sBunting(12, -56, 28, -42, 3, 3);
+        for (const x of [-36, 28]) { sL([x, -42, x, -38.5], SPAL.ink, 0.5); sP([x - 2, -38.5, x + 2, -38.5, x + 2.6, -33.5, x, -31, x - 2.6, -33.5], SPAL.gold, 0.6); dyn.push({ k: 'glow', x, y: -35, r: 8 }); }
+        for (let i = 0; i < 7; i++) { sC(-33 + (i % 2) * 2, -6 - i * 4.3, 2.1, i % 3 ? '#D6408A' : '#4A8236', false); }
+        dyn.push({ k: 'glow', x: -4, y: -50, r: 18 });
+      }
+    },
+    clock(lv, dyn) {
+      sR(-18, -12, 36, 12, SPAL.stoneS); sArch(-5, 0, 10, 11, SPAL.woodS);
+      if (lv === 1) {
+        const a = [-13, -12, -13, -54, -7, -54, -7, -58, 3, -58, 3, -55, 13, -55, 13, -12];
+        sP(a, SPAL.stone); sArch(-2.5, -30, 5, 10, '#6A4A32');
+        sScaffold(-20, 20, -78, 3);
+        sL([14, -78, 14, -96], SPAL.woodS, 1.2); sL([20, -94, -12, -94], SPAL.woodS, 1.1); sL([-10, -94, -10, -86], SPAL.ink, 0.5);
+        sC(-10, -80, 6, SPAL.white); sL([-10, -80, -10, -84], SPAL.ink, 0.6); sL([-10, -80, -7.5, -80], SPAL.ink, 0.6);
+        sPile(-46); dyn.push({ k: 'top', y: -97 }); return;
+      }
+      sR(-13, -100, 26, 88, SPAL.stone); sR(7, -100, 6, 88, 'rgba(150,110,60,.18)', false);
+      for (let y = -16; y > -98; y -= 8) { sR(-13, y - 4, 3, 4, 'rgba(255,255,255,.28)', false); sR(10, y - 4, 3, 4, 'rgba(120,80,40,.16)', false); }
+      sR(-13, -100, 26, 88, null); sArch(-3, -36, 6, 12, '#6A4A32'); sArch(-3, -66, 6, 12, '#6A4A32');
+      sR(-16, -101.5, 32, 3, SPAL.stoneS, 0.8); sR(-15, -122, 30, 20.5, SPAL.stone); sR(9, -122, 6, 20.5, 'rgba(150,110,60,.18)', false);
+      sC(0, -111.5, 9.5, SPAL.white); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; sL([Math.cos(a) * 7.6, -111.5 + Math.sin(a) * 7.6, Math.cos(a) * 8.8, -111.5 + Math.sin(a) * 8.8], SPAL.ink, i % 3 ? 0.35 : 0.7); }
+      sR(-17, -125, 34, 3, SPAL.stoneS, 0.8);
+      sg.beginPath(); sg.moveTo(-14, -125); sg.bezierCurveTo(-14, -136, -6, -141, 0, -141); sg.bezierCurveTo(6, -141, 14, -136, 14, -125); sg.closePath(); sFill(SPAL.roof);
+      sg.beginPath(); sg.moveTo(3, -140.6); sg.bezierCurveTo(9, -139, 14, -134, 14, -125); sg.lineTo(5, -125); sg.closePath(); sFill(SPAL.roofS, false);
+      dyn.push({ k: 'clock', x: 0, y: -111.5, r: 9.5, glow: lv === 3 });
+      if (lv === 3) {
+        sL([0, -141, 0, -153], SPAL.ink, 0.8); dyn.push({ k: 'flag', x: 0, y: -153, w: 12, h: 8, sudan: true }, { k: 'top', y: -154 });
+        sLights(dyn, -14.5, -120, -14.5, -14, 0, 8); sLights(dyn, 14.5, -120, 14.5, -14, 0, 8); sLights(dyn, -17, -126, 17, -126, 2, 5);
+        sBunting(-16, -100, -47, -2, 12, 7); sBunting(16, -100, 47, -2, 12, 7);
+      } else { sL([0, -141, 0, -147], SPAL.gold, 1); sC(0, -148, 1.7, SPAL.gold, 0.6); dyn.push({ k: 'top', y: -150 }); }
+    },
+    signal(lv, dyn) {
+      const base = [-26, 0, -26, -26, 16, -26, 16, 0];
+      sP(base, SPAL.brick); sBricks(base); sR(-6, -18, 9, 18, SPAL.woodS); sR(8, -20, 5, 6, SPAL.glass, 0.6);
+      if (lv === 1) {
+        for (const x of [-30, -12, 6, 18]) sR(x, -50, 2.4, 24, SPAL.wood, 0.6);
+        sR(-31, -51, 52, 2.4, SPAL.wood, 0.6); sR(-31, -28, 52, 2.4, SPAL.plank, 0.6); sScaffold(-34, 22, -56, 2);
+        sL([20, 0, 46, -12], SPAL.steelS, 1.6); sR(28, -3, 12, 3, SPAL.red, 0.6); sPile(-48);
+        dyn.push({ k: 'top', y: -57 }); return;
+      }
+      sL([40, 0, 18, -26], SPAL.woodS, 1.3); for (let i = 1; i < 6; i++) sL([40 - i * 3.7 - 2, -i * 4.33, 40 - i * 3.7 + 2, -i * 4.33], SPAL.woodS, 0.9);
+      sL([40, -8, 18, -34], SPAL.woodS, 0.7); for (let i = 0; i < 4; i++) sL([40 - i * 7.3, -i * 8.7, 40 - i * 7.3, -i * 8.7 - 8], SPAL.woodS, 0.5);
+      sR(16, -28, 8, 2.6, SPAL.wood, 0.6);
+      sR(-30, -50, 50, 24, SPAL.green); sR(-30, -28.5, 50, 2.5, SPAL.cream, 0.6); sR(-30, -50, 50, 2.5, SPAL.cream, 0.6);
+      for (let i = 0; i < 4; i++) { const x = -27 + i * 11.6; sR(x, -46, 10, 15, SPAL.glass, 0.6); sL([x + 2, -33, x + 7, -44], 'rgba(255,255,255,.6)', 0.5); sL([x + 3, -31, x + 3, -35], '#B8322A', 0.6); sL([x + 6.5, -31, x + 6.5, -34], '#2E7FD0', 0.6); }
+      sR(6, -65, 4, 8, SPAL.brickS, 0.6); sP([-34, -50, -24, -60, 14, -60, 24, -50], SPAL.slate); sL([-24, -60, 14, -60], SPAL.slateS, 0.8);
+      sR(-44, -3, 8, 3, SPAL.stoneS, 0.6); sR(-41.2, -74, 2.4, 71, SPAL.steel, 0.6); for (let y = -8; y > -70; y -= 6) sL([-43.6, y, -41.2, y], SPAL.steelS, 0.5); sC(-40, -75, 1.6, SPAL.ink, false);
+      dyn.push({ k: 'sema', x: -40, y: -69 }, { k: 'top', y: -77 });
+      if (lv === 3) {
+        sLights(dyn, -34, -50, 24, -50, 2.5, 9); sLights(dyn, 40, -9, 18, -35, 0, 5); sBunting(-40, -72, 8, -64, 6, 8);
+        for (let i = 0; i < 4; i++) dyn.push({ k: 'glow', x: -22 + i * 11.6, y: -38, r: 8 });
+        sR(-28, -26, 44, 3, SPAL.woodS, 0.6); for (let i = 0; i < 10; i++) sC(-26 + i * 4.4, -27, 1.4, i % 2 ? '#FF6FA0' : '#FFD45E', false);
+      }
+    }
+  };
+  const ST_TALL = { workshop: 96, water: 140, canopy: 58, cafe: 60, clock: 156, signal: 80 };
+  function sStakes() {
+    const fl = (x1, y1, x2, y2) => { sL([x1, y1, x2, y2], '#7A5A3A', 0.45); const n = Math.max(2, Math.round(Math.hypot(x2 - x1, y2 - y1) / 9)); for (let i = 1; i < n; i++) { const x = x1 + (x2 - x1) * i / n, y = y1 + (y2 - y1) * i / n; sP([x - 1.6, y, x + 1.6, y, x, y + 3.4], i % 2 ? SPAL.white : SPAL.red, 0.3); } };
+    const st = (x, y) => sP([x - 1.5, y, x + 1.5, y, x + 1.5, y - 9, x, y - 11, x - 1.5, y - 9], SPAL.wood, 0.7);
+    st(-34, -9); st(34, -9); fl(-34, -17, 34, -17); fl(-34, -17, -42, -8); fl(34, -17, 42, -8); st(-42, 0); st(42, 0); fl(-42, -8, 42, -8);
+    sPile(10); sR(-24, -12, 1.6, 12, SPAL.woodS, 0.5); sR(-30, -18, 13, 8, SPAL.cream, 0.6); sg.save(); sg.translate(-23.5, -14); sg.scale(0.55, 0.55); sg.drawImage(GEAR.n, -6, -6, 12, 12); sg.restore();
+  }
+
+  /* -------- dynamic bits: bulbs, smoke, clock hands, the semaphore arm, flags -------- */
+  function stSmoke(g, x, y, s, t, k) { g.fillStyle = '#FAFAFA'; for (let i = 0; i < 4; i++) { const ph = (t * (k || 0.32) + i / 4) % 1; g.globalAlpha = 0.7 * (1 - ph); g.beginPath(); g.arc(x + ph * 9 * s + Math.sin(t + i * 2) * s, y - ph * 24 * s, s * (2.2 + ph * 5), 0, TAU); g.fill(); } g.globalAlpha = 1; }
+  function stClockHands(g, x, y, r, glow, fixed) {
+    if (glow) { g.globalAlpha = 0.55; g.drawImage(GLOW, x - r * 2.2, y - r * 2.2, r * 4.4, r * 4.4); g.globalAlpha = 1; }
+    if (!fixed && SP.clockT !== Math.floor(SP.t)) { SP.clockT = Math.floor(SP.t); const d = new Date(); SP.clock = [d.getHours() % 12 + d.getMinutes() / 60, d.getMinutes() + d.getSeconds() / 60]; }
+    const [hr, mn] = fixed || SP.clock || [10, 10], hand = (a, l, w) => { g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.sin(a) * l, y - Math.cos(a) * l); g.stroke(); };
+    g.strokeStyle = SPAL.ink; g.lineCap = 'round'; hand(hr / 12 * TAU, r * 0.5, r * 0.17); hand(mn / 60 * TAU, r * 0.78, r * 0.11);
+    g.fillStyle = '#B8322A'; g.beginPath(); g.arc(x, y, r * 0.13, 0, TAU); g.fill();
+  }
+  function stSema(g, x, y, u, t) { // rises to "go" and drops to "stop" every eight seconds
+    const ph = t % 8, k = CALM ? 1 : ph < 0.6 ? ph / 0.6 : ph < 4 ? 1 : ph < 4.6 ? 1 - (ph - 4) / 0.6 : 0;
+    g.save(); g.translate(x, y); g.scale(u, u);
+    const go = k > 0.5; g.globalAlpha = 0.85; g.drawImage(GLOW, -7, 2, 14, 14); g.globalAlpha = 1;
+    g.fillStyle = go ? '#5CFF6A' : '#FF4B3A'; g.beginPath(); g.arc(0, 9, 1.8, 0, TAU); g.fill();
+    g.scale(-1, 1); g.rotate(-0.75 * easeIO(k)); g.fillStyle = '#C8302A'; g.strokeStyle = SPAL.ink; g.lineWidth = 0.9;
+    g.beginPath(); g.rect(0, -1.7, 15, 3.4); g.fill(); g.stroke(); g.fillStyle = '#FFF'; g.fillRect(10.5, -1.7, 1.8, 3.4);
+    g.restore();
+  }
+  function stFlag(g, x, y, u, t, f) {
+    const w = f.w * u, h = f.h * u, n = 6, wv = i => CALM ? 0 : Math.sin(t * 5 - i * 0.9) * h * 0.14 * (i / n);
+    const band = (y0, y1, col) => { g.beginPath(); for (let i = 0; i <= n; i++) g.lineTo(i * w / n, y0 + wv(i)); for (let i = n; i >= 0; i--) g.lineTo(i * w / n, y1 + wv(i)); g.closePath(); g.fillStyle = col; g.fill(); };
+    g.save(); g.translate(x, y);
+    if (f.sudan) { band(0, h / 3, '#D21034'); band(h / 3, h * 2 / 3, '#FFFFFF'); band(h * 2 / 3, h, '#111111'); g.beginPath(); g.moveTo(0, wv(0)); g.lineTo(w * 0.4, h / 2 + wv(2.4)); g.lineTo(0, h + wv(0)); g.closePath(); g.fillStyle = '#007229'; g.fill(); }
+    else { g.beginPath(); g.moveTo(0, 0); for (let i = 1; i <= n; i++) g.lineTo(i * w / n, h * i / n / 2 + wv(i)); for (let i = n; i >= 0; i--) g.lineTo(i * w / n, h - h * i / n / 2 + wv(i)); g.closePath(); g.fillStyle = '#D8483B'; g.fill(); g.fillStyle = '#FFD45E'; g.fillRect(0, h * 0.42, w * 0.35, h * 0.16); }
+    g.strokeStyle = 'rgba(43,26,18,.7)'; g.lineWidth = Math.max(0.6, u * 0.5); g.strokeRect(0, 0, 0.01, h); g.restore();
+  }
+  function drawDyn(g, p, s, pop) {
+    const u = SP.u, t = SP.t, X = x => p.x + x * u, Y = y => SP.gy + y * u, since = pop ? pop.t - 0.8 : 99;
+    for (const f of s.dyn) switch (f.k) {
+      case 'bulb': { if (since < f.n * 0.04) break; const a = CALM ? 0.85 : 0.62 + 0.38 * Math.sin(t * 3.1 + f.n * 1.9), R = 6.5 * u;
+        g.globalAlpha = a * 0.8; g.drawImage(GLOW, X(f.x) - R, Y(f.y) - R, R * 2, R * 2); g.globalAlpha = 1; g.fillStyle = BULB[f.n % 5]; g.beginPath(); g.arc(X(f.x), Y(f.y), 1.45 * u, 0, TAU); g.fill(); break; }
+      case 'glow': { if (since < 0.3) break; const R = f.r * u * (CALM ? 1 : 0.93 + 0.07 * Math.sin(t * 5 + f.x)); g.globalAlpha = 0.6; g.drawImage(GLOW, X(f.x) - R, Y(f.y) - R, R * 2, R * 2); g.globalAlpha = 1; break; }
+      case 'smoke': stSmoke(g, X(f.x), Y(f.y), u * f.s, t); break;
+      case 'gear': { g.save(); g.translate(X(f.x), Y(f.y)); if (f.spin && !CALM) g.rotate(t * 0.8); const r = f.r * u; g.drawImage(GEAR.n, -r, -r, r * 2, r * 2); g.restore(); break; }
+      case 'clock': stClockHands(g, X(f.x), Y(f.y), f.r * u, f.glow); break;
+      case 'sema': stSema(g, X(f.x), Y(f.y), u, t); break;
+      case 'flag': stFlag(g, X(f.x), Y(f.y), u, t, f); break;
+    }
+  }
+
+  /* -------- layers: the sky, the far scene with the old station, the track in front -------- */
+  function stSky() {
+    const w = SP.w, h = SP.h, c = mkCanvas(w, h), g = c.getContext('2d'); g.scale(SP.dpr, SP.dpr);
+    const gr = g.createLinearGradient(0, 0, 0, SP.hz); gr.addColorStop(0, '#79C3EE'); gr.addColorStop(0.6, '#C4E2EE'); gr.addColorStop(1, '#FFE0AC'); g.fillStyle = gr; g.fillRect(0, 0, w, SP.hz + 2);
+    const sx = w * 0.66, sy = SP.hz - h * 0.07, sun = g.createRadialGradient(sx, sy, 0, sx, sy, h * 0.7);
+    sun.addColorStop(0, 'rgba(255,244,200,.95)'); sun.addColorStop(0.18, 'rgba(255,214,140,.45)'); sun.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = sun; g.fillRect(0, 0, w, SP.hz + 2);
+    g.fillStyle = '#FFF6D8'; g.beginPath(); g.arc(sx, sy, h * 0.065, 0, TAU); g.fill();
+    return c;
+  }
+  function paintStation(HW, done) { // the old station building, centre bottom at 0,0
+    for (const s of [-1, 1]) sPalm(s * (HW - 22), 0, 66, 1);
+    for (const s of [-1, 1]) { const x0 = s < 0 ? -HW : 40, x1 = s < 0 ? -40 : HW;
+      sR(x0, -30, x1 - x0, 30, SPAL.cream); sR(x0, -6, x1 - x0, 6, SPAL.creamS, false);
+      for (let x = x0 + 9; x + 12 <= x1 - 5; x += 18) { sArch(x, 0, 12, 22, '#B98A5E', 0.8); sArch(x + 2, 0, 8, 18, '#8A5E3C', false); }
+      sR(x0, -30, x1 - x0, 30, null); sP(s < 0 ? [-HW - 5, -30, -HW + 6, -40, -40, -40, -40, -30] : [40, -30, 40, -40, HW - 6, -40, HW + 5, -30], SPAL.roof); }
+    sR(-40, -46, 80, 46, SPAL.creamL); sR(-40, -46, 6, 46, SPAL.creamS, 0.6); sR(34, -46, 6, 46, SPAL.creamS, 0.6);
+    sArch(-12, 0, 24, 31, SPAL.creamS); sArch(-10, 0, 20, 28, '#7A4E30'); sR(-8, -16, 7.5, 16, SPAL.navy, 0.6); sR(0.5, -16, 7.5, 16, SPAL.navy, 0.6);
+    sArch(-31, -12, 9, 16, SPAL.glass, 0.8); sArch(22, -12, 9, 16, SPAL.glass, 0.8);
+    sR(-28, -45, 56, 12, SPAL.navy); sg.strokeStyle = SPAL.gold; sg.lineWidth = LWU * 0.7; sg.strokeRect(-26.5, -43.5, 53, 9);
+    sg.fillStyle = '#FFE7A0'; sg.textAlign = 'center'; sg.textBaseline = 'middle'; sg.font = `700 ${lang === 'ar' ? 9 : 7.5}px Baloo, sans-serif`; sg.fillText(lang === 'ar' ? 'عطبرة' : 'ATBARA', 0, lang === 'ar' ? -38.4 : -38.8);
+    sR(-44, -49, 88, 3.5, SPAL.creamS, 0.8); sP([-44, -49, 0, -66, 44, -49], SPAL.creamL); sg.save(); sg.translate(0, -55.5); sg.drawImage(GEAR.n, -5.5, -5.5, 11, 11); sg.restore();
+    for (const s of [-1, 1]) { sR(s * 41 - 5, -60, 10, 13, SPAL.cream, 0.8); sg.beginPath(); sg.moveTo(s * 41 - 5.5, -60); sg.quadraticCurveTo(s * 41, -71, s * 41 + 5.5, -60); sg.closePath(); sFill(SPAL.roof, 0.8); sL([s * 41, -69, s * 41, -73], SPAL.gold, 0.9); }
+    if (done) { // the reward: golden locomotive banners and bunting between the turrets
+      sBunting(-40, -61, 40, -61, 9, 14);
+      for (const s of [-1, 1]) { const x = s * 18; sR(x - 5, -31, 10, 25, SPAL.navy, 0.7); sg.beginPath(); sg.moveTo(x - 5, -6); for (let i = 0; i < 5; i++) { sg.lineTo(x - 5 + i * 2.5 + 1.25, -3.5); sg.lineTo(x - 5 + (i + 1) * 2.5, -6); } sFill(SPAL.gold, 0.5);
+        sR(x - 3.6, -21, 6, 4, SPAL.goldL, 0.4); sR(x + 1, -24, 2.4, 7, SPAL.goldL, 0.4); sR(x - 4, -17.5, 8, 1.2, SPAL.gold, false); sC(x - 2, -15.5, 1.3, SPAL.gold, 0.3); sC(x + 1.6, -15.5, 1.3, SPAL.gold, 0.3); sR(x - 1.5, -26, 1.6, 2.4, SPAL.gold, 0.3); }
+    }
+  }
+  function stMid() {
+    const w = SP.w, h = SP.h, c = mkCanvas(w, h), g = c.getContext('2d'); g.scale(SP.dpr, SP.dpr); sg = g; LWU = 1.4;
+    const hz = SP.hz, by = SP.by, gy = SP.gy, u = SP.u, art = SP.art && SP.art.st_bg;
+    if (art) { // painted backdrop: its 70% line sits on the back platform
+      const k = Math.max(w / art.naturalWidth, by / (art.naturalHeight * 0.7)), dw = art.naturalWidth * k, dh = art.naturalHeight * k;
+      g.drawImage(art, (w - dw) / 2, by - dh * 0.7, dw, dh); g.fillStyle = '#EBC28C'; g.fillRect(0, by + dh * 0.3 - 1, w, h);
+    } else {
+      for (const [cx, mw, mh] of [[0.06, 0.2, 0.07], [0.27, 0.16, 0.045], [0.5, 0.28, 0.085], [0.78, 0.2, 0.06], [0.98, 0.18, 0.05]]) {
+        const x0 = (cx - mw / 2) * w, x1 = (cx + mw / 2) * w, s = mw * w * 0.12, top = hz - mh * h;
+        g.fillStyle = '#E2A070'; g.beginPath(); g.moveTo(x0, hz + 1); g.lineTo(x0 + s, top); g.lineTo(x1 - s, top); g.lineTo(x1, hz + 1); g.fill();
+        g.fillStyle = '#EDB487'; g.fillRect(x0 + s, top, x1 - x0 - 2 * s, Math.max(1.5, h * 0.008)); }
+      const hzg = g.createLinearGradient(0, hz - h * 0.06, 0, hz); hzg.addColorStop(0, 'rgba(255,226,180,0)'); hzg.addColorStop(1, 'rgba(255,226,180,.75)'); g.fillStyle = hzg; g.fillRect(0, hz - h * 0.06, w, h * 0.06);
+      g.fillStyle = '#EBC28C'; g.fillRect(0, hz, w, h - hz);
+      for (let i = 0; i < 9; i++) { g.save(); g.globalAlpha = 0.55; sPalm(((i * 0.137 + 0.05) % 1) * w, hz + 2, 30, u * 0.45); g.restore(); }
+      g.save(); g.translate(w / 2, by); g.scale(u, u); paintStation(Math.min(205, SP.plots[0].w * 1.25 / u), !!save.station.done); g.restore();
+    }
+    g.fillStyle = '#D9C29A'; g.fillRect(0, by - 1, w, h * 0.02); g.fillStyle = 'rgba(90,60,30,.25)'; g.fillRect(0, by - 1 + h * 0.02, w, 1.5);
+    const r1 = by + h * 0.04, r2 = by + h * 0.058; g.fillStyle = '#6A4A36'; for (let x = 4; x < w; x += 9) g.fillRect(x, r1 - 1, 3, r2 - r1 + 3);
+    g.fillStyle = '#AEB7C0'; g.fillRect(0, r1 - 1, w, 1.6); g.fillRect(0, r2 - 1, w, 2);
+    g.fillStyle = '#DCC6A0'; g.fillRect(0, gy - h * 0.035, w, h * 0.035); g.fillStyle = 'rgba(120,90,50,.22)'; for (let x = 14; x < w; x += 28) g.fillRect(x, gy - h * 0.035, 1, h * 0.035);
+    return c;
+  }
+  function stFront() {
+    const w = SP.w, h = SP.h, gy = SP.gy, ry = SP.ry, c = mkCanvas(w, h), g = c.getContext('2d'); g.scale(SP.dpr, SP.dpr);
+    const fy = gy + h * 0.035, rb = ry - h * 0.034;
+    g.fillStyle = '#C9AE84'; g.fillRect(0, gy, w, fy - gy); g.fillStyle = '#F2C14E'; g.fillRect(0, gy, w, Math.max(1.5, h * 0.007));
+    g.fillStyle = 'rgba(90,60,30,.25)'; for (let x = 20; x < w; x += 34) g.fillRect(x, gy + 2, 1, fy - gy - 2);
+    g.fillStyle = '#8E6A52'; g.fillRect(0, fy, w, h - fy); g.fillStyle = 'rgba(40,25,15,.25)'; g.fillRect(0, fy, w, 2);
+    let s = 7; const r = () => (s = (s * 16807) % 2147483647) / 2147483647; g.fillStyle = 'rgba(255,240,220,.18)'; for (let i = 0; i < w / 3; i++) g.fillRect(r() * w, fy + r() * (h - fy), 1.5, 1.5);
+    g.fillStyle = '#5A3A26'; for (let x = -10; x < w; x += 13) { g.beginPath(); g.moveTo(x, rb - 1); g.lineTo(x + 5, rb - 1); g.lineTo(x + 8, ry + 2); g.lineTo(x + 3, ry + 2); g.fill(); }
+    g.fillStyle = '#B9C2CC'; g.fillRect(0, rb - 1.6, w, 2.2); g.fillRect(0, ry - 2.2, w, 3); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(0, ry - 2.2, w, 1);
+    return c;
+  }
+
+  /* -------- a building sprite per plot (its own canvas so it can pop when it grows) -------- */
+  function paintBuilding(g, id, lv, dyn) {
+    const keep = [sg, LWU]; sg = g; LWU = 1.4;
+    if (lv > 0) PAINT[id](lv, dyn);
+    [sg, LWU] = keep;
+  }
+  function makeSprite(p) {
+    const lv = stLv(p.id), u = SP.u, cw = Math.ceil(p.w * 1.3 + 24), top = Math.ceil(SP.gy), ch = top + 10, c = mkCanvas(cw, ch), g = c.getContext('2d'), dyn = [];
+    const art = SP.art && SP.art['st_' + p.id + '_' + lv];
+    g.setTransform(SP.dpr, 0, 0, SP.dpr, 0, 0); g.translate(cw / 2, top);
+    if (art) { // painted building: as wide as the plot, standing on the platform
+      const W = p.w * 1.08, H = W * art.naturalHeight / art.naturalWidth; g.drawImage(art, -W / 2, -H + 2 * u, W, H); dyn.push({ k: 'top', y: -H / u });
+    } else {
+      g.scale(u, u); sg = g; LWU = 1.4; sE(0, 1, 50, 6, 'rgba(110,70,35,.16)', false);
+      if (lv === 0) { // empty plot: the future building as a pale ghost behind the stakes
+        const gc = mkCanvas(cw, ch), gg = gc.getContext('2d'); gg.setTransform(SP.dpr, 0, 0, SP.dpr, 0, 0); gg.translate(cw / 2, top); gg.scale(u, u); paintBuilding(gg, p.id, 2, []);
+        gg.setTransform(1, 0, 0, 1, 0, 0); gg.globalCompositeOperation = 'source-in'; gg.fillStyle = '#F4FBFF'; gg.fillRect(0, 0, gc.width, gc.height);
+        g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 0.34; g.drawImage(gc, 0, 0); g.restore(); sg = g; LWU = 1.4;
+        sStakes(); dyn.push({ k: 'top', y: -22 });
+      } else paintBuilding(g, p.id, lv, dyn);
+    }
+    const tp = dyn.find(f => f.k === 'top');
+    return { c, ox: p.x - cw / 2, cw, ch, dyn: dyn.filter(f => f.k !== 'top'), top: tp ? tp.y : -60 };
+  }
+  function paintIcon(cv, id) { // the finished building, small, for the cards and the in-run chips
+    const g = cv.getContext('2d'), S = cv.width, art = SP.art && SP.art['st_' + id + '_2']; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, S, S);
+    if (art) { const k = S * 0.94 / Math.max(art.naturalWidth, art.naturalHeight); g.drawImage(art, (S - art.naturalWidth * k) / 2, S - art.naturalHeight * k, art.naturalWidth * k, art.naturalHeight * k); return; }
+    const k = Math.min(S * 0.94 / 104, S * 0.92 / ST_TALL[id]), dyn = [], keep = [sg, LWU];
+    g.translate(S / 2, S * 0.97); g.scale(k, k); sg = g; LWU = Math.max(1.4, 2.4 / k * (S / 72)); PAINT[id](2, dyn); [sg, LWU] = keep;
+    for (const f of dyn) { if (f.k === 'gear') g.drawImage(GEAR.n, f.x - f.r, f.y - f.r, f.r * 2, f.r * 2); if (f.k === 'clock') stClockHands(g, f.x, f.y, f.r, false, [10, 10]); if (f.k === 'sema') stSema(g, f.x, f.y, 1, 0); }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  /* -------- the stationmaster, the locomotive, clouds, particles -------- */
+  const masterAt = () => { const p = SP.plots[3]; return { x: p.x + 49 * SP.u, y: SP.gy }; }; // beside the café's tea table
+  function drawMaster(g) {
+    const m = masterAt(), ready = giftReady(), t = SP.t, u = SP.u, keep = [sg, LWU];
+    g.save(); g.translate(m.x, m.y); g.scale(u, u); sg = g; LWU = 1.2;
+    sR(-3, -9, 2.6, 9, SPAL.navyS, 0.6); sR(0.4, -9, 2.6, 9, SPAL.navyS, 0.6); sE(-1.8, -0.6, 2.3, 1, '#1A1410', false); sE(1.8, -0.6, 2.3, 1, '#1A1410', false);
+    const wave = ready && !CALM ? Math.sin(t * 7) * 0.45 : 0;
+    sL([5, -20.5, ready ? 9 + Math.sin(-1.9 + wave) * 3 : 6.5, ready ? -27 + wave * 3 : -11], SPAL.navy, 2.3);
+    if (ready) sC(9 + Math.sin(-1.9 + wave) * 3, -27.6 + wave * 3, 1.3, '#8A5A3C', 0.4); else sC(6.5, -10.5, 1.3, '#8A5A3C', 0.4);
+    sP([-5.5, -22, 5.5, -22, 6.4, -7, -6.4, -7], SPAL.navy, 0.7); for (const y of [-19, -15.5, -12]) sC(0, y, 0.7, SPAL.gold, false);
+    sP([-2.6, -22, 2.6, -22, 0, -19.3], SPAL.white, 0.4);
+    sL([-5, -20.5, -6.5, -11], SPAL.navy, 2.3); sC(-6.5, -10.5, 1.3, '#8A5A3C', 0.4);
+    if (ready) { sP([-10, -11, -3.5, -11, -2.6, -4, -10.9, -4], '#B8864E', 0.6); sL([-9.6, -11, -3.9, -11], '#C8302A', 0.9); g.drawImage(GEAR.n, -8.6, -9.6, 4.6, 4.6); }
+    sC(0, -25.6, 3.6, '#8A5A3C', 0.6); sR(-1.7, -24.7, 3.4, 0.8, '#2B1A12', false); sC(-1.3, -26.4, 0.45, '#2B1A12', false); sC(1.3, -26.4, 0.45, '#2B1A12', false);
+    sP([-3.9, -27.6, 3.9, -27.6, 3.4, -30.6, -3.4, -30.6], '#B8322A', 0.6); sR(-4.7, -28.1, 9.4, 1.3, SPAL.navyS, 0.4); sC(0, -29.2, 0.8, SPAL.gold, false);
+    [sg, LWU] = keep; g.restore();
+  }
+  function drawLoco(g) {
+    const L = SP.loco, lu = SP.lu, x = L.x, y = SP.ry, gold = !!save.station.done, keep = [sg, LWU];
+    if (x < -2) return;
+    const B = gold ? '#E2B33C' : SPAL.navy, BS = gold ? '#B8892A' : SPAL.navyS, hi = gold ? '#FFE58A' : '#4A6290', wa = L.d / 6;
+    g.save(); g.translate(x, y); g.scale(lu, lu); sg = g; LWU = 1.25;
+    const wheel = (wx, r) => { sC(wx, -r, r, '#B8322A', 0.8); sC(wx, -r, r * 0.35, SPAL.gold, 0.5); for (let i = 0; i < 4; i++) { const a = wa + i * Math.PI / 4; sL([wx - Math.cos(a) * r * 0.85, -r - Math.sin(a) * r * 0.85, wx + Math.cos(a) * r * 0.85, -r + Math.sin(a) * r * 0.85], '#7A1E18', 0.5); } };
+    for (const [x0, col] of [[-180, gold ? '#F4E3C3' : '#7A4A2E'], [-134, gold ? '#FFF1CC' : '#A8392C']]) {
+      sR(x0, -26, 40, 18, col); for (let i = 1; i < 5; i++) sL([x0 + i * 8, -25, x0 + i * 8, -9], 'rgba(0,0,0,.25)', 0.5); sR(x0 + 14, -23, 12, 13, gold ? '#E2B33C' : 'rgba(0,0,0,.18)', 0.6); sR(x0 - 1, -28, 42, 2.4, BS, 0.6);
+      wheel(x0 + 8, 4); wheel(x0 + 32, 4); sR(x0 + 40, -14, 6, 2, '#222', false); }
+    sR(-90, -26, 28, 16, B); sR(-90, -21, 28, 2, gold ? SPAL.white : SPAL.gold, false); sR(-90, -26, 28, 16, null); for (let i = 0; i < 4; i++) sC(-86 + i * 7, -27, 3, '#24201C', 0.5);
+    wheel(-84, 4); wheel(-68, 4); sR(-62, -14, 4, 2, '#222', false);
+    sR(-60, -32, 16, 22, B); sR(-57, -29, 7, 7, '#FFE9B8', 0.7); sR(-62, -35, 20, 3, BS, 0.7);
+    sg.beginPath(); sg.moveTo(-44, -11); sg.lineTo(-44, -21); sg.quadraticCurveTo(-44, -25, -40, -25); sg.lineTo(-13, -25); sg.lineTo(-13, -11); sg.closePath(); sFill(B);
+    sR(-44, -24, 31, 2.4, hi, false); for (const bx of [-38, -29, -20]) sR(bx, -25, 1.8, 14, gold ? SPAL.white : SPAL.gold, false);
+    sR(-14, -25, 7, 14, BS, 0.8); sR(-13, -33, 4.4, 8, BS, 0.7); sR(-14.2, -35.5, 6.8, 2.6, '#1A1410', 0.6);
+    sg.beginPath(); sg.arc(-27, -25, 4.2, Math.PI, 0); sFill(SPAL.gold, 0.7); sR(-36.5, -27.5, 1.6, 2.5, SPAL.gold, 0.4);
+    sR(-62, -12, 60, 2.6, '#B8322A', 0.7); sR(-6, -14, 3, 5, '#B8322A', 0.6); sP([-3, -9, 4, -1.6, -3, -1.6], '#B8322A', 0.7); sC(-8, -29.5, 2.2, '#FFE07A', 0.6);
+    wheel(-38, 6); wheel(-25, 6); wheel(-9, 3.4); wheel(-53, 4); const ca = Math.cos(wa) * 2.5, sa = Math.sin(wa) * 2.5; sL([-38 + ca, -6 + sa, -25 + ca, -6 + sa], SPAL.gold, 1.1);
+    if (gold) sBunting(-58, -34, -12, -34, 4, 7);
+    [sg, LWU] = keep; g.restore();
+    stSmoke(g, x - 11 * lu, y - 37 * lu, lu * (1 + Math.min(1.2, L.v / 120) + L.toot), SP.t, 0.32 + Math.min(1.2, L.v / 90) + L.toot);
+    if (gold && !CALM) { g.fillStyle = '#FFF6C8'; for (let i = 0; i < 4; i++) { const ph = (SP.t * 0.7 + i * 0.25) % 1, sx = x - (20 + i * 40) * lu, sy = y - (18 + (i % 2) * 10) * lu; g.globalAlpha = Math.sin(ph * Math.PI); stStar(g, sx, sy, 2.4 * lu * ph); } g.globalAlpha = 1; }
+  }
+  function stStar(g, x, y, r) { g.beginPath(); g.moveTo(x, y - r * 2); g.lineTo(x + r * 0.45, y - r * 0.45); g.lineTo(x + r * 2, y); g.lineTo(x + r * 0.45, y + r * 0.45); g.lineTo(x, y + r * 2); g.lineTo(x - r * 0.45, y + r * 0.45); g.lineTo(x - r * 2, y); g.lineTo(x - r * 0.45, y - r * 0.45); g.closePath(); g.fill(); }
+  function drawClouds(g, dt) {
+    if (!SP.clouds) SP.clouds = [[0.1, 0.12, 1], [0.38, 0.22, 0.75], [0.62, 0.1, 1.15], [0.86, 0.26, 0.8]].map(([x, y, s]) => ({ x: x * SP.w, y: y * SP.h, s }));
+    g.fillStyle = '#FFFFFF';
+    for (const c of SP.clouds) {
+      if (!CALM) c.x += dt * 5 * c.s; if (c.x > SP.w + 60) c.x = -60;
+      const k = c.s * SP.h / 230; g.globalAlpha = 0.92;
+      for (const [dx, dy, r] of [[-16, 2, 10], [-4, -6, 13], [10, -2, 11], [21, 3, 8], [2, 4, 11]]) { g.beginPath(); g.arc(c.x + dx * k, c.y + dy * k, r * k, 0, TAU); g.fill(); }
+    }
+    g.globalAlpha = 1;
+  }
+  function burst(kind, x, y, n, col) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = (kind === 'dust' ? 18 : 40) + Math.random() * 50; SP.fx.push({ k: kind, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * (kind === 'dust' ? 0.35 : 1) - (kind === 'dust' ? 12 : 30), t: 0, life: 0.6 + Math.random() * 0.5, c: col || BUNT[i % 5], r: kind === 'dust' ? 4 + Math.random() * 6 : 2 + Math.random() * 2 }); } }
+  function flyGears(x0, y0, x1, y1, n, dur, onEach, onDone) {
+    if (CALM) { for (let i = 0; i < n; i++) onEach && onEach(i); onDone && onDone(); return; }
+    for (let i = 0; i < n; i++) SP.fx.push({ k: 'fly', x0, y0, x1, y1, cx: (x0 + x1) / 2 + (Math.random() - 0.5) * 80, cy: Math.min(y0, y1) - 30 - Math.random() * 50, t: -i * 0.055, dur, s: 13 + Math.random() * 6, rot: Math.random() * 6, i, onEach, onDone: i === n - 1 ? onDone : null });
+  }
+  function stepFx(g, dt) {
+    for (let i = SP.fx.length - 1; i >= 0; i--) {
+      const f = SP.fx[i]; f.t += dt;
+      if (f.k === 'fly') { if (f.t < 0) continue; const k = Math.min(1, f.t / f.dur), e = easeIO(k), [x, y] = sQ(f.x0, f.y0, f.cx, f.cy, f.x1, f.y1, e), s = f.s * (1 + 0.35 * Math.sin(k * Math.PI));
+        g.save(); g.translate(x, y); g.rotate(f.rot + k * 8); g.drawImage(GEAR.n, -s / 2, -s / 2, s, s); g.restore();
+        if (k >= 1) { SP.fx.splice(i, 1); f.onEach && f.onEach(f.i); f.onDone && f.onDone(); } continue; }
+      if (f.k === 'rocket') { f.y += f.vy * dt; f.vy += 60 * dt; g.fillStyle = '#FFF2B0'; g.beginPath(); g.arc(f.x, f.y, 2, 0, TAU); g.fill(); g.globalAlpha = 0.5; g.fillRect(f.x - 0.8, f.y, 1.6, 9); g.globalAlpha = 1;
+        if (f.vy > -20) { SP.fx.splice(i, 1); const col = BUNT[Math.floor(Math.random() * 5)] === '#FFF6E4' ? '#FFD45E' : BUNT[Math.floor(Math.random() * 5)]; for (let j = 0; j < 26; j++) { const a = j / 26 * TAU, v = 50 + Math.random() * 40; SP.fx.push({ k: 'spark', x: f.x, y: f.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: 0, life: 1 + Math.random() * 0.5, c: j % 3 ? col : '#FFF6C8', r: 1.8 }); } SND.play('pop'); } continue; }
+      const k = f.t / f.life; if (k >= 1) { SP.fx.splice(i, 1); continue; }
+      f.x += f.vx * dt; f.y += f.vy * dt; f.vy += (f.k === 'dust' ? -10 : f.k === 'conf' ? 20 : 70) * dt; f.vx *= 1 - dt * (f.k === 'conf' ? 0.6 : 1.4);
+      g.globalAlpha = 1 - k * k; g.fillStyle = f.c;
+      if (f.k === 'dust') { g.beginPath(); g.arc(f.x, f.y, f.r * (1 + k * 1.5), 0, TAU); g.fill(); }
+      else if (f.k === 'conf') { g.save(); g.translate(f.x + Math.sin(f.t * 6 + f.r) * 6, f.y); g.rotate(f.t * 5 + f.r); g.fillRect(-3, -1.5, 6, 3); g.restore(); }
+      else stStar(g, f.x, f.y, f.r * (1 - k * 0.5));
+    }
+    g.globalAlpha = 1;
+  }
+
+  /* -------- layout + frame -------- */
+  function stLayout() {
+    const cv = SP.cv, r = cv.getBoundingClientRect(); if (r.width < 20 || r.height < 20) return false;
+    SP.dpr = Math.min(2, window.devicePixelRatio || 1); SP.w = r.width; SP.h = r.height; cv.width = Math.round(r.width * SP.dpr); cv.height = Math.round(r.height * SP.dpr);
+    const h = r.height, corner = document.querySelector('.st-top').getBoundingClientRect().bottom - r.top, ribbon = document.querySelector('.st-title').getBoundingClientRect().bottom - r.top;
+    SP.hz = h * 0.56; SP.by = h * 0.665; SP.gy = h * 0.8; SP.ry = h * 0.968;
+    SP.plots = ST_IDS.map((id, i) => { const c = $('stCards').children[i].getBoundingClientRect(); return { id, x: c.left + c.width / 2 - r.left, w: c.width + 6 }; });
+    SP.u = Math.max(0.35, Math.min(SP.plots[0].w / 112, (SP.gy - 6) / 156, (SP.gy - corner - 6) / 97, (SP.gy - ribbon - 6) / 62));
+    SP.lu = h * 0.0052; SP.loco.x1 = SP.plots[2].x + SP.plots[2].w * 0.5; SP.loco.x0 = -6; // parks under the left half, the café stays in view
+    SP.sky = stSky(); SP.mid = stMid(); SP.front = stFront(); for (const p of SP.plots) SP.spr[p.id] = makeSprite(p);
+    SP.clouds = null; SP.dirty = SP.relayout = false; giftUi(); return true;
+  }
+  function stationFrame(dt) {
+    if (SP.dirty || SP.relayout || !SP.sky) { if (!stLayout()) return; }
+    SP.t += dt; const L = SP.loco;
+    if (L.k < 1) { const k0 = L.k; L.k = Math.min(1, L.k + dt / 2.6); const xa = L.x0 + (L.x1 - L.x0) * easeOut(k0), xb = L.x0 + (L.x1 - L.x0) * easeOut(L.k); L.v = (xb - xa) / Math.max(dt, 1e-3); L.x = xb; L.d += xb - xa; } else { L.x = L.x1; L.v = 0; }
+    if (L.toot > 0) L.toot = Math.max(0, L.toot - dt);
+    for (const id in SP.pop) { const p = SP.pop[id], was = p.t; p.t += dt; if (was < 0 && p.t >= 0) growNow(id); if (p.t > 2) delete SP.pop[id]; }
+    for (const id in SP.wob) { SP.wob[id] -= dt; if (SP.wob[id] <= 0) delete SP.wob[id]; }
+    if (SP.party > 0) { SP.party -= dt; SP.rocketT -= dt; if (SP.rocketT <= 0 && !CALM) { SP.rocketT = 0.45 + Math.random() * 0.3; SP.fx.push({ k: 'rocket', x: SP.w * (0.15 + Math.random() * 0.7), y: SP.gy, vy: -(SP.h * 0.9 + Math.random() * SP.h * 0.4), t: 0 }); } }
+    if (!SP.hold && SP.shown !== save.gears) { const d = save.gears - SP.shown; SP.shown += Math.sign(d) * Math.max(1, Math.ceil(Math.abs(d) * Math.min(1, dt * 7))); if (Math.sign(save.gears - SP.shown) !== Math.sign(d)) SP.shown = save.gears; $('stGears').textContent = num(SP.shown); }
+    if (SP.infoT > 0) { SP.infoT -= dt; if (SP.infoT <= 0) stInfo(); }
+    SP.giftT -= dt; if (SP.giftT <= 0) { SP.giftT = 1; giftUi(); }
+    const g = SP.g, d = SP.dpr;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(SP.sky, 0, 0); g.setTransform(d, 0, 0, d, 0, 0); drawClouds(g, dt);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(SP.mid, 0, 0); g.setTransform(d, 0, 0, d, 0, 0);
+    for (const p of SP.plots) drawPlot(g, p);
+    drawMaster(g);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(SP.front, 0, 0); g.setTransform(d, 0, 0, d, 0, 0);
+    drawLoco(g); stepFx(g, dt);
+  }
+  function drawPlot(g, p) {
+    const s = SP.spr[p.id]; if (!s) return;
+    const pop = SP.pop[p.id], top = SP.gy + s.top * SP.u; let sx = 1, sy = 1, a = 1;
+    if (pop && pop.t >= 0 && pop.t < 0.8) { const k = pop.t / 0.8; if (CALM) a = Math.min(1, 0.35 + k); else { sy = 0.55 + 0.45 * easeBack(Math.min(1, k * 1.2)); sx = 1 + 0.12 * (1 - k) * Math.sin(k * 10); } }
+    else if (SP.wob[p.id] > 0 && !CALM) { const k = SP.wob[p.id] / 0.35; sy = 1 + 0.05 * Math.sin(k * Math.PI * 2) * k; sx = 1 - (sy - 1) * 0.6; }
+    if (p.id === SP.sel) {
+      const cy = (top + SP.gy) / 2, R = Math.max(p.w * 0.62, (SP.gy - top) * 0.62), rg = g.createRadialGradient(p.x, cy, 0, p.x, cy, R);
+      rg.addColorStop(0, 'rgba(255,230,140,.5)'); rg.addColorStop(1, 'rgba(255,230,140,0)'); g.fillStyle = rg; g.fillRect(p.x - R, cy - R, R * 2, R * 2);
+      g.strokeStyle = `rgba(255,212,94,${CALM ? 0.9 : 0.6 + 0.35 * Math.sin(SP.t * 4)})`; g.lineWidth = 2.5; g.beginPath(); g.ellipse(p.x, SP.gy + 1, p.w * 0.44, Math.max(3, 5.5 * SP.u), 0, 0, TAU); g.stroke();
+    }
+    g.save(); if (a < 1) g.globalAlpha = a; if (sx !== 1 || sy !== 1) { g.translate(p.x, SP.gy); g.scale(sx, sy); g.translate(-p.x, -SP.gy); }
+    g.drawImage(s.c, s.ox, 0, s.cw, s.ch); drawDyn(g, p, s, pop); g.restore();
+  }
+
+  /* -------- cards, info line, buying -------- */
+  const lvSum = () => ST_IDS.reduce((a, id) => a + stLv(id), 0);
+  const numd = x => { const s = String(Math.round(x * 10) / 10); return lang === 'ar' ? num(s).replace('.', '٫') : s; };
+  const tf = (k, o) => { let s = t(k); for (const p in o) s = s.split('{' + p + '}').join(o[p]); return s; };
+  const secs = x => tf('secU', { a: numd(x) });
+  function stVal(id, lv) { const v = ST_FX[id][lv]; return id === 'water' ? tf('of5', { a: num(v / 20) }) : id === 'canopy' ? secs(v) : tf('pct', { a: num(v) }); }
+  function stEffect(id, lv) {
+    const v = ST_FX[id][lv];
+    if (id === 'workshop' || id === 'clock') { const b = durBase(id === 'workshop' ? 'magnet' : 'clock'); return tf('stE.' + id, { a: secs(b * (1 + v / 100)), b: secs(b) }); }
+    if (id === 'water') return tf('stE.water', { a: num(v / 20), b: tf('pctP', { a: num(save.station.water) }) });
+    if (id === 'canopy') return tf('stE.canopy', { a: secs(v) });
+    if (id === 'cafe') return tf('stE.cafe', { a: num(Math.round(GIFT_BASE * (1 + v / 100))), b: num(GIFT_BASE) });
+    return tf('stE.signal', { a: num(100 + v) });
+  }
+  function buildCards() {
+    const L = $('stCards'); L.innerHTML = '';
+    for (const id of ST_IDS) {
+      const d = document.createElement('div'); d.className = 'st-card'; d.dataset.id = id;
+      d.innerHTML = `<div class="st-h"><canvas width="72" height="72"></canvas><b>${t('stN.' + id)}</b></div><div class="st-pips"><i></i><i></i><i></i></div><div class="st-bonus"><em></em><span>${t('stL.' + id)}</span></div><small class="st-next"></small><button class="st-buy"></button>`;
+      paintIcon(d.querySelector('canvas'), id);
+      d.onclick = e => { if (!e.target.closest('.st-buy')) stSelect(id, true); };
+      d.querySelector('.st-buy').onclick = () => stBuy(id);
+      L.appendChild(d);
+    }
+    updCards();
+  }
+  function updCards() {
+    for (const d of $('stCards').children) {
+      const id = d.dataset.id, lv = stLv(id), max = lv >= 3, cost = ST_COST[lv];
+      d.className = 'st-card lv' + lv + (max ? ' max' : save.gears >= cost ? ' can' : ' cant') + (SP.sel === id ? ' sel' : '');
+      d.querySelectorAll('.st-pips i').forEach((p, i) => p.classList.toggle('on', i < lv));
+      d.querySelector('em').textContent = stVal(id, Math.max(1, lv));
+      d.querySelector('.st-next').textContent = max ? t('stMaxN') : lv ? t('stNext') + ' ' + stVal(id, lv + 1) : t('stIf');
+      const b = d.querySelector('.st-buy');
+      b.innerHTML = max ? t('stMax') : `${t(lv ? 'stUp' : 'stBuild')} ${num(cost)} <span class="gico"></span>`;
+      b.setAttribute('aria-label', `${t('stN.' + id)}: ${max ? t('stMax') : t(lv ? 'stUp' : 'stBuild') + ' ' + num(cost)}`);
+    }
+    const n = lvSum(); $('stProg').style.width = (n / 18 * 100) + '%'; $('stProgN').textContent = tf('stProg', { a: num(n) });
+  }
+  function stInfo(msg, warn) {
+    const el = $('stInfo');
+    if (msg) { el.textContent = msg; el.classList.toggle('warn', !!warn); SP.infoT = 3; return; }
+    el.classList.remove('warn'); const id = SP.sel; if (!id) { el.textContent = ''; return; }
+    const lv = stLv(id); el.textContent = `${t('stN.' + id)} · ${t('stLvN')[lv]}${lv ? ': ' + stEffect(id, lv) : ' · ' + t('stIf') + ' ' + stEffect(id, 1)}`;
+  }
+  function stSelect(id, user) {
+    SP.sel = id; for (const d of $('stCards').children) d.classList.toggle('sel', d.dataset.id === id);
+    SP.infoT = 0; stInfo(); if (user) { SND.play('clack'); SP.wob[id] = 0.35; }
+  }
+  const relPos = el => { const a = el.getBoundingClientRect(), b = SP.cv.getBoundingClientRect(); return [a.left + a.width / 2 - b.left, a.top + a.height / 2 - b.top]; };
+  function stBuy(id) {
+    const lv = stLv(id); stSelect(id);
+    if (lv >= 3) { SND.play('clack'); return false; }
+    const cost = ST_COST[lv], card = [...$('stCards').children].find(d => d.dataset.id === id);
+    if (save.gears < cost) {
+      SND.play('bump'); const b = card.querySelector('.st-buy'); b.classList.remove('no'); void b.offsetWidth; b.classList.add('no');
+      stInfo(tf('stNeed', { a: num(cost - save.gears), b: t('stN.' + id) }), true); return false;
+    }
+    save.gears -= cost; save.station.lv[id] = lv + 1; persist();
+    const p = SP.plots.find(q => q.id === id), [bx, by] = relPos(document.querySelector('.st-top .bank .gico'));
+    SP.pop[id] = { t: CALM ? 0 : -0.5 }; if (CALM) growNow(id);
+    flyGears(bx, by, p.x, SP.gy - 30 * SP.u, 7, 0.45, null, null);
+    SND.play('dash'); updCards(); stInfo();
+    if (lvSum() >= 18 && !save.station.done) setTimeout(() => { if (SP.open) celebrate(); }, CALM ? 300 : 1500);
+    return true;
+  }
+  function growNow(id) { // the new level appears: dust, sparkles, sound
+    const p = SP.plots.find(q => q.id === id), lv = stLv(id); if (!p) return;
+    SP.spr[id] = makeSprite(p); burst('dust', p.x, SP.gy - 2, CALM ? 4 : 12, 'rgba(214,180,130,.8)');
+    if (lv >= 2) burst('spark', p.x, SP.gy + SP.spr[id].top * SP.u * 0.6, CALM ? 4 : lv === 3 ? 22 : 12, lv === 3 ? null : '#FFE07A');
+    SND.play(lv === 1 ? 'brick' : lv === 2 ? 'power' : 'token'); if (lv === 3) setTimeout(() => SND.play('check'), 350);
+  }
+
+  /* -------- the daily gift from the stationmaster -------- */
+  function giftUi() {
+    const b = $('stGift'); if (!SP.plots.length) return;
+    const m = masterAt(), ready = giftReady(); b.style.left = m.x + 'px'; b.style.top = (m.y - 36 * SP.u) + 'px';
+    b.className = ready ? 'ready' : 'wait';
+    if (ready) { $('stGiftTxt').textContent = '+' + num(giftAmount()); b.setAttribute('aria-label', t('gift') + ' +' + num(giftAmount())); }
+    else { const n = new Date(), mid = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), mins = Math.max(1, Math.ceil((mid - n) / 60000)); $('stGiftTxt').textContent = tf('hm', { h: num(Math.floor(mins / 60)), m: num(mins % 60) }); b.setAttribute('aria-label', tf('giftWait', { a: $('stGiftTxt').textContent })); }
+    if (b.dataset.k !== String(ready)) { b.dataset.k = String(ready); const c = $('stGiftIco'); paintGift(c, ready); }
+  }
+  function paintGift(c, ready) {
+    const g = c.getContext('2d'), S = c.width; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, S, S); g.translate(S / 2, S / 2); g.scale(S / 40, S / 40);
+    const keep = [sg, LWU]; sg = g; LWU = 1.6;
+    if (ready) { sP([-11, -6, 11, -6, 14, 15, -14, 15], '#C89558'); sP([-11, -6, -6, -12, 6, -12, 11, -6], '#B07A44'); sL([-8, -7, 8, -7], '#C8302A', 1.4); g.drawImage(GEAR.n, -7, -2, 14, 14); }
+    else { sC(0, 0, 13, SPAL.white); sL([0, 0, 0, -8], SPAL.ink, 1.2); sL([0, 0, 6, 3], SPAL.ink, 1.2); sC(0, 0, 1.6, '#B8322A', false); }
+    [sg, LWU] = keep;
+  }
+  function stClaim() {
+    if (!giftReady()) { stSelect('cafe', true); stInfo(tf('giftWait', { a: $('stGiftTxt').textContent })); return 0; }
+    const before = save.gears, n = claimGift(); if (!n) return 0;
+    const [x0, y0] = relPos($('stGift')), [x1, y1] = relPos(document.querySelector('.st-top .bank .gico')), cnt = Math.min(16, Math.max(8, Math.round(n / 10))), bank = document.querySelector('.st-top .bank');
+    SP.hold = 1; SP.shown = before; burst('spark', x0, y0, CALM ? 4 : 16, '#FFE07A'); SND.play('power'); giftUi();
+    flyGears(x0, y0, x1, y1, cnt, 0.8, i => { SP.shown = Math.min(save.gears, before + Math.round(n * (i + 1) / cnt)); $('stGears').textContent = num(SP.shown); bank.classList.remove('bump'); void bank.offsetWidth; bank.classList.add('bump'); SND.play('clack'); },
+      () => { SP.hold = 0; SND.play('token'); toast(tf('giftGot', { a: num(n) }), 2200); });
+    stSelect('cafe'); return n;
+  }
+
+  /* -------- the celebration when every building reaches level 3 -------- */
+  function celebrate() {
+    save.station.done = true; persist(); SP.mid = stMid(); SP.party = CALM ? 0 : 7; SP.rocketT = 0;
+    $('stParty').classList.remove('hidden'); SND.play('win'); setTimeout(() => { SND.play('whistle'); SP.loco.toot = 1.2; }, 900);
+    if (!CALM) for (let i = 0; i < 70; i++) SP.fx.push({ k: 'conf', x: Math.random() * SP.w, y: -10 - Math.random() * 60, vx: (Math.random() - 0.5) * 30, vy: 25 + Math.random() * 30, t: 0, life: 3 + Math.random() * 2, c: BUNT[i % 5] === '#FFF6E4' ? '#FFD45E' : BUNT[i % 5], r: Math.random() * 6 });
+  }
+  const closeParty = () => $('stParty').classList.add('hidden');
+
+  /* -------- open / close -------- */
+  const ST_ART = ['st_bg'].concat(...ST_IDS.map(id => [1, 2, 3].map(l => `st_${id}_${l}`)));
+  function openStation() {
+    if (!SP.art) { SP.art = {}; for (const n of ST_ART) { const im = new Image(); im.onload = () => { SP.art[n] = im; SP.dirty = true; if (SP.open) buildCards(); }; im.src = `img/train/${n}.webp`; } }
+    rollDaily(); show('scrStation'); buildCards();
+    if (!SP.sel || stLv(SP.sel) >= 3) SP.sel = giftReady() ? 'cafe' : (ST_IDS.find(id => stLv(id) < 3 && save.gears >= ST_COST[stLv(id)]) || ST_IDS.find(id => stLv(id) < 3) || 'cafe');
+    SP.fx.length = 0; SP.pop = {}; SP.party = 0; closeParty(); SP.hold = 0; SP.shown = save.gears; $('stGears').textContent = num(save.gears);
+    SP.loco.k = CALM ? 1 : 0; SP.loco.d = 0; stLayout(); stSelect(SP.sel); updCards();
+    if (giftReady()) stInfo(t('giftHint'));
+    SND.play('whistle');
+    if (lvSum() >= 18 && !save.station.done) setTimeout(() => { if (SP.open) celebrate(); }, 700);
+  }
+  function closeStation() { SP.fx.length = 0; SP.party = 0; refreshMenu(); show('scrMenu'); }
+  SP.cv.addEventListener('pointerup', e => {
+    if (!SP.open) return;
+    const r = SP.cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, m = masterAt(), u = SP.u;
+    if (Math.abs(x - m.x) < Math.max(22, 12 * u) && y > m.y - 34 * u && y < m.y + 6) { if (giftReady()) stClaim(); else stSelect('cafe', true); return; }
+    if (y > SP.gy + SP.h * 0.04) { const L = SP.loco; if (x < L.x + 6 * SP.lu && x > L.x - 182 * SP.lu) { SND.play('whistle'); L.toot = 1; } return; }
+    for (const p of SP.plots) { const s = SP.spr[p.id]; if (Math.abs(x - p.x) < p.w / 2 && y > SP.gy + s.top * u - 14 && y < SP.gy + 12) { stSelect(p.id, true); return; } }
+  });
+  $('stGift').onclick = () => stClaim();
+  addEventListener('resize', () => { if (SP.open) SP.relayout = true; });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (SP.open) SP.dirty = true; });
+
+  // station bonuses at the start of a real run: the water tower fills its tank, the canopy gives a golden start
+  function stationPerks() {
+    if (!G || G.tut) return;
+    const chips = [], fill = stFx('water'), hs = stFx('canopy');
+    if (fill) { save.station.water += fill; if (save.station.water >= 100) { save.station.water -= 100; G.shield = true; G.stShield = true; chips.push(['water', t('perkShield')]); } persist(); }
+    if (hs) { G.golden = hs; G.stHead = hs; $('rheart').classList.add('gold'); chips.push(['canopy', tf('perkHead', { a: secs(hs) })]); }
+    if (chips.length) { perkChips(chips); setTimeout(() => SND.play(G && G.stShield ? 'shield' : 'life'), 300); }
+  }
+  function perkChips(list) {
+    const el = $('perks'); el.innerHTML = '';
+    for (const [id, txt] of list) { const d = document.createElement('div'); d.className = 'perk'; const c = document.createElement('canvas'); c.width = c.height = 56; paintIcon(c, id); d.appendChild(c); d.appendChild(document.createTextNode(txt)); el.appendChild(d); }
+    el.classList.remove('hidden'); el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
+    clearTimeout(perkChips.t); perkChips.t = setTimeout(() => el.classList.add('hidden'), 3400);
+  }
+  addEventListener('keydown', e => { if (e.key === 'Escape' && SP.open) { if (!$('stParty').classList.contains('hidden')) closeParty(); else closeStation(); } });
+
   function toMenu() { clearInterval(rvTimer); state = 'menu'; G = null; refreshMenu(); show('scrMenu'); SND.track('music-north'); }
 
   $('mStory').onclick = () => { if (save.reached > 0) openStations(); else startRun('story', 0); };
@@ -1646,6 +2339,7 @@
   $('btnCodex').onclick = openCodex; $('btnCxBack').onclick = () => show('scrMenu');
   $('btnHelp').onclick = openHelp; $('btnHelpBack').onclick = () => show('scrMenu');
   $('btnStBack').onclick = () => show('scrMenu');
+  $('btnStation').onclick = openStation; $('btnStationBack').onclick = closeStation; $('btnParty').onclick = closeParty;
   $('btnHome').onclick = () => { location.href = 'index.html'; };
   $('btnLang').onclick = () => { lang = lang === 'ar' ? 'en' : 'ar'; localStorage.setItem('nile.lang', lang); refreshMenu(); };
   const toggleSound = () => { SND.toggle(); applyLang(); };
@@ -1658,6 +2352,7 @@
   window.__androidBack = function () {
     if (state === 'play') { pause(); return 'ok'; }
     if (state === 'pause') { resume(); return 'ok'; }
+    if (state === 'menu' && SP.open) { if (!$('stParty').classList.contains('hidden')) closeParty(); else closeStation(); return 'ok'; }
     if (state === 'menu') { const open = SCREENS.find(s => !$(s).classList.contains('hidden')); if (open && open !== 'scrMenu') { show('scrMenu'); return 'ok'; } location.href = 'index.html'; return 'ok'; }
     toMenu(); return 'ok';
   };
@@ -1674,6 +2369,7 @@
       if (G) { hud(); if (G.tut && G.tut.wait && $('tut').classList.contains('hidden')) $('tut').classList.remove('hidden'); }
     }
     if (G && (state === 'play' || state === 'pause' || state === 'revive' || state === 'over')) render();
+    else if (SP.open) stationFrame(dt);
     else attract(dt);
     requestAnimationFrame(frame);
   }
@@ -1700,5 +2396,7 @@
   show('scrMenu');
   SND.track('music-north');
   requestAnimationFrame(frame);
-  window.__train = { get G() { return G; }, get state() { return state; }, act, startRun, save, CH, chAt, toMenu, LW };
+  window.__train = { get G() { return G; }, get state() { return state; }, act, startRun, save, CH, chAt, toMenu, LW,
+    step: dt => { if (state === 'play' && G) update(dt); }, durOf, usePow: p => usePow(p),
+    station: { open: openStation, close: closeStation, buy: stBuy, claim: stClaim, giftReady, giftAmount, lv: stLv, ids: ST_IDS, cost: ST_COST, fx: ST_FX, SP, rollDaily } };
 })();
