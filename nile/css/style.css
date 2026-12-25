@@ -114,7 +114,7 @@ canvas#game { position: fixed; inset: 0; width: 100vw; height: 100vh; display: b
 .heart.empty { background-image: url(../img/ui/heart_empty.png); opacity: .8; }
 .heart::before { display: none; }
 .ico { border: 0 !important; border-radius: 0 !important; clip-path: none !important; box-shadow: none !important; transform: none !important;
-  width: 24px; height: 24px; background: center / contain no-repeat !important; }
+  width: 24px; height: 24px; background-position: center !important; background-size: contain !important; background-repeat: no-repeat !important; }
 .ico-bead { background-image: url(../img/ui/i_bead.png) !important; }
 .ico-drop { background-image: url(../img/ui/i_drop.png) !important; }
 .ico-life { background-image: url(../img/ui/i_life.png) !important; width: 26px; height: 26px; }
@@ -288,6 +288,12 @@ html[dir=ltr] .sp-bar i { transform-origin: left; }
 .g-beads .cart { background-image: url(../img/cards/beads.webp); }
 .g-train .cart { background-image: url(../img/cards/train.webp); }
 .g-bricks .cart { background-image: url(../img/cards/bricks.webp), linear-gradient(160deg, #F4C27A, #B5562E 55%, #4A2414); }
+.g-tea .cart { background-image: url(../img/cards/tea.webp), linear-gradient(160deg, #F7D9A0, #C0622E 55%, #5A2414); }
+.g-garden .cart { background-image: url(../img/cards/garden.webp), linear-gradient(160deg, #CFE9A8, #5E9B3A 55%, #2E4A1E); }
+.g-felucca .cart { background-image: url(../img/cards/felucca.webp), linear-gradient(160deg, #BDE6F7, #2E86C1 55%, #13294B); }
+.g-henna .cart { background-image: url(../img/cards/henna.webp), linear-gradient(160deg, #F6E1C8, #A0522D 55%, #4A1E10); }
+.g-palms .cart { background-image: url(../img/cards/palms.webp), linear-gradient(160deg, #F4E2A6, #7FA33E 55%, #3E5A1C); }
+.g-letters .cart { background-image: url(../img/cards/letters.webp), linear-gradient(160deg, #FFF0B8, #E2A42A 55%, #6B3E14); }
 .g-souq .cart { background-image: url(../img/cards/souq.webp), url(../img/bg/omdurman.jpg); background-position: center 60%, 30% 70%; }
 .g-caravan .cart { background-image: url(../img/cards/caravan.webp), linear-gradient(160deg, #FFE1A0, #E39B45 55%, #7A3E16); }
 .c-hero { position: absolute; height: 52%; bottom: 26%; inset-inline-start: 12%; filter: drop-shadow(0 4px 4px rgba(0,0,0,.4)); }

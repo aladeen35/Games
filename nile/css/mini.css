@@ -6,3 +6,6 @@
 .ico-bricks { border-radius: 4px; background: linear-gradient(#D9783F, #A64B22); }
 .ico-caravan { border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FFE08A, #C98A2E); }
 #scrMenu { background: radial-gradient(ellipse at 50% 120%, rgba(255,210,120,.35), transparent 60%); }
+/* the shared .ico reset in style.css uses !important; these keep the two drawn HUD icons visible */
+body.mini .ico-bricks { background-image: linear-gradient(#D9783F, #A64B22) !important; border: 2px solid var(--ink) !important; border-radius: 4px !important; width: 20px; height: 20px; }
+body.mini .ico-caravan { background-image: radial-gradient(circle at 35% 35%, #FFE08A, #C98A2E) !important; border: 2px solid var(--ink) !important; border-radius: 50% !important; width: 20px; height: 20px; }
