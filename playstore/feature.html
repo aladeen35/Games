@@ -1,65 +1,21 @@
 <!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>الصورة المميزة</title>
 <style>
 @font-face{font-family:'Kufi';src:url('../assets/ui/font-ar.woff2');font-weight:100 900;unicode-range:U+0600-06FF,U+FB50-FEFF}
-@font-face{font-family:'Kufi';src:url('../assets/ui/font-la.woff2');font-weight:100 900;unicode-range:U+0000-00FF,U+2000-206F}
-*{margin:0;padding:0;box-sizing:border-box}
-html,body{width:100%;height:100%;overflow:hidden;background:#0c2443}
-body{font-family:'Kufi',sans-serif;color:#f6e3c2}
-.stage{position:absolute;top:50%;left:50%;width:1024px;height:500px;transform:translate(-50%,-50%) scale(var(--s,1));transform-origin:center}
-.bg{position:absolute;inset:0;
-  background:
-    radial-gradient(85% 150% at 82% 50%,#2a66a8 0%,rgba(42,102,168,0) 65%),linear-gradient(105deg,#06152b 0%,#0c2443 45%,#14406f 100%)}
-.bg::after{content:"";position:absolute;inset:0;opacity:.13;background-image:var(--pat);background-size:118px 102px;mix-blend-mode:overlay}
-.flag{position:absolute;left:0;right:0;height:7px;display:flex}
-.flag i{flex:1}.flag.t{top:0}.flag.b{bottom:0}
-.f1{background:#c8102e}.f2{background:#f3eee6}.f3{background:#1b1b1b}.f4{background:#0f7a3d}
-
-.hero{position:absolute;right:40px;top:50%;transform:translateY(-50%);
-  display:flex;align-items:center;gap:24px;width:700px}
-.hero > img{width:196px;height:196px;flex:0 0 196px;object-fit:contain;filter:drop-shadow(0 10px 26px rgba(0,0,0,.65))}
-.txt{text-align:right;flex:1;min-width:0}
-.txt h1{font-size:57px;font-weight:900;line-height:1.06;color:#fff;white-space:nowrap}
-.txt .tag{margin-top:12px;font-size:23px;font-weight:700;line-height:1.45;color:#c9dbf2}
-.txt .chips{margin-top:16px;display:flex;gap:9px;justify-content:flex-end;flex-wrap:nowrap}
-.txt .chips i{font-style:normal;font-size:17px;font-weight:800;color:#3a2206;white-space:nowrap;
-  background:#f3b33e;border-radius:999px;padding:7px 15px}
-
-/* شعارات الألعاب على الطرف المقابل */
-.games{position:absolute;left:34px;top:50%;transform:translateY(-50%);
-  display:grid;grid-template-columns:repeat(2,102px);gap:12px}
-.games img{width:102px;height:102px;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
-.fade{display:none}
-.maker{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);
-  display:flex;align-items:center;gap:9px;font-size:17px;font-weight:800;color:#cfdff7;opacity:.9}
-.maker img{width:24px;height:24px;border-radius:7px;object-fit:cover}
-</style></head><body>
-<div class="stage" id="stage">
-  <div class="bg" id="bg"></div>
-  <div class="flag t"><i class="f1"></i><i class="f2"></i><i class="f3"></i><i class="f4"></i></div>
-  <div class="flag b"><i class="f4"></i><i class="f3"></i><i class="f2"></i><i class="f1"></i></div>
-  <div class="games">
-    <img src="../assets/ludo-logo.png"><img src="../assets/logo.png">
-    <img src="../assets/snake-logo.png"><img src="../assets/seega-logo.png">
-  </div>
-  <div class="fade"></div>
-  <div class="hero">
-    <img src="../assets/logo-main.png" alt="">
-    <div class="txt">
-      <h1>ألعاب أبو جنان</h1>
-      <div class="tag">ثماني ألعاب سودانية تراثية في تطبيق واحد<br>أونلاين • بلوتوث بلا إنترنت • ضد الجهاز</div>
-      <div class="chips"><i>بلا إعلانات</i><i>بلا حسابات</i><i>مجاناً بالكامل</i></div>
-    </div>
-  </div>
-  <div class="maker"><img src="../assets/bushra-logo.png" alt="">من إنتاج البشرى للتكنولوجيا</div>
-</div>
-<script>
-const PAT = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="150" height="130" viewBox="0 0 150 130">
-  <g fill="none" stroke="#f3dcae" stroke-width="2.6" stroke-linejoin="round">
-    <path d="M0 65 L37.5 0 L112.5 0 L150 65 L112.5 130 L37.5 130 Z"/>
-    <path d="M37.5 65 L56 32 L94 32 L112.5 65 L94 98 L56 98 Z"/>
-    <path d="M75 52 L88 65 L75 78 L62 65 Z"/></g>
-  <g fill="#f3dcae"><circle cx="0" cy="65" r="4"/><circle cx="150" cy="65" r="4"/></g></svg>`);
-document.getElementById('bg').style.setProperty('--pat', `url("data:image/svg+xml,${PAT}")`);
-function fit(){ document.getElementById('stage').style.setProperty('--s', Math.max(innerWidth/1024, innerHeight/500)); }
-fit(); addEventListener('resize', fit);
+*{margin:0;padding:0;box-sizing:border-box}html,body{width:1024px;height:500px;overflow:hidden}
+body{font-family:'Kufi',sans-serif;color:#fff;position:relative}
+#scene{position:absolute;inset:0}
+.main{position:absolute;right:58px;top:52px;width:296px}
+.txt{position:absolute;right:376px;top:66px;text-align:right;white-space:nowrap}
+h1{font-size:82px;font-weight:900;line-height:1.15;text-shadow:0 5px 0 rgba(0,0,0,.25)}
+p{font-size:29px;font-weight:800;color:#ffe39a;line-height:1.5;margin-top:4px;text-shadow:0 2px 6px rgba(0,0,0,.5)}
+.a{position:absolute}.a svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}
+</style></head><body><svg id="scene" viewBox="0 0 1024 500"></svg>
+<img class="main" src="../assets/logo-main.png"><div class="txt"><h1>ألعاب أبو جنان</h1><p>المرفعين • السيجة • نط الكلب • الحريق</p></div>
+<div class="a" id="hy" style="left:196px;top:300px;width:220px;height:155px"></div><div class="a" id="m1" style="left:468px;top:296px;width:112px;height:153px"></div><div class="a" id="m2" style="left:592px;top:322px;width:88px;height:120px"></div>
+<script src="art.js"></script><script>
+scene.innerHTML = `<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#5a1730"/><stop offset=".45" stop-color="#c2482b"/><stop offset=".78" stop-color="#f9b24a"/></linearGradient><linearGradient id="b" x2="0" y2="1"><stop stop-color="#d98238"/><stop offset="1" stop-color="#7a3816"/></linearGradient></defs>
+<rect width="1024" height="500" fill="url(#a)"/><circle cx="300" cy="312" r="84" fill="#ffe9b0" opacity=".85"/>
+${pyr(70,372,190,'#a8502a','#6d2a18')}${pyr(160,372,130,'#a8502a','#6d2a18')}${pyr(345,366,110,'#a8502a','#6d2a18')}${pyr(960,372,170,'#a8502a','#6d2a18')}
+<path d="M0 372Q260 330 540 368T1024 352V500H0Z" fill="url(#b)"/><path d="M0 446Q300 404 620 446T1024 424V500H0Z" fill="#5f2a10" opacity=".5"/>${palm(40,440,190,'#2a120a')}${hut(765,432,110)}${hut(985,440,120)}${hut(880,452,140)}`;
+hy.innerHTML = HYENA; m1.innerHTML = MOM('#1f8f4e', 1); m2.innerHTML = MOM('#1f6fe0', 1);
 </script></body></html>

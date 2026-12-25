@@ -22,7 +22,7 @@ playstore/
 ## ملف AAB والدليل الكامل
 
 - **دليل الرفع خطوة بخطوة، وكل الإجابات:** [`GOOGLE-PLAY.md`](GOOGLE-PLAY.md)
-- **الحزمة:** `release/AbuJanan-Games-2.1.0-PlayStore.aab` (خارج git — تُرسل وتُولَّد بالأوامر أدناه)
+- **الحزمة:** `release/AbuJanan-Games-2.3.0-PlayStore.aab` (خارج git — تُرسل وتُولَّد بالأوامر أدناه)
 
 طريقتان لبناء الحزمة:
 
@@ -57,6 +57,6 @@ KEYSTORE_PASSWORD=... bash scripts/release/release-offline.sh <base.apk>
 
 ```bash
 npx http-server -p 8412 -s .      # في جذر المشروع
-node playstore/render.mjs          # لقطات الهاتف واللوحي
-node playstore/feat.mjs            # الصورة المميزة
+node playstore/shots.mjs           # لقطات خام من اللعبة
+node playstore/render.mjs          # لقطات الهاتف واللوحي والصورة المميزة
 ```

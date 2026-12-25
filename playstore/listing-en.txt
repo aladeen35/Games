@@ -2,67 +2,82 @@
 APP NAME (max 30 chars)
 ═══════════════════════════════════════════════════════
 Abu Janan Games — Sudan
-  (22 chars)
 
 ═══════════════════════════════════════════════════════
 SHORT DESCRIPTION (max 80 chars)
 ═══════════════════════════════════════════════════════
-Eight Sudanese heritage games: online, Bluetooth offline, or vs the computer.
-  (76 chars)
+Marfain, Seega, Nut Al-Kalb, Hareeg and riddles: 14 games, online or offline.
 
 ═══════════════════════════════════════════════════════
 FULL DESCRIPTION (max 4000 chars)
 ═══════════════════════════════════════════════════════
-Eight traditional Sudanese games in one app — fully in Arabic, no ads, no account.
+Games from Sudan in one app: 14 of them, from Seega and Nut Al-Kalb to Marfain, Hareeg and traditional riddles. The app is in Arabic, with no ads and no account.
 
-Play with friends online using a four-character room code, over Bluetooth with no internet at all, on one device taking turns, or on your own against the computer at four difficulty levels.
+Play online with a room code, over Bluetooth with no internet, on one phone, or on your own against the computer.
 
-THE GAMES
+SUDANESE HERITAGE
 
-• Nut Al-Kalb — a 5×5 board, 12 pieces each. Jump over your opponent's piece into the empty square behind it to knock it out, and chain jumps while you can. Win by clearing every one of their pieces.
+• Marfain (the Hyena Game): each player's mother walks from the village to the well and back. The first one home sets the hyena loose on the others.
 
-• Safrajit — a 3×3 board. Place your pieces, then move them; form three in a straight line to remove one of your opponent's pieces.
+• Seega: a 5×5 board. Trap your opponent's piece between two of yours to capture it.
 
-• Seega — Sudanese folk chess on a 5×5 board. Trap an opponent's piece between two of yours to capture it, and chain captures as far as the board allows.
+• Nut Al-Kalb: a 5×5 board with 12 pieces each. Jump over a piece to capture it, and keep jumping.
 
-• Ludo, the Sudanese way — two to four players. Each turn you choose one to four dice and spread the results across your pieces, but a single die's value can never be split. Two pieces on one square form a "double" that moves at half the roll and blocks the path — and a double captures a double. Your own colour never blocks itself, so pieces of the same colour stack freely.
+• Safrajit: line up three pieces to remove one of your opponent's.
 
-• Snakes and Ladders — 100 squares, two to four players, exact count needed to land on 100.
+• Ghalotiyat: traditional Sudanese riddles, with a new one every day and a group mode for family gatherings.
 
-• Ana Minu — thirty character cards, each player holding one in secret. Ask yes/no questions, rule cards out, and guess your opponent's character before they guess yours.
+CARDS AND DOMINOES
 
-• Koz Joz Loz Moz — three to four players. Pass cards quickly; the first to collect four matching cards calls it, and everyone else races for the response button.
+• Hareeg: 14 cards and a go-down limit that keeps rising. Empty your hand before you burn out. Played for points only.
 
-• Walad Bint Jamad Nabat — two to five players. A random letter each round across six categories; the first to hit STOP freezes everyone, scoring 10, 5 or 0 depending on whether an answer is right and unique.
+• Dominoes: two to four players, solo or in teams.
 
-FOUR WAYS TO PLAY
+• Solitaire: the classic game, with hints and undo.
 
-• Online — create a room, share a four-character code. No sign-up, no account.
-• Bluetooth, no internet — play side by side with no network at all. Each game has its own channel, so you only ever see players who opened the same game.
-• One device — pass and play, up to five players.
-• Versus the computer — seven games with a computer opponent at four levels. The hard level searches several turns ahead before it moves a single piece.
+WITH FAMILY AND FRIENDS
 
-WHY THIS APP
+• Sudanese Ludo: roll one to four dice a turn, and use a double to block the path. A quick version uses two pieces.
 
-• No ads at all, no in-app purchases, no subscriptions.
-• No account, no email, no phone number.
-• No personal data collected, no tracking.
-• Full right-to-left Arabic interface with Kufic type and real recorded sounds.
-• A 3D view of the board games with a Sudanese desert feel, and 3D dice that tumble and settle.
-• Local and Bluetooth play work completely offline.
+• Who's the Stranger?: 3 to 8 players on one phone. Everyone has the same word except one. Find them by asking questions.
 
-The games our grandparents played, by the rules we know — in your pocket.
+• Ana Minu: 30 characters. Ask yes or no questions and guess first.
 
-By Abu Janan 🇸🇩
+• Walad Bint Jamad Nabat: one letter, six categories, and the fastest player stops the round.
+
+• Koz Joz Loz Moz: pass cards and collect four of a kind.
+
+• Snakes and Ladders: 100 squares, two to four players.
+
+WAYS TO PLAY
+
+• Online: open a room and share the code. No sign-up.
+• Bluetooth: play side by side with no network.
+• One phone: take turns.
+• Against the computer: ten games and four levels.
+
+The ways to play differ from game to game, and each game's page shows what it offers.
+
+EVERY DAY
+
+• Daily challenge: one puzzle for everyone, solved in as few moves as you can.
+• Daily riddle: earn stars and build a streak.
+• Resume: many games are saved on your device so you can carry on later.
+
+YOUR PRIVACY
+
+• No ads, purchases or subscriptions.
+• No account, email or phone number.
+
+By Abu Janan
 Produced by Al-Bushra Technology
 
 ═══════════════════════════════════════════════════════
 RELEASE NOTES (max 500 chars)
 ═══════════════════════════════════════════════════════
-• A completely new look: one tap and you are playing.
-• Daily challenge: one puzzle a day, the same for everyone.
-• Resume your match: it is saved on your device.
-• Quick Ludo with two pieces, and a guaranteed six after three dry turns.
-• New sounds and vibration for every game, plus a short first-time guide.
-• A fourth computer level.
-• Ready-made reactions while playing online.
+Six new games:
+• Marfain: reach the well and get home before the hyena.
+• Hareeg and Dominoes.
+• Ghalotiyat: a new Sudanese riddle every day.
+• Who's the Stranger? for 3 to 8 players on one phone.
+• Solitaire.

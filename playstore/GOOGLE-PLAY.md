@@ -8,7 +8,7 @@
 
 | الملف | الاستخدام |
 |---|---|
-| `AbuJanan-Games-2.1.0-PlayStore.aab` | **حزمة التطبيق** التي ترفعها (versionCode 12 · الإصدار 2.1.0) |
+| `AbuJanan-Games-2.3.0-PlayStore.aab` | **حزمة التطبيق** التي ترفعها (versionCode 15 · الإصدار 2.3.0) |
 | `out/app-icon-512.png` | أيقونة المتجر 512×512 |
 | `out/feature-graphic.png` | الصورة المميزة 1024×500 |
 | `out/phone/*.jpg` | لقطات الهاتف 1080×1920 (ثماني لقطات) |
@@ -85,11 +85,11 @@
 | الحقل | من أين |
 |---|---|
 | App name | `listing-ar.txt` ← «اسم التطبيق» |
-| Short description | `listing-ar.txt` ← «الوصف المختصر» (70 حرفاً من 80) |
-| Full description | `listing-ar.txt` ← «الوصف الكامل» (2356 حرفاً من 4000) |
+| Short description | `listing-ar.txt` ← «الوصف المختصر» (78 حرفاً من 80) |
+| Full description | `listing-ar.txt` ← «الوصف الكامل» (1917 حرفاً من 4000) |
 | App icon | `out/app-icon-512.png` |
 | Feature graphic | `out/feature-graphic.png` |
-| Phone screenshots | `out/phone/` — ارفع **٨** بهذا الترتيب: `01-hub` · `02-ai` · `03-ludo` · `04-nut` · `05-snake` · `06-mino` · `07-seega` · `09-kz` |
+| Phone screenshots | `out/phone/` — ارفع **٨** بهذا الترتيب: `01-hub` · `02-marfain` · `03-hareeg` · `04-seega` · `05-nut` · `06-gl` · `07-sija` · `08-ludo` |
 | 7-inch tablet | `out/tablet7/` (نفس الترتيب) |
 | 10-inch tablet | `out/tablet10/` (نفس الترتيب) |
 
@@ -119,7 +119,7 @@
 
 ### ٥.٤ تصنيف المحتوى (IARC)
 بريدك ← الفئة **Game** ← أجب بـ **لا** على: العنف، والمحتوى الجنسي، والألفاظ، والمخدرات، والمحتوى المخيف،
-والقمار (الزهر أداة لعب بلا رهان ولا عملة)، والتفاعل بين المستخدمين (لا دردشة)، ومشاركة الموقع،
+والقمار (الزهر والورق للّعب بالنقاط فقط، بلا رهان ولا عملة ولا جوائز)، والتفاعل بين المستخدمين (لا دردشة)، ومشاركة الموقع،
 ومشاركة البيانات الشخصية، والمشتريات. النتيجة المتوقعة: **3+ / Everyone**.
 
 ### ٥.٥ الجمهور المستهدف
@@ -159,8 +159,8 @@
 
 1. **Create new release**.
 2. عند سؤال مفتاح التوقيع: **Use Google-generated key** (انظر ١-ب).
-3. ارفع `AbuJanan-Games-2.1.0-PlayStore.aab`.
-4. Release name: `2.1.0`
+3. ارفع `AbuJanan-Games-2.3.0-PlayStore.aab`.
+4. Release name: `2.3.0`
 5. Release notes: انسخ «ملاحظات الإصدار» من الملفين، كلٌّ في وسم لغته:
    ```
    <ar>
@@ -218,7 +218,7 @@
 
 - **رابط التطبيق** سيكون: `https://play.google.com/store/apps/details?id=sd.abujanan.games`
   — ضعه في الموقع والمنشورات بدل رابط APK أو بجانبه.
-- **التحديثات القادمة**: ارفع AAB جديداً برقم `versionCode` أكبر من السابق (13 فما فوق).
+- **التحديثات القادمة**: ارفع AAB جديداً برقم `versionCode` أكبر من السابق (16 فما فوق).
 - **APK للموقع بعد اعتماد المتجر**: لتكون نسخة الموقع ونسخة المتجر قابلتين للتحديث فوق بعضهما،
   نزّل الـ APK الموقّع من **App bundle explorer ← Downloads ← Signed, universal APK** وضعه في الموقع.
 
