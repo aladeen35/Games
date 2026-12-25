@@ -41,7 +41,7 @@ export function startJob(job) {
     rec: { tools, ev: [], dry: null }, heat: 0, locked: false, acc: 0, down: false, pt: null, prev: null, paused: false, hudT: 0, warnT: {}, lastM: measure(rug), overlay: 0,
     used: { machine: false, electric: false }, waterCap: e.water ? Infinity : 25, coach: s.stats.jobs < 3 || app.settings.coach };
   recSet('slot', 'dry');
-  app.scene.setEnv(job.own || s.premises !== 'home' ? 'shop' : 'yard');
+  app.scene.setEnv(job.own || s.premises !== 'home' ? 'shop' : 'yard', { brand: s.brand, lang: L.ui === 'en' ? 'en' : 'ar' });
   app.scene.setLight(Math.min(19, s.hour), e.weather, s.premises !== 'home');
   app.scene.hud = { top: 118, bottom: 214 };
   app.scene.setView('work'); app.scene.setRug(rug, rugCanvas(job.spec));
@@ -377,7 +377,7 @@ export function playTimelapse(spec, rec, onClose) {
   const total = rec.ev.reduce((a, e) => a + (typeof e === 'number' ? e : Array.isArray(e) ? 1 : 0), 0);
   tl = { spec, rec, i: 0, idle: 0, total, done: 0, c: null, rug: null, speed: Math.max(4, Math.ceil(total / (60 * 18))), mul: 1, dryK: -1, recorder: null, onClose };
   document.body.classList.add('tl'); app.mode = 'timelapse';
-  sc.setEnv('shop'); sc.setLight(11, 'clear', true); sc.hud = { top: 0, bottom: 0 };
+  sc.setEnv('shop', { brand: (s && s.brand) || BRAND_DEFAULT, lang: L.ui === 'en' ? 'en' : 'ar' }); sc.setLight(11, 'clear', true); sc.hud = { top: 0, bottom: 0 };
   const restart = () => {
     tl.rug = createRug(spec); tl.c = { tools: rec.tools, slot: 'dry', set: { pressure: 0.6, temp: 0, chem: 'shampoo', fast: false }, last: null };
     tl.i = 0; tl.idle = 0; tl.done = 0; tl.dryK = -1; tl.hold = 0;
