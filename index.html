@@ -2,6 +2,22 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<script>
+/* داخل التطبيق: نسخ قديمة (قبل 1.4.1) سجّلت service worker بقي يقدّم ملفاتها بعد التحديث،
+   فتظهر الصفحة الجديدة بقائمة الألعاب القديمة. نلغيه ونمسح ذاكرته ثم نعيد التحميل. لا يمس الأسماء ولا الإحصاءات. */
+(function(){
+  var C = window.Capacitor, app = (C && C.isNativePlatform && C.isNativePlatform()) || (location.protocol==='https:' && location.hostname==='localhost');
+  if(!app || !navigator.serviceWorker) return;
+  var old = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.getRegistrations().then(function(r){
+    if(!r.length && !old) return;
+    return Promise.all(r.map(function(x){ return x.unregister(); }))
+      .then(function(){ return window.caches ? caches.keys() : []; })
+      .then(function(k){ return Promise.all(k.map(function(x){ return caches.delete(x); })); })
+      .then(function(){ if(old) location.reload(); });
+  }).catch(function(){});
+})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ألعاب أبو جنان — ألعاب سودانية تراثية</title>
 <link rel="icon" type="image/png" href="assets/favicon.png">
@@ -941,7 +957,7 @@ footer .credit{
       <div class="shHead"><h2>إحصاءاتك</h2><span>على هذا الجهاز</span></div>
       <div id="meStats"></div>
     </div>
-    <footer>ألعاب أبو جنان 🇸🇩 · إنتاج أبو جنان<br><span class="maker"><img src="assets/bushra-logo.png" alt="">من إنتاج <b>البشرى للتكنولوجيا</b></span><br><span id="verTag">الإصدار 2.3</span></footer>
+    <footer>ألعاب أبو جنان 🇸🇩 · إنتاج أبو جنان<br><span class="maker"><img src="assets/bushra-logo.png" alt="">من إنتاج <b>البشرى للتكنولوجيا</b></span><br><span id="verTag">الإصدار 2.3.1</span></footer>
   </section>
 
   <!-- ===================== لاعبان على نفس الجهاز ===================== -->

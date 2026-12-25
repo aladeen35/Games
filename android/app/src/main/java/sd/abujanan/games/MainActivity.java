@@ -3,6 +3,7 @@ package sd.abujanan.games;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
+import androidx.core.content.pm.PackageInfoCompat;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -25,8 +26,9 @@ public class MainActivity extends BridgeActivity {
      */
     private void clearWebViewCacheOnUpgrade() {
         try {
-            long code = getPackageManager()
-                    .getPackageInfo(getPackageName(), 0).getLongVersionCode();
+            // PackageInfoCompat لأن getLongVersionCode غير موجودة قبل أندرويد 9
+            long code = PackageInfoCompat.getLongVersionCode(
+                    getPackageManager().getPackageInfo(getPackageName(), 0));
             SharedPreferences sp = getSharedPreferences("abujanan", MODE_PRIVATE);
             if (sp.getLong("lastVersionCode", -1L) != code) {
                 if (bridge != null && bridge.getWebView() != null) {

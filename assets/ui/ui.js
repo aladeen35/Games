@@ -5,18 +5,18 @@
 ===================================================================== */
 const $ = id => document.getElementById(id);
 const UI_GAMES = {
-  ludo : {tag:'ليدو سوداني: دبل وحواجز وحتى أربع زهرات', min:2, max:4, ai:1, same:1},
+  marfain:{isNew:1, tag:'أمك تمشي البير وترجع قبل المرفعين',      min:2, max:4, ai:1, same:1},
   nut  : {tag:'نُط فوق كلاب خصمك حتى آخر كلب',           min:2, max:2, ai:1, same:1},
-  snake: {tag:'اصعد بالسلّم واحذر الثعبان',               min:2, max:4, ai:1, same:1},
-  domino:{tag:'ركّب أحجارك وقفّل على خصمك',             min:2, max:4, ai:1, same:1},
-  hareeg:{tag:'كوّن مجموعاتك وانزل قبل ما تتحرق',        min:2, max:4, ai:1, same:1},
-  marfain:{tag:'أمك تمشي البير وترجع قبل المرفعين',      min:2, max:4, ai:1, same:1},
-  gh   : {tag:'كلكم عندكم نفس الكلمة، إلا واحد',          min:3, max:8, own:1, same:1},
-  solo : {tag:'رتّب الكشتينة من الآس للشايب',             min:1, max:1, own:1},
-  gl   : {tag:'حجيتكم ما بجيتكم! غلوتية جديدة كل يوم',    min:1, max:8, own:1},
-  mn   : {tag:'اسأل، استبعد، وخمّن شخصية خصمك',           min:2, max:2, ai:1},
-  sija : {tag:'ثلاث قطع على خط واحد',                     min:2, max:2, ai:1, same:1},
+  gl   : {isNew:1, tag:'حجيتكم ما بجيتكم! غلوتية جديدة كل يوم',    min:1, max:8, own:1},
+  hareeg:{isNew:1, tag:'كوّن مجموعاتك وانزل قبل ما تتحرق',        min:2, max:4, ai:1, same:1},
   seega: {tag:'حاصر حجر خصمك بين حجرين',                  min:2, max:2, ai:1, same:1},
+  domino:{isNew:1, tag:'ركّب أحجارك وقفّل على خصمك',             min:2, max:4, ai:1, same:1},
+  ludo : {tag:'ليدو سوداني: دبل وحواجز وحتى أربع زهرات', min:2, max:4, ai:1, same:1},
+  gh   : {isNew:1, tag:'كلكم عندكم نفس الكلمة، إلا واحد',          min:3, max:8, own:1, same:1},
+  sija : {tag:'ثلاث قطع على خط واحد',                     min:2, max:2, ai:1, same:1},
+  solo : {isNew:1, tag:'رتّب الكشتينة من الآس للشايب',             min:1, max:1, own:1},
+  snake: {tag:'اصعد بالسلّم واحذر الثعبان',               min:2, max:4, ai:1, same:1},
+  mn   : {tag:'اسأل، استبعد، وخمّن شخصية خصمك',           min:2, max:2, ai:1},
   kz   : {tag:'مرّر البطاقات واجمع أربعاً متطابقة',       min:3, max:4, ai:1},
   wbjn : {tag:'حرف واحد، ست فئات، وستوب!',                min:2, max:5, same:1},
 };
@@ -103,7 +103,7 @@ function paintGrid(){
   $('filters').innerHTML = FILTERS.map(x=>`<button aria-pressed="${x[0]===filter}" data-f="${x[0]}">${x[1]}</button>`).join('');
   $('filters').querySelectorAll('button').forEach(b => b.onclick = () => { filter=b.dataset.f; paintGrid(); });
   $('shCount').textContent = ids.length===2 ? 'لعبتان' : ids.length+(ids.length>10?' لعبة':' ألعاب');
-  $('gamesGrid').innerHTML = ids.map(k=>`<button class="gameCard" data-game="${k}"><img src="${GAMES[k].logo}" alt="" loading="lazy"><b>${GAMES[k].name}</b><small>${plText(UI_GAMES[k])}</small></button>`).join('');
+  $('gamesGrid').innerHTML = ids.map(k=>`<button class="gameCard" data-game="${k}">${UI_GAMES[k].isNew?'<i class="new">جديدة</i>':''}<img src="${GAMES[k].logo}" alt="" loading="lazy"><b>${GAMES[k].name}</b><small>${plText(UI_GAMES[k])}</small></button>`).join('');
   $('gamesGrid').querySelectorAll('button').forEach(b => b.onclick = () => openGameMenu(b.dataset.game));
 }
 function paintHub(){

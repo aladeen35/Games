@@ -1,5 +1,5 @@
 /* نط الكلب — service worker: يجعل اللعبة تعمل بلا إنترنت (الوضع المحلي) */
-const CACHE = 'abujanan-v25';
+const CACHE = 'abujanan-v26';
 const PRECACHE = [
   './',
   'index.html',
