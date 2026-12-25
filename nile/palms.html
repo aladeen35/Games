@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#13294B">
+<title>حارس النخيل</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/beads.css">
+<link rel="stylesheet" href="css/mini.css">
+<style>
+/* Palm Guardian: HUD extras (dates, speed, next wave with a countdown ring and the next wave's pests) */
+.mini-palms #hud .hud-group { align-items: center; }
+.ico-date, .ico-wave { display: inline-block; flex: none; width: 24px; height: 24px; background: center / contain no-repeat; }
+.ico-date { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5c0 3 1 4.5 3 5.5' fill='none' stroke='%23E0A030' stroke-width='2.2' stroke-linecap='round'/%3E%3Cg stroke='%232B1A12' stroke-width='1.4'%3E%3Cellipse cx='8' cy='11.5' rx='4' ry='5.2' fill='%23C2552A'/%3E%3Cellipse cx='16' cy='11.5' rx='4' ry='5.2' fill='%23D9822B'/%3E%3Cellipse cx='12' cy='17.3' rx='4' ry='5.2' fill='%23A8401E'/%3E%3C/g%3E%3Cg fill='%23FFE3B0' opacity='.85'%3E%3Cellipse cx='6.9' cy='9.6' rx='1.1' ry='1.9'/%3E%3Cellipse cx='14.9' cy='9.6' rx='1.1' ry='1.9'/%3E%3Cellipse cx='10.9' cy='15.4' rx='1.1' ry='1.9'/%3E%3C/g%3E%3C/svg%3E"); }
+.ico-wave { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 2.5v19' stroke='%232B1A12' stroke-width='2.6' stroke-linecap='round'/%3E%3Cpath d='M6.2 3.5h13l-4 4.4 4 4.4h-13z' fill='%23D8483B' stroke='%232B1A12' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.pbtn { pointer-events: auto; position: relative; flex: none; width: 52px; height: 52px; padding: 0; border-radius: 50%; border: 3px solid var(--ink); cursor: pointer;
+  background: radial-gradient(circle at 50% 32%, #FFFBF0, #F3D9A4 75%); box-shadow: 0 3px 0 var(--ink); display: grid; place-items: center;
+  font: inherit; font-weight: 800; font-size: 19px; line-height: 1; color: var(--ink); transition: transform .08s, opacity .2s; }
+.pbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.pbtn.on { background: radial-gradient(circle at 50% 32%, #FFF1B8, #E2B33C 75%); }
+.pbtn.off { opacity: .45; }
+#btnWave .wv-ico { width: 24px; height: 24px; background: center / contain no-repeat;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3.5 4.2l11 7.8-11 7.8z' fill='%232B1A12' stroke='%232B1A12' stroke-width='1.4' stroke-linejoin='round'/%3E%3Crect x='16' y='4' width='4.4' height='16' rx='1.6' fill='%232B1A12'/%3E%3C/svg%3E"); }
+#btnWave.start .wv-ico { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 3.8l13 8.2-13 8.2z' fill='%23236E2E' stroke='%232B1A12' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+#btnWave::before { content: ''; position: absolute; inset: -8px; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity .2s;
+  background: conic-gradient(#2E9E4F calc(var(--p, 0) * 1turn), rgba(43,26,18,.22) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); }
+#btnWave.timer::before { opacity: 1; }
+.wv { position: relative; display: flex; align-items: center; }
+#hBonus { position: absolute; top: -6px; left: -16px; z-index: 1; background: #2E9E4F; color: #fff; border: 2px solid var(--ink); border-radius: 10px; padding: 0 5px; font-size: 14px; line-height: 1.35; pointer-events: none; white-space: nowrap; }
+#wavePrev { position: absolute; top: calc(100% + 10px); right: -6px; height: 38px; border-radius: 12px; background: rgba(255,246,228,.9); border: 2px solid var(--ink); pointer-events: none; }
+#pDates.low b { color: #C0392B; }
+#pDates.hit { animation: pshake .5s; background: #FFD7CF; }
+#pBeads.bump { animation: pbump .25s; }
+@keyframes pshake { 15% { transform: translateX(-5px) rotate(-3deg); } 35% { transform: translateX(5px) rotate(3deg); } 55% { transform: translateX(-4px); } 75% { transform: translateX(3px); } }
+@keyframes pbump { 50% { transform: scale(1.12); } }
+.pbtn.hint { animation: phint 1s ease-in-out infinite; }
+@keyframes phint { 50% { transform: scale(1.1); box-shadow: 0 0 0 7px rgba(255,212,94,.85), 0 3px 0 var(--ink); } }
+@media (prefers-reduced-motion: reduce) { .pbtn.hint { animation: none; box-shadow: 0 0 0 6px rgba(255,212,94,.9), 0 3px 0 var(--ink); } #pDates.hit, #pBeads.bump { animation: none; } }
+body.calm .pbtn.hint { animation: none; box-shadow: 0 0 0 6px rgba(255,212,94,.9), 0 3px 0 var(--ink); }
+.mini-palms .gauge { flex-basis: 22vw; }
+</style>
+</head>
+<body class="mini mini-palms">
+<canvas id="board"></canvas>
+
+<div id="hud" class="hidden">
+  <div class="hud-group">
+    <div class="hud-pill"><b id="hLevel"></b></div>
+    <div class="hud-pill" id="pBeads"><span class="ico ico-bead"></span><b id="hScore">0</b></div>
+    <div class="hud-pill hidden"><span class="ico-wave"></span><b id="hExtra"></b></div>
+  </div>
+  <div class="gauge"><div id="hProg"></div></div>
+  <div class="hud-group">
+    <div class="hud-pill" id="pDates"><span class="ico-date"></span><b id="hDates">20</b></div>
+    <div class="hud-pill hidden" id="hLives"></div>
+    <button id="btnSpeed" class="pbtn" aria-label="speed"><b id="hSpeed">×1</b></button>
+    <div class="wv">
+      <button id="btnWave" class="pbtn start" aria-label="next wave"><span class="wv-ico"></span></button>
+      <b id="hBonus" class="hidden"></b>
+      <canvas id="wavePrev" width="10" height="10" class="hidden"></canvas>
+    </div>
+    <button id="btnPause" class="round-btn" aria-label="pause"><span class="pause-ico"></span></button>
+  </div>
+</div>
+<div id="toast" class="hidden"></div>
+
+<section id="scrMenu" class="screen">
+  <div class="title-card">
+    <h1 data-t="title"></h1>
+    <h2 data-t="subtitle"></h2>
+    <p class="story" data-t="story"></p>
+    <div class="row">
+      <button class="btn primary" id="btnPlay" data-t="play"></button>
+      <button class="btn" id="btnLevels" data-t="levels"></button>
+    </div>
+    <button class="btn small" id="btnHow" data-t="howTo"></button>
+    <div class="row">
+      <button class="btn small" id="btnToNile" data-t="toNile"></button>
+      <button class="btn small" id="btnLang"></button>
+      <button class="btn small" id="btnSound"></button>
+    </div>
+  </div>
+  <div class="rotate-note" data-t="rotate"></div>
+</section>
+
+<section id="scrLevels" class="screen hidden">
+  <div class="map-head">
+    <button class="btn small" id="btnLvlBack" data-t="back"></button>
+    <h2 data-t="levels"></h2>
+    <span></span>
+  </div>
+  <div id="lvlGrid"></div>
+</section>
+
+<section id="scrPause" class="screen dim hidden">
+  <div class="panel">
+    <h2 data-t="paused"></h2>
+    <button class="btn primary" id="btnResume" data-t="resume"></button>
+    <button class="btn" id="btnRestart" data-t="restart"></button>
+    <button class="btn" id="btnHow2" data-t="howTo"></button>
+    <button class="btn" id="btnMenu" data-t="menu"></button>
+  </div>
+</section>
+
+<section id="scrWin" class="screen dim hidden">
+  <div class="panel">
+    <h2 data-t="win"></h2>
+    <div class="stars" id="wStars"></div>
+    <div class="stats">
+      <div><span data-t="score"></span> <b id="wScore"></b></div>
+      <div><span data-t="best"></span> <b id="wBest"></b></div>
+    </div>
+    <button class="btn primary" id="btnNext" data-t="next"></button>
+    <div class="row">
+      <button class="btn small" id="btnAgain" data-t="again"></button>
+      <button class="btn small" id="btnWinMenu" data-t="levels"></button>
+    </div>
+  </div>
+</section>
+
+<section id="scrLose" class="screen dim hidden">
+  <div class="panel">
+    <h2 id="loseTitle"></h2>
+    <p id="loseMsg"></p>
+    <button class="btn primary" id="btnRetry" data-t="retry"></button>
+    <button class="btn" id="btnLoseMenu" data-t="menu"></button>
+  </div>
+</section>
+
+<section id="scrHow" class="screen dim hidden">
+  <div class="panel how-panel">
+    <h2 data-t="howTo"></h2>
+    <ul class="how"><li data-t="how1"></li><li data-t="how2"></li><li data-t="how3"></li><li data-t="how4"></li></ul>
+    <button class="btn primary" id="btnHowClose" data-t="close"></button>
+  </div>
+</section>
+
+<script src="js/compat.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/mini.js"></script>
+<script src="js/palms.js"></script>
+</body>
+</html>
