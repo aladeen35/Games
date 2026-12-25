@@ -301,9 +301,18 @@ function brandModal() {
 }
 
 // ---- showroom -----------------------------------------------------------------------------------
+// a finished rug, clean and with its pile combed one way, ready to display on the platform
+function displayRug(spec) {
+  const rug = createRug({ ...spec, dust: 0, soil: 0, deep: 0, stains: [] });
+  for (let i = 0; i < rug.n; i++) { rug.napX[i] = 0; rug.napY[i] = 0.8; }
+  return rug;
+}
 function showroom(tab) {
-  app.mode = 'showroom';
-  const g = app.gallery().reverse(), back = () => (app.state && app.prev === 'hub' ? app.showHub() : menu());
+  app.mode = 'show3d';
+  const g = app.gallery().reverse(), back = () => { app.scene.setView('work'); return app.state && app.prev === 'hub' ? app.showHub() : menu(); };
+  // the hall in 3D behind the list: the latest (or a sample) rug turns on the platform while the camera walks around
+  const sc = app.scene, spec = g[0] ? g[0].spec : { seed: 7, w: 1.6, h: 2.3, pattern: 'medallion', material: 'wool' };
+  sc.setEnv('hall'); sc.setLight(12, 'clear', true); sc.setTool(null); sc.setRug(displayRug(spec), rugCanvas(spec)); sc.setView('tour'); sc.resize();
   const tabs = ['work', 'market', 'wardrobe', 'community'];
   const body = h('div.hub-body');
   if (tab === 'work' || tab === 'market') {
@@ -314,13 +323,12 @@ function showroom(tab) {
     if (gold.length) body.append(h('h3.goldh', '✦ ' + t('showroom.golden')), h('div.grid', gold.map(card)));
     if (rest.length) body.append(gold.length ? h('h3', t('showroom.myWork')) : null, h('div.grid', rest.map(card)));
   } else body.append(h('div.card', h('b', t('showroom.' + tab)), h('small', t('showroom.' + tab + 'd'))));
-  $('#ui').replaceChildren(h('div.hub.hall', h('div.hub-top', h('div.cash', '🖼 ' + t('showroom.title')), h('div.meta', h('span', plural(g.length, 'rugs'))), h('div.hub-btns', h('button.icon-btn', { onclick: back }, '✕'))),
-    body, h('div.tabs', tabs.map((id) => h('button' + (id === tab ? '.on' : ''), { onclick: () => showroom(id) }, h('span', { work: '🖼', market: '💰', wardrobe: '👔', community: '🌍' }[id]), h('small', t('showroom.' + (id === 'work' ? 'myWork' : id))))))), h('div#toasts.toasts'));
+  $('#ui').replaceChildren(h('div.hub.hall3d', h('div.hub-top', h('div.cash', '🖼 ' + t('showroom.title')), h('div.meta', h('span', plural(g.length, 'rugs'))), h('div.hub-btns', h('button.icon-btn', { onclick: back }, '✕'))),
+    h('div.spacer'), body, h('div.tabs', tabs.map((id) => h('button' + (id === tab ? '.on' : ''), { onclick: () => showroom(id) }, h('span', { work: '🖼', market: '💰', wardrobe: '👔', community: '🌍' }[id]), h('small', t('showroom.' + (id === 'work' ? 'myWork' : id))))))), h('div#toasts.toasts'));
 }
 function showRug(e, tab) {
   const sc = app.scene; app.mode = 'show3d';
-  const rug = createRug({ ...e.spec, dust: 0, soil: 0, deep: 0, stains: [] });
-  for (let i = 0; i < rug.n; i++) { rug.napX[i] = 0; rug.napY[i] = 0.8; }
+  const rug = displayRug(e.spec);
   sc.setEnv('hall'); sc.setLight(12, 'clear', true); sc.setView('show'); sc.setTool(null); sc.setRug(rug, rugCanvas(e.spec)); sc.resize();
   const rep = store.get(REP_KEY + e.id), s = app.state, own = s && e.rugId ? s.rugs.find((x) => x.id === e.rugId) : null;
   const cust = e.customer ? (L.ui === 'en' ? NAMES[e.customer.g + 'En'] : NAMES[e.customer.g])[e.customer.name] : null;

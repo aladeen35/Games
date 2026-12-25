@@ -434,13 +434,17 @@ export function createScene(canvas) {
       camera.position.set(0, d, 0.001); camera.up.set(0, 0, -1); camera.lookAt(0, 0, 0); tuneDensity(d); return;
     }
     camera.up.set(0, 1, 0);
-    if (S.view === 'show') { camera.position.set(0, 2.6, 4.6); camera.lookAt(0, 0.3, 0); return; }
+    // showroom close-up: aim below the platform so the rug sits in the upper half, above the details card
+    if (S.view === 'show') { camera.position.set(0, 2.35, 4.2); camera.lookAt(0, -0.55, 0.5); return; }
+    if (S.view === 'tour') { tourCam(); return; }
     const tilt = 1.0; // radians above the horizon
     const d = Math.max((h * Math.sin(tilt) * 1.1) / (2 * Math.tan(vf / 2) * usable), (w * 1.18) / (2 * Math.tan(hf / 2)));
     const off = (S.hud.bottom - S.hud.top) / ch * d * Math.tan(vf / 2) * 1.0;
     camera.position.set(0, d * Math.sin(tilt), d * Math.cos(tilt) + off); camera.lookAt(0, 0, off); tuneDensity(d);
   }
   function setView(v) { S.view = v; fit(); }
+  // slow walk-around of the showroom while the rug list is open
+  function tourCam() { const a = Math.sin(S.time * 0.11) * 0.45, r = 9.0; camera.position.set(Math.sin(a) * r, 3.3, Math.cos(a) * r); camera.lookAt(Math.sin(a) * 0.8, -0.35, -0.6); }
   // Strands narrower than a pixel shimmer as noise: size them from how many pixels a metre of rug covers.
   function tuneDensity(dist) {
     if (!S.rugMat || !S.rug) return;
@@ -484,7 +488,8 @@ export function createScene(canvas) {
   let pudT = 0;
   function render(dt = 0.016) {
     S.time += dt; if (S.rugMat) S.rugMat.uniforms.uTime.value = S.time;
-    if (S.view === 'show') rugGroup.rotation.y += dt * 0.25;
+    if (S.view === 'show' || S.view === 'tour') rugGroup.rotation.y += dt * 0.25;
+    if (S.view === 'tour') tourCam();
     pudT -= dt; if (pudDirty && pudT <= 0) { pudTex.needsUpdate = true; pudDirty = false; pudT = 0.15; }
     stepParticles(dt); renderer.render(scene, camera);
   }

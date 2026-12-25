@@ -120,6 +120,106 @@ function brandSign(brand, lang) {
   return g;
 }
 
+// --- showroom hall (صالة لَمْعة) ---------------------------------------------------------------
+// Pointed (Islamic) arch outline: width w, springing height hs, apex height ha; returns THREE.Shape points.
+function archPoints(w, hs, ha, n = 14) {
+  const pts = [[-w / 2, 0], [-w / 2, hs]], r = (w / 2) * 1.25, c = w / 2 - r; // two arcs whose centres sit inside the opening
+  for (let i = 1; i <= n; i++) { const t = i / n, x = -w / 2 + t * (w / 2), y = hs + (ha - hs) * Math.sin(t * Math.PI / 2) ** 0.85; pts.push([x, y]); }
+  for (let i = n - 1; i >= 0; i--) { const t = i / n, x = w / 2 - t * (w / 2), y = hs + (ha - hs) * Math.sin(t * Math.PI / 2) ** 0.85; pts.push([x, y]); }
+  pts.push([w / 2, 0]); return pts.map(([x, y]) => new THREE.Vector2(x, y));
+}
+function archFrame(w, hs, ha, band, depth, mat) { // stone frame around an arched opening
+  const outer = new THREE.Shape(archPoints(w + band * 2, hs, ha + band)), hole = new THREE.Path(archPoints(w, hs, ha).reverse());
+  outer.holes.push(hole);
+  const geo = new THREE.ExtrudeGeometry(outer, { depth, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 2, curveSegments: 6 });
+  return mesh(geo, mat);
+}
+function archPanel(w, hs, ha, mat) { return mesh(new THREE.ShapeGeometry(new THREE.Shape(archPoints(w, hs, ha))), mat); }
+function lightCone(top, bottomY, radius, color = 0xffe2b0, opacity = 0.11) { // fake volumetric beam
+  const h = top.y - bottomY, gr = cv(32, 128, (c) => { const g = c.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, 'rgba(255,255,255,0.9)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 32, 128); });
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(0.06, radius, h, 28, 1, true), new THREE.MeshBasicMaterial({ color, map: new THREE.CanvasTexture(gr), transparent: true, opacity, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+  m.position.set(top.x, bottomY + h / 2, top.z); m.renderOrder = 5; return m;
+}
+function goldFrame(w, h, gold) { // picture frame around a rug
+  const g = new THREE.Group(), t = 0.07;
+  g.add(box(w + 2 * t, t, 0.06, gold, 0, h / 2 + t / 2, 0), box(w + 2 * t, t, 0.06, gold, 0, -h / 2 - t / 2, 0), box(t, h, 0.06, gold, -w / 2 - t / 2, 0, 0), box(t, h, 0.06, gold, w / 2 + t / 2, 0, 0));
+  return g;
+}
+function lantern(gold) { // hanging brass lantern with glowing glass
+  const g = new THREE.Group(), glow = new THREE.MeshStandardMaterial({ color: 0xffd28a, emissive: 0xffb347, emissiveIntensity: 1.6, roughness: 0.3, transparent: true, opacity: 0.92 });
+  g.add(lathe([[0, -0.3], [0.05, -0.28], [0.12, -0.2], [0.14, -0.1], [0.12, 0.02], [0.07, 0.08], [0.02, 0.12], [0, 0.13]], glow, 8));
+  g.add(lathe([[0, -0.36], [0.03, -0.33], [0.06, -0.3], [0.13, -0.21], [0, -0.21]], gold, 8), lathe([[0, 0.11], [0.08, 0.09], [0.05, 0.16], [0.02, 0.22], [0, 0.24]], gold, 8));
+  for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; g.add(rod(V(Math.cos(a) * 0.06, 0.09, Math.sin(a) * 0.06), V(Math.cos(a) * 0.145, -0.1, Math.sin(a) * 0.145), 0.005, gold, 4)); }
+  g.add(rod(V(0, 0.24, 0), V(0, 1.6, 0), 0.006, gold, 4));
+  return g;
+}
+function foldedStack(seed, n, w, d, gold) { // a low plinth with folded rugs stacked on it
+  const g = new THREE.Group(), wood = std(0x4a2c1d, 0.45, 0.1);
+  g.add(box(w + 0.1, 0.32, d + 0.1, wood, 0, 0.16, 0), box(w + 0.14, 0.03, d + 0.14, gold, 0, 0.335, 0));
+  let y = 0.35;
+  for (let k = 0; k < n; k++) {
+    const th = 0.06 + (k % 2) * 0.015, tex = canvasTex(rugCanvas({ seed: seed + k, w: 1.2, h: 1.8, pattern: ['kilim', 'medallion', 'geo', 'floral', 'stripes', 'prayer'][(seed + k) % 6] }, 128), 1);
+    const m = mesh(new THREE.BoxGeometry(w * (0.92 + (k % 3) * 0.03), th, d * (0.9 + (k % 2) * 0.05)), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 }), (k % 2 - 0.5) * 0.03, y + th / 2, ((k * 7) % 3 - 1) * 0.02);
+    m.rotation.y = ((k * 13) % 5 - 2) * 0.03; g.add(m); y += th;
+  }
+  return g;
+}
+function palm() { // potted palm with fronds as alpha-tested cards
+  const g = new THREE.Group();
+  g.add(lathe([[0, 0], [0.17, 0], [0.24, 0.42], [0.27, 0.46], [0, 0.46]], std(0x2b2f3a, 0.35, 0.3), 20));
+  const frond = cv(64, 128, (c) => { c.fillStyle = '#000'; c.fillRect(0, 0, 64, 128); c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.moveTo(32, 128); c.lineTo(32, 4); c.stroke(); for (let y = 12; y < 124; y += 7) { c.beginPath(); c.moveTo(32, y); c.lineTo(32 - 28 * (1 - y / 140), y + 14); c.moveTo(32, y); c.lineTo(32 + 28 * (1 - y / 140), y + 14); c.stroke(); } });
+  const mat = new THREE.MeshStandardMaterial({ color: 0x3f7f3a, alphaMap: new THREE.CanvasTexture(frond), alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.8 });
+  for (let k = 0; k < 9; k++) { const f = mesh(new THREE.PlaneGeometry(0.45, 0.95), mat, 0, 0.9, 0); f.geometry.translate(0, 0.42, 0); f.position.y = 0.48; f.rotation.set(-0.55 - (k % 3) * 0.15, k / 9 * Math.PI * 2, 0, 'YXZ'); g.add(f); }
+  return g;
+}
+function buildHall(env, q) {
+  const gold = std(0xc9a24b, 0.22, 1), stone = std(0xe9dfcb, 0.55), wallMat = new THREE.MeshStandardMaterial({ map: canvasTex(plasterCanvas('#3b2d3b', 7), 4), roughness: 0.85 });
+  const niche = std(0x1e2a4f, 0.8);
+  env.add(box(16, 5, 0.3, wallMat, 0, 2.5, -5.05), box(0.3, 5, 14, wallMat, -6.5, 2.5, 0), box(0.3, 5, 14, wallMat, 6.5, 2.5, 0));
+  // geometric cornice band and a gold dado line around the walls
+  const band = cv(512, 64, (c) => { c.fillStyle = '#14234b'; c.fillRect(0, 0, 512, 64); c.strokeStyle = '#c9a24b'; c.lineWidth = 3;
+    for (let x = 0; x < 512; x += 64) { c.beginPath(); c.moveTo(x, 32); c.lineTo(x + 32, 6); c.lineTo(x + 64, 32); c.lineTo(x + 32, 58); c.closePath(); c.stroke(); c.beginPath(); c.arc(x + 32, 32, 9, 0, 7); c.stroke(); }
+    c.fillStyle = '#c9a24b'; c.fillRect(0, 0, 512, 4); c.fillRect(0, 60, 512, 4); });
+  const bandMat = new THREE.MeshStandardMaterial({ map: canvasTex(band, 1), roughness: 0.5, metalness: 0.3 }); bandMat.map.repeat.set(6, 1);
+  env.add(box(16, 0.45, 0.05, bandMat, 0, 4.45, -4.88)); for (const x of [-6.33, 6.33]) env.add(place(box(14, 0.45, 0.05, bandMat, 0, 4.45, 0), x, 4.45, 0, Math.PI / 2));
+  env.add(box(16, 0.05, 0.06, gold, 0, 0.95, -4.88));
+  // three arched niches on the back wall, each with a framed rug and a light beam
+  const arches = [[-2.6, 401, 'medallion'], [0, 402, 'prayer'], [2.6, 403, 'kilim']];
+  for (const [x, seed, pat] of arches) {
+    const fr = archFrame(1.9, 2.3, 3.55, 0.16, 0.12, stone); fr.position.set(x, 0, -4.88); env.add(fr);
+    const pn = archPanel(1.9, 2.3, 3.55, niche); pn.position.set(x, 0, -4.89); env.add(pn);
+    env.add(place(hangingRug(seed, pat, 1.25, 1.85, 0, 0, 0, 0.0), x, 1.9, -4.84), place(goldFrame(1.25, 1.85, gold), x, 1.9, -4.84));
+    env.add(lightCone(V(x, 4.6, -4.4), 0.95, 0.9));
+    env.add(place(mesh(new THREE.CylinderGeometry(0.07, 0.09, 0.08, 16), gold), x, 4.62, -4.55));
+  }
+  // columns between the arches
+  for (const x of [-4.35, -1.3, 1.3, 4.35]) {
+    env.add(place(lathe([[0.2, 0], [0.2, 0.12], [0.15, 0.18], [0.14, 0.3], [0.13, 3.7], [0.15, 3.8], [0.22, 3.92], [0.24, 4.0], [0, 4.0]], stone, 24), x, 0, -4.7));
+    env.add(place(box(0.5, 0.08, 0.5, gold, 0, 0, 0), x, 4.03, -4.7));
+  }
+  // side walls: framed rugs with sconces
+  for (const sx of [-1, 1]) for (const [z, seed, pat] of [[-2.6, 411, 'floral'], [0.2, 412, 'geo']]) {
+    const r = hangingRug(seed + (sx > 0 ? 10 : 0), pat, 1.1, 1.6, 0, 0, 0, 0); const fr = goldFrame(1.1, 1.6, gold);
+    for (const o of [r, fr]) { o.position.set(sx * 6.32, 2.0, z); o.rotation.y = -sx * Math.PI / 2; env.add(o); }
+    const sc = mesh(new THREE.SphereGeometry(0.09, 14, 10), new THREE.MeshStandardMaterial({ color: 0xffe2b0, emissive: 0xffc070, emissiveIntensity: 1.4 })); sc.position.set(sx * 6.25, 3.15, z); env.add(sc);
+    env.add(lightCone(V(sx * 6.0, 3.3, z), 1.0, 0.75, 0xffe2b0, 0.07));
+  }
+  // hanging lanterns
+  for (const [x, z, y] of [[-2.4, -1.6, 3.2], [2.4, -1.6, 3.2], [0, -3.0, 3.5]]) env.add(place(lantern(gold), x, y, z));
+  // stacks of folded rugs and a rack of rolled rugs
+  env.add(place(foldedStack(501, q === 0 ? 3 : 6, 0.9, 0.6, gold), -4.0, 0, -1.6, 0.25), place(foldedStack(511, q === 0 ? 3 : 5, 0.9, 0.6, gold), 4.0, 0, -1.6, -0.25));
+  if (q > 0) {
+    const rack = new THREE.Group(); rack.add(box(0.06, 1.4, 0.06, gold, -0.9, 0.7, 0), box(0.06, 1.4, 0.06, gold, 0.9, 0.7, 0), box(1.9, 0.04, 0.5, gold, 0, 0.35, 0));
+    for (let k = 0; k < 4; k++) { const roll = mesh(new THREE.CylinderGeometry(0.11, 0.11, 1.7, 20), new THREE.MeshStandardMaterial({ map: canvasTex(rugCanvas({ seed: 520 + k, w: 1.4, h: 2, pattern: ['geo', 'kilim', 'medallion', 'floral'][k] }, 128), 1), roughness: 0.95 }), 0, 0.5 + k * 0.23, (k % 2 - 0.5) * 0.18); roll.rotation.z = Math.PI / 2; rack.add(roll); }
+    env.add(place(rack, -5.4, 0, 0.9, Math.PI / 2), place(palm(), 5.4, 0, -3.9), place(palm(), -5.5, 0, -3.9), place(palm(), 5.5, 0, 1.6));
+  }
+  // stepped platform with a glowing gold rim (rug sits on top at y = 0.17)
+  env.add(cyl(2.25, 2.3, 0.07, std(0x2a2230, 0.25, 0.1), 0, 0.035, 0, 56));
+  env.add(cyl(1.9, 2.0, 0.16, std(0x3a2f3f, 0.18, 0.1), 0, 0.08, 0, 56));
+  env.add(mesh(new THREE.TorusGeometry(1.95, 0.03, 10, 80), new THREE.MeshStandardMaterial({ color: 0xc9a24b, emissive: 0xffb84a, emissiveIntensity: 0.6, metalness: 1, roughness: 0.25 }), 0, 0.17, 0).rotateX(Math.PI / 2));
+  env.add(lightCone(V(0, 4.8, 0), 0.17, 2.0, 0xfff0d0, 0.07));
+}
+
 export function buildEnvironment(kind, opts = {}) {
   const q = opts.quality ?? 1;
   const env = new THREE.Group();
@@ -158,13 +258,6 @@ export function buildEnvironment(kind, opts = {}) {
     }
     env.add(cyl(0.12, 0.12, 0.012, std(0x9aa3ad, 0.3, 0.9), 0, 0.006, -2.2, 24)); // floor drain
     env.add(cyl(0.3, 0.26, 0.42, std(0x2f6fb0, 0.4), 4.6, 0.21, -3.6), cyl(0.32, 0.32, 0.02, std(0x1f4f80, 0.4), 4.6, 0.42, -3.6));
-  } else { // showroom hall: polished marble, columns, gold trim, rugs hung under spotlights
-    const wall = new THREE.MeshStandardMaterial({ map: canvasTex(plasterCanvas('#3a2c38', 7), 4), roughness: 0.85 }), gold = std(0xc9a24b, 0.25, 1);
-    env.add(box(16, 5, 0.3, wall, 0, 2.5, -5), box(0.3, 5, 14, wall, -6.5, 2.5, 0), box(0.3, 5, 14, wall, 6.5, 2.5, 0));
-    env.add(box(16, 0.08, 0.32, gold, 0, 0.9, -4.98), box(16, 0.08, 0.32, gold, 0, 4.2, -4.98));
-    for (const x of [-4.2, 4.2]) { env.add(cyl(0.18, 0.22, 4.2, std(0xe8dcc4, 0.35), x, 2.1, -4.4, 24), box(0.55, 0.14, 0.55, gold, x, 4.25, -4.4), box(0.55, 0.14, 0.55, gold, x, 0.07, -4.4)); }
-    for (const [x, s, pt] of [[-2.1, 301, 'medallion'], [0, 302, 'prayer'], [2.1, 303, 'kilim']]) env.add(hangingRug(s, pt, 1.3, 1.9, x, 2.45, -4.78, 0.02));
-    env.add(cyl(1.9, 2.0, 0.16, std(0x3a2f3f, 0.18, 0.1), 0, 0.08, 0, 48), mesh(new THREE.TorusGeometry(1.95, 0.03, 10, 72), gold, 0, 0.17, 0).rotateX(Math.PI / 2));
-  }
+  } else buildHall(env, q);
   return env;
 }

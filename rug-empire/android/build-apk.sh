@@ -17,8 +17,8 @@
 #   BUNDLETOOL  مسار bundletool-all.jar لبناء ملف ‎.aab‎ لمتجر Google Play (بدونه يُبنى الـAPK فقط)
 set -euo pipefail
 
-VERSION_CODE="${VERSION_CODE:-3}"
-VERSION_NAME="${VERSION_NAME:-1.2}"
+VERSION_CODE="${VERSION_CODE:-4}"
+VERSION_NAME="${VERSION_NAME:-1.3}"
 MIN_SDK=24
 TARGET_SDK=36   # Google Play: new apps and updates must target API 36 from 31 Aug 2026
 PKG=com.rugempire.game
