@@ -7,9 +7,10 @@ import { t, d, num, sdg, L } from './i18n.js';
 import { h, $, modal, toast, bar } from './dom.js';
 import { toolSound, sfx, setMusicLevel, startMusic, stopMusic } from './audio.js';
 import { app } from './app.js';
+import { icon } from './icons.js';
 
 export const TICK = 1 / 30;
-const ICON = { dry: '🧹', spray: '💦', chem: '🧴', brush: '🪥', rotary: '⚙️', extract: '🧽', groom: '≋' };
+const SLOT_BASE = { dry: 'beater', spray: 'bucket', chem: 'chem', brush: 'brush', rotary: 'rotary', extract: 'squeegee', groom: 'comb' }; // icon for a slot not owned yet
 
 // The single code path that advances the simulation, shared by live play and replay.
 export function simTick(rug, c, p) {
@@ -46,7 +47,7 @@ export function startJob(job) {
   app.scene.hud = { top: 118, bottom: 214 };
   app.scene.setView('work'); app.scene.setRug(rug, rugCanvas(job.spec));
   app.scene.render(0); ses.before = app.scene.snapshot(256);
-  app.mode = 'clean'; buildHud(); startMusic(); setMusicLevel(0);
+  app.mode = 'clean'; buildHud(); chemLook(ses.c.set.chem); startMusic(); setMusicLevel(0);
   if (!e.power) toast(t('warn.nopower'), 'warn', 5000);
   if (!e.water) toast(t('warn.nowater', { n: num(25) }), 'warn', 5000);
   if (e.weather === 'dust' && s.premises === 'home') toast(t('warn.haboob'), 'warn', 5000);
@@ -81,16 +82,16 @@ function buildHud() {
       h('span.chip', app.matLabel(job))),
     h('div#coach.coach', { style: { display: ses.coach ? '' : 'none' } }));
   const side = h('div.hud-side',
-    h('button.icon-btn', { id: 'ov-dirt', onclick: () => setOverlay(ses.overlay === 1 ? 0 : 1), title: t('hud.dirtview') }, '🔍'),
-    has(app.state, 'meter') ? h('button.icon-btn', { id: 'ov-wet', onclick: () => setOverlay(ses.overlay === 2 ? 0 : 2), title: t('hud.wetview') }, '💧') : null,
-    has(app.state, 'meter') ? h('button.icon-btn', { id: 'ov-soap', onclick: () => setOverlay(ses.overlay === 3 ? 0 : 3), title: t('hud.soapview') }, '🫧') : null,
-    h('button.icon-btn', { onclick: () => { app.scene.setView(app.scene.view === 'top' ? 'work' : 'top'); } , title: t('hud.camera') }, '🎥'),
-    h('button.icon-btn', { onclick: () => { ses.coach = !ses.coach; app.settings.coach = ses.coach; app.saveSettings(); $('#coach').style.display = ses.coach ? '' : 'none'; }, title: t('hud.coach') }, '👳🏾‍♂️'));
+    h('button.icon-btn', { id: 'ov-dirt', onclick: () => setOverlay(ses.overlay === 1 ? 0 : 1), title: t('hud.dirtview') }, icon('dirt')),
+    has(app.state, 'meter') ? h('button.icon-btn', { id: 'ov-wet', onclick: () => setOverlay(ses.overlay === 2 ? 0 : 2), title: t('hud.wetview') }, icon('wet')) : null,
+    has(app.state, 'meter') ? h('button.icon-btn', { id: 'ov-soap', onclick: () => setOverlay(ses.overlay === 3 ? 0 : 3), title: t('hud.soapview') }, icon('soap')) : null,
+    h('button.icon-btn', { onclick: () => { app.scene.setView(app.scene.view === 'top' ? 'work' : 'top'); } , title: t('hud.camera') }, icon('camera')),
+    h('button.icon-btn', { onclick: () => { ses.coach = !ses.coach; app.settings.coach = ses.coach; app.saveSettings(); $('#coach').style.display = ses.coach ? '' : 'none'; }, title: t('hud.coach') }, icon('coach')));
   const bottom = h('div.hud-bottom', h('div#tool-opts.tool-opts'),
     h('div.toolbar', SLOTS.map((slot) => {
       const def = ses.c.tools[slot];
       return h('button.tool' + (def ? '' : '.locked'), { id: 'tool-' + slot, onclick: () => def ? selectSlot(slot) : toast(t('tool.locked', { name: t('slot.' + slot) })) },
-        h('span.ti', ICON[slot]), h('span.tn', def ? t('tool.' + def.id) : t('slot.' + slot)));
+        icon(def ? def.id : SLOT_BASE[slot], 'ti'), h('span.tn', def ? t('tool.' + def.id) : t('slot.' + slot)));
     })));
   ui.append(top, side, bottom, h('div#toasts.toasts'));
   selectSlot('dry'); updateHud(true);
@@ -119,10 +120,13 @@ function selectSlot(slot) {
   if (def.kind === 'dry' || def.kind === 'groom') o.append(h('div.hint', t('hint.' + def.kind)));
   if (def.kind === 'extract' && def.push) o.append(h('div.hint', t('hint.squeegee')));
 }
+// the spray bottle shows the chosen detergent: liquid colour and a label in the interface language
+const CHEM_COLOR = { shampoo: '#3aa0ff', alkaline: '#ff8a1f', enzyme: '#3fbf5f', solvent: '#9b5de5', oxy: '#e9eef2', acid: '#f2d33b' };
+function chemLook(c) { app.scene.setToolVariant('chem', { color: CHEM_COLOR[c] || '#3aa0ff', name: t('chem.' + c), ph: 'pH ' + num(CHEMS[c].ph, CHEMS[c].ph % 1 ? 1 : 0) }); }
 function pickChem(c) {
   const other = mixConflict(ses.rug, c);
   if (other) { sfx.bad(); modal([h('h3', '⚠️ ' + t('safety.title')), h('p', t('safety.mix', { a: t('chem.' + c), b: t('chem.' + other) })), h('button.btn', { onclick: (e) => e.target.closest('.modal-wrap').remove() }, t('ok'))]); return; }
-  ses.c.set.chem = c; recSet('chem', c); selectSlot('chem');
+  ses.c.set.chem = c; recSet('chem', c); chemLook(c); selectSlot('chem');
 }
 function heatWarn() {
   const types = new Set(ses.job.spec.stains.map((x) => x.type));

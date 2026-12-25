@@ -14,7 +14,7 @@ const settings = lang === 'en' ? { first: false, ui: 'en', dlg: 'en', sub: 'off'
 async function newPage() {
   const p = await b.newPage({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 3 });
   p.on('pageerror', (e) => console.log('pageerror', e.message));
-  await p.addInitScript((st) => localStorage.setItem('rugempire.settings', JSON.stringify(st)), settings);
+  await p.addInitScript((st) => { window.__noAdapt = true; localStorage.setItem('rugempire.settings', JSON.stringify(st)); }, settings);
   await p.goto(BASE + '?debug'); await p.waitForSelector('.menu .btn');
   await p.addStyleTag({ content: '#toasts,.toasts{display:none!important}' });
   return p;

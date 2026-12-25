@@ -7,7 +7,7 @@ const out = process.argv[2] || 'shots/look'; mkdirSync(out, { recursive: true })
 const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const p = await b.newPage({ viewport: { width: 390, height: 844 } }); const errors = [];
 p.on('pageerror', (e) => errors.push(e.message)); p.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
-await p.addInitScript(() => localStorage.setItem('rugempire.settings', JSON.stringify({ first: false, quality: Number(new URLSearchParams(location.search).get('q') || 1) })));
+await p.addInitScript(() => { window.__noAdapt = true; localStorage.setItem('rugempire.settings', JSON.stringify({ first: false, quality: Number(new URLSearchParams(location.search).get('q') || 1) })); });
 await p.goto((process.env.URL || 'http://localhost:5173/') + '?debug&q=' + (process.env.Q || 1)); await p.waitForSelector('.menu .btn');
 await p.evaluate(() => {
   const { app, G, startJob } = window.__dbg; const s = G.newGame(7); app.state = s;

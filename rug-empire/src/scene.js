@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { spriteCanvas, streamCanvas } from './patterns.js';
 import { buildEnvironment } from './envs.js';
+import { buildTool } from './tools3d.js';
 import { STAINS, STAIN_IDS } from './content.js';
 
 const RUG_VERT = /* glsl */`
@@ -263,68 +264,10 @@ export function createScene(canvas) {
     pudDirty = true;
   }
 
-  // ---- tools: every model is built with its contact point at y = 0 -------------------------
+  // ---- tools: detailed models from tools3d.js, built the first time each is used ----------------
   const T = {}; // id -> tool record
-  const M = {
-    metal: std(0xc5ccd3, 0.25, 1), chrome: std(0xe8ecef, 0.12, 1), dark: std(0x2a2d32, 0.55, 0.1), rubber: std(0x151515, 0.8),
-    wood: std(0x9a6232, 0.6), woodL: std(0xc9955a, 0.55), straw: std(0xc9a25c, 0.95), bristle: std(0x2b2b2b, 0.9), bristleW: std(0xe9e1cf, 0.9),
-    blue: std(0x1c56b8, 0.35, 0.05), red: std(0xc8372d, 0.35), yellow: std(0xf0b429, 0.35), green: std(0x2e8b3a, 0.55), white: std(0xf4f6f8, 0.3),
-    clear: new THREE.MeshPhysicalMaterial({ color: 0xbfe6ff, roughness: 0.05, transmission: 0.6, thickness: 0.02, transparent: true, opacity: 0.6 }),
-  };
-  const group = (...parts) => { const g = new THREE.Group(); g.add(...parts); g.visible = false; toolGroup.add(g); return g; };
-  // a pole from (0, y0, z0) leaning toward the camera (+z) by `lean` radians from vertical
-  const pole = (len, lean, y0 = 0.06, z0 = 0, r = 0.013, mat = M.metal) => { const p = cyl(r, r, len, mat, 0, y0 + Math.cos(lean) * len / 2, z0 + Math.sin(lean) * len / 2, 10); p.rotation.x = lean; return p; };
-  const poleTop = (len, lean, y0 = 0.06, z0 = 0) => new THREE.Vector3(0, y0 + Math.cos(lean) * len, z0 + Math.sin(lean) * len);
-  // tufts: n×m little cylinders under a head, as one instanced mesh
-  const tufts = (nx, nz, w, d, hgt, mat, r = 0.005) => {
-    const im = new THREE.InstancedMesh(new THREE.CylinderGeometry(r * 0.8, r, hgt, 5), mat, nx * nz), q = new THREE.Object3D(); let k = 0;
-    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) { q.position.set(-w / 2 + (i + 0.5) * w / nx, hgt / 2, -d / 2 + (j + 0.5) * d / nz); q.rotation.set((j / (nz - 1 || 1) - 0.5) * 0.25, 0, (i / (nx - 1) - 0.5) * 0.2); q.updateMatrix(); im.setMatrixAt(k++, q.matrix); }
-    im.castShadow = true; return im;
-  };
-  const def = (id, g, o) => { T[id] = { g, id, hw: 0.1, hd: 0.05, round: 0.01, shadow: 0.72, mode: 'contact', sink: 0.6, orient: 'blade', ...o }; };
-  {
-    // broom (beater slot): straw bristles, wooden block, long handle
-    def('beater', group(tufts(18, 3, 0.32, 0.05, 0.075, M.straw, 0.0075), box(0.34, 0.035, 0.06, M.wood, 0, 0.09, 0), box(0.36, 0.012, 0.064, M.red, 0, 0.073, 0), pole(1.15, 0.9, 0.1, 0, 0.012, M.woodL)), { hw: 0.17, hd: 0.035 });
-    // upright vacuum nozzle + wand + hose
-    def('vacuum', group(box(0.3, 0.035, 0.075, M.dark, 0, 0.0175, 0), box(0.3, 0.006, 0.02, M.rubber, 0, 0.003, -0.03), cyl(0.025, 0.03, 0.06, M.dark, 0, 0.05, 0.02, 12), pole(0.95, 0.75, 0.07, 0.025, 0.017, M.chrome)),
-      { hw: 0.15, hd: 0.04, cable: poleTop(0.95, 0.75, 0.07, 0.025), cableR: 0.018, cableMat: std(0x6e7378, 0.6) });
-    // pouring jug (bucket slot): held above, the water falls as a stream
-    const jug = new THREE.Group(); jug.add(cyl(0.07, 0.078, 0.17, M.blue, 0, 0, 0, 20), cyl(0.032, 0.05, 0.05, M.blue, 0, 0.105, 0, 14), mesh(new THREE.TorusGeometry(0.045, 0.01, 8, 16, Math.PI), M.blue, 0, 0.03, 0.075).rotateY(Math.PI / 2).rotateZ(-Math.PI / 2));
-    jug.position.set(0, 0.37, -0.075); jug.rotation.x = 2.3; // tipped forward so the spout pours straight down
-    def('bucket', group(jug), { mode: 'held', hw: 0.07, hd: 0.07, round: 0.07, shadow: 0.4, orient: 'fixed', nozzle: new THREE.Vector3(0, 0.3, 0.0), stream: [0.014, 0.05] });
-    // garden hose with a brass nozzle
-    const noz = new THREE.Group(); noz.add(cyl(0.012, 0.018, 0.09, std(0xc9a24b, 0.3, 1), 0, 0, 0, 12), cyl(0.02, 0.02, 0.05, M.green, 0, 0.06, 0, 12)); noz.position.set(0, 0.3, 0.06); noz.rotation.x = -0.45;
-    def('hose', group(noz), { mode: 'held', hw: 0.05, hd: 0.05, round: 0.05, shadow: 0.35, orient: 'fixed', nozzle: new THREE.Vector3(0, 0.26, 0.04), stream: [0.005, 0.06], cable: new THREE.Vector3(0, 0.34, 0.08), cableR: 0.011, cableMat: M.green });
-    // pressure-washer gun with a lance
-    const gun = new THREE.Group(); gun.add(cyl(0.007, 0.007, 0.5, M.metal, 0, 0.25, 0, 8), box(0.04, 0.12, 0.06, M.yellow, 0, 0.53, 0.03), box(0.035, 0.08, 0.03, M.dark, 0, 0.47, 0.07), cyl(0.01, 0.01, 0.03, M.dark, 0, 0.005, 0, 8));
-    gun.position.set(0, 0.17, 0.02); gun.rotation.x = 0.55;
-    def('washer', group(gun), { mode: 'held', hw: 0.04, hd: 0.04, round: 0.04, shadow: 0.35, orient: 'fixed', nozzle: new THREE.Vector3(0, 0.17, 0.02), stream: [0.003, 0.09], cable: new THREE.Vector3(0, 0.6, 0.35), cableR: 0.008, cableMat: M.dark });
-    // trigger spray bottle, mist cone
-    const bottle = new THREE.Group(); const body = cyl(0.045, 0.05, 0.17, std(0xf2f4f7, 0.25), 0, 0, 0, 18); body.scale.z = 0.62;
-    bottle.add(body, cyl(0.046, 0.051, 0.07, std(0x2a9d8f, 0.4), 0, -0.02, 0, 18).translateY(0), cyl(0.018, 0.022, 0.04, M.dark, 0, 0.105, 0, 10), box(0.03, 0.035, 0.07, M.red, 0, 0.14, -0.02), box(0.015, 0.05, 0.015, M.red, 0, 0.1, -0.045));
-    bottle.children[1].scale.z = 0.63; bottle.position.set(0, 0.36, 0.14); bottle.rotation.x = -0.5; // trigger head tipped toward the rug
-    def('chem', group(bottle), { mode: 'held', hw: 0.05, hd: 0.035, round: 0.03, shadow: 0.4, orient: 'fixed', nozzle: new THREE.Vector3(0, 0.46, 0.03), mist: true });
-    // hand scrubbing brushes: tufts under a wooden back with a grip
-    const hand = (bmat, wmat) => group(tufts(10, 4, 0.19, 0.07, 0.035, bmat, 0.0055), box(0.2, 0.022, 0.08, wmat, 0, 0.046, 0), box(0.12, 0.028, 0.035, wmat, 0, 0.07, 0), box(0.02, 0.03, 0.035, wmat, -0.05, 0.06, 0), box(0.02, 0.03, 0.035, wmat, 0.05, 0.06, 0));
-    def('brush', hand(M.bristle, M.wood), { hw: 0.1, hd: 0.042, orient: 'along', sink: 0.75, shadow: 0.8 });
-    def('softbrush', hand(M.bristleW, M.woodL), { hw: 0.1, hd: 0.042, orient: 'along', sink: 0.85, shadow: 0.8 });
-    // rotary scrubber: spinning pad, housing, motor, splash guard, wheels, handle, cable
-    const pad = new THREE.Group(); pad.add(cyl(0.232, 0.232, 0.014, M.bristle, 0, 0.02, 0, 32), tufts(12, 12, 0.4, 0.4, 0.016, std(0x3a3a3a, 0.9), 0.008));
-    for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; pad.add(box(0.07, 0.006, 0.012, std(0xd0d4d8, 0.4, 0.6), Math.cos(a) * 0.15, 0.03, Math.sin(a) * 0.15).rotateY(-a)); }
-    const rot = group(pad, cyl(0.25, 0.25, 0.045, M.metal, 0, 0.052, 0, 36), mesh(new THREE.TorusGeometry(0.25, 0.012, 8, 40), M.rubber, 0, 0.035, 0).rotateX(Math.PI / 2),
-      cyl(0.13, 0.15, 0.17, M.blue, 0, 0.16, 0, 24), cyl(0.1, 0.13, 0.05, std(0xb8bec6, 0.3, 0.8), 0, 0.27, 0, 24),
-      cyl(0.045, 0.045, 0.05, M.rubber, -0.19, 0.045, 0.2, 16).rotateZ(Math.PI / 2), cyl(0.045, 0.045, 0.05, M.rubber, 0.19, 0.045, 0.2, 16).rotateZ(Math.PI / 2),
-      pole(1.05, 0.6, 0.27, 0.05, 0.018, M.metal), cyl(0.016, 0.016, 0.46, M.dark, 0, 0, 0, 10));
-    const top = poleTop(1.05, 0.6, 0.27, 0.05); rot.children[rot.children.length - 1].position.copy(top); rot.children[rot.children.length - 1].rotation.z = Math.PI / 2;
-    def('rotary', rot, { hw: 0.24, hd: 0.24, round: 0.24, orient: 'fixed', sink: 0.55, spinner: pad, cable: top.clone(), cableR: 0.007, cableMat: std(0x111111, 0.5) });
-    // squeegee: rubber blade, aluminium holder, long handle
-    def('squeegee', group(box(0.42, 0.035, 0.01, M.rubber, 0, 0.0175, 0), box(0.43, 0.02, 0.03, M.metal, 0, 0.045, 0), cyl(0.02, 0.02, 0.04, M.dark, 0, 0.07, 0.01, 10), pole(1.2, 0.95, 0.075, 0.015, 0.012, M.yellow)), { hw: 0.21, hd: 0.012, sink: 0.5 });
-    // wet vac: clear-window floor tool, wand, hose
-    def('wetvac', group(box(0.3, 0.03, 0.07, M.dark, 0, 0.015, 0), box(0.26, 0.022, 0.04, M.clear, 0, 0.04, 0), box(0.3, 0.006, 0.012, M.rubber, 0, 0.003, -0.03), pole(0.95, 0.75, 0.05, 0.025, 0.017, M.chrome)),
-      { hw: 0.15, hd: 0.04, cable: poleTop(0.95, 0.75, 0.05, 0.025), cableR: 0.02, cableMat: std(0x7a7f85, 0.5) });
-    // pile rake (groom slot): fine tines under a bar, long handle
-    def('comb', group(tufts(26, 1, 0.42, 0.01, 0.055, M.metal, 0.0028), box(0.44, 0.02, 0.03, M.woodL, 0, 0.064, 0), pole(1.15, 0.9, 0.074, 0, 0.012, M.woodL)), { hw: 0.21, hd: 0.012, sink: 0.7 });
-  }
+  const toolRec = (id) => T[id] || (T[id] = buildTool(id, toolGroup));
+  function setToolVariant(id, v) { const r = toolRec(id); if (r && r.setVariant) r.setVariant(v); }
   // stream of water, spray mist, a soft blob shadow for the floor, and a hose/cable that lies on the ground
   const streamTex = canvasTex(streamCanvas(), 1); streamTex.repeat.set(1, 2);
   const stream = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 14, 1, true), new THREE.MeshBasicMaterial({ map: streamTex, transparent: true, opacity: 0.78, depthWrite: false, color: 0xe6f4ff }));
@@ -332,8 +275,24 @@ export function createScene(canvas) {
   const blobCv = document.createElement('canvas'); blobCv.width = blobCv.height = 64; { const bg = blobCv.getContext('2d'), gr = bg.createRadialGradient(32, 32, 4, 32, 32, 32); gr.addColorStop(0, 'rgba(0,0,0,.7)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); bg.fillStyle = gr; bg.fillRect(0, 0, 64, 64); }
   const blob = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(blobCv), transparent: true, depthWrite: false, opacity: 0.5 }));
   blob.rotation.x = -Math.PI / 2; blob.renderOrder = 2;
+  const arcTexCv = document.createElement('canvas'); arcTexCv.width = 256; arcTexCv.height = 64;
+  { const c = arcTexCv.getContext('2d'); c.fillStyle = 'rgba(190,225,255,.6)'; c.fillRect(0, 0, 256, 64); for (let k = 0; k < 60; k++) { c.fillStyle = `rgba(255,255,255,${0.3 + Math.random() * 0.6})`; c.fillRect(Math.random() * 256, Math.random() * 64, 15 + Math.random() * 50, 1 + Math.random() * 2); } }
+  const arcTex = new THREE.CanvasTexture(arcTexCv); arcTex.wrapS = arcTex.wrapT = THREE.RepeatWrapping; arcTex.colorSpace = THREE.SRGBColorSpace;
+  const arcMat = new THREE.MeshBasicMaterial({ map: arcTex, transparent: true, opacity: 0.92, depthWrite: false, color: 0xf2f9ff });
+  let arc = null;
+  function updateArc(from, to, r) {
+    if (arc) { toolGroup.remove(arc); arc.geometry.dispose(); }
+    const ctrl = new THREE.Vector3(to.x, from.y + 0.01, to.z); // leaves the lip sideways, falls onto the rug
+    arc = new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(from.clone(), ctrl, to.clone()), 20, r, 8, false), arcMat); toolGroup.add(arc);
+  }
+  const fanGeo = new THREE.BufferGeometry(); fanGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); fanGeo.setAttribute('uv', new THREE.BufferAttribute(new Float32Array([0.5, 1, 0, 0, 1, 0]), 2));
+  const fanTexCv = document.createElement('canvas'); fanTexCv.width = 128; fanTexCv.height = 128;
+  { const c = fanTexCv.getContext('2d'); c.fillStyle = 'rgba(210,235,255,.35)'; c.fillRect(0, 0, 128, 128); for (let k = 0; k < 40; k++) { c.fillStyle = `rgba(255,255,255,${0.25 + Math.random() * 0.5})`; c.fillRect(Math.random() * 128, Math.random() * 128, 1 + Math.random() * 2, 20 + Math.random() * 60); } }
+  const fanTex = new THREE.CanvasTexture(fanTexCv); fanTex.wrapS = fanTex.wrapT = THREE.RepeatWrapping;
+  const fan = new THREE.Mesh(fanGeo, new THREE.MeshBasicMaterial({ map: fanTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, opacity: 0.85 }));
+  fan.frustumCulled = false; fan.visible = false;
   let hose = null, hoseKey = '';
-  toolGroup.add(stream, mist, blob); stream.visible = mist.visible = blob.visible = false;
+  toolGroup.add(stream, mist, blob, fan); stream.visible = mist.visible = blob.visible = false;
   const up = new THREE.Vector3(0, 1, 0), tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3();
   function placeBetween(m, from, to, r1) { // from = top (nozzle), to = bottom (surface); r1 = radius at the bottom
     const d = tmpA.subVectors(from, to), len = d.length();
@@ -356,9 +315,9 @@ export function createScene(canvas) {
   let cur = null, yaw = 0, sway = 0;
   // id: tool id (beater, vacuum, bucket, ...) or null; active: pressing on the rug; press: pressure 0..1
   function setTool(id, x, z, active, dx = 0, dz = 0, spin = 0, press = 0.6) {
-    const rec = id ? T[id] : null;
-    for (const k in T) T[k].g.visible = T[k] === rec;
-    stream.visible = mist.visible = false; if (hose) hose.visible = false;
+    const rec = id ? toolRec(id) : null;
+    for (const k in T) if (T[k]) T[k].g.visible = T[k] === rec;
+    stream.visible = mist.visible = fan.visible = false; if (hose) hose.visible = false; if (arc) arc.visible = false;
     const u = S.rugMat && S.rugMat.uniforms;
     if (!rec) { cur = null; blob.visible = false; if (u) u.uToolA.value.set(0, -99, 1, 0); return; }
     const g = rec.g, fresh = cur !== rec; cur = rec;
@@ -375,11 +334,23 @@ export function createScene(canvas) {
     let y = s.y;
     if (rec.mode === 'contact') y += active ? -(rec.sink * pileH * (0.45 + press * 0.55)) * (s.cov > 0.12 ? 1 : 0) : 0.012;
     else y += active ? 0 : 0.05;
+    // moving parts: the beater strikes, the wet vac window fills
+    const dt = Math.min(0.1, Math.max(0, S.time - (rec.lastT ?? S.time))); rec.lastT = S.time;
+    const an = rec.animate ? rec.animate({ active, dt, press }) : null;
+    if (an && an.lift) y += an.lift;
+    if (an && an.impact && s.cov > 0.12) emit(x, z, 'dust', 6);
     if (fresh) g.position.set(x, y, z); else { g.position.x += (x - g.position.x) * 0.6; g.position.z += (z - g.position.z) * 0.6; g.position.y = y; }
     // a little life: brushes rock with the stroke, the rotary hums
     sway += ((active ? Math.min(1, sp * 30) : 0) - sway) * 0.2;
-    g.rotation.order = 'YXZ'; g.rotation.set(rec.orient === 'blade' ? -sway * 0.06 : 0, yaw, rec.orient === 'along' ? Math.sin(S.time * 18) * sway * 0.05 : 0);
+    g.rotation.order = 'YXZ'; g.rotation.set((rec.orient === 'blade' ? -sway * 0.06 : 0) + (an ? an.pitch || 0 : 0), yaw, rec.orient === 'along' ? Math.sin(S.time * 18) * sway * 0.05 : 0);
     if (rec.spinner) { rec.spinner.rotation.y += spin; if (active) { g.position.x += (Math.random() - 0.5) * 0.003; g.position.z += (Math.random() - 0.5) * 0.003; } }
+    if (rec.blur) { rec.blur.visible = active && spin > 0.3; rec.blur.rotation.z -= spin * 0.7; }
+    // bristles drag behind the stroke
+    if (rec.flex) {
+      const lx = dx * Math.cos(yaw) - dz * Math.sin(yaw), lz = dx * Math.sin(yaw) + dz * Math.cos(yaw), k = active ? 14 : 0;
+      rec.fx = (rec.fx || 0) + (Math.max(-0.35, Math.min(0.35, lx * k)) - (rec.fx || 0)) * 0.3; rec.fz = (rec.fz || 0) + (Math.max(-0.35, Math.min(0.35, lz * k)) - (rec.fz || 0)) * 0.3;
+      rec.flex(rec.fx, rec.fz);
+    }
     // shadow and pressed pile on the rug
     const lift = rec.mode === 'held' ? rec.nozzle.y + (active ? 0 : 0.05) : Math.max(0, g.position.y - s.top) + 0.03;
     if (u) {
@@ -393,7 +364,12 @@ export function createScene(canvas) {
     g.updateMatrixWorld(true);
     if (rec.mode === 'held' && active) {
       const n = g.localToWorld(tmpB.copy(rec.nozzle)), bottom = new THREE.Vector3(x, s.y + 0.004, z);
-      if (rec.stream) { stream.visible = true; placeBetween(stream, n, bottom, rec.stream[1]); streamTex.offset.y = -S.time * 3; }
+      if (rec.streamType === 'arc') { updateArc(n, bottom, rec.stream[0]); arcTex.offset.x = -S.time * 2.5; }
+      else if (rec.streamType === 'fan') {
+        const w = rec.fanWidth, cx = Math.cos(yaw) * w, cz = -Math.sin(yaw) * w, P = fanGeo.attributes.position;
+        P.setXYZ(0, n.x, n.y, n.z); P.setXYZ(1, bottom.x - cx, bottom.y, bottom.z - cz); P.setXYZ(2, bottom.x + cx, bottom.y, bottom.z + cz); P.needsUpdate = true;
+        fan.visible = true; fanTex.offset.y = S.time * 4;
+      } else if (rec.stream) { stream.visible = true; placeBetween(stream, n, bottom, rec.stream[1]); streamTex.offset.y = -S.time * 3; }
       if (rec.mist) { mist.visible = true; placeBetween(mist, n, bottom, 0.16); }
     }
     if (rec.cable) updateHose(rec, g.localToWorld(new THREE.Vector3().copy(rec.cable)));
@@ -539,5 +515,5 @@ export function createScene(canvas) {
   const setOverlay = (m) => { if (S.rugMat) S.rugMat.uniforms.uOverlay.value = m; };
   const setQuality = (q) => { S.quality = q; renderer.shadowMap.enabled = q > 0; sun.shadow.mapSize.set(q === 2 ? 2048 : 1024, q === 2 ? 2048 : 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } resize(); };
   setEnv('yard'); setLight(10, 'clear', false);
-  return Object.assign(S, { setEnv, setRug, updateMasks, setTool, emit, addPuddle, surfaceAt, resize, fit, setView, setLight, pick, render, snapshot, setOverlay, setQuality, setMark, rugGroup, tools: T });
+  return Object.assign(S, { setEnv, setRug, updateMasks, setTool, emit, addPuddle, surfaceAt, resize, fit, setView, setLight, pick, render, snapshot, setOverlay, setQuality, setMark, setToolVariant, rugGroup, tools: T });
 }

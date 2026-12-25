@@ -7,6 +7,7 @@ import { rugCanvas, logoCanvas, LOGO_ICONS } from './patterns.js';
 import { t, d, num, sdg, L, setLang, dateStr, plural, LANGS } from './i18n.js';
 import { h, $, modal, toast, bar } from './dom.js';
 import { initAudio, resumeAudio, setSound, sfx } from './audio.js';
+import { icon } from './icons.js';
 import { startJob, frame, frameTimelapse, pointer, playTimelapse, closeTimelapse, speech, beforeAfter, activeSession } from './session.js';
 
 const SET_KEY = 'rugempire.settings', GAL_KEY = 'rugempire.gallery', REP_KEY = 'rugempire.replay.';
@@ -79,7 +80,7 @@ export function boot() {
     if (app.mode === 'clean' || app.mode === 'drying' || app.mode === 'result' || app.mode === 'timelapse' || app.mode === 'show3d') {
       try { if (app.mode === 'timelapse') frameTimelapse(); else frame(dt); app.scene.render(dt); } catch (err) { console.error(err); }
       // adaptive quality: step down if the device cannot hold ~30 fps while cleaning
-      if (app.mode === 'clean') { slow = dt > 0.045 ? slow + 1 : Math.max(0, slow - 2); if (slow > 90 && app.scene.quality > 0) { slow = 0; app.settings.quality = app.scene.quality - 1; app.scene.setQuality(app.settings.quality); app.saveSettings(); } }
+      if (app.mode === 'clean' && !window.__noAdapt) { slow = dt > 0.045 ? slow + 1 : Math.max(0, slow - 2); if (slow > 90 && app.scene.quality > 0) { slow = 0; app.settings.quality = app.scene.quality - 1; app.scene.setQuality(app.settings.quality); app.saveSettings(); } }
     }
     requestAnimationFrame(loop);
   };
@@ -139,7 +140,7 @@ function settings() {
 const WICON = { clear: '☀️', dust: '🌪️', rain: '🌧️' };
 function hub() {
   const s = app.state; app.prev = 'hub';
-  const tabs = [['orders', '📋'], ['shop', '🛒'], ['market', '🧶'], ['business', '🏪']];
+  const tabs = [['orders', 'orders'], ['shop', 'shop'], ['market', 'market'], ['business', 'business']];
   const body = h('div.hub-body');
   ({ orders: tabOrders, shop: tabShop, market: tabMarket, business: tabBusiness })[app.tab](body, s);
   $('#ui').replaceChildren(h('div.hub',
@@ -147,7 +148,7 @@ function hub() {
       h('div.meta', h('span', `${t('hub.day')} ${num(s.day)}`), h('span', `${WICON[s.today.weather]} ${t('season.' + G.seasonOf(s.day))}`), h('span', '⭐ ' + t('rank.' + G.rank(s)))),
       h('div.hub-btns', h('button.icon-btn', { onclick: () => showroom('work') }, '🖼'), h('button.icon-btn', { onclick: settings }, '⚙'), h('button.icon-btn', { onclick: () => { app.saveGame(); menu(); } }, '⏏'))),
     body,
-    h('div.tabs', tabs.map(([id, ic]) => h('button' + (id === app.tab ? '.on' : ''), { onclick: () => app.showHub(id) }, h('span', ic), h('small', t('tab.' + id)))))), h('div#toasts.toasts'));
+    h('div.tabs', tabs.map(([id, ic]) => h('button' + (id === app.tab ? '.on' : ''), { onclick: () => app.showHub(id) }, icon(ic, 'tab-ic'), h('small', t('tab.' + id)))))), h('div#toasts.toasts'));
 }
 const custName = (j) => (L.ui === 'en' ? NAMES[j.g + 'En'] : NAMES[j.g])[j.name];
 const rugThumb = (spec, px = 72) => { const c = rugCanvas(spec, 96); c.className = 'thumb'; c.style.width = px + 'px'; return c; };
@@ -226,10 +227,10 @@ function buyBtn(price, ok, fn, label) { const s = app.state; return h('button.bt
 function tabShop(el, s) {
   el.append(h('h3', t('shop.supplies')), s.today.events.includes('discount') ? h('div.note.good', t('ev.discount')) : null);
   for (const c of CHEM_IDS) { const ok = G.chemAvailable(s, c);
-    el.append(h('div.card.row', h('span.big', '🧴'), h('div.grow', h('b', t('chem.' + c)), h('small', t('chemd.' + c)), h('small.muted', `pH ${num(CHEMS[c].ph, CHEMS[c].ph % 1 ? 1 : 0)} • ${t('shop.stock', { n: num(Math.round(s.stock[c] || 0)) })}`)),
+    el.append(h('div.card.row', icon('chem', 'big ic-card'), h('div.grow', h('b', t('chem.' + c)), h('small', t('chemd.' + c)), h('small.muted', `pH ${num(CHEMS[c].ph, CHEMS[c].ph % 1 ? 1 : 0)} • ${t('shop.stock', { n: num(Math.round(s.stock[c] || 0)) })}`)),
       ok ? buyBtn(G.supplyPrice(s, c), true, () => G.buyChem(s, c)) : h('small.lock', '🔒 ' + (c === 'acid' ? t('shop.needskill') : t('shop.needlevel', { n: num(CHEMS[c].unlock) }))))); }
   el.append(h('h3', t('shop.tools')));
-  for (const id in TOOLS) if (TOOLS[id].price) el.append(h('div.card.row', h('span.big', '🛠'), h('div.grow', h('b', t('tool.' + id)), h('small', t('toold.' + id))), s.tools[id] ? h('small.own', '✓ ' + t('shop.owned')) : buyBtn(TOOLS[id].price, true, () => G.buyItem(s, id))));
+  for (const id in TOOLS) if (TOOLS[id].price) el.append(h('div.card.row', icon(id, 'big ic-card'), h('div.grow', h('b', t('tool.' + id)), h('small', t('toold.' + id))), s.tools[id] ? h('small.own', '✓ ' + t('shop.owned')) : buyBtn(TOOLS[id].price, true, () => G.buyItem(s, id))));
   if (s.tools.rotary) el.append(h('div.card.row', h('span.big', '🔧'), h('div.grow', h('b', t('shop.service')), bar(s.machine.cond, s.machine.cond > 0.5 ? 'good' : s.machine.cond > 0.3 ? 'mid' : 'bad'), h('small', t('shop.serviced'))), buyBtn(ECON.machineService, s.machine.cond < 0.95, () => G.serviceMachine(s))));
   el.append(h('h3', t('shop.gear')));
   for (const id in GEAR) el.append(h('div.card.row', h('span.big', '📦'), h('div.grow', h('b', t('gear.' + id)), h('small', t('geard.' + id))), s.gear[id] ? h('small.own', '✓ ' + t('shop.owned')) : buyBtn(GEAR[id].price, true, () => G.buyItem(s, id))));
