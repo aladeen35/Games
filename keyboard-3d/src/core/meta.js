@@ -54,7 +54,7 @@ export function wordBank(texts) {
   if (bank && !texts) return bank;
   const seen = new Map();
   for (const t of texts || []) for (const w of t.split(/[^ء-غف-ي]+/u)) { const n = [...w].length; if (n >= 2 && n <= 9) seen.set(w, (seen.get(w) || 0) + 1); }
-  bank = [...seen.keys()];
+  bank = [...seen.keys()].filter((w) => !/الله|لله|اللهم|رسول|قرآن/.test(w));
   return bank;
 }
 
