@@ -1601,7 +1601,7 @@
     c.save(); c.beginPath(); c.rect(0, 0, BW, BH); c.clip(); // walkers and the rickshaw enter from outside the board
     c.drawImage(bgFor(G), 0, 0, BW, BH);
     drawSun(c, G);
-    if (G.rick.on) { c.save(); c.translate(G.rick.x, 362 + Math.sin(t * 22) * 0.8); if (G.rick.dir < 0) c.scale(-1, 1); if (!art(c, 'tea_rickshaw', 0, 0, 230)) blit(c, spr('rick'), 0, 0); c.restore(); }
+    if (G.rick.on) { c.save(); c.translate(G.rick.x, (S.IMG.tea_bg ? 424 : 362) + Math.sin(t * 22) * 0.8); if (G.rick.dir < 0) c.scale(-1, 1); if (!art(c, 'tea_rickshaw', 0, 0, 230)) blit(c, spr('rick'), 0, 0); c.restore(); }
     for (const p of G.passers) { c.save(); c.translate(p.x, 376); c.scale(0.8, 0.8); drawPerson(c, p.pal, 0, 0, 1, { walk: true, ph: p.ph, dir: p.dir, mood: 0, t, look: p.dir }); c.restore(); }
     for (const cu of G.custs) if (cu.st !== 'in' && cu.st !== 'out') drawCust(c, G, cu);
     for (const cu of G.custs) if (cu.st === 'in' || cu.st === 'out') drawCust(c, G, cu);

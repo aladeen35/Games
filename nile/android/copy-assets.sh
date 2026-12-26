@@ -8,6 +8,6 @@ cp -r "$ROOT/img/sprites" "$ROOT/img/tiles" "$ROOT/img/ui" "$ROOT/img/bg" "$ROOT
 [ -d "$ROOT/img/train" ] && cp -r "$ROOT/img/train" "$OUT/assets/img/"
 cp -r "$ROOT/img/cards" "$ROOT/img/mini" "$OUT/assets/img/"
 [ -d "$ROOT/models" ] && cp -r "$ROOT/models" "$OUT/assets/"
-mkdir -p "$OUT/assets/img/brand"; cp "$ROOT/img/brand/logo.webp" "$ROOT/img/brand/albushra-mark.webp" "$OUT/assets/img/brand/"
+mkdir -p "$OUT/assets/img/brand"; cp "$ROOT/img/brand/logo.webp" "$ROOT/img/brand/albushra-mark.webp" "$ROOT/img/brand/team.webp" "$OUT/assets/img/brand/"
 cp -r "$ROOT/audio" "$OUT/assets/"
 

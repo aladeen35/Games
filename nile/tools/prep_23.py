@@ -26,7 +26,7 @@ for f in sorted(os.listdir(STATION)):
     else: webp(f'img/train/{n}.webp', pm.unwhite(src, 246, 1200))   # keep the full 800x1000 frame: the game scales by it
 for f in sorted(os.listdir(CAT)):
     n, src = f[:-4], os.path.join(CAT, f)
-    if n == 'tea_bg': continue   # its street/table layout does not match the game's seats; a revised one was requested
+    if n == 'tea_bg': continue   # the first one did not fit the seats; the revised tea_bg (2000x1125) was converted separately
     if OPAQUE(n): webp(f'img/mini/{n}.webp', cv2.imread(src), 78); continue
     if n in SOFT:
         rgba = pm.unwhite(src, 246, 1200); rgba[..., 3] = (rgba[..., 3] * 0.75).astype(np.uint8)
