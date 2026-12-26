@@ -1,5 +1,5 @@
 // المسرح: يملك العارض والكاميرا، ويعرض غرفة العرض والسباق ومنصة النتيجة على لوحة رسم واحدة.
-import { THREE, damp, lerp, clamp01, smooth } from './kit.js';
+import { THREE, damp, lerp, clamp01, smooth, canvasTexture, zigzag } from './kit.js';
 import { createCharacter, characterById } from './characters.js';
 import { World, worldTheme } from './world.js';
 import { Track, STEP } from './track.js';
@@ -80,7 +80,7 @@ export class Stage {
   step(dt, now = performance.now()) {
     this.t += dt;
     this.onFrame?.(dt, now);
-    if (this.mode === 'race') this.#race(dt); else if (this.mode === 'show') this.#show(dt); else if (this.mode === 'podium') this.#podium(dt);
+    if (this.mode === 'race') this.#race(dt); else if (this.mode === 'show') this.#show(dt); else if (this.mode === 'podium') this.#podium(dt); else if (this.mode === 'rain') this.#rainStep(dt);
     this.kick = damp(this.kick, 0, 3, dt); this.shake = damp(this.shake, 0, 7, dt);
     const c = this.camera; const s = this.reduced ? 0 : this.shake;
     c.position.copy(this.camPos); c.position.x += Math.sin(this.t * 61) * 0.09 * s; c.position.y += Math.sin(this.t * 53) * 0.07 * s;
@@ -97,6 +97,7 @@ export class Stage {
   }
 
   clear() {
+    this.tabs?.forEach((t) => { t.m.removeFromParent(); t.m.geometry.dispose(); }); this.tabs = null; this.aimDrop = null;
     this.actors.forEach((a) => { a.char.dispose(); a.shield?.removeFromParent(); a.ice?.removeFromParent(); });
     this.actors = []; this.track?.dispose(); this.track = null; this.mode = null;
   }
@@ -208,7 +209,32 @@ export class Stage {
     a.char.root.rotation.y = Math.sin(this.t * 0.5) * 0.25; a.char.update(dt, 0);
     if (this.won && Math.random() < dt * 9) this.particles.emit((Math.random() - 0.5) * 5, 4.2, (Math.random() - 0.5) * 2, { n: 6, kind: 1, color: CONFETTI, speed: 1.4, up: 0.6, size: 0.24, life: 3, gravity: 3 });
     const an = -0.5 + smooth(0, 2.4, this.podT) * 0.5; const p = this.size.w / this.size.h < 1.1;
-    this.camPos.set(Math.sin(an) * 5.6, 1.7, Math.cos(an) * (p ? 6.4 : 5.4)); this.camAim.set(0, p ? 1.12 : 1.08, 0); this.fov = 36;
+    this.camPos.set(Math.sin(an) * 5.6, 1.7, Math.cos(an) * (p ? 6.4 : 5.4)); const land = this.size.w / this.size.h > 1; this.camPos.z += p ? 2.2 : 0; this.camAim.set(land ? 1.35 : 0, p ? -0.35 : 1.05, 0); this.fov = p ? 40 : 38;
+  }
+
+  // ───────────── مطر الكلمات ─────────────
+  rain({ character, world }) {
+    this.clear(); this.setWorld(world); this.mode = 'rain'; const a = this.#actor({ character }); a.char.setState('ready'); this.tabs = new Map(); this.particles.life.fill(0); this.lines.k = 0;
+  }
+
+  dropAdd(d) {
+    const tex = canvasTexture(512, 192, (g, W, H) => { g.fillStyle = '#7d4f2a'; g.fillRect(0, 0, W, H); g.fillStyle = '#f7ead0'; g.beginPath(); g.roundRect(14, 14, W - 28, H - 28, 26); g.fill(); zigzag(g, 14, H - 40, W - 28, 20, 16, ['#138A43', '#F6C021']); g.fillStyle = '#1a1206'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl'; let f = 96; do { g.font = `700 ${f}px "Readex Pro", sans-serif`; f -= 6; } while (g.measureText(d.word).width > W - 70); g.fillText(d.word, W / 2, H / 2 - 8); });
+    const mat = new THREE.MeshLambertMaterial({ map: tex }); const side = new THREE.MeshLambertMaterial({ color: '#7d4f2a' }); const w = Math.min(2.1, 0.95 + [...d.word].length * 0.16);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, w * 0.375, 0.16), [side, side, side, side, mat, side]); m.castShadow = this.q.shadows; this.scene.add(m); this.tabs.set(d.id, { m, d });
+  }
+
+  #dropPos(d) { const wide = this.size.w / this.size.h > 1.1; return [(d.lane - 2) * -(wide ? 2.15 : 0.56), 0.3 + d.y * (wide ? 4.4 : 5.0), 0.5 - (d.lane % 2) * 0.7]; }
+
+  dropEnd(d, caught) {
+    const t = this.tabs.get(d.id); if (!t) return; const p = t.m.position; this.tabs.delete(d.id); t.m.removeFromParent(); t.m.geometry.dispose(); t.m.material.forEach((x) => { x.map?.dispose(); x.dispose(); });
+    if (caught) { this.particles.emit(p.x, p.y, p.z, { n: 26, kind: 2, color: CONFETTI, speed: 4, up: 3, size: 0.34, life: 0.9 }); this.particles.emit(p.x, p.y, p.z, { n: 14, kind: 1, color: ['#f7ead0', '#7d4f2a'], speed: 3, up: 3, size: 0.3, life: 1 }); this.kick = 0.35; const c = this.actors[0].char; c.setState('cheer'); c.stateT = 0; } else { this.shake = 1.3; this.particles.emit(p.x, 0.3, p.z, { n: 18, kind: 0, color: '#e8cfa0', speed: 3, up: 1.6, size: 0.6, life: 0.7 }); this.actors[0].char.setState('stumble'); }
+  }
+
+  #rainStep(dt) {
+    const a = this.actors[0]; const c = a.char; if ((c.state === 'cheer' && c.stateT > 0.7) || (c.state === 'stumble' && c.stateT > 0.9)) c.setState('ready');
+    const tgt = this.aimDrop ? this.tabs.get(this.aimDrop) : null; const tx = tgt ? tgt.m.position.x * 0.75 : a.x * 0.98; const v = (tx - a.x) * 5; a.x += v * dt; c.root.position.set(a.x, 0, -0.9); c.root.rotation.y = damp(c.root.rotation.y, clamp01(Math.abs(v)) * Math.sign(v) * 0.9, 8, dt); c.update(dt, 0);
+    for (const { m, d } of this.tabs.values()) { const [x, y, z] = this.#dropPos(d); m.position.set(x, y, z); m.rotation.set(0.08, Math.sin(this.t * 1.3 + d.id) * 0.16, Math.sin(this.t * 1.7 + d.id * 2) * 0.05); const s = (this.size.w / this.size.h > 1.1 ? 1 : 0.76) * (d.id === this.aimDrop ? 1.16 + Math.sin(this.t * 9) * 0.03 : 1); m.scale.setScalar(s); m.material[4].emissive.set(d.id === this.aimDrop ? '#6b4a00' : d.y < 0.25 ? '#5c1208' : '#000000'); }
+    const wide = this.size.w / this.size.h > 1.1; this.camPos.set(0, 2.5, wide ? 9.2 : 9.6); this.camAim.set(0, 2.45, 0); this.fov = wide ? 36 : 40;
   }
 
   /** يحوّل موضع متسابق إلى إحداثيات الشاشة (لبطاقات الأسماء). */

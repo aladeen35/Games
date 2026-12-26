@@ -1,0 +1,15 @@
+plugins { id 'com.android.application' }
+// التوقيع: مرر المتغيرات UPLOAD_STORE و UPLOAD_PASS. المفتاح لا يُحفظ في المستودع أبدًا.
+def store = System.getenv('UPLOAD_STORE')
+android {
+    namespace 'com.abujinan.keyboard'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+    defaultConfig { applicationId 'com.abujinan.keyboard'; minSdk 24; targetSdk 36; versionCode 30; versionName '3.0.0' }
+    signingConfigs { if (store) upload { storeFile file(store); storePassword System.getenv('UPLOAD_PASS'); keyAlias 'upload'; keyPassword System.getenv('UPLOAD_PASS') } }
+    buildTypes { release { minifyEnabled false; if (store) signingConfig signingConfigs.upload } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets { main { assets.srcDirs = ['../../dist'] } }
+    bundle { language { enableSplit = false } }
+    lint { checkReleaseBuilds true; abortOnError true; disable 'OldTargetApi' }
+}

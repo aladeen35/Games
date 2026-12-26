@@ -10,7 +10,7 @@
   "scripts": {
     "build": "node scripts/build.js",
     "dev": "node scripts/build.js --watch",
-    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "start": "node dev/serve.cjs dist 8080",
     "test": "node --disable-warning=ExperimentalWarning --test \"test/*.test.js\"",
     "check": "node scripts/validate-content.js && node scripts/check.js && node --disable-warning=ExperimentalWarning --test \"test/*.test.js\""
   },

@@ -30,8 +30,8 @@ export class Race {
 
   get typed() { return [...this.tracker.value].length; }
   get hasError() { return this.tracker.prefix < this.typed; }
-  get shield() { return this.elapsed < this.shieldUntil; }
-  get frozen() { return this.elapsed < this.frozenUntil; }
+  get shield() { return this.shieldUntil > 0 && this.elapsed < this.shieldUntil; }
+  get frozen() { return this.frozenUntil > 0 && this.elapsed < this.frozenUntil; }
   get left() { return this.seconds * 1000 + this.bonusMs - Math.max(0, this.elapsed); }
   get wpm() { return computeWpm(this.tracker.prefix - this.assisted, this.elapsed); }
   get word() { return this.chars.slice(this.committed).join('').split(' ')[0]; }

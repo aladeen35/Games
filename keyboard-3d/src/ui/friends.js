@@ -1,0 +1,47 @@
+// اللعب مع الأصحاب بالبلوتوث: مضيف وحتى 6 ضيوف. المضيف يوزع النص ويرتب النتائج.
+import { h, toast } from './dom.js';
+import { bt } from './bt.js';
+import { sfx } from './audio.js';
+import { clamp } from '../core/game.js';
+import { getText } from '../../content/index.js';
+import { isCharacterId, characterById } from '../gfx/characters.js';
+
+export function initFriends(A) {
+  const { prefs, nick, go, page, btn, startRace, setupForm, drawText, RIVALS } = A; let B = null; let live = null; const devs = new Map(); let body = null; let status = '';
+  const num = (v, lo, hi) => clamp(Number(v) || 0, lo, hi); const name = (v) => String(v || 'لاعب').replace(/[<>]/g, '').slice(0, 20); const char = (v) => (isCharacterId(v) ? v : 'abujinan');
+  const roster = () => [{ id: 'host', name: nick(), character: prefs.character }, ...B.peers.values()]; const draw = () => { if (body?.isConnected) body.replaceChildren(...view().filter(Boolean)); if (live?.isConnected) drawLive(); };
+  const card = (p, extra) => h('li', h('img', { src: `characters/${characterById(p.character).id}/thumb.webp`, alt: '' }), h('b', p.name), h('small', extra || ''));
+
+  function view() {
+    if (!bt.available) return [h('div.card.center', h('i.huge', '📱'), h('h2', 'متاح في تطبيق أندرويد'), h('p', 'اللعب المباشر بين جهازين يعمل بالبلوتوث داخل التطبيق، من دون إنترنت.'))];
+    if (!B) return [h('p.lead', 'العبوا في نفس المكان من دون إنترنت: جهاز يفتح الغرفة، والبقية ينضمون.'), h('button.game', { type: 'button', style: { '--c': '#1f9d5b' }, onclick: () => begin('host') }, h('i', '📡'), h('div', h('b', 'افتح غرفة'), h('p', 'جهازك هو المضيف ويختار النص'))), h('button.game', { type: 'button', style: { '--c': '#2b86d9' }, onclick: () => begin('guest') }, h('i', '🔗'), h('div', h('b', 'انضم لغرفة'), h('p', 'اتصل بجهاز صاحبك')))];
+    if (B.role === 'host') return [h('div.card', h('h2', 'غرفتك مفتوحة 📡'), h('p', B.peers.size ? `معك ${B.peers.size} من الأصحاب. ابدأ متى جهزتم.` : 'في انتظار اللاعبين… اطلب منهم اختيار «انضم لغرفة».'), h('ul.people', roster().map((p) => card(p, p.id === 'host' ? 'المضيف' : 'جاهز')))), setupForm(), h('footer.cta.in', btn('ابدأ للجميع 🏁', start, 'gold.big', { disabled: !B.peers.size }), btn('إغلاق الغرفة', stop, 'ghost'))];
+    if (B.connected) return [h('div.card.center', h('i.huge', '⏳'), h('h2', `أنت مع ${B.hostName || 'المضيف'}`), h('p', 'السباق يبدأ عندما يضغط المضيف زر البداية.'), h('ul.people', (B.lobby || []).map((p) => card(p))), btn('غادر', stop, 'ghost'))];
+    return [h('div.card', h('h2', 'اختر جهاز المضيف'), h('p', status || 'الأجهزة المقترنة تظهر مباشرة. إن لم تجد جهاز صاحبك اضغط بحث، أو اقرن الجهازين من إعدادات البلوتوث.'), h('ul.people.pickable', [...devs.values()].map((d) => h('li', h('button', { type: 'button', onclick: () => { status = `جاري الاتصال بـ ${d.name || 'الجهاز'}…`; B.hostName = d.name; bt.connect(d.address); draw(); } }, h('b', d.name || 'جهاز بلا اسم'), h('small', d.paired ? 'مقترن' : 'قريب'))))), h('div.btns', btn(B.scanning ? 'جاري البحث…' : '🔍 بحث', () => { B.scanning = true; bt.scan(); draw(); }, 'blue', { disabled: !!B.scanning }), btn('رجوع', stop, 'ghost')))];
+  }
+  async function begin(role) { const r = await bt.ready(); if (!r.ok) { toast({ denied: 'اسمح بإذن الأجهزة القريبة لتلعب بالبلوتوث', off: 'شغّل البلوتوث ثم جرّب' }[r.reason] || 'البلوتوث غير متاح في هذا الجهاز', 'bad'); return; } B = { role, peers: new Map(), round: 0 }; status = ''; if (role === 'host') bt.host(nick()); else { devs.clear(); bt.paired().forEach((d) => devs.set(d.address, { ...d, paired: true })); } draw(); }
+  function stop() { bt.close(); B = null; draw(); }
+  function start() { if (!B?.peers.size) return; B.round++; const textId = drawText(prefs.category, prefs.kind); const players = roster().map(({ id, name: n, character }) => ({ id, name: n, character })); B.table = players.map((p) => ({ ...p, progress: 0, done: false, ms: null, wpm: 0, place: null })); bt.broadcast({ t: 'start', v: 3, round: B.round, textId, difficulty: prefs.difficulty, world: prefs.world, delay: 4200, players }); run({ textId, difficulty: prefs.difficulty, world: prefs.world, delay: 4200, players, me: 'host' }); }
+  function rank() { B.table.filter((p) => p.done && p.ms != null).sort((a, b) => a.ms - b.ms).forEach((p, i) => { p.place = i + 1; }); }
+  function run({ textId, difficulty, world, delay, players, me }) {
+    if (!getText(textId)) { toast('إصدار اللعبة مختلف عن جهاز المضيف. حدّثوا التطبيق.', 'bad'); return; } let sent = 0; B.me = me; B.race = null; live = h('ol.table');
+    startRace({ mode: 'bt', from: 'friends', textId, difficulty, world, delayMs: delay, live, rivals: players.filter((p) => p.id !== me).map((p, i) => ({ id: p.id, name: name(p.name), character: char(p.character), color: RIVALS[i % RIVALS.length], remote: true })),
+      onTick(race, now) { if (!B) return; B.race = race; if (now - sent < 200) return; sent = now; const mine = { progress: race.tracker.progress, wpm: race.wpm }; if (B.role === 'host') { const r = B.table[0]; if (!r.done) Object.assign(r, mine); push(); } else if (race.status === 'running') bt.broadcast({ t: 'p', round: B.round, ...mine }); apply(now); },
+      onEnd(res) { const m = { done: true, ms: res.completed ? res.elapsedMs : null, wpm: res.wpm, progress: res.completed ? 1 : res.progress }; if (!B) return; if (B.role === 'host') { Object.assign(B.table[0], m); rank(); push(); } else bt.broadcast({ t: 'f', round: B.round, ...m }); }, onQuit() { if (B?.role === 'guest') bt.broadcast({ t: 'f', round: B.round, done: true, ms: null, wpm: 0, progress: 0 }); else if (B) { Object.assign(B.table[0], { done: true, ms: null }); push(); } } });
+  }
+  function push() { bt.broadcast({ t: 's', round: B.round, table: B.table.map(({ id, progress, done, ms, wpm, place }) => ({ id, progress: Math.round(progress * 1000) / 1000, done, ms, wpm, place })) }); drawLive(); }
+  function apply(now) { for (const p of B.table || []) if (p.id !== B.me) B.race?.remote(p.id, { progress: p.done && p.ms != null ? 1 : p.progress, finished: p.done && p.ms != null, place: p.place }, now); }
+  function drawLive() { if (!live || !B?.table) return; const s = [...B.table].sort((a, b) => (a.place || 99) - (b.place || 99) || b.progress - a.progress); live.replaceChildren(...s.map((p) => h(p.id === B.me ? 'li.me' : 'li', h('b', p.place || '…'), h('span', p.name), h('small', p.ms != null ? `${(p.ms / 1000).toFixed(1)} ث · ${p.wpm}` : p.done ? 'لم يكمل' : `${Math.round(p.progress * 100)}%`)))); }
+
+  if (bt.available) {
+    bt.on('device', (d) => { devs.set(d.address, { ...devs.get(d.address), ...d }); draw(); }); bt.on('scanDone', () => { if (B) B.scanning = false; draw(); }); bt.on('error', (d) => { status = 'تعذر الاتصال. تأكد أن صاحبك فتح الغرفة وجرّب ثانية.'; toast(d.message || status, 'bad'); draw(); });
+    bt.on('connected', (d) => { if (!B) return; sfx.charge(); if (B.role === 'host') B.peers.set(d.id, { id: d.id, name: name(d.name), character: 'jinan' }); else { B.connected = true; bt.broadcast({ t: 'join', name: nick(), character: prefs.character }); } draw(); });
+    bt.on('disconnected', (d) => { if (!B) return; if (B.role === 'host') { const p = B.peers.get(d.id); B.peers.delete(d.id); if (p) toast(`${p.name} خرج`); const r = B.table?.find((x) => x.id === d.id); if (r && !r.done) { r.done = true; r.ms = null; } lobby(); } else { toast('انقطع الاتصال بالمضيف', 'bad'); B = null; if (A.getScreen() === 'race') go('friends', null, { back: true }); } draw(); });
+    const lobby = () => bt.broadcast({ t: 'lobby', players: roster().map(({ id, name: n, character }) => ({ id, name: n, character })) });
+    bt.on('message', ({ id, data }) => {
+      let m; try { m = typeof data === 'string' ? JSON.parse(data) : data; } catch { return; } if (!B || !m || typeof m !== 'object') return;
+      if (B.role === 'host') { const p = B.peers.get(id); if (!p) return; if (m.t === 'join') { p.name = name(m.name); p.character = char(m.character); bt.send(id, { t: 'welcome', id, host: nick() }); lobby(); toast(`${p.name} انضم 👋`, 'good'); draw(); return; } const r = B.table?.find((x) => x.id === id); if (!r || r.done || m.round !== B.round) return; if (m.t === 'p') Object.assign(r, { progress: num(m.progress, 0, 0.999), wpm: num(m.wpm, 0, 300) }); else if (m.t === 'f') { Object.assign(r, { done: true, ms: m.ms == null ? null : num(m.ms, 1, 9e6), wpm: num(m.wpm, 0, 300), progress: num(m.progress, 0, 1) }); rank(); push(); } } else if (m.t === 'welcome') { B.id = m.id; B.hostName = name(m.host); draw(); } else if (m.t === 'lobby') { B.lobby = (m.players || []).slice(0, 8).map((p) => ({ name: name(p.name), character: char(p.character) })); draw(); } else if (m.t === 'start' && Array.isArray(m.players)) { B.round = m.round; const ps = m.players.slice(0, 8).map((p) => ({ id: String(p.id), name: name(p.name), character: char(p.character) })); B.table = ps.map((p) => ({ ...p, progress: 0, done: false, ms: null, wpm: 0, place: null })); run({ ...m, delay: num(m.delay, 1000, 9000), players: ps, me: B.id }); } else if (m.t === 's' && m.round === B.round) { for (const x of m.table || []) { const r = B.table?.find((q) => q.id === x.id); if (r) Object.assign(r, { progress: num(x.progress, 0, 1), done: !!x.done, ms: x.ms == null ? null : num(x.ms, 1, 9e6), wpm: num(x.wpm, 0, 300), place: x.place || null }); } drawLive(); }
+    });
+  }
+  return () => { A.showroom(); body = h('div.friends'); body.append(...view().filter(Boolean)); return page('مع الأصحاب', body); };
+}

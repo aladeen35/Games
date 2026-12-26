@@ -24,7 +24,7 @@ export const CATEGORIES = [
   { id: 'motivation', label: 'جمل تشجيعية', icon: '💪', color: '#d8462f', desc: 'كلام يرفع الهمة', data: motivation, info: iMotivation },
   { id: 'islamic', label: 'إسلامية وأحاديث', icon: '🕌', color: '#167a56', desc: 'أحاديث كاملة بمصادرها', data: islamic, info: iIslamic },
   { id: 'quality', label: 'الجودة للجميع', icon: '🥗', color: '#5b9a2b', desc: 'جودة وسلامة الغذاء', data: quality, info: iQuality },
-];
+].filter((c) => c.data);
 export const KINDS = [
   { id: 'short', label: 'جملة سريعة', icon: '⚡', desc: 'سطر واحد' },
   { id: 'long', label: 'فقرة', icon: '📜', desc: '3 إلى 5 سطور' },
