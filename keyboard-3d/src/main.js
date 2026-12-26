@@ -1,3 +1,4 @@
+import './compat.js';
 import { Stage, webglAvailable } from './gfx/stage.js';
 import { WORLDS } from './gfx/world.js';
 import { CHARACTERS, characterById, isCharacterId } from './gfx/characters.js';
