@@ -215,12 +215,13 @@ public class BtBridge {
                         };
                         IntentFilter f = new IntentFilter(BluetoothDevice.ACTION_FOUND);
                         f.addAction(BluetoothAdapter.ACTION_DISCOVERY_FINISHED);
-                        act.registerReceiver(scanReceiver, f, Context.RECEIVER_EXPORTED);
+                        if (Build.VERSION.SDK_INT >= 33) act.registerReceiver(scanReceiver, f, Context.RECEIVER_EXPORTED);
+                        else act.registerReceiver(scanReceiver, f);
                     }
                     adapter.cancelDiscovery();
-                    if (!adapter.startDiscovery()) { error("تعذر البحث. فعّل الموقع وجرب تاني، أو اقرن الجهازين من الإعدادات."); emit("scanDone", null); }
+                    if (!adapter.startDiscovery()) { error("تعذر البحث. اقرن الجهازين من إعدادات البلوتوث ثم ارجع."); emit("scanDone", null); }
                 } catch (SecurityException e) {
-                    error("لازم تسمح بأذونات البلوتوث والموقع للبحث");
+                    error("اسمح بإذن الأجهزة القريبة للبحث");
                     emit("scanDone", null);
                 }
             }
