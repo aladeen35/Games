@@ -1,0 +1,29 @@
+{
+  "name": "keyboard-challenge-3d",
+  "version": "3.0.0",
+  "description": "تحدي الـ Keyboard مع أبو جنان — سباق كتابة عربي ثلاثي الأبعاد",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "dev": "node scripts/build.js --watch",
+    "start": "node --disable-warning=ExperimentalWarning server/index.js",
+    "test": "node --disable-warning=ExperimentalWarning --test \"test/*.test.js\"",
+    "check": "node scripts/validate-content.js && node scripts/check.js && node --disable-warning=ExperimentalWarning --test \"test/*.test.js\""
+  },
+  "devDependencies": {
+    "@fontsource-variable/cairo": "^5.3.1",
+    "@fontsource-variable/changa": "^5.3.1",
+    "@fontsource-variable/marhey": "^5.3.1",
+    "@fontsource-variable/noto-kufi-arabic": "^5.3.1",
+    "@fontsource-variable/readex-pro": "^5.3.1",
+    "@fontsource-variable/vazirmatn": "^5.3.1",
+    "@fontsource/lalezar": "^5.3.1",
+    "@fontsource/rakkas": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
+}

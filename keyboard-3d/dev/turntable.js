@@ -1,0 +1,18 @@
+import { THREE, rim } from '../src/gfx/kit.js';
+import { CHARACTERS, createCharacter } from '../src/gfx/characters.js';
+const q = new URLSearchParams(location.search);
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setSize(innerWidth, innerHeight); r.setPixelRatio(1); document.body.append(r.domElement);
+r.toneMapping = THREE.NeutralToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+const s = new THREE.Scene(); s.background = new THREE.Color('#1c4a6b');
+const cam = new THREE.PerspectiveCamera(26, innerWidth / innerHeight, 0.1, 100);
+s.add(new THREE.HemisphereLight('#bfe0ff', '#8a6a44', 1.7));
+const d = new THREE.DirectionalLight('#fff1d6', 2.6); d.position.set(3, 6, 5); d.castShadow = true; d.shadow.mapSize.set(1024, 1024); Object.assign(d.shadow.camera, { left: -6, right: 6, top: 4, bottom: -4 }); s.add(d);
+const g = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshLambertMaterial({ color: '#c69a55' })); g.rotation.x = -Math.PI / 2; g.receiveShadow = true; s.add(g);
+const only = q.get('id'); const list = only ? only.split(',') : CHARACTERS.map((c) => c.id);
+const chars = list.map((id, i) => { const c = createCharacter(id); c.root.position.x = (i - (list.length - 1) / 2) * 1.45; c.root.rotation.y = +(q.get('ry') || 0); c.setState(q.get('state') || 'idle'); s.add(c.root); return c; });
+const speed = +(q.get('speed') || 0); const time = +(q.get('t') || 1);
+for (let t = 0; t < time; t += 1 / 60) chars.forEach((c) => c.update(1 / 60, speed));
+const z = +(q.get('z') || (only ? 6 : 17)); const y = +(q.get('y') || 1.0);
+cam.position.set(0, y + 0.5, z); cam.lookAt(0, y, 0);
+r.render(s, cam); document.title = 'ready'; window.info = r.info.render;
