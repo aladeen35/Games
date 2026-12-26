@@ -1,0 +1,4 @@
+const { chromium, sleep, open } = require('./lib.cjs'); const out = process.argv[2];
+(async () => { const b = await chromium.launch(); const errs = []; const ctx = await b.newContext({ viewport: { width: 360, height: 760 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }); const p = await open(ctx, { errs, prefs: { quality: 'auto' } }); p.on('console', (m) => m.type() === 'warning' && errs.push('W ' + m.text().slice(0, 200)));
+  const info = () => p.evaluate(() => { const s = window.__kb.stage; const a = s.actors[0]; const r = a?.char.root; return { q: s.q, mode: s.mode, perf: s.perf, actors: s.actors.length, scale: r?.scale.x, parent: !!r?.parent, calls: s.renderer.info.render.calls }; });
+  for (let i = 0; i < 4; i++) { console.log(JSON.stringify(await info())); await p.screenshot({ path: `${out}/auto${i}.png` }); await sleep(6000); } console.log(errs); await b.close(); })();

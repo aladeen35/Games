@@ -33,7 +33,7 @@ export class Stage {
     this.mode = null; this.actors = []; this.shake = 0; this.kick = 0; this.t = 0; this.onFrame = null;
     this.particles = new Particles(this.scene); this.lines = new SpeedLines(this.scene); this.particles.scale = this.q.particles;
     this.size = { w: 1, h: 1 }; this.ro = new ResizeObserver(() => this.resize());
-    this.perf = { n: 0, sum: 0, bad: 0 };
+    this.perf = { n: 0, sum: 0, bad: 0, slow: 0 };
     this.running = false; this.last = 0; this.loop = this.loop.bind(this);
     this.canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; });
     this.canvas.addEventListener('webglcontextrestored', () => { this.lost = false; });
@@ -64,7 +64,8 @@ export class Stage {
   loop(now) {
     if (!this.running) return;
     requestAnimationFrame(this.loop);
-    const raw = (now - this.last) / 1000; this.last = now;
+    // توقيت أول إطار قد يسبق performance.now() في الأجهزة البطيئة: لا نسمح للزمن أن يرجع
+    const raw = Math.max(0, now - this.last) / 1000; this.last = Math.max(this.last, now);
     if (this.lost || document.hidden) return;
     this.#measure(raw);
     this.step(Math.min(raw, 0.05), now);
@@ -72,8 +73,10 @@ export class Stage {
 
   /** يخفض الجودة تلقائيًا إذا لم يستطع الجهاز المحافظة على السلاسة. */
   #measure(raw) {
-    if (!this.auto || raw > 0.4) return;
-    const p = this.perf; p.n++; p.sum += raw;
+    if (!this.auto || document.hidden) return; const p = this.perf;
+    // إطار بطيء جدًا وحيد قد يكون عودة من الخلفية، أما تكراره فيعني أن الجهاز لا يحتمل الجودة الحالية
+    if (raw > 0.4) { if (++p.slow >= 4 && this.level !== 'low') { p.slow = 0; this.setQuality('low'); this.auto = true; } return; }
+    p.slow = 0; p.n++; p.sum += raw;
     if (p.n >= 60) { const fps = p.n / p.sum; p.n = 0; p.sum = 0; p.fps = fps; if (fps < 38 && this.level !== 'low') { if (++p.bad >= 2) { p.bad = 0; this.setQuality('low'); this.auto = true; } } else p.bad = 0; }
   }
 

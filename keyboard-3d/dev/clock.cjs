@@ -1,0 +1,3 @@
+// أول إطارات بتوقيت أقدم بدقيقة: يجب أن تظهر الشخصية وألا يرجع الزمن
+const { chromium, sleep, open } = require('./lib.cjs');
+(async () => { const b = await chromium.launch(); const errs = []; const ctx = await b.newContext({ viewport: { width: 360, height: 700 } }); const p = await open(ctx, { errs, init: { fn: () => { const r = window.requestAnimationFrame.bind(window); let n = 0; window.requestAnimationFrame = (f) => r((t) => f(n++ < 12 ? t - 60000 : t)); } } }); await sleep(2500); const o = await p.evaluate(() => { const s = window.__kb.stage; return { t: s.t, scale: s.actors[0].char.root.scale.x }; }); console.log(o.t > 0 && o.scale > 0.9 ? 'clock OK' : 'clock FAIL', o, errs); await b.close(); })();

@@ -5,7 +5,7 @@ android {
     namespace 'com.abujinan.keyboard'
     compileSdk 36
     buildToolsVersion '36.0.0'
-    defaultConfig { applicationId 'com.abujinan.keyboard'; minSdk 24; targetSdk 36; versionCode 32; versionName '3.0.2' }
+    defaultConfig { applicationId 'com.abujinan.keyboard'; minSdk 24; targetSdk 36; versionCode 33; versionName '3.0.3' }
     signingConfigs { if (store) upload { storeFile file(store); storePassword System.getenv('UPLOAD_PASS'); keyAlias 'upload'; keyPassword System.getenv('UPLOAD_PASS') } }
     buildTypes { release { minifyEnabled false; if (store) signingConfig signingConfigs.upload } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
