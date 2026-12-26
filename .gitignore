@@ -13,3 +13,4 @@ nile/img/src/v2/cut/
 nile/android/nile-upload.jks
 nile/android/upload-key.properties
 nile/android/build-aab/
+__pycache__/
