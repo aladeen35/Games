@@ -78,6 +78,18 @@ export function computeWpm(chars, elapsedMs) {
   return clamp(Math.round((chars / 5) / (elapsedMs / 60000)), 0, 999);
 }
 
+const POINT_LEVEL = { easy: 1, medium: 1.15, rocket: 1.3 };
+const POINT_PLACE = { 1: 100, 2: 50, 3: 25 };
+/**
+ * نقاط الجولة في كل الأنماط: 10 لكل حرف كتبه اللاعب بنفسه × السرعة × مربع الدقة × المستوى، ثم مكافأة المركز.
+ * النص الملصوق لا يُحتسب لأن اللاعب يختار سهولته، وكذلك سرعة فوق MAX_WPM (كلمات أدخلها اقتراح الكيبورد).
+ */
+export function roundPoints({ mode, chars = 0, wpm = 0, accuracy = 0, completed = false, place = null }, difficulty = null) {
+  if (mode === 'custom' || !(chars > 0) || wpm > MAX_WPM) return 0;
+  const level = ['race', 'career', 'daily'].includes(mode) ? POINT_LEVEL[difficulty] || 1 : 1;
+  return Math.round(chars * 10 * (0.5 + wpm / 60) * (accuracy / 100) ** 2 * level) + (completed ? POINT_PLACE[place] || 0 : 0);
+}
+
 /** الدقة = الصحيح / المكتوب × 100، وتكون 100 مبدئيًا قبل أي حرف. */
 export function computeAccuracy(correct, typed) {
   if (!(typed > 0)) return 100;

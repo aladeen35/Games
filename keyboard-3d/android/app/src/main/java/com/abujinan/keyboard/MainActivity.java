@@ -2,6 +2,7 @@ package com.abujinan.keyboard;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Insets;
@@ -32,6 +33,7 @@ public class MainActivity extends Activity {
     private FrameLayout root;
     private WebView web;
     private BtBridge bt;
+    private PgsBridge pgs;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -76,6 +78,8 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new Client());
         bt = new BtBridge(this, web);
         web.addJavascriptInterface(bt, "AndroidBT");
+        pgs = new PgsBridge(this, web);
+        web.addJavascriptInterface(pgs, "AndroidPGS");
         root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         web.loadUrl(START);
         web.requestFocus();
@@ -98,7 +102,15 @@ public class MainActivity extends Activity {
         }
 
         @Override
-        public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return !HOST.equals(r.getUrl().getHost()); }
+        public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+            Uri u = r.getUrl();
+            if (HOST.equals(u.getHost())) return false;
+            // روابط صفحة «عن المطور»: تفتح في المتصفح أو البريد عند ضغط المستخدم فقط
+            if (r.hasGesture() && ("https".equals(u.getScheme()) || "mailto".equals(u.getScheme()))) {
+                try { startActivity(new Intent("mailto".equals(u.getScheme()) ? Intent.ACTION_SENDTO : Intent.ACTION_VIEW, u)); } catch (ActivityNotFoundException ignored) { }
+            }
+            return true;
+        }
 
         // إذا أغلق النظام محرك العرض (ذاكرة منخفضة) نعيد إنشاءه بدل انهيار التطبيق
         @Override
@@ -107,7 +119,7 @@ public class MainActivity extends Activity {
             root.removeView(v);
             v.destroy();
             web = null;
-            if (!isFinishing()) createWeb();
+            if (!isFinishing()) { createWeb(); pgs.refresh(); }
             return true;
         }
     }
@@ -142,7 +154,9 @@ public class MainActivity extends Activity {
 
     private void askBack() {
         if (web == null) { finish(); return; }
-        web.evaluateJavascript("window.__androidBack?window.__androidBack():'exit'", v -> { if (v == null || v.contains("exit")) moveTaskToBack(true); });
+        web.evaluateJavascript("window.__androidBack?window.__androidBack():/(about|privacy)\\.html$/.test(location.pathname)?'page':'exit'", v -> {
+            if (v != null && v.contains("page")) { if (web != null) { if (web.canGoBack()) web.goBack(); else web.loadUrl(START); } } else if (v == null || v.contains("exit")) moveTaskToBack(true);
+        });
     }
 
     @Override @SuppressWarnings("deprecation") @SuppressLint("GestureBackNavigation")
@@ -156,6 +170,7 @@ public class MainActivity extends Activity {
     @Override protected void onResume() {
         super.onResume();
         if (web != null) { web.onResume(); web.evaluateJavascript("window.__androidPause&&window.__androidPause(false)", null); }
+        if (pgs != null) pgs.refresh();
     }
 
     @Override protected void onDestroy() {

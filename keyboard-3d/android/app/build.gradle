@@ -5,11 +5,16 @@ android {
     namespace 'com.abujinan.keyboard'
     compileSdk 36
     buildToolsVersion '36.0.0'
-    defaultConfig { applicationId 'com.abujinan.keyboard'; minSdk 24; targetSdk 36; versionCode 33; versionName '3.0.3' }
+    defaultConfig { applicationId 'com.abujinan.keyboard'; minSdk 24; targetSdk 36; versionCode 34; versionName '3.1.0' }
     signingConfigs { if (store) upload { storeFile file(store); storePassword System.getenv('UPLOAD_PASS'); keyAlias 'upload'; keyPassword System.getenv('UPLOAD_PASS') } }
     buildTypes { release { minifyEnabled false; if (store) signingConfig signingConfigs.upload } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     sourceSets { main { assets.srcDirs = ['../../dist'] } }
     bundle { language { enableSplit = false } }
     lint { checkReleaseBuilds true; abortOnError true; disable 'OldTargetApi' }
+}
+dependencies {
+    implementation 'com.google.android.gms:play-services-games-v2:22.1.0'
+    // مكتبة Google تستعمل PendingIntentCompat ولا تجلب إصدارًا يحتويه: من دونه تنهار اللعبة إذا كانت خدمات Google معطّلة أو قديمة
+    implementation 'androidx.core:core:1.13.1'
 }

@@ -10,5 +10,7 @@ const missing = { name: 'missing', setup(b) { b.onResolve({ filter: /^\.\/(texts
 const opts = { entryPoints: [join(ROOT, 'src/main.js')], bundle: true, minify: true, format: 'esm', target: 'chrome80', outfile: join(DIST, 'app.js'), legalComments: 'none', charset: 'utf8', plugins: [missing], logLevel: 'warning' };
 if (process.argv.includes('--watch')) { const c = await esbuild.context(opts); await c.watch(); } else await esbuild.build(opts);
 await esbuild.build({ entryPoints: [join(ROOT, 'public/styles.css')], minify: true, target: 'chrome80', outfile: join(DIST, 'styles.css'), allowOverwrite: true, logLevel: 'warning' });
+// رقم الإصدار في صفحة «عن المطور» يتبع package.json
+const about = join(DIST, 'about.html'); writeFileSync(about, readFileSync(about, 'utf8').replace(/>v\d+(\.\d+)+</, `>v${JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version}<`));
 const lic = ['three/LICENSE', '@fontsource/lalezar/LICENSE', '@fontsource-variable/readex-pro/LICENSE'].map((p) => `===== ${p} =====\n${readFileSync(join(ROOT, 'node_modules', p), 'utf8')}`).join('\n\n'); writeFileSync(join(DIST, 'LICENSES.txt'), lic);
 console.log(`✓ dist/app.js ${(statSync(join(DIST, 'app.js')).size / 1024).toFixed(0)} KB`);

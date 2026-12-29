@@ -94,7 +94,7 @@ export const ACHIEVEMENTS = [
 export function newProfile() {
   return {
     v: 1, xp: 0, coins: 120, tools: { nitro: 1, freeze: 1, shield: 1, time: 1 }, stars: {}, got: [], seen: [], flags: {},
-    totals: { races: 0, wins: 0, chars: 0, ms: 0 }, best: { wpm: 0, combo: 0, rain: 0, sprint: 0, survive: 0 },
+    totals: { races: 0, wins: 0, chars: 0, ms: 0 }, best: { points: 0, wpm: 0, combo: 0, rain: 0, sprint: 0, survive: 0 },
     keys: {}, runs: [], streak: { day: '', n: 0, best: 0 }, daily: '',
   };
 }
@@ -124,9 +124,9 @@ export function touchStreak(p, now = new Date()) {
 
 /** يسجل نتيجة جولة ويعيد المكافآت والإنجازات الجديدة. */
 export function recordRun(p, run, now = new Date()) {
-  const { mode, wpm = 0, accuracy = 0, completed = false, place = null, chars = 0, combo = 0, ms = 0, keys = {}, textId = null, kind = null, score = 0 } = run;
+  const { mode, wpm = 0, accuracy = 0, completed = false, place = null, chars = 0, combo = 0, ms = 0, keys = {}, textId = null, kind = null, score = 0, points = 0 } = run;
   for (const [ch, [hit, miss]] of Object.entries(keys)) { const k = (p.keys[ch] ||= [0, 0]); k[0] += hit; k[1] += miss; }
-  p.totals.chars += chars; p.totals.ms += ms; p.best.combo = Math.max(p.best.combo, combo);
+  p.totals.chars += chars; p.totals.ms += ms; p.best.combo = Math.max(p.best.combo, combo); p.best.points = Math.max(p.best.points, points);
   const arcade = mode === 'rain' || mode === 'survive' || mode === 'sprint';
   if (arcade) p.best[mode] = Math.max(p.best[mode], score);
   if (completed && !arcade && mode !== 'lesson') {

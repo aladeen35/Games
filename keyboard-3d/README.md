@@ -19,5 +19,21 @@ UPLOAD_STORE=/path/upload-key.jks UPLOAD_PASS=... gradle bundleRelease assembleR
 
 ارفع `versionCode` في `android/app/build.gradle` مع كل إصدار. مفتاح الرفع لا يُحفظ في المستودع.
 
+## النقاط وإنجازات Google Play
+
+المعرّفات والعتبات كلها في `src/ui/pgs.js`، والجسر في `PgsBridge.java` (`window.AndroidPGS`). في المتصفح لا يفعل الملف شيئًا.
+
+نقاط الجولة (`roundPoints` في `src/core/game.js`) = الحروف × 10 × (0.5 + السرعة ÷ 60) × مربع الدقة × المستوى (هادي 1، معتدل 1.15، صاروخ 1.3)، ثم 100 أو 50 أو 25 للمراكز الثلاثة الأولى. النص الملصوق والسرعة فوق 220 كلمة/د بلا نقاط.
+
+| الإنجاز | العتبة |
+|---|---|
+| بداية سريعة | إكمال أول جولة |
+| أصابع سريعة | 30 كلمة في الدقيقة |
+| نجم الكلمات | 2,500 نقطة في جولة واحدة |
+| بطل الكيبورد | 10 انتصارات |
+| أسطورة أبو جنان | 10,000 نقطة في جولة واحدة |
+
+صفحتا `public/about.html` و`public/privacy.html` منسوختان من مستودع `test`: `node scripts/sync-kit.js <مسار test>/albushra-app/kit/keyboard`. اختبار الواجهة: `node dev/pgs-e2e.cjs <مجلد الصور> web|mock`.
+
 - `content/`: النصوص والمعلومات. `src/core/`: القواعد. `src/gfx/`: الشخصيات والعوالم. `src/ui/`: الصوت والبلوتوث. `dev/`: اختبارات المتصفح وصور المتجر.
 - لإضافة شخصية: أضفها في `src/gfx/characters.js` وضع `thumb.webp` في `public/characters/<id>/`.
