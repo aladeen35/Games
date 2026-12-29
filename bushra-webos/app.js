@@ -4,7 +4,7 @@
 
 var KEY = { L: 37, U: 38, R: 39, D: 40, OK: 13, BACK: 461, ESC: 27, BS: 8, RED: 403, GREEN: 404, YELLOW: 405, BLUE: 406,
   PLAY: 415, PAUSE: 19, PP: 179, STOP: 413, FF: 417, RW: 412, CHUP: 33, CHDN: 34 };
-var VERSION = '1.1.0';
+var VERSION = '1.1.1';
 // وسيط الإضافة من الجوال (رسائل مشفرة بمفتاح لا يغادر الجوال والشاشة)
 var RELAY = localStorage.getItem('b_relay') || 'https://ntfy.sh/';
 var PAIR_PAGE = localStorage.getItem('b_pairpage') || 'https://aladeen35.github.io/Games/bushra-player/tv-pair.html';

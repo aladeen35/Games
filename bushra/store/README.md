@@ -4,8 +4,8 @@
 
 | ما تحتاجه | الملف / القيمة |
 |---|---|
-| حزمة الرفع | `AlBushra-1.6.0-GooglePlay.aab` (من Releases) |
-| ملف فك التشويش (اختياري، يحسّن تقارير الأعطال) | `AlBushra-1.6.0-mapping.txt` |
+| حزمة الرفع | `AlBushra-1.6.1-GooglePlay.aab` (من Releases) |
+| ملف فك التشويش (اختياري، يحسّن تقارير الأعطال) | `AlBushra-1.6.1-mapping.txt` |
 | أيقونة 512×512 | `icon-512.png` |
 | الصورة المميزة 1024×500 | `feature-graphic.png` |
 | لقطات الجوال (1080×1920) | `screenshots/phone/*.png` |
@@ -57,7 +57,8 @@ Al-Bushra is an Arabic-first video player that brings your playlists, provider a
 
 Note: Al-Bushra is a player and organizer only. It does not provide any content, channels or subscriptions. You are responsible for having the right to use the sources you add.
 
-### ملاحظات الإصدار 1.6.0
+### ملاحظات الإصدار 1.6.1
+- شعار جديد للبشرى.
 - إصلاحات في حماية ملف الأطفال ووقت المشاهدة والملفات الشخصية.
 - نسخ احتياطي أكثر أمانًا بلا رموز سرية.
 - تقليب أسرع وأدق بين القنوات، وإصلاح ظهور القنوات في القائمة الموحّدة.
