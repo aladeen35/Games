@@ -1,53 +1,34 @@
 #!/usr/bin/env bash
-# Builds the Nile Adventure APK → nile/dist/NileAdventure-<version>.apk
+# Builds Nile Adventure with Gradle:
+#   nile/dist/NileAdventure-<version>.aab  (Google Play, signed with the upload key)
+#   nile/dist/NileAdventure-<version>.apk  (direct install for testing, signed with nile.keystore like every earlier test APK)
 # Usage: bash nile/android/build-apk.sh
-# Needs: aapt2 · javac (JDK 8+) · dalvik-dx (android/tools) · zipalign · apksigner · android.jar
-# On Ubuntu: apt-get install aapt apksigner zipalign android-sdk-platform-23 android-sdk-build-tools
+# Needs: JDK 17+, Gradle 8.13+, an Android SDK with platform 36 (ANDROID_HOME, default ~/android-sdk),
+#        and the git-ignored nile/android/nile-upload.jks + upload-key.properties (never in the repo).
+# Bump VERSION_CODE / VERSION_NAME with every release. Play Games Services v2 is a Gradle dependency,
+# which is why this is no longer the hand-made aapt2/dx build.
 set -euo pipefail
 
 AND="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$AND/.." && pwd)"
-REPO="$(cd "$ROOT/.." && pwd)"
-ANDROID_JAR="${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}"
-DX_JAR="${DX_JAR:-$REPO/android/tools/dalvik-dx.jar}"
-VERSION_CODE=28
-VERSION_NAME=2.3.1
-PKG=com.albushra.nile
-KS="${KEYSTORE:-$AND/nile.keystore}"
-KS_PASS="${KEYSTORE_PASS:-nileadventure2026}"
-ALIAS=nile
-OUT="$AND/build"
+VERSION_CODE=29
+VERSION_NAME=2.4
+export ANDROID_HOME="${ANDROID_HOME:-$HOME/android-sdk}"
 DIST="$ROOT/dist"
-
-rm -rf "$OUT"; mkdir -p "$OUT/compiled" "$OUT/gen" "$OUT/classes" "$OUT/assets" "$DIST"
+[ -f "$AND/upload-key.properties" ] && [ -f "$AND/nile-upload.jks" ] || { echo "upload key missing: stop (never build with another key)"; exit 1; }
 
 echo "① copy game files"
+OUT="$AND/build-assets"; rm -rf "$OUT"; mkdir -p "$OUT/assets" "$DIST"
 source "$AND/copy-assets.sh"
 
-echo "② compile resources"
-aapt2 compile --dir "$AND/res" -o "$OUT/compiled/res.zip"
+echo "② gradle bundleRelease assembleRelease"
+( cd "$AND" && gradle -q --no-daemon -PvCode=$VERSION_CODE -PvName=$VERSION_NAME bundleRelease assembleRelease )
 
-echo "③ link"
-aapt2 link -o "$OUT/base.apk" -I "$ANDROID_JAR" \
-  --manifest "$AND/AndroidManifest.xml" -R "$OUT/compiled/res.zip" --auto-add-overlay \
-  -A "$OUT/assets" --java "$OUT/gen" \
-  --min-sdk-version 24 --target-sdk-version 36 \
-  --version-code $VERSION_CODE --version-name $VERSION_NAME --replace-version
-
-echo "④ javac + dex"
-javac -nowarn -source 8 -target 8 -encoding UTF-8 \
-  -bootclasspath "$ANDROID_JAR" -classpath "$ANDROID_JAR" -d "$OUT/classes" \
-  $(find "$AND/java" "$OUT/gen" -name '*.java')
-java -cp "$DX_JAR" com.android.dx.command.Main --dex --min-sdk-version=24 --output="$OUT/classes.dex" "$OUT/classes"
-( cd "$OUT" && zip -q -X base.apk classes.dex )
-
-echo "⑤ align + sign"
-[ -f "$KS" ] || keytool -genkeypair -v -keystore "$KS" -storepass "$KS_PASS" -keypass "$KS_PASS" \
-  -alias "$ALIAS" -keyalg RSA -keysize 2048 -validity 10950 \
-  -dname "CN=Nile Adventure, OU=Games, O=Al-Bushra Technology, L=Khartoum, C=SD" >/dev/null 2>&1
-zipalign -f -p 4 "$OUT/base.apk" "$OUT/aligned.apk"
-apksigner sign --ks "$KS" --ks-pass "pass:$KS_PASS" --key-pass "pass:$KS_PASS" \
-  --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false \
-  --out "$DIST/NileAdventure-$VERSION_NAME.apk" "$OUT/aligned.apk"
-apksigner verify --print-certs "$DIST/NileAdventure-$VERSION_NAME.apk" | grep -m1 'SHA-256'
-echo "✅ $DIST/NileAdventure-$VERSION_NAME.apk ($(du -h "$DIST/NileAdventure-$VERSION_NAME.apk" | cut -f1))"
+cp "$AND/gradle-build/outputs/bundle/release/app-release.aab" "$DIST/NileAdventure-$VERSION_NAME.aab" 2>/dev/null \
+  || cp "$AND/gradle-build/outputs/bundle/release/"*.aab "$DIST/NileAdventure-$VERSION_NAME.aab"
+# The test APK keeps the old sideload key (nile.keystore), so it installs over earlier test builds;
+# only the AAB carries the Play upload key.
+BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+"$BT/apksigner" sign --ks "$AND/nile.keystore" --ks-pass pass:nileadventure2026 --key-pass pass:nileadventure2026 --ks-key-alias nile \
+  --out "$DIST/NileAdventure-$VERSION_NAME.apk" "$(ls "$AND/gradle-build/outputs/apk/release/"*.apk | head -1)"
+echo "✅ $DIST/NileAdventure-$VERSION_NAME.aab + .apk (versionCode $VERSION_CODE)"

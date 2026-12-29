@@ -2157,7 +2157,7 @@
     $('doneTitle').textContent = I18N.t('done');
     $('doneStars').innerHTML = [0, 1, 2].map(i => `<img src="img/sprites/rate_${i < stars ? 'on' : 'off'}.png" style="animation-delay:${0.25 + i * 0.3}s" alt="">`).join('');
     $('doneRule').textContent = I18N.t('starsRule');
-    save.cleared[id] = true; persist();
+    save.cleared[id] = true; persist(); if (window.PGS) PGS.roundEnd(); 
     $('shardLine').textContent = I18N.t('shard.' + id);
     $('stBeads').textContent = I18N.num(G.beadCount);
     $('stTokens').textContent = I18N.num(G.tokenCount) + '/' + I18N.num(3);
@@ -2188,7 +2188,7 @@
     $('stBest').textContent = fmtTime(save.race[id].t, true);
     show('scrDone');
   }
-  function gameOver() { state = 'over'; SND.music(false); SND.play('over'); show('scrOver'); }
+  function gameOver() { if (window.PGS) PGS.roundEnd(); state = 'over'; SND.music(false); SND.play('over'); show('scrOver'); }
 
   // title cards: swipe (or tap the arrows/dots) between the three games, then press play
   const GAMES = ['nile', 'beads', 'train', 'bricks', 'caravan', 'souq', 'tea', 'garden', 'felucca', 'henna', 'palms', 'letters'];

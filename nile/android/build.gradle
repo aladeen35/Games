@@ -1,0 +1,53 @@
+plugins { id 'com.android.application' version '8.13.2' }
+
+// version and signing come from build-apk.sh (-PvCode, -PvName) and the git-ignored upload-key.properties
+def keyProps = new Properties()
+def keyFile = file('upload-key.properties')
+if (keyFile.exists()) keyFile.withInputStream { keyProps.load(it) }
+
+layout.buildDirectory = file('gradle-build')
+
+android {
+    namespace 'com.albushra.nile'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.albushra.nile'
+        minSdk 24
+        targetSdk 36
+        versionCode Integer.parseInt(project.findProperty('vCode') ?: '1')
+        versionName project.findProperty('vName') ?: '0.0'
+    }
+    signingConfigs {
+        upload {
+            if (keyFile.exists()) {
+                storeFile file(keyProps['storeFile'])
+                storePassword keyProps['storePassword']
+                keyAlias keyProps['keyAlias']
+                keyPassword keyProps['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig keyFile.exists() ? signingConfigs.upload : null
+        }
+    }
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['java']
+            res.srcDirs = ['res']
+            assets.srcDirs = ['build-assets/assets']
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    lint { checkReleaseBuilds false }
+}
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-games-v2:22.1.0'
+}

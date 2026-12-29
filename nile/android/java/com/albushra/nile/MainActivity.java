@@ -60,6 +60,8 @@ public class MainActivity extends Activity {
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setBackgroundColor(0xFFFFE9B8);
         web.setWebViewClient(new AssetClient());
+        // Play Games Services bridge (optional; inactive until the web side enables it after its age check)
+        web.addJavascriptInterface(new PgsBridge(this), "AndroidPGS");
         setContentView(web);
         hideBars();
         registerBack();

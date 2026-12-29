@@ -829,7 +829,7 @@
     G.score += bonus; G.texts.push({ x: BW / 2, y: BH / 2, s: t('clear', bonus), t: 0, col: '#FFE07A', big: true });
     SND.play('win'); SND.music(false);
     save.best[G.li] = Math.max(save.best[G.li] || 0, G.score);
-    save.open = Math.max(save.open, Math.min(LEVELS.length, G.li + 2)); persist();
+    save.open = Math.max(save.open, Math.min(LEVELS.length, G.li + 2)); persist(); if (window.PGS) PGS.roundEnd(); 
     setTimeout(() => {
       if (!G || !G.won) return;
       state = 'win';
@@ -839,6 +839,7 @@
     }, 1600);
   }
   function onLose() {
+    if (window.PGS) PGS.roundEnd(); 
     state = 'lose'; G.lives--;
     $('loseTitle').textContent = t(G.lives > 0 ? 'lose' : 'over');
     $('loseMsg').textContent = G.lives > 0 ? '' : t('overMsg');

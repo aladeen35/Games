@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">مغامرة النيل</string>
+    <string name="game_services_project_id" translatable="false">702483399264</string>
 </resources>

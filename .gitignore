@@ -14,3 +14,7 @@ nile/android/nile-upload.jks
 nile/android/upload-key.properties
 nile/android/build-aab/
 __pycache__/
+nile/android/gradle-build/
+nile/android/build-assets/
+nile/android/.gradle/
+nile/android/local.properties

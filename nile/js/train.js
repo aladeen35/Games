@@ -1555,7 +1555,7 @@
     }
     save.bestScore = Math.max(save.bestScore, sc);
     checkMissions();
-    persist();
+    persist(); if (window.PGS) PGS.roundEnd();
     if (completed && G.mode === 'story') { show('scrWin'); return; }
     $('ovTitle').textContent = completed ? t('dailyDone') : t(G.dead ? G.dead.why : 'crash');
     $('ovMsg').textContent = t('overMsg', G.gears);

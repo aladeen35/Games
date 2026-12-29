@@ -909,6 +909,7 @@
   }
 
   function triggerGameOver() {
+    if (window.PGS) PGS.roundEnd(); 
     state.mode = 'gameover';
     Sound.gameover();
     ui.goScore.textContent = num(state.score);
@@ -939,7 +940,7 @@
     }
     ui.winScore.textContent = num(state.score);
     ui.winTime.textContent = formatTime(state.elapsed);
-    save.done = 1; save.best = Math.max(save.best, state.score); save.bestTime = save.bestTime ? Math.min(save.bestTime, state.elapsed) : state.elapsed; persist();
+    save.done = 1; save.best = Math.max(save.best, state.score); save.bestTime = save.bestTime ? Math.min(save.bestTime, state.elapsed) : state.elapsed; persist(); if (window.PGS) PGS.roundEnd(); 
     ui.winCollect.textContent = num(state.coins) + ' / ' + num(state.dates);
     ui.winEnemies.textContent = num(state.enemiesDefeated);
     ui.screenWin.classList.remove('hidden');

@@ -326,3 +326,7 @@ html[dir=rtl] .cnext::before, html[dir=ltr] .cprev::before { border-right: 13px 
 #scrTitle .title-side .row { flex-wrap: nowrap; }
 #scrTitle .title-side #btnStart { min-width: 60%; }
 @media (prefers-reduced-motion: reduce) { .ctrack { transition: none; } .c-gear { animation: none; } }
+
+/* Play Games buttons (Android app only, shown by js/pgs.js) */
+.btn.pgs{display:inline-flex;align-items:center;justify-content:center;min-width:52px;min-height:48px;padding-left:12px;padding-right:12px}.btn.pgs.hidden{display:none}.btn.pgs svg{flex:none;width:26px;height:26px}
+.btn.pgs span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

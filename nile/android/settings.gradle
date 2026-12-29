@@ -1,0 +1,10 @@
+// Nile Adventure Android app (WebView shell around the web game in nile/).
+// Built by build-apk.sh, which copies the game into build-assets/ first.
+pluginManagement {
+    repositories { google(); mavenCentral(); gradlePluginPortal() }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories { google(); mavenCentral() }
+}
+rootProject.name = 'NileAdventure'

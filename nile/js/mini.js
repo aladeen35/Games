@@ -75,7 +75,7 @@ window.MINI = function (cfg) {
     SND.play('win'); SND.music(false);
     save.best[G.li] = Math.max(save.best[G.li] || 0, score);
     save.stars[G.li] = Math.max(save.stars[G.li] || 0, stars);
-    save.open = Math.max(save.open, Math.min(cfg.levels.length, G.li + 2)); persist();
+    save.open = Math.max(save.open, Math.min(cfg.levels.length, G.li + 2)); persist(); if (window.PGS) PGS.roundEnd(); 
     setTimeout(() => {
       if (S.G !== G) return;
       S.state = 'win';
@@ -87,7 +87,7 @@ window.MINI = function (cfg) {
   };
   /** Out of lives (or the level's own failure). */
   S.lose = (msg) => {
-    const G = S.G; if (G.done) return; G.done = true;
+    const G = S.G; if (G.done) return; G.done = true; if (window.PGS) PGS.roundEnd(); 
     SND.play('over'); SND.music(false);
     setTimeout(() => {
       if (S.G !== G) return;

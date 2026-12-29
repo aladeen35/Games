@@ -46,3 +46,10 @@ bash nile/android/build-apk.sh   # → nile/dist/NileAdventure-<الإصدار>.
 - محرك العرض ثلاثي الأبعاد (`js/three-lib.js`، `js/train3d.js`): three.js r187، رخصة MIT (https://github.com/mrdoob/three.js).
 - نموذج نور ثلاثي الأبعاد (`models/nur_hero.glb`) ورسومات قطار عطبرة (`img/train/`، `img/cards/`): أعدّها صاحب المشروع بأدوات التوليد (انظر `docs/HERO-3D-AR.md`)؛ الحركات من مكتبة الأداة.
 - لا أصول من ألعاب أخرى؛ الميكانيكيات من نوع ألعاب المنصات العام فقط.
+
+## Google Play Games Services (2.4)
+- Android build is now a small Gradle project in `android/` (`build.gradle`, `settings.gradle`): same WebView `MainActivity`, same assets via `copy-assets.sh`, plus `play-services-games-v2:22.1.0`. `bash android/build-apk.sh` makes both the AAB and the APK, signed with the git-ignored upload key (`nile-upload.jks`, SHA-1 `91:8F:F1:38:0B:8F:C2:A6:71:4B:CA:70:F5:D9:81:1E:F1:C6:0B:26`). Needs JDK 17+, Gradle 8.13+, Android SDK platform 36 (`ANDROID_HOME`).
+- Games project ID `702483399264` (`res/values/strings.xml`, manifest meta-data). Java bridge `PgsBridge.java` → `window.AndroidPGS` (`enable`, `isAuthenticated`, `signIn`, `submitScore`, `unlock`, `showLeaderboard`, `showAchievements`); web wrapper `js/pgs.js` (`PGS.score/roundEnd`, `PGS.unlock`, `PGS.board`, `PGS.achievements`), a no-op in the browser.
+- Children: mixed-audience rule. Nothing calls Play Games until a grown-up taps Leaderboard / Achievements and a neutral year-of-birth screen says 13+. Under 13 the buttons disappear and the SDK is never initialised. No sign-in prompt ever appears during play.
+- Journey score (leaderboard «أعلى نقاط», `CgkI4ISY-rgUEAIQAA`), submitted at the end of every round: each cleared level 100 + 100 per star (max 400) in Nile and the 8 mini games; Beads 300 per level; Atbara Train story 250 per chapter + 1000 when finished; Souq 400 when finished. Everything on 3 stars ≈ 93,000.
+- Achievements: بداية الرحلة (`…QAQ`) first finished round · على ضفاف النيل (`…QAg`) 3,000 · مستكشف النيل (`…QAw`) 15,000 · قبطان النيل (`…QBA`) 40,000 · أسطورة النيل (`…QBQ`) 80,000.
