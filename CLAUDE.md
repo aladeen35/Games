@@ -25,7 +25,6 @@
 |---|---|---|---|
 | ألعاب أطفالنا (وتبقى نسخة كوتي وريلا وسونى) | `com.atheer.games` / `com.kutirila.games` | `atheer/` على فرع `ccr-85c475b1-uaujfb` (7.6) | `kit/kids-games/` |
 | عالم الألوان مع جنان | `com.jinan.colors` | جذر المستودع | `kit/jenan/` |
-| تحدّي الـ Keyboard مع أبو جنان | `com.abujinan.keyboard` | `keyboard-challenge/` على `claude/new-session-leujen` | `kit/keyboard/` |
 | نِبراس | `com.nibras.learn` | `nibras/` على `ccr-47f528f1-epwtaj` (0.8) | `kit/nibras/` |
 
 - الملفات الجاهزة في مستودع `aladeen35/test`: `albushra-app/kit/<id>/about.html` و`privacy.html`. كل ملف مستقل بذاته (CSS وشعار مضمّنان)، ويعمل دون إنترنت، والصفحتان تربط إحداهما الأخرى باسم الملف.
