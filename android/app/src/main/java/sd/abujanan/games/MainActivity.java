@@ -15,6 +15,12 @@ public class MainActivity extends BridgeActivity {
         } catch (Throwable t) {
             Log.e("AbuJanan", "تعذّر تسجيل إضافة البلوتوث", t);
         }
+        // Google Play Games (لوحة الصدارة والإنجازات) — اختيارية، وأي خلل فيها لا يوقف اللعبة
+        try {
+            registerPlugin(PlayGamesPlugin.class);
+        } catch (Throwable t) {
+            Log.e("AbuJanan", "تعذّر تسجيل إضافة Play Games", t);
+        }
         super.onCreate(savedInstanceState);
         clearWebViewCacheOnUpgrade();
     }

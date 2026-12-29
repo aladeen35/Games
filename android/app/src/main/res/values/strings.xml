@@ -4,4 +4,5 @@
     <string name="title_activity_main">ألعاب أبو جنان</string>
     <string name="package_name">sd.abujanan.games</string>
     <string name="custom_url_scheme">sd.abujanan.games</string>
+    <string name="game_services_project_id" translatable="false">488779801826</string>
 </resources>
