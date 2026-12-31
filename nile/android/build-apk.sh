@@ -11,8 +11,8 @@ set -euo pipefail
 
 AND="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$AND/.." && pwd)"
-VERSION_CODE=29
-VERSION_NAME=2.4
+VERSION_CODE=30
+VERSION_NAME=2.4.1
 export ANDROID_HOME="${ANDROID_HOME:-$HOME/android-sdk}"
 DIST="$ROOT/dist"
 [ -f "$AND/upload-key.properties" ] && [ -f "$AND/nile-upload.jks" ] || { echo "upload key missing: stop (never build with another key)"; exit 1; }
